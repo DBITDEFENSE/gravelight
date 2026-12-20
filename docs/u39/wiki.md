@@ -16,6 +16,8 @@ The first toll opens the way to the power step. Between the second and last, fiv
 
 After the last fight, hold the altar prompt to claim the Totenglocke. The first claimant keeps the right to the weapon for this match, even after bleeding out or reconnecting. Look in the locker or Crucible before trying to reclaim it.
 
+Totenhafen is the third place on the joined map: see [Getting to Totenhafen](../u41/wiki.md).
+
 ## Getting to Kaltenbrunn
 
 **Quick start.** Choose **Play**, then **Solo**, a character and **Crossroads Inn**. On the desktop the Inn and Kaltenbrunn are one joined map by default, so the express, the freight road and the airfields are all in reach. Kaltenbrunn starts the same joined map at the valley once you have unlocked it. To play them as two separate maps, turn off **Settings > Gameplay > Inn and Kaltenbrunn as one map**. The Campaign always uses the separate maps. Play.bat's **Train & road test** then **Board the express** still starts you at the lever with a funded ticket.

@@ -1,5 +1,16 @@
 # NEEDS DEVIN
 
+## One Front reaches the sea (UPDATE 41) | 20 December
+
+Nothing here stops the work.
+
+- [ ] **Look at the coast on a real screen.** Solo, Totenhafen with One Front on. The churchyard gate, the road past the pen bunker at night, the shingle, the quay, the ropeway cars. I only saw software-rendered stills (`morning/screenshots/u41/`).
+- [ ] **Ride the ropeway once each way** and say if 26 seconds and 500 Scrip feel right. Both are numbers in `data/gravelight/front_coast_line.json`.
+- [ ] **Sail U-1047 in the joined map with a friend at the Inn.** From the deck you should see only sea. Your friend should notice nothing until the dive plays for the squad.
+- [ ] **Fly over the cove once.** The far sea is cut to the cove's shape and I never saw it from a plane.
+- [ ] **One call.** In the joined map the harbour keeps its own air raid on round 30 (only players in the harbour are warned), and there is no round-40 exfil there. Say if you want either changed.
+- [ ] **Two smokes are red after the merge.** `smoke_v2_intercept`: round 11 never ends after the Cousins round ("the cloud lifts with the round"); it fails the same way on master at fb87084c1, so it is older than this work. `smoke_vo`: "no survivor said a SPAWN line" in 3 of 3 runs on the branch, and it passed in 1 run on master, where the line landed 1.8 seconds before its deadline. This work does not touch the voice code. Say if you want either looked at.
+
 ## The bell freeze | 19 December
 
 - [ ] **Send me the log from a freeze.** Right after it happens, before starting the game again, copy `logs\game_last.log` from the game folder on the machine that froze (yours and Ethan's if both did). The next launch overwrites it.
