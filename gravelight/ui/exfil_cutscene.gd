@@ -20,6 +20,9 @@ signal ended
 
 var cutscene_id: String = ""
 var exfil: ExfilPoint = null
+## T-565: where the cutscene's place stands. The joined map plays a district's cutscene at the district; every
+## camera point of the definition moves by this (zero on a separate map).
+var origin: Vector3 = Vector3.ZERO
 
 var _def: Dictionary = {}
 var _dir: CinemaDirector = null
@@ -38,6 +41,8 @@ func _ready() -> void:
 		push_warning("[campaign] no cutscene '%s' in campaign.json; skipping" % cutscene_id)
 		_finish.call_deferred()
 		return
+	if origin != Vector3.ZERO:
+		_def = moved(_def, origin)
 	var ph: CanvasLayer = PerkManager.get("_hud") as CanvasLayer
 	if ph != null:
 		_perk_hud_offset = ph.offset   # T-122: the perk row outlives a scene change; _exit_tree puts it back
@@ -280,3 +285,21 @@ func stop() -> void:
 ## A shot looking straight up or down (the rocket's climb) has no usable world-up; use north as up then.
 static func _up_for(eye: Vector3, target: Vector3) -> Vector3:
 	return CinemaCamera.up_for(eye, target)
+
+
+## A copy of a cutscene definition with every shot's camera points and light moved by `by`.
+static func moved(def: Dictionary, by: Vector3) -> Dictionary:
+	var out: Dictionary = def.duplicate(true)
+	for shot: Variant in out.get("shots", []):
+		var d: Dictionary = shot
+		for key: String in ["from", "to", "look", "look_to"]:
+			if d.get(key) is Array:
+				_move(d[key], by)
+		if d.get("light") is Dictionary and (d["light"] as Dictionary).get("pos") is Array:
+			_move(d["light"]["pos"], by)
+	return out
+
+
+static func _move(point: Array, by: Vector3) -> void:
+	for axis: int in mini(3, point.size()):
+		point[axis] = float(point[axis]) + by[axis]

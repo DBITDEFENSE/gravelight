@@ -129,7 +129,7 @@ func _process(delta: float) -> void:
 		var spot: Array = free_spot(c)
 		if spot.is_empty():
 			continue
-		var pos: Vector3 = Vector3(float(spot[0]), float(spot[1]), float(spot[2]))
+		var pos: Vector3 = Vector3(float(spot[0]), float(spot[1]), float(spot[2])) + t.origin
 		var unit: String = str(spot[3]) if spot.size() > 3 else c.unit
 		c.respawn_at(pos, unit)
 		Net.mirror(c, &"respawn_at", [pos, unit])
@@ -140,7 +140,7 @@ func free_spot(_for: BallastCoffin) -> Array:
 	var spots: Array = (_bcfg.get("coffin_spots", []) as Array) + (_bcfg.get("pallet_spots", []) as Array)
 	for k: int in spots.size():
 		var s: Array = spots[(_spot_i + k) % spots.size()]
-		var p: Vector3 = Vector3(float(s[0]), float(s[1]), float(s[2]))
+		var p: Vector3 = Vector3(float(s[0]), float(s[1]), float(s[2])) + t.origin
 		var taken: bool = false
 		for n: Node in get_tree().get_nodes_in_group(&"ballast_coffins"):
 			var c: BallastCoffin = n as BallastCoffin

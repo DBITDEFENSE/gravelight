@@ -91,5 +91,6 @@ func _on_flag(flag: StringName, value: Variant) -> void:
 		var tide: TideController = t.tide()
 		if tide != null and Net.is_authority():
 			tide.force_stage(&"spring", float(lf.get("curtain_flood_hold_s", 600.0)))
-		AudioDirector.play_2d("war_crash_boom", -6.0, 0.0)
+		if t.hears():   # (T-565: in the joined map the pen's curtain is heard in the harbour)
+			AudioDirector.play_2d("war_crash_boom", -6.0, 0.0)
 		t.banner("THE CURTAIN IS OPEN\nThe storm comes into the pen. Get aboard.", 5.0)

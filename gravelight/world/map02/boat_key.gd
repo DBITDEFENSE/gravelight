@@ -34,7 +34,7 @@ static func spawn_at(t: Node, pos: Vector3, float_up: bool = false) -> BoatKey:
 	var k: BoatKey = BoatKey.new()
 	k.name = "BoatKey"
 	k.floating = float_up
-	k.position = pos
+	k.position = parent.to_local(pos) if parent.is_inside_tree() else pos   # (T-565: `pos` is a world position)
 	parent.add_child(k)
 	return k
 

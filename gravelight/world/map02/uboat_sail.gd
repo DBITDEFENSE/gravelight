@@ -35,6 +35,9 @@ var _cards: Dictionary = {}
 var _hall_hidden: bool = false
 var _cell_added: bool = false
 var _hum: AudioStreamPlayer3D
+## T-565 (the joined map): the harbour's systems, what the deck viewer does not see of the rest of the world.
+var _th: Totenhafen = null
+var _veiled: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -83,7 +86,34 @@ func _aboard_box() -> AABB:
 	var b: Array = _cfg.get("aboard_box", [[3.8, -2.6, 37.4], [10.2, 6.0, 86.8]])
 	var lo: Vector3 = Vector3(float(b[0][0]), float(b[0][1]), float(b[0][2]))
 	var hi: Vector3 = Vector3(float(b[1][0]), float(b[1][1]), float(b[1][2]))
-	return AABB(lo, hi - lo)
+	return AABB(lo + _home(), hi - lo)
+
+
+## T-565: where the harbour stands (zero on the separate map); map02.json's boxes and points are in its own frame.
+func _home() -> Vector3:
+	var th: Totenhafen = _harbour()
+	return th.origin if th != null else Vector3.ZERO
+
+
+func _harbour() -> Totenhafen:
+	if _th == null and is_inside_tree():
+		_th = Totenhafen.of(get_tree())
+	return _th
+
+
+## Is this position in the harbour? Always on the separate map. In the joined map the sail counts, hauls back and
+## shows itself only to those who are there.
+func _here(p: Vector3) -> bool:
+	var th: Totenhafen = _harbour()
+	return th == null or th.holds(p)
+
+
+func _say(line: StringName) -> void:
+	var th: Totenhafen = _harbour()
+	if th != null:
+		th.say(line)
+	else:
+		GLVO.play(line)
 
 
 # ------------------------------------------------------------------ casting off
@@ -139,16 +169,16 @@ func cast_off() -> void:
 		if dir != null:
 			dir.set_spawn_boost(&"E_UBOAT", 2.0)
 		_hinnerk_to_helm()
-		GLVO.play(&"OPR_LF_SAIL_01")
+		_say(&"OPR_LF_SAIL_01")
 		Net.mirror(self, &"cast_off")
 
 
 func _hinnerk_to_helm() -> void:
 	for c: Node in get_tree().get_nodes_in_group(&"map_companion"):
 		var p: Player = c.get("player") as Player
-		if p != null and is_instance_valid(p) and str(c.get("id")) == "petersen" and p.is_alive():
+		if p != null and is_instance_valid(p) and str(c.get("id")) == "petersen" and p.is_alive() and _here(p.global_position):
 			p.global_position = global_position + global_basis * Vector3(0, 0, -1.0)
-			GLVO.play(&"PET_LF_HELM_01")
+			_say(&"PET_LF_HELM_01")
 			return
 
 
@@ -191,7 +221,7 @@ func _auto_cast(delta: float) -> void:
 	var any: bool = false
 	for n: Node in get_tree().get_nodes_in_group(&"players"):
 		var p: Player = n as Player
-		if p == null or not p.is_alive() or p.spectating:
+		if p == null or not p.is_alive() or p.spectating or not _here(p.global_position):
 			continue
 		any = true
 		if not aboard(p.global_position, box):
@@ -210,7 +240,7 @@ func _send_boarders() -> void:
 		return
 	var pts: Array = []
 	for a: Variant in _cfg.get("board_points", []):
-		pts.append(Vector3(float(a[0]), float(a[1]), float(a[2])))
+		pts.append(Vector3(float(a[0]), float(a[1]), float(a[2])) + _home())
 	if pts.is_empty():
 		return
 	pts.shuffle()
@@ -227,7 +257,7 @@ func _overboard() -> void:
 	var box: AABB = _aboard_box()
 	for n: Node in get_tree().get_nodes_in_group(&"players"):
 		var p: Player = n as Player
-		if p == null or not p.is_alive() or p.spectating or aboard(p.global_position, box):
+		if p == null or not p.is_alive() or p.spectating or aboard(p.global_position, box) or not _here(p.global_position):
 			continue
 		p.global_position = global_position + global_basis * Vector3(0.8, 0.2, 0.6)
 		p.velocity = Vector3.ZERO
@@ -273,11 +303,42 @@ func _present(_delta: float) -> void:
 	for k: Variant in _cards.keys():
 		var c: Dictionary = cards.get(str(k), {})
 		var n: Node3D = _cards[k]
-		n.global_position.z = card_z(float(c.get("z", 100.0)), sail_t, scroll, float(c.get("parallax", 1.0)))
+		n.global_position.z = card_z(float(c.get("z", 100.0)), sail_t, scroll, float(c.get("parallax", 1.0))) + _home().z
 	if not _hall_hidden and sail_t >= float(_cfg.get("hall_hide_at", 0.22)):
 		_hall_hidden = true
 		_flash()
 		_set_sea_cell(true)
+	_view()
+
+
+## T-565, the joined map: the open sea is the deck's. A camera in the harbour sees the stage and, once the hall is
+## gone, nothing of the world outside the harbour; a camera anywhere else sees the world as it is and no stage.
+func _view() -> void:
+	var th: Totenhafen = _harbour()
+	if th == null or th.district == null or _stage == null:
+		return
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var here: bool = cam != null and th.holds(cam.global_position)
+	_stage.visible = here
+	_veil(here and _hall_hidden)
+
+
+func _veil(on: bool) -> void:
+	if on == not _veiled.is_empty():
+		return
+	if not on:
+		for n: Node3D in _veiled:
+			if is_instance_valid(n):
+				n.visible = true
+		_veiled.clear()
+		return
+	var th: Totenhafen = _harbour()
+	var hide: Array = (GLData.load_json("res://data/gravelight/front_harbour.json").get("sail", {}) as Dictionary).get("hide", [])
+	for path: Variant in hide:
+		var n: Node3D = th.map.get_node_or_null(str(path)) as Node3D
+		if n != null and n.visible:
+			n.visible = false
+			_veiled.append(n)
 
 
 func _flash() -> void:
@@ -291,13 +352,17 @@ func _flash() -> void:
 	var tw: Tween = create_tween()
 	tw.tween_property(l, "light_energy", 0.0, 0.6)
 	tw.tween_callback(l.queue_free)
-	AudioDirector.play_2d("war_crash_boom", -2.0, 0.0)
+	var th: Totenhafen = _harbour()
+	if th == null or th.hears():
+		AudioDirector.play_2d("war_crash_boom", -2.0, 0.0)
 
 
 ## The deck cell: while sailing the camera on the boat sees only the boat's own groups (and everything in ALL,
 ## which is where the sea stage lives); off again after the dive.
 func _set_sea_cell(on: bool) -> void:
-	var vc: Node = get_tree().current_scene.get_node_or_null("ViewCells") if get_tree().current_scene != null else null
+	var th: Totenhafen = _harbour()
+	var home: Node = th.scene() if th != null else get_tree().current_scene   # (T-565: the district's own cells)
+	var vc: Node = home.get_node_or_null("ViewCells") if home != null else null
 	if vc == null:
 		return
 	var cells: Array = vc.get("cells")
@@ -337,14 +402,14 @@ func _build_stage() -> void:
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sea.visible = false
 	_stage.add_child(sea)
-	sea.global_position = Vector3(7.0, -0.9, 62.0)
+	sea.global_position = Vector3(7.0, -0.9, 62.0) + _home()
 	_cards["sea"] = sea
 	var cards: Dictionary = _cfg.get("cards", {})
 	for k: Variant in cards.keys():
 		var c: Dictionary = cards[k]
 		var n: Node3D = _card(str(k))
 		_stage.add_child(n)
-		n.global_position = Vector3(float(c.get("x", 0.0)), 0.0, float(c.get("z", 100.0)))
+		n.global_position = Vector3(float(c.get("x", 0.0)), 0.0, float(c.get("z", 100.0))) + _home()
 		_cards[k] = n
 	_cards.erase("sea")
 	sea.set_meta(&"sea", true)
@@ -404,9 +469,14 @@ func _card(kind: String) -> Node3D:
 func end_presentation() -> void:
 	if _cell_added:
 		_set_sea_cell(false)
+	_veil(false)
 	if _stage != null:
 		_stage.queue_free()
 		_stage = null
 	_cards.clear()
 	if Net.is_authority():
 		GameState.set_flag(&"sailing", false)
+
+
+func _exit_tree() -> void:
+	_veil(false)

@@ -1,0 +1,33 @@
+{
+  "_doc": "T-565: Totenhafen as the third district of the joined map (gravelight/world/front_harbour.gd). Coordinates are in Totenhafen's own frame (gen_map02: +X east, +Z south) unless a key says world. The district's translation is world_links.json districts[harbour].origin.",
+  "_nav_bits": "Walk layer per zone in the joined map. The Inn holds 1 (climb 17), Kaltenbrunn 2..11 (climb 18..27). Five pairs were left for seven zones: the two zones with climb links take a full pair (12/28, 13/29); the other five take a walk layer only (plain), two of them on the unused partners 30 and 31. Layer 32 stays free (every-layer masks are 0x7FFFFFFF).",
+  "nav_bits": {"D_PENHALL": 12, "E_UBOAT": 13, "A_QUAY": 14, "B_CANNERY": 15, "C_WORKSHOP": 16, "F_LOWERPENS": 30, "G_SIGNAL": 31},
+  "plain": ["A_QUAY", "B_CANNERY", "C_WORKSHOP", "F_LOWERPENS", "G_SIGNAL"],
+  "_strip": "What the joined map does not take from the separate scene: its own sky and grade, the painted storm cards, the opening, the survivors, its player spawns. backdrop_min_y: a static batch or a kept dressing node that reaches this height is the 46 m cliff or stands on it (the joined landscape supplies the shore).",
+  "strip": ["WorldEnvironment", "Moon", "PostFx", "StormCard_Mouth", "StormCard_North", "StormCard_TowerW", "StormCard_TowerE",
+    "Gameplay/InnOpening", "Gameplay/InnSurvivors",
+    "Gameplay/PlayerSpawn1", "Gameplay/PlayerSpawn2", "Gameplay/PlayerSpawn3", "Gameplay/PlayerSpawn4"],
+  "backdrop_min_y": 40.0,
+  "_zones": "Zone links of the joined map: the coast road's zone between the churchyard and the quay.",
+  "adjacency": {"COAST": ["FRIEDHOF", "A_QUAY"], "FRIEDHOF": ["COAST"], "A_QUAY": ["COAST"]},
+  "power_switch": "Gameplay/Pumpenschalter",
+  "_water": "The pens' tide water is drawn out to the end of the dock basin and no further (the separate map draws it to its painted horizon): [centre z, depth].",
+  "tide_water_z": [84.5, 93.0],
+  "_sea": "One flat sea under the authored one, out to the horizon, cut to the cove's funnel (front_landscape.json harbour.sea): how far north it runs, how far past the funnel's edge it reaches under the bluffs, how far south of the shore line it starts under the shingle, its height, its colour.",
+  "sea": {"north_m": 3600.0, "grow_m": 10.0, "overlap_m": 2.0, "y": -2.12, "color": "#0b1418", "roughness": 0.32},
+  "_apron": "Flat ground between the terrain's opening and the buildings ([x0, z0, x1, z1] rects, one height, the road deck's trodden snow). Drawn only: nobody stands there.",
+  "apron": {"y": -0.14, "material": "snow_trodden", "rects": [[-44,-15,-34,33], [-44,33,-23,85], [66,-15,76,33], [55,33,76,85]]},
+  "_sea_gate": "The dock basin's way out: a shut sea gate against its east bank ([x, y, z] of the leaf's centre, its width along the bank, its height).",
+  "sea_gate": {"pos": [51.3, -4.5, 105.0], "width": 16.0, "height": 9.5, "color": "#2a2d2c", "frame": "#4a4c49"},
+  "_lights": "Lamps of the harbour fade out with distance so a viewer at the Inn or in the valley does not pay for them: lamps whose range is at most max_range_m begin to fade at begin_m over length_m; their shadows stop at shadow_m.",
+  "lights": {"max_range_m": 40.0, "begin_m": 140.0, "length_m": 20.0, "shadow_m": 80.0},
+  "_stream": "What the streamer takes away while the viewer is far (visuals only): the usual branches plus these of the harbour's own. shell: static groups that stay until the far margin (the bunker's mass is seen from the coast road). far_*: that margin.",
+  "stream": {"more": ["Geometry", "TideWater", "SeaWater", "DustPoints", "RainGlass", "TowerSway"], "shell": ["VisGroup_ALL"], "far_warm_m": 150.0, "far_release_m": 175.0},
+  "_scope": "Who the harbour's own banners, voice lines and 2D sounds reach in the joined map: peers whose own player stands inside the district's rects.",
+  "sail": {
+    "_doc": "While U-1047 sails, a viewer on the deck sees the sea stage and nothing of the joined map outside the harbour. hide: branches of the map root that are hidden for that viewer only (visuals; colliders, navigation, lights and the sky stay).",
+    "hide": ["Landscape", "Totenhafen/Shore", "FrontCoastRoad/Art", "FrontCoastLine/Art", "Geometry", "Dressing", "Decals", "StaticBatches", "LibraryProps", "Snowfall", "DustMotes"]
+  },
+  "kielholer": {"_doc": "The Kielholer's own round (bosses/map02.json round) in the joined map: he comes on the first round from then on that starts with a living player in the harbour and is no other event's round.", "needs_player": true},
+  "raid": {"_doc": "Totenhafen's round-30 air raid in the joined map (map02.json sherman_event): its banners, siren and counter reach the harbour only.", "node": "HarbourRaid"}
+}

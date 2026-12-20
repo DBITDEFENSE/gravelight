@@ -236,7 +236,7 @@ func _docks() -> Dictionary:
 
 func _dock_pos(key: String) -> Vector3:
 	var a: Array = _docks().get(key, [13.2, 0.0, 70.0])
-	return Vector3(float(a[0]), float(a[1]), float(a[2]))
+	return Vector3(float(a[0]), float(a[1]), float(a[2])) + KielholerController.origin   # (T-565: the joined map)
 
 
 ## Brings him up at `at` (the quest's dock 2, or the standalone summon) with `health` already scaled.

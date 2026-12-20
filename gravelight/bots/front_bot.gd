@@ -168,7 +168,7 @@ func _nearest(at: Vector3) -> int:
 func _first_door(at: Vector3) -> BuyDoor:
 	var here := p.global_position
 	var nav := p.get_world_3d().navigation_map
-	var path := BotProf.nav_path(nav, here, at, true, ClimbLink.WALK_MASK)
+	var path := BotProf.nav_path(nav, here, at, true, ClimbLink.walk_mask())
 	if path.is_empty() or path[-1].distance_to(at) > float(_cfg.waypoint_m):
 		return null
 	var nearest: BuyDoor

@@ -129,7 +129,11 @@ func _twist_tick(delta: float) -> void:
 			Net.mirror(self, &"_groan")
 			var dir: ZombieDirector = _director()
 			if dir != null and not spawn_points.is_empty():
-				dir.spawn_burst(Array(spawn_points), 1)
+				var pts: Array = []
+				var th: Totenhafen = Totenhafen.of(get_tree())
+				for sp: Vector3 in spawn_points:   # (map02.json points: the harbour's own frame, T-565)
+					pts.append(sp + (th.origin if th != null else Vector3.ZERO))
+				dir.spawn_burst(pts, 1)
 	var calls: Array = cfg.get("calls", [])
 	if not calls.is_empty():
 		var due: int = int(floor(progress * float(calls.size()) + 0.0001))
@@ -158,7 +162,11 @@ func _completed() -> void:
 	if Net.is_authority():
 		GameState.set_flag(holdout_id, true)
 		if holdout_id == &"inj_sequence":
-			GLVO.play(&"DEA_LF_DIESELS_01")
+			var th: Totenhafen = Totenhafen.of(get_tree())
+			if th != null:
+				th.say(&"DEA_LF_DIESELS_01")
+			else:
+				GLVO.play(&"DEA_LF_DIESELS_01")
 
 
 func _failed() -> void:
@@ -181,7 +189,8 @@ func _lights(on: bool) -> void:
 			if l != null and l.visible and str(l.get_meta("zone", "")) == String(zone_id):
 				l.visible = false
 				_dimmed.append(l)
-		var root: Node = get_tree().current_scene
+		var th: Totenhafen = Totenhafen.of(get_tree())
+		var root: Node = th.scene() if th != null else get_tree().current_scene   # (T-565: the harbour's own lamps)
 		if root != null:
 			for l2: Node in root.find_children("*", "Light3D", true, false):
 				var ll: Light3D = l2 as Light3D

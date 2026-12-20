@@ -21,6 +21,9 @@ const META: StringName = &"climb"
 ## at the foot of the ladder for good instead of taking a stair.
 const CLIMB_OFFSET: int = 16
 const WALK_MASK: int = 0xFFFF
+## T-565: walk layers above the first sixteen (the joined map's third district ran out of layer pairs: two of its
+## zones walk on layers no ladder uses). Zero on every separate map; MapRoot clears it when a map enters the tree.
+static var walk_extra: int = 0
 const LINE: StringName = &"climb_line"       # meta: Vector2, the ladder's line (x, z)
 const DROP: StringName = &"climb_drop"       # meta: bool, the dead may drop down it
 const SPACE_META: StringName = &"climb_space"
@@ -82,6 +85,11 @@ static func on_ladder(link: NavigationLink3D) -> int:
 ## The climb layer bit (a mask value) for a zone's 1-based layer bit.
 static func climb_bit(zone_bit: int) -> int:
 	return 1 << (zone_bit - 1 + CLIMB_OFFSET)
+
+
+## Every layer a walker that cannot climb may use (a bot's mask).
+static func walk_mask() -> int:
+	return WALK_MASK | walk_extra
 
 
 static func json_path_for(map_id: StringName) -> String:

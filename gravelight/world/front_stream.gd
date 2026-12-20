@@ -14,6 +14,7 @@ var _heard := false
 const INN := 0
 const MINE := 1
 const ROAD := 2
+const World := preload("res://gravelight/world/front_world.gd")
 
 static func attach(root: Node3D, links: Dictionary) -> void:
 	var driver = new()
@@ -35,6 +36,11 @@ static func district(p: Vector3, links: Dictionary) -> int:
 		return ROAD
 	if rect(links.valley_rect).has_point(pos) or rect(links.strip_rect).has_point(pos):
 		return MINE
+	# T-565: a third place and its road bring their own numbers (world_links.json "districts").
+	if links.has("districts"):
+		var more := World.extra_region(links, pos)
+		if more >= 0:
+			return more
 	return INN
 
 func _prepare() -> void:

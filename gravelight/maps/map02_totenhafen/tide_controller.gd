@@ -54,6 +54,10 @@ var _cable_tick: float = 0.0
 var _boxes: Array[AABB] = []
 var _spring_boxes: Array[AABB] = []
 var _sheets: Array[MeshInstance3D] = []
+## T-565: the joined map mounts the harbour as a district: where it stands (zero on the separate map) and its node.
+const World := preload("res://gravelight/world/front_world.gd")
+var _at: Vector3 = Vector3.ZERO
+var _district: Node3D = null
 
 
 func _ready() -> void:
@@ -63,8 +67,10 @@ func _ready() -> void:
 	target = level
 	sheet_level = float(_cfg.get("spring_sheet_low_y", -0.6))
 	sheet_target = sheet_level
-	_boxes = boxes_from(_cfg.get("flood_boxes", []))
-	_spring_boxes = boxes_from(_cfg.get("spring_flood_boxes", []))
+	_district = World.mount_of(self)
+	_at = World.origin_of(self)
+	_boxes = moved(boxes_from(_cfg.get("flood_boxes", [])), _at)
+	_spring_boxes = moved(boxes_from(_cfg.get("spring_flood_boxes", [])), _at)
 	_water = get_node_or_null(water_path) as Node3D
 	_build_sheets()
 	_apply_level()
@@ -85,6 +91,16 @@ static func boxes_from(raw: Array) -> Array[AABB]:
 # ------------------------------------------------------------------ pure rules (unit-tested)
 
 ## Is `round_number` a flood round (high or spring)? Kept from v1: the smokes and the forecast read it.
+## T-565: the data's boxes are in the harbour's own frame; the joined map tests world positions against them.
+static func moved(boxes: Array[AABB], by: Vector3) -> Array[AABB]:
+	if by == Vector3.ZERO:
+		return boxes
+	var out: Array[AABB] = []
+	for b: AABB in boxes:
+		out.append(AABB(b.position + by, b.size))
+	return out
+
+
 static func is_high_round(round_number: int, cfg: Dictionary) -> bool:
 	var every: int = maxi(1, int(cfg.get("every_rounds", 3)))
 	return round_number >= int(cfg.get("min_round", 3)) and round_number % every == 0
@@ -252,7 +268,7 @@ func can_crank() -> bool:
 
 func _announce(vo_key: String, banner_key: String) -> void:
 	var banner: String = str(_cfg.get(banner_key, ""))
-	if banner != "":
+	if banner != "" and World.local_inside(self):   # (T-565: in the joined map only the players in the harbour)
 		var root: Node = get_parent()
 		while root != null and not (root is MapRoot):
 			root = root.get_parent()
@@ -263,7 +279,19 @@ func _announce(vo_key: String, banner_key: String) -> void:
 		return
 	var line: String = str(lines[randi_range(0, lines.size() - 1)])
 	var delay: float = float(_cfg.get("vo_delay", 2.5))
+	if _district != null:
+		# T-565: the host picks the line; each peer plays it only while its own player is in the harbour.
+		if Net.is_authority():
+			get_tree().create_timer(delay).timeout.connect(func() -> void:
+				say_here(StringName(line))
+				Net.mirror(self, &"say_here", [StringName(line)]))
+		return
 	get_tree().create_timer(delay).timeout.connect(func() -> void: GLVO.play(StringName(line)))
+
+
+func say_here(line: StringName) -> void:
+	if World.local_inside(self):
+		GLVO.play_local(line)
 
 
 func _process(delta: float) -> void:
@@ -483,7 +511,7 @@ func _cables_tick(step: float) -> void:
 	for c: Variant in _cfg.get("cables", []):
 		var cd: Dictionary = c
 		var pa: Array = cd.get("pos", [0, 0, 0])
-		var cp: Vector3 = Vector3(float(pa[0]), float(pa[1]), float(pa[2]))
+		var cp: Vector3 = Vector3(float(pa[0]), float(pa[1]), float(pa[2])) + _at
 		if not is_wading(cp + Vector3.UP * 0.1):
 			continue
 		var r: float = float(cd.get("radius_m", 2.5))
@@ -520,7 +548,7 @@ func spark(cable_id: StringName, p: Vector3) -> void:
 func _switch_spawns() -> void:
 	for n: Node in get_tree().get_nodes_in_group(&"zombie_spawns"):
 		var sp: ZombieSpawn = n as ZombieSpawn
-		if sp == null:
+		if sp == null or (_district != null and not _district.is_ancestor_of(sp)):   # T-565: the harbour's own points only
 			continue
 		if (_cfg.get("flood_disable", []) as Array).has(String(sp.name)):
 			sp.enabled = not flooded

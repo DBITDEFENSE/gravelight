@@ -86,7 +86,7 @@ func can_interact(player: Player) -> bool:
 func _on_started() -> void:
 	var pc: Dictionary = _pc()
 	if Net.is_authority():
-		GLVO.play(StringName(str(pc.get("vo_start", ""))))
+		_say(StringName(str(pc.get("vo_start", ""))))
 
 
 func _twist_tick(delta: float) -> void:
@@ -107,10 +107,20 @@ func _completed() -> void:
 	if Net.is_authority():
 		if t != null:
 			t.crank_completed()
-		GLVO.play(StringName(str(pc.get("vo_done", ""))))
+		_say(StringName(str(pc.get("vo_done", ""))))
 	var root: Node = get_parent()
 	while root != null and not (root is MapRoot):
 		root = root.get_parent()
-	if root != null and (root as MapRoot).hud != null:
+	var th: Totenhafen = Totenhafen.of(get_tree())
+	if root != null and (root as MapRoot).hud != null and (th == null or th.hears()):
 		(root as MapRoot).hud.show_banner(str(pc.get("banner", "")), 3.0)
 	AudioDirector.play_3d("lift_winch", global_position + Vector3.UP, -2.0, 0.0)
+
+
+## T-565: through the harbour's systems, so in the joined map only the players in the harbour hear the pump room.
+func _say(line: StringName) -> void:
+	var th: Totenhafen = Totenhafen.of(get_tree())
+	if th != null:
+		th.say(line)
+	else:
+		GLVO.play(line)

@@ -10,18 +10,40 @@ extends Node
 
 const MAP_JSON: String = "res://data/gravelight/map02.json"
 
+const World := preload("res://gravelight/world/front_world.gd")
+
 var map: MapRoot
 var gameplay: Node3D
 var cfg: Dictionary = {}
 var _said_once: Dictionary = {}
+## T-565: in the joined map the harbour is a district: the mounted scene (null on the separate map) and where it
+## stands. map02.json's coordinates are the harbour's own; `at()` turns one into a world position.
+var district: Node3D
+var origin: Vector3 = Vector3.ZERO
 
 
 static func attach(m: MapRoot) -> void:
+	if m.one_front:
+		for mount: Variant in m.districts.values():
+			if str((mount as Node).get_meta(&"front_place", "")).begins_with("map02"):
+				attach_district(m, mount as Node3D)
+		return
 	if not String(m.map_id).begins_with("map02"):
 		return
 	var t: Totenhafen = Totenhafen.new()
 	t.name = "Totenhafen"
 	m.add_child(t)
+	t.setup(m)
+
+
+## T-565: the joined map. The systems hang under the district (Totenhafen/Systems) and place their objects under
+## the district's own Gameplay, so every path is the same on the host and on a guest.
+static func attach_district(m: MapRoot, mount: Node3D) -> void:
+	var t: Totenhafen = Totenhafen.new()
+	t.name = "Systems"
+	t.district = mount
+	t.origin = mount.position
+	mount.add_child(t)
 	t.setup(m)
 
 
@@ -33,11 +55,12 @@ func setup(m: MapRoot) -> void:
 	add_to_group(&"totenhafen")
 	map = m
 	cfg = GLData.load_json(MAP_JSON)
-	gameplay = m.get_node_or_null("Gameplay") as Node3D
+	var home: Node = district if district != null else m
+	gameplay = home.get_node_or_null("Gameplay") as Node3D
 	if gameplay == null:
 		gameplay = Node3D.new()
 		gameplay.name = "Gameplay"
-		m.add_child(gameplay)
+		home.add_child(gameplay)
 	_place_tide_systems()
 	_place_optional("res://gravelight/world/map02/totenhafen_ballast.gd")
 	_place_optional("res://gravelight/world/map02/totenhafen_world.gd")
@@ -98,8 +121,47 @@ func tide() -> TideController:
 
 
 func banner(text: String, hold: float = 3.0) -> void:
-	if map != null and map.hud != null and text != "":
+	if map != null and map.hud != null and text != "" and hears():
 		map.hud.show_banner(text, hold)
+
+
+## The harbour's own scene: the district in the joined map, the map itself otherwise.
+func scene() -> Node:
+	return district if district != null else map
+
+
+## A map02.json point [x, y, z] as a world position.
+func at(a: Variant) -> Vector3:
+	var p: Array = a
+	return Vector3(float(p[0]), float(p[1]), float(p[2])) + origin
+
+
+## Does this peer's own player stand in the harbour? Always on the separate map. In the joined map the harbour's
+## banners, voice lines and 2D sounds reach only the players who are there.
+func hears() -> bool:
+	return district == null or World.local_inside(district)
+
+
+## Is this world position in the harbour? Always on the separate map.
+func holds(p: Vector3) -> bool:
+	return district == null or World.inside(district, p)
+
+
+## A story line of the harbour, from the host: every peer on the separate map; in the joined map the peers whose
+## player is in the harbour.
+func say(line: StringName) -> void:
+	if line == &"":
+		return
+	if district == null:
+		GLVO.play(line)
+		return
+	say_here(line)
+	Net.mirror(self, &"say_here", [line])
+
+
+func say_here(line: StringName) -> void:
+	if hears():
+		GLVO.play_local(line)
 
 
 ## Once per match per key (first pickups, the first sight of a system).

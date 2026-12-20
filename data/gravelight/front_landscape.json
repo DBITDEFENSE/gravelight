@@ -6,5 +6,33 @@
   "strip_pad_m": 38.0,
   "approach_slope": 0.035,
   "bank_slope": 0.65,
-  "shafts": [[-20,45,20,15],[20,45,10,15]]
+  "shafts": [[-20,45,20,15],[20,45,10,15]],
+  "_harbour": "T-565: the cove Totenhafen stands in (rects and z values in Totenhafen's own X,Z frame: [x0, z0, x1, z1]). hole: where the terrain is left out because the scene brings its own ground. pad: the level ground round it (pad_y is the cap; the terrain lies 0.05 under it) for pad_m, then bluffs at bank_slope. North of shore_z the ground falls at shore_slope to sea_bed_y, inside a funnel that is half_width_m wide at the shore and opens by `spread` metres per metre north. basin: the dock basin south of the pens. roof: the bunker's roof, which the flight ground query treats as ground. road_cut_m / road_props_m: the coast road's level strip and how far landscape props keep off it.",
+  "harbour": {
+    "district": "harbour",
+    "hole": [-44,-15,76,85],
+    "pad_y": -0.07,
+    "pad_m": 8.0,
+    "bank_slope": 1.0,
+    "shore_z": -14.0,
+    "shore_slope": 1.2,
+    "sea_bed_y": -9.2,
+    "sea_y": -2.0,
+    "sea": {
+      "centre_x": 16.0,
+      "half_width_m": 75.0,
+      "spread": 0.45
+    },
+    "basin": {
+      "rect": [-19,85,51,125],
+      "bed_y": -9.2,
+      "bank_slope": 1.8
+    },
+    "roof": {
+      "rect": [-34,30,66,84.6],
+      "y": 30.0
+    },
+    "road_cut_m": 6.0,
+    "road_props_m": 9.0
+  }
 }
