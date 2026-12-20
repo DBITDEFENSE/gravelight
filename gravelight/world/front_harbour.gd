@@ -319,19 +319,237 @@ static func _shore(harbour: Node3D, c: Dictionary) -> void:
 	for side: float in [-1.0, 1.0]:
 		_block(shore, "SeaGatePier%s" % ("N" if side < 0.0 else "S"), at + Vector3(0.3, 0.6, side * (w * 0.5 + 1.1)), Vector3(2.6, h + 1.2, 2.2), stone)
 	_block(shore, "SeaGateWalk", at + Vector3(0.3, h * 0.5 + 0.35, 0.0), Vector3(1.6, 0.3, w + 4.4), stone)
+	if c.has("bunker"):
+		_bunker(harbour, c.bunker)
 
 
 static func _quad(host: Node3D, label: String, p: Array, mat: Material) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i: int in [0, 1, 2, 0, 2, 3]:
-		st.set_normal(Vector3.UP)
-		st.set_uv(Vector2(p[i].x, p[i].z))
-		st.add_vertex(p[i])
+	_face(st, p, Vector3.UP)
 	var mi := MeshInstance3D.new()
 	mi.name = label
 	mi.mesh = st.commit()
 	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	host.add_child(mi)
+
+
+## A convex polygon as a fan, seen from `outward`. A front face winds clockwise from outside: (b - a) x (c - a)
+## points into the solid, so a corner order that points it outward is swapped.
+static func _face(st: SurfaceTool, pts: Array, outward: Vector3) -> void:
+	for i: int in range(1, pts.size() - 1):
+		var a: Vector3 = pts[0]
+		var b: Vector3 = pts[i]
+		var c: Vector3 = pts[i + 1]
+		var n := (b - a).cross(c - a)
+		if n.dot(outward) > 0.0:
+			var swap := b
+			b = c
+			c = swap
+			n = -n
+		var normal := (-n).normalized()
+		for v: Vector3 in [a, b, c]:
+			st.set_normal(normal)
+			st.set_uv(Vector2(v.x + v.y, v.z))
+			st.add_vertex(v)
+
+
+static func _box_faces(st: SurfaceTool, lo: Vector3, hi: Vector3) -> void:
+	_face(st, [Vector3(lo.x, lo.y, lo.z), Vector3(lo.x, hi.y, lo.z), Vector3(lo.x, hi.y, hi.z), Vector3(lo.x, lo.y, hi.z)], Vector3.LEFT)
+	_face(st, [Vector3(hi.x, lo.y, lo.z), Vector3(hi.x, hi.y, lo.z), Vector3(hi.x, hi.y, hi.z), Vector3(hi.x, lo.y, hi.z)], Vector3.RIGHT)
+	_face(st, [Vector3(lo.x, lo.y, lo.z), Vector3(hi.x, lo.y, lo.z), Vector3(hi.x, lo.y, hi.z), Vector3(lo.x, lo.y, hi.z)], Vector3.DOWN)
+	_face(st, [Vector3(lo.x, hi.y, lo.z), Vector3(hi.x, hi.y, lo.z), Vector3(hi.x, hi.y, hi.z), Vector3(lo.x, hi.y, hi.z)], Vector3.UP)
+	_face(st, [Vector3(lo.x, lo.y, lo.z), Vector3(hi.x, lo.y, lo.z), Vector3(hi.x, hi.y, lo.z), Vector3(lo.x, hi.y, lo.z)], Vector3.FORWARD)
+	_face(st, [Vector3(lo.x, lo.y, hi.z), Vector3(hi.x, lo.y, hi.z), Vector3(hi.x, hi.y, hi.z), Vector3(lo.x, hi.y, hi.z)], Vector3.BACK)
+
+
+## One drawn mesh for many boxes of one material ([lo, hi] corners, the harbour's frame).
+static func _boxes(host: Node, label: String, boxes: Array, mat: Material, shadows: bool) -> void:
+	if boxes.is_empty():
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for b: Array in boxes:
+		_box_faces(st, b[0], b[1])
+	var mi := MeshInstance3D.new()
+	mi.name = label
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	if not shadows:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	host.add_child(mi)
+
+
+## The pen bunker's land faces. The separate map keeps the hall inside its cliffs, so nobody ever saw its outer
+## walls: 30 m of bare concrete. Here the coast road passes under them. A snow cap and a cornice on the roof, pour
+## bands and buttresses on the walls, drifts at the foot, a ladder, a shut service door and its lamp. Drawn only,
+## and hung in the shell's own visibility group so it streams out with the walls it dresses.
+static func _bunker(harbour: Node3D, b: Dictionary) -> void:
+	var host := harbour.get_node_or_null("StaticBatches/VisGroup_ALL")
+	if host == null:
+		return
+	var hall: Array = b.hall   # [x0, z0, x1, z1]
+	var wall: Array = b.wall
+	var top := float(b.top_y)
+	var eave := float(b.eave_y)
+	var x0 := float(hall[0])
+	var z0 := float(hall[1])
+	var x1 := float(hall[2])
+	var z1 := float(hall[3])
+	# the bunker's own concrete: the smallest shell batch around the roof mass
+	var own: Material = Mats.get_mat(str(b.bands.material))
+	var probe := Vector3((x0 + x1) * 0.5, top - 1.0, (z0 + z1) * 0.5)
+	var least := INF
+	for child: Node in host.get_children():
+		var mi := child as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var box: AABB = mi.transform * mi.get_aabb()
+		if box.has_point(probe) and box.get_volume() < least:
+			least = box.get_volume()
+			own = mi.material_override if mi.material_override != null else mi.mesh.surface_get_material(0)
+	var solid: Array = []
+	var bands: Array = []
+	var snow: Array = []
+	var steel: Array = []
+	var door: Array = []
+	var lamp: Array = []
+	var lip := float(b.cornice.proud_m)
+	var lip_y := top - float(b.cornice.height_m)
+	var cap := float(b.snow_m)
+	# roof: the snow, the cornice round the three land faces, the vents
+	snow.append([Vector3(x0 - lip, top, z0), Vector3(x1 + lip, top + cap, z1 + lip)])
+	snow.append([Vector3(wall[0], top, wall[1]), Vector3(wall[2], top + cap, wall[3])])
+	solid.append([Vector3(x0 - lip, lip_y, z0), Vector3(x0, top, z1 + lip)])
+	solid.append([Vector3(x1, lip_y, z0), Vector3(x1 + lip, top, z1 + lip)])
+	solid.append([Vector3(x0, lip_y, z1), Vector3(x1, top, z1 + lip)])
+	# wind-packed snow hangs over the cornice: the white line that says where the roof ends
+	var rim := float(b.snow_rim_m)
+	snow.append([Vector3(x0 - lip - rim, top - rim, z0), Vector3(x0 - lip + rim, top + cap + 0.1, z1 + lip + rim)])
+	snow.append([Vector3(x1 + lip - rim, top - rim, z0), Vector3(x1 + lip + rim, top + cap + 0.1, z1 + lip + rim)])
+	snow.append([Vector3(x0 - lip, top - rim, z1 + lip - rim), Vector3(x1 + lip, top + cap + 0.1, z1 + lip + rim)])
+	# a ledge at the eave, where the walls end and the roof mass begins, with snow lying on it
+	var ledge := float(b.ledge.proud_m)
+	var ledge_y := eave - float(b.ledge.height_m)
+	var lie := float(b.ledge.snow_m)
+	solid.append([Vector3(x0 - ledge, ledge_y, z0), Vector3(x0, eave, z1 + ledge)])
+	solid.append([Vector3(x1, ledge_y, z0), Vector3(x1 + ledge, eave, z1 + ledge)])
+	solid.append([Vector3(x0, ledge_y, z1), Vector3(x1, eave, z1 + ledge)])
+	snow.append([Vector3(x0 - ledge, eave, z0), Vector3(x0, eave + lie, z1 + ledge)])
+	snow.append([Vector3(x1, eave, z0), Vector3(x1 + ledge, eave + lie, z1 + ledge)])
+	snow.append([Vector3(x0, eave, z1), Vector3(x1, eave + lie, z1 + ledge)])
+	for v: Array in b.vents:
+		var half := float(b.vent.half_m)
+		var high := float(b.vent.height_m)
+		solid.append([Vector3(v[0] - half, top, v[1] - half), Vector3(v[0] + half, top + high, v[1] + half)])
+		snow.append([Vector3(v[0] - half - 0.08, top + high, v[1] - half - 0.08), Vector3(v[0] + half + 0.08, top + high + cap, v[1] + half + 0.08)])
+	# the wall's two wings past the hall stand on piers
+	for side: Array in [[float(wall[0]), 1.0], [float(wall[2]), -1.0]]:
+		var at := float(side[0])
+		var to := at + float(side[1]) * float(b.pier_m)
+		solid.append([Vector3(minf(at, to), -0.2, float(wall[1]) + 0.1), Vector3(maxf(at, to), float(b.wall_base_y), float(wall[3]) - 0.1)])
+	# pour bands and buttresses
+	var step := float(b.bands.step_m)
+	var proud := float(b.bands.proud_m)
+	var thick := float(b.bands.height_m)
+	var y := step
+	while y < lip_y - 0.5:
+		bands.append([Vector3(x0 - proud, y, z0), Vector3(x0, y + thick, z1)])
+		bands.append([Vector3(x1, y, z0), Vector3(x1 + proud, y + thick, z1)])
+		if y > eave + 0.5:
+			bands.append([Vector3(x0, y, z1), Vector3(x1, y + thick, z1 + proud)])
+		y += step
+	var bw := float(b.buttress.width_m) * 0.5
+	var bp := float(b.buttress.proud_m)
+	var count := maxi(2, int(round((z1 - z0) / float(b.buttress.step_m))) + 1)
+	for i: int in count:
+		var z := lerpf(z0 + bw, z1 - bw, float(i) / float(count - 1))
+		solid.append([Vector3(x0 - bp, -0.2, z - bw), Vector3(x0, lip_y, z + bw)])
+		solid.append([Vector3(x1, -0.2, z - bw), Vector3(x1 + bp, lip_y, z + bw)])
+	count = maxi(2, int(round((x1 - x0) / float(b.buttress.south_step_m))) + 1)
+	for i: int in count:
+		var x := lerpf(x0 + bw, x1 - bw, float(i) / float(count - 1))
+		solid.append([Vector3(x - bw, eave, z1), Vector3(x + bw, lip_y, z1 + bp)])
+	# the ladder up the west face
+	var lz := float(b.ladder.z)
+	var lw := float(b.ladder.width_m) * 0.5
+	var lx := x0 - float(b.ladder.off_m)
+	for side: float in [-1.0, 1.0]:
+		steel.append([Vector3(lx - 0.03, 0.0, lz + side * lw - 0.03), Vector3(lx + 0.03, top + 1.1, lz + side * lw + 0.03)])
+	y = float(b.ladder.rung_m)
+	while y < top + 0.9:
+		steel.append([Vector3(lx - 0.02, y - 0.02, lz - lw), Vector3(lx + 0.02, y + 0.02, lz + lw)])
+		y += float(b.ladder.rung_m)
+	y = float(b.ladder.stay_m)
+	while y < top:
+		steel.append([Vector3(lx, y - 0.03, lz - lw - 0.05), Vector3(x0, y + 0.03, lz - lw + 0.01)])
+		steel.append([Vector3(lx, y - 0.03, lz + lw - 0.01), Vector3(x0, y + 0.03, lz + lw + 0.05)])
+		y += float(b.ladder.stay_m)
+	# the service door, its hood and its lamp
+	var dz := float(b.door.z)
+	var dw := float(b.door.width_m) * 0.5
+	var dh := float(b.door.height_m)
+	door.append([Vector3(x0 - 0.09, -0.1, dz - dw), Vector3(x0, dh, dz + dw)])
+	solid.append([Vector3(x0 - 0.22, -0.2, dz - dw - 0.3), Vector3(x0, dh + 0.25, dz - dw)])
+	solid.append([Vector3(x0 - 0.22, -0.2, dz + dw), Vector3(x0, dh + 0.25, dz + dw + 0.3)])
+	solid.append([Vector3(x0 - 0.95, dh + 0.25, dz - dw - 0.45), Vector3(x0, dh + 0.5, dz + dw + 0.45)])
+	# bulkhead lamps along the wall the road passes: a glowing box and a small pool of light, no shadows
+	var shore := harbour.get_node_or_null("Shore")
+	var glow: Dictionary = b.lamps
+	for z: float in glow.z:
+		var at := Vector3(x0 - float(glow.off_m), float(glow.y), z)
+		lamp.append([at - Vector3(0.12, 0.09, 0.12), at + Vector3(0.12, 0.09, 0.12)])
+		steel.append([Vector3(at.x, at.y + 0.09, z - 0.03), Vector3(x0, at.y + 0.15, z + 0.03)])
+		if shore == null:
+			continue
+		var pool := OmniLight3D.new()
+		pool.name = "BunkerLamp%d" % int(round(z))
+		pool.position = at + Vector3(-0.5, -0.2, 0.0)
+		pool.light_color = Color(str(glow.color))
+		pool.light_energy = glow.energy
+		pool.omni_range = glow.range_m
+		pool.shadow_enabled = false
+		pool.distance_fade_enabled = true
+		pool.distance_fade_begin = glow.fade_begin_m
+		pool.distance_fade_length = glow.fade_m
+		shore.add_child(pool)
+	_boxes(host, "BunkerConcrete", solid, own, true)
+	_boxes(host, "BunkerBands", bands, Mats.get_mat(str(b.bands.material)), false)
+	_boxes(host, "BunkerSnow", snow, Mats.get_mat("snow"), false)
+	_boxes(host, "BunkerLadder", steel, Mats.get_mat("steel"), false)
+	_boxes(host, "BunkerDoor", door, Mats.get_mat(str(b.door.material)), false)
+	_boxes(host, "BunkerLamp", lamp, Mats.get_mat(str(b.door.lamp)), false)
+	_drifts(host, b, x0, x1, z0, z1)
+
+
+## Wind-packed snow against the foot of the two long walls: a wedge whose height wanders along the wall.
+static func _drifts(host: Node, b: Dictionary, x0: float, x1: float, z0: float, z1: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var parts := maxi(2, int(round((z1 - z0) / float(b.drift.step_m))))
+	for side: Array in [[x0, -1.0], [x1, 1.0]]:
+		var wx := float(side[0])
+		var out := float(side[1])
+		var last_top := Vector3.ZERO
+		var last_toe := Vector3.ZERO
+		for k: int in parts + 1:
+			var z := lerpf(z0, z1, float(k) / float(parts))
+			var swell := 0.45 + 0.55 * absf(sin(float(k) * 1.7 + wx))
+			var crest := Vector3(wx, float(b.drift.base_y) + float(b.drift.height_m) * swell, z)
+			var toe := Vector3(wx + out * float(b.drift.out_m) * (0.6 + 0.4 * swell), float(b.drift.base_y), z)
+			if k > 0:
+				_face(st, [last_top, crest, toe, last_toe], Vector3(out, 1.0, 0.0))
+			else:
+				_face(st, [crest, toe, Vector3(wx, float(b.drift.base_y), z)], Vector3.FORWARD)
+			if k == parts:
+				_face(st, [crest, toe, Vector3(wx, float(b.drift.base_y), z)], Vector3.BACK)
+			last_top = crest
+			last_toe = toe
+	var mi := MeshInstance3D.new()
+	mi.name = "BunkerDrifts"
+	mi.mesh = st.commit()
+	mi.material_override = Mats.get_mat("snow")
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	host.add_child(mi)
 

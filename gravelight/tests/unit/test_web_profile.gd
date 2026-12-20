@@ -206,8 +206,8 @@ func test_map_packs_on_the_desktop() -> void:
 	var ok: bool = await MapPacks.ensure("map00_crossroads")
 	assert_true(ok, "desktop: the scene is there")
 	assert_true(Campaign.scene_exists(&"map02_totenhafen"))
-	assert_eq(MapPacks.SCENE_MAP.size(), 9, "every map in the menu has a pack entry")
-	for start: String in ["front_inn", "front_valley"]:
+	assert_eq(MapPacks.SCENE_MAP.size(), 10, "every map in the menu has a pack entry")   # T-565: the harbour start
+	for start: String in ["front_inn", "front_valley", "front_harbour"]:
 		var scene := "res://gravelight/maps/%s.tscn" % start
 		assert_eq(MapPacks.scene_of(start), scene)
 		assert_eq(MapPacks.map_id_of(scene), start)

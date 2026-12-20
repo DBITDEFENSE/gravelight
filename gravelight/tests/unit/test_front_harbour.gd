@@ -167,6 +167,58 @@ func test_mount_keeps_one_match_and_moves_the_harbour() -> void:
 	assert_has(root.zone_adjacency[&"A_MINEHEAD"], "SWITCH", "the valley's adjacency is untouched")
 
 
+## Front faces wind clockwise from outside: (b - a) x (c - a) points into the solid. A hand-built face wound the
+## other way is drawn from below only, which no headless check sees (the far sea was, until the first rendered frame).
+func _facing(mi: MeshInstance3D, outward: Vector3) -> float:
+	var faces := mi.mesh.get_faces()
+	var good := 0.0
+	var all := 0.0
+	for i: int in range(0, faces.size(), 3):
+		var n := (faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i])
+		all += n.length()
+		if n.dot(outward) < 0.0:
+			good += n.length()
+	return good / maxf(all, 0.001)
+
+
+func test_the_shore_faces_up_and_the_bunker_is_dressed() -> void:
+	var w := _world()
+	var harbour: Node3D = w[2]
+	var c := Harbour.cfg()
+	assert_almost_eq(_facing(harbour.get_node("Shore/FarSea"), Vector3.UP), 1.0, 0.001, "the far sea is seen from above")
+	for i: int in (c.apron.rects as Array).size():
+		assert_almost_eq(_facing(harbour.get_node("Shore/Apron%d" % i), Vector3.UP), 1.0, 0.001, "apron %d is seen from above" % i)
+	var shell := harbour.get_node("StaticBatches/VisGroup_ALL")
+	var b: Dictionary = c.bunker
+	for part: String in ["BunkerConcrete", "BunkerBands", "BunkerSnow", "BunkerLadder", "BunkerDoor", "BunkerLamp", "BunkerDrifts"]:
+		var mi := shell.get_node_or_null(part) as MeshInstance3D
+		assert_not_null(mi, part)
+		if mi == null:
+			continue
+		assert_eq(mi.get_child_count(), 0, "%s is a leaf, so it streams out with the walls" % part)
+		assert_null(mi.get_script())
+		var box := mi.get_aabb()
+		assert_lt(box.end.y, float(c.backdrop_min_y), "%s stays under the cliff height the mount strips" % part)
+		assert_gt(box.position.x, float(b.wall[0]) - 5.0, part)
+		assert_lt(box.end.x, float(b.wall[2]) + 5.0, part)
+	# a box's six faces all look outward: the snow cap's top is seen from above, a west buttress from the west
+	var snow := shell.get_node("BunkerSnow") as MeshInstance3D
+	var up := 0.0
+	var faces := snow.mesh.get_faces()
+	for i: int in range(0, faces.size(), 3):
+		var n := (faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i])
+		var centre := (faces[i] + faces[i + 1] + faces[i + 2]) / 3.0
+		if absf(centre.y - (float(b.top_y) + float(b.snow_m))) < 0.01 and absf(n.normalized().y) > 0.9:
+			assert_lt(n.y, 0.0, "the cap's top face winds clockwise from above")
+			up += 1.0
+	assert_gt(up, 0.0)
+	assert_almost_eq(_facing(shell.get_node("BunkerDrifts"), Vector3(0, 1, 0)), 1.0, 0.35, "the drifts' slopes look up")
+	# nothing of it collides or is walked on
+	for part: Node in shell.get_children():
+		if String(part.name).begins_with("Bunker"):
+			assert_true(part is MeshInstance3D and not (part is CollisionObject3D))
+
+
 func test_crates_power_and_ladders_follow_the_mount() -> void:
 	var w := _world()
 	var root: MapRoot = w[0]

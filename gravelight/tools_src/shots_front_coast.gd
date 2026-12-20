@@ -1,7 +1,7 @@
 extends Node
 ## UPDATE 41 (T-565), the coast's looking pass: the joined map's new north shore from the places a player sees it.
 ## The churchyard gate, the road north, the dock basin, the shingle, the harbour gate, the quay and its ropeway lever,
-## the sea, the Inn's mast, and two views from the air. Each view at noon (DayCycle.hold_hour) so the surfaces read
+## the sea, the Inn's mast, the pen bunker's west wall from the road, and three views from the air. Each view at noon (DayCycle.hold_hour) so the surfaces read
 ## under the software renderer; `--night` adds the game's own night for the views marked so.
 ## Rendered runs only through WSL + Xvfb, one at a time:
 ##   sh tools/wsl_godot.sh --res=1280x720 --path . res://gravelight/tools_src/shots_front_coast.tscn -- --out=morning/screenshots/u41
@@ -9,20 +9,21 @@ extends Node
 const SCENE := "res://gravelight/maps/front_inn.tscn"
 ## [name, eye, target, night too]
 const VIEWS := [
-	["01_churchyard_gate", [8.5, 1.7, -50.0], [6.8, 1.0, -58.0], true],
+	["01_churchyard_gate", [6.8, 1.7, -53.8], [6.8, 1.2, -58.5], true],
 	["02_bridge_north", [6.8, 1.7, -61.0], [-4.0, 1.0, -90.0], false],
 	["03_road_to_basin", [-19.0, 1.7, -150.0], [20.0, 2.0, -200.0], true],
 	["04_basin_and_pens", [-19.0, 2.2, -165.0], [50.0, 4.0, -150.0], false],
 	["05_shingle_east", [-17.0, 1.7, -257.5], [25.0, 2.0, -256.0], false],
 	["06_harbour_gate", [19.0, 1.7, -258.5], [25.2, 1.0, -250.0], true],
 	["07_quay_ropeway", [30.0, 1.7, -241.0], [40.9, 3.5, -248.7], true],
-	["08_quay_to_sea", [48.0, 1.7, -244.0], [40.0, 1.0, -300.0], false],
-	["09_quay_to_land", [48.0, 1.7, -247.0], [30.0, 8.0, -200.0], false],
+	["08_quay_to_sea", [30.0, 1.7, -241.0], [70.0, 1.0, -300.0], false],
+	["09_quay_to_land", [30.0, 1.7, -241.0], [38.0, 12.0, -205.0], false],
 	["10_inn_mast", [44.0, 1.7, -8.0], [55.4, 6.0, -16.5], true],
 	["11_rope_north", [58.0, 3.0, -30.0], [50.0, 22.0, -110.0], false],
 	["12_cove_from_sea", [-50.0, 60.0, -340.0], [30.0, 0.0, -225.0], false],
 	["13_coast_from_inn", [20.0, 55.0, -20.0], [20.0, 0.0, -230.0], false],
 	["14_basin_from_south", [40.0, 14.0, -105.0], [40.0, 0.0, -170.0], false],
+	["15_bunker_west", [-17.0, 1.7, -192.0], [1.0, 9.0, -196.0], true],
 ]
 
 var _out := "res://morning/screenshots/u41"
@@ -80,6 +81,14 @@ func _run() -> void:
 			continue
 		var eye := Vector3(view[1][0], view[1][1], view[1][2])
 		var aim := Vector3(view[2][0], view[2][1], view[2][2])
+		if eye.y < 10.0:   # a ground view stands on whatever floor is there (the churchyard is not at y 0)
+			var ray := PhysicsRayQueryParameters3D.create(eye + Vector3(0, 6, 0), eye - Vector3(0, 12, 0))
+			ray.exclude = [map.player.get_rid()]
+			var hit := map.get_world_3d().direct_space_state.intersect_ray(ray)
+			if not hit.is_empty():
+				var lift: float = hit.position.y + 1.7 - eye.y
+				eye.y += lift
+				aim.y += lift
 		# the player stands under the camera, so the streamer and the view cells show what a player there would get
 		map.player.global_position = Vector3(eye.x, map.player.global_position.y if eye.y > 10.0 else eye.y - 1.6, eye.z)
 		map.player.velocity = Vector3.ZERO
