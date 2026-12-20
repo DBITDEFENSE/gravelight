@@ -26,6 +26,7 @@ const ACTION_NAMES: Dictionary = {
 	"bot_mode": "Bot mode (an AI plays you)",
 	"visor": "Suit visor (the Moon)",
 	"gesture_wheel": "Gestures (hold, pick a direction)", "quick_chat": "Quick chat (hold, pick a line)", "chalk_mark": "Chalk mark (on the wall you look at)",
+	"voice_talk": "Voice chat: talk (hold)",
 	"prone": "Prone (sprinting: dive)", "shove": "Shove / kick (staggered enemy: grab, then throw)", "check_watch": "Check watch (hold)",
 	"tuning_panel": "Tuning panel", "tuning_ab": "Tuning panel: A/B preset (hold)",
 	"takedown": "Takedown (an open zombie; or hold Melee)",
@@ -428,6 +429,31 @@ func _audio() -> void:
 	content.add_child(MenuKit.section("Voices"))
 	content.add_child(MenuKit.switch_row("Room acoustics", bool(v.get("vo_room_acoustics", true)), _setter("vo_room_acoustics")))   # T-205
 	content.add_child(MenuKit.help("Voices carry a little of the room they are spoken in: the inn, a cellar, a mine, a plane. Off: every voice dry."))
+	_voice_chat()
+
+
+## T-564: talking with the squad in co-op.
+func _voice_chat() -> void:
+	var v: Dictionary = GLSettings.values
+	content.add_child(MenuKit.section("Voice chat (co-op)"))
+	content.add_child(MenuKit.row("Voice chat", MenuKit.options(VoiceChat.MODE_NAMES, maxi(0, VoiceChat.MODES.find(VoiceChat.mode())),
+		func(i: int) -> void: GLSettings.set_value("voice_chat", VoiceChat.MODES[i]))))
+	var key: String = GLSettings.binding_label(VoiceChat.ACTION, false)
+	content.add_child(MenuKit.help("Push to talk: your squad hears you while you hold [%s]. Open mic: they hear you whenever you speak, and [%s] mutes you; wear headphones. Change the key in Controls. Nothing is recorded." % [key, key]))
+	content.add_child(MenuKit.switch_row("Talk with everyone in public lobbies", bool(v.get("voice_public", false)), _setter("voice_public")))
+	content.add_child(MenuKit.help("Off: in a public lobby you only talk with people on your Friends list. In private lobbies and LAN games everyone can talk. You can mute anyone in the lobby or the pause menu."))
+	content.add_child(MenuKit.row("Squad volume", MenuKit.slider(0.0, 1.0, 0.05, float(v["vol_voice_chat"]), _setter("vol_voice_chat"))))
+	var devices: PackedStringArray = AudioServer.get_input_device_list()
+	content.add_child(MenuKit.row("Microphone", MenuKit.options(devices, maxi(0, devices.find(str(v["voice_device"]))),
+		func(i: int) -> void: GLSettings.set_value("voice_device", devices[i]))))
+	content.add_child(MenuKit.row("Microphone level", MenuKit.slider(0.5, 4.0, 0.1, float(v["voice_mic_gain"]), _setter("voice_mic_gain"), "x")))
+	content.add_child(MenuKit.row("Open mic sensitivity", MenuKit.slider(0.0, 1.0, 0.05, float(v["voice_sensitivity"]), _setter("voice_sensitivity"))))
+	var line: MarginContainer = MenuKit.help("Records four seconds and plays them back to you. Nothing is sent.")
+	var says: Label = line.find_children("*", "Label", true, false)[0] as Label
+	content.add_child(MenuKit.button("Test my microphone", VoiceChat.start_test, 20))
+	content.add_child(line)
+	VoiceChat.test_changed.connect(says.set_text)
+	line.tree_exiting.connect(VoiceChat.stop_test)
 
 
 func _video() -> void:

@@ -670,6 +670,8 @@ func _build_settings_page(page: Control) -> void:
 	right.add_child(MenuKit.check("Subtitles", bool(GLSettings.values.get("subtitles", true)), func(on: bool) -> void: GLSettings.set_value("subtitles", on)))
 	right.add_child(MenuKit.check("Hint mode (show the next objective)", bool(GLSettings.values.get("hint_mode", false)), func(on: bool) -> void: GLSettings.set_value("hint_mode", on)))
 	right.add_child(MenuKit.check("Classic Rules (no character traits)", bool(GLSettings.values.get("classic_rules", false)), func(on: bool) -> void: GLSettings.set_value("classic_rules", on)))
+	if Net.is_online():
+		right.add_child(VoicePanel.new())   # T-564
 	_add_bot_mode_check.call_deferred(right)   # T-071 (the map attaches its PlayerBot after this menu is built)
 
 

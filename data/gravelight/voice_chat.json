@@ -1,0 +1,11 @@
+{
+  "_doc": "Voice chat (T-564). gravelight/autoload/voice_chat.gd reads this. Mono IMA ADPCM, 4 bits a sample: rate_hz 16000 is 64 kbit/s while someone talks. Every player needs the same rate_hz and frame_samples.",
+  "rate_hz": 16000,
+  "frame_samples": 640,
+  "jitter": {"_doc": "preroll: sound held back when someone starts talking, so late packets leave no gap; max: beyond this the packet is dropped to catch up", "preroll_ms": 100, "max_ms": 320, "fill_lost_frames": 3, "idle_stop_ms": 2000},
+  "open_mic": {"_doc": "The sensitivity slider (0..1) goes from quiet_db (least sensitive) to loud_db", "least_db": -20.0, "most_db": -60.0, "hold_ms": 400, "lead_frames": 2},
+  "talk_mark_ms": 260,
+  "host": {"_doc": "What the host relays for one player: packets a second and the burst on top (25 a second is normal speech)", "packets_per_s": 30.0, "burst": 20.0},
+  "test_seconds": 4.0,
+  "limiter_ceiling_db": -3.0
+}

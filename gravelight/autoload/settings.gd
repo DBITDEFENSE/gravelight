@@ -87,6 +87,10 @@ var values: Dictionary = {
 	"subtitle_size": "normal",     # T-218: normal / large / largest (x1, x1.2, x1.4)
 	"subtitle_back": "off",        # T-218: off / light / dark: a band behind the words (readable on snow)
 	"vol_master": 1.0, "vol_music": 0.8, "vol_sfx": 1.0, "vol_vo": 1.0, "vol_jingles": 0.8, "vol_ambience": 1.0,
+	"vol_voice_chat": 1.0,
+	"voice_chat": "push",          # T-564 voice chat in co-op: push (hold voice_talk) / open (sends when you speak) / off
+	"voice_public": false,         # T-564: talk with everyone in a public lobby; off = with friends only
+	"voice_device": "Default", "voice_mic_gain": 1.0, "voice_sensitivity": 0.5,
 	"vo_room_acoustics": true,     # T-205: voices sit in the room they are spoken in (VORoomAcoustics); off = studio-dry
 	"classic_rules": false,
 	"joined_world": true,          # T-558: Solo and the co-op host start Crossroads Inn and Kaltenbrunn as the joined One Front map (MenuCharacter.joined_on); read on the desktop only (the web build's own starts stay separate; a web guest follows its host), never by the Campaign
@@ -315,6 +319,8 @@ func set_value(key: String, v: Variant) -> void:
 	apply_visuals()
 	if key.begins_with("vol_") and has_node("/root/AudioDirector"):
 		AudioDirector.apply_volumes()
+	if key.begins_with("voice_") and has_node("/root/VoiceChat"):
+		VoiceChat.refresh()
 	if key == "vo_room_acoustics" and has_node("/root/GLVO") and GLVO.rooms != null:
 		GLVO.rooms.refresh()   # T-205: the room goes (or comes back) at once, not at the next poll
 
