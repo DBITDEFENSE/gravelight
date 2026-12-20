@@ -21,6 +21,7 @@ const TABLES: PackedStringArray = [
 	"vfx",   # UPDATE 05 section 6 (T-095): muzzle flashes, casings, impact debris, atmosphere (Effects)
 	"jet",   # T-295: the Ho 229 the players fly (JetFlight, JetRules), the Nachtmahr demons
 	"squad_social",   # UPDATE 22 (T-304): gestures, chalk marks, quick chat, the feed, the lineup
+	"voice_chat",   # T-564: the voice chat's format, jitter buffer, open-mic gate and relay limits (VoiceChat)
 	"gunfeel",   # UPDATE 25 (T-350): the first-person feel that is not per weapon (camera, gun spring layers, off-hand, brass); GLFeel lays presets over it
 	"melee",   # UPDATE 25 (T-355): knife lunge, shove, body shield, which enemies may be shoved or held
 	# UPDATE 27 (T-360 contract): one table per section, so the sections do not share a file

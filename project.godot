@@ -45,6 +45,7 @@ Lobbies="*res://gravelight/net/lobby_service.gd"
 Friends="*res://gravelight/net/friends_service.gd"
 MapPacks="*res://gravelight/autoload/map_packs.gd"
 GLConsole="*res://gravelight/ui/dev_console.gd"
+VoiceChat="*res://gravelight/autoload/voice_chat.gd"
 
 [display]
 
@@ -88,6 +89,8 @@ worker_pool/max_threads.gl_safe_workers=2
 [audio]
 
 general/text_to_speech=true
+; T-564 voice chat: the microphone may be opened; nothing opens it before a player talks in co-op (VoiceChat).
+driver/enable_input=true
 
 [editor_plugins]
 
