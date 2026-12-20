@@ -109,6 +109,8 @@ func _match(scene: String, region: int, place: String) -> void:
 			await _walk_coast(road, harbour, true)
 			_check(GameState.is_zone_open(&"FRIEDHOF"), "walking in from the coast opens the churchyard")
 			await _bot_follows()
+			await _bot_rides(rope)
+			await _ride(rope, 1, Regions.INN)
 			await _ride(express, 0, Regions.MINE)
 	_check(BoundsGuard.rescues_total == 0, "no out-of-bounds rescue (%d)" % BoundsGuard.rescues_total)
 	map.queue_free()
@@ -213,6 +215,21 @@ func _ride(train: Train, side: int, expect: int) -> void:
 	_check(p.carry == null and not GameState.front_passenger(p.player_id) and p.global_position.distance_to(train.platforms[1 - side]) < 3.0 and not floor_hit.is_empty(),
 		"%s: on foot at the far stop, %s" % [train.name, p.global_position])
 	_check(_region() == expect, "%s: arrived in region %d (%d)" % [train.name, expect, _region()])
+
+
+## A bot beside its leader at the Inn's ropeway lever boards on the leader's ticket and is set down on the quay.
+func _bot_rides(train: Train) -> void:
+	if map.squad == null or map.squad.brains.is_empty():
+		_check(false, "a bot to ride with")
+		return
+	var bot: Player = map.squad.brains[0].player
+	bot.global_position = train.platforms[0] + Vector3(0.0, 0.08, 1.5)
+	bot.velocity = Vector3.ZERO
+	var balance := Economy.get_scrip(bot.player_id)
+	await _ride(train, 0, HARBOUR)
+	_check(Regions.district(bot.global_position, map.links) == HARBOUR and bot.global_position.distance_to(train.platforms[1]) < 6.0 and bot.carry == null,
+		"the bot rode the ropeway with its leader (at %s)" % bot.global_position)
+	_check(Economy.get_scrip(bot.player_id) == balance, "the bot paid no second fare")
 
 
 ## The bot left at the quay walks the coast road after its leader, through the gates the leader opened.
