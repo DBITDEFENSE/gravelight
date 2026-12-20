@@ -4,6 +4,8 @@ extends Node
 var failures := 0
 var map: MapRoot
 var machines: Array[PerkMachine] = []
+var third: Array[PerkMachine] = []   # T-565: the harbour's own machines, a third site for the tonics it sells
+const World := preload("res://gravelight/world/front_world.gd")
 
 func _ready() -> void:
 	ProfileSave.path = "user://_qa_cabinets.json"
@@ -35,7 +37,10 @@ func run() -> void:
 	var proxies := 0
 	for n in get_tree().get_nodes_in_group(&"perk_machines"):
 		if n is PerkMachine:
-			machines.append(n)
+			if World.of(n) == "harbour":
+				third.append(n)
+			else:
+				machines.append(n)
 	check(machines.size()==30,"expected 30 physical machines, got %d"%machines.size())
 	var pairs := {}
 	for m in machines:
@@ -69,7 +74,7 @@ func run() -> void:
 	Economy.grant_raw(1,500000)
 	for key in pairs:
 		check(pairs[key].size()==2,"two sites for "+str(key))
-		for m: PerkMachine in pairs[key]:
+		for m: PerkMachine in (pairs[key] as Array) + third.filter(func(t: PerkMachine) -> bool: return t.perk_id == key):
 			var lid := WorldArt.part(m._cab,"Hatch")
 			if not lid or not m._cab_dispense_node:
 				continue
@@ -98,6 +103,9 @@ func run() -> void:
 			if PerkManager.has_perk(1,key):
 				purchases += 1
 			PerkManager.remove(1,key)
-	print("[cabinets] %d sites, %d dark, %d sales"%[machines.size(),dark,purchases])
+	check(third.size()==7,"the harbour brings its seven machines, got %d"%third.size())
+	for m in third:
+		check(m._front!=null and pairs.has(m.perk_id),"a harbour machine sells a tonic the Inn sells too: "+str(m.perk_id))
+	print("[cabinets] %d sites and %d at the harbour, %d dark, %d sales"%[machines.size(),third.size(),dark,purchases])
 	print("RESULT smoke_front_cabinets ", "PASS" if failures==0 else "FAIL")
 	get_tree().quit(failures)

@@ -2,6 +2,8 @@ extends "res://gravelight/tools_src/smoke_u28_tonic_places.gd"
 ## Reuse the Fernflug four-way survey and U28's spawn path, player capsule
 ## and interaction ray. Use the actual joined map with the live machines.
 const Facing := preload("res://gravelight/tools_src/interactable_facing.gd")
+## 15 cabinets at the Inn, 15 in Kaltenbrunn and, since T-565, the harbour's own seven.
+const SITES := 37
 var _front: MapRoot
 var _player: Player
 
@@ -31,7 +33,7 @@ func _run() -> void:
 	pl.reshuffle(7128)
 	pl._net_apply(3907)
 	await _frames(4)
-	_check(before.size() == 30 and _sites() == before, "30 stable cabinet paths and positions after re-deal and peer sync")
+	_check(before.size() == SITES and _sites() == before, "%d stable cabinet paths and positions after re-deal and peer sync" % SITES)
 	_check(PerkShuffle.valid(pl.deal, pl.spot_rows(), pl.perk_rows(), PerkLayout.rules()), "Inn pins respect near, price, outdoor and zone rules")
 	_markers()
 	GameState.power_on = true
@@ -69,7 +71,7 @@ func _markers() -> void:
 			var m := ms.poi_node(item) as PerkMachine
 			if m and m.global_position.distance_to(item.pos) < 0.01 and item.data.perk_id == String(m.perk_id):
 				markers[m] = 1 + int(markers.get(m, 0))
-	_check(markers.size() == 30 and markers.values().all(func(n): return n == 1), "all 30 markers match their own cabinet")
+	_check(markers.size() == SITES and markers.values().all(func(n): return n == 1), "all %d markers match their own cabinet" % SITES)
 	var pins: Dictionary = PerkLayout.rules().one_front
 	for side: String in ["inn", "valley"]:
 		var valley := side == "valley"
@@ -117,8 +119,8 @@ func _audit() -> void:
 				front + Vector3.UP*0.18, front - Vector3.UP*0.18, 1))
 		_check(why.is_empty() and not floor_hit.is_empty() and floor_hit.normal.y > 0.8, "stand %s %s" % [path, why])
 		checked += 1
-	_check(checked == 30, "every joined machine audited")
-	_check(modeled == 30, "%d/30 new cabinets with three detail levels" % modeled)
+	_check(checked == SITES, "every joined machine audited")
+	_check(modeled == SITES, "%d/%d new cabinets with three detail levels" % [modeled, SITES])
 
 
 func _buy(m: PerkMachine, other: PerkMachine) -> void:
