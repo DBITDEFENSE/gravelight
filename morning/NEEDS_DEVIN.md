@@ -1,5 +1,12 @@
 # NEEDS DEVIN
 
+## The bell freeze | 19 December
+
+- [ ] **Send me the log from a freeze.** Right after it happens, before starting the game again, copy `logs\game_last.log` from the game folder on the machine that froze (yours and Ethan's if both did). The next launch overwrites it.
+- [ ] **Three answers.** Did the host freeze, the guest, or both? Did it ever come back, or did you have to close it? Was it the moment Use finished, or when the hunter appeared a couple of seconds later?
+- [ ] **One try for me.** Ring the same bell in Solo on the joined map. If Solo freezes too, it is not the network.
+- [ ] **Look at the knife.** Hold the knife key standing, sprinting, in the air and hanging from a wall with the Bowie. The five hand positions are numbers in `data/gravelight/movement.json` (knife_hold, pose) and I could not see them.
+
 ## Service Record (UPDATE 40) | 17 December
 
 Nothing here stops the work.

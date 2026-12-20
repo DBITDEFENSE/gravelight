@@ -1,3 +1,19 @@
+# Knife, crate and blast pass | 19 December
+
+**The bell freeze is not fixed yet.** I rang the Chapel bell from the guest's side on the joined map in every way I can without a graphics card: direct connection, the real lobby and WebRTC, the real Use key held, with bots and live rounds. Nothing froze. I closed two holes in the ring anyway and need one file from you: see [NEEDS DEVIN](NEEDS_DEVIN.md).
+
+What is new to try:
+
+- **Hold the knife key.** The knife stays out; Fire swings it; let go to put it away. You sprint a touch faster with it out.
+- **The Bowie bites walls.** Knife out, jump at a wall: you hang. Jump again to haul up about two and a half feet (a ledge above is climbed), or let go to drop. Two bites per jump.
+- **Kaltenbrunn's crate** hands every gun out already through the Crucible. The Inn's crate is unchanged.
+- **Blastproof Bock** is bigger and a new colour each tier: orange, yellow, blue, violet. Tier IV goes off twice. Your squad sees it.
+- **Perk tags.** When a tonic does something, its cap pops and a short word says what (SHOCKWAVE, IRON SKIN, ROUND BACK).
+
+Tell me how the knife sits in the hand while running and hanging. I set those poses blind.
+
+[Decisions T-559 to T-563](../docs/DECISIONS.md)
+
 # Station Square | 18 December
 
 In **One Front**, walk south from Out Front and look for the illuminated clocks. The ticket board shows the next departure. At the Minehead, the return lever is beside the freight gate, clear of the ore cart.

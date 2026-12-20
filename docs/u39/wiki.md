@@ -83,3 +83,13 @@ Open Play.bat and choose either district for a normal round-one match. Pick your
 - **Air travel test** has a ready fighter and a boarding radio. The other seat in the squad belongs to a bot.
 
 These three practice choices are offline and do not advance your profile. Restart in the pause menu to repeat an encounter.
+
+## The knife in the hand, and the Bowie in the wall
+
+Tap the knife key and it swings as before. **Hold it** and the knife stays out: the gun is down, Fire swings the knife, and you sprint a little faster. Let go to put it away.
+
+With the **Bowie** (the 3,000 chalk at the Inn) the knife does one more thing. In the air, knife out, facing a tall wall, the blade goes in and you hang from it for about two and a half seconds. **Jump** hauls you up roughly two and a half feet, and a ledge above is climbed as on any jump. Pull the stick back and jump to kick off the wall instead. Let go of the knife key to drop. One jump gives two bites, so a wall is leverage and not a ladder. Rails, doors, barricades and windows never take the blade, and a climb that ends behind a shut door puts you back where you started.
+
+## Kaltenbrunn's crate
+
+The Requisition Crate in the Kaltenbrunn district hands every gun out already through the Crucible, for the usual 950. The prompt says so. The Inn's crates give plain guns as before.
