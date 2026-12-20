@@ -183,6 +183,10 @@
   "chalk_mark": {
     "key": "J"
   },
+  "_t564_doc": "T-564 voice chat: hold to talk (Open mic: press to mute yourself). 5 acts nowhere else, on foot or in a vehicle. Every controller button is taken, so a controller has none until the player binds one or picks Open mic.",
+  "voice_talk": {
+    "key": "5"
+  },
   "_u25_doc": "UPDATE 25 (T-350 contract). No mouse-button defaults: the owner already has melee and crouch on the two thumb buttons (T-358). prone: the prone key; with sprint it is the dolphin dive (T-351); on a pad the dive is sprint + HOLD crouch (movement.json dive.pad_hold_s), prone is hold crouch. shove: the shove / kick, the body-shield grab and its throw (T-355); Alt is shared with jet_free_look, which acts only in the cockpit; on a pad it is the chord aim (LT) held + knife (R3), in code. check_watch (hold): raises the wristwatch (T-353). tuning_panel / tuning_ab (hold): the tuning panel and its A/B flip (T-357).",
   "prone": {
     "key": "P"

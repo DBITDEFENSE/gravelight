@@ -658,6 +658,10 @@ func _build_squad() -> void:
 	content.add_child(h)
 	for pid: int in range(1, Net.max_slots() + 1):
 		content.add_child(_slot_row(pid))
+	var voice: Label = MenuKit.text("body", VoiceChat.hint(), MenuKit.DIM.lightened(0.12))   # T-564
+	voice.name = "VoiceHint"
+	voice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(voice)
 
 
 ## One seat of the squad: the player's card, their name with HOST / YOU beside it, their survivor and sidearm under
@@ -712,6 +716,15 @@ func _slot_row(pid: int) -> Control:
 	rc.name = "Ready"
 	rc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	line.add_child(rc)
+	if VoiceChat.talks_to(pid):   # T-564
+		var quiet: bool = VoiceChat.is_muted(pid)
+		var mute: Button = MenuKit.button("Unmute" if quiet else "Mute", func() -> void:
+			VoiceChat.set_muted(pid, not quiet)
+			_queue_rebuild(), MenuKit.size("body"))
+		mute.name = "Mute"
+		mute.tooltip_text = "Voice chat: %s %s. They are not told." % ["hear" if quiet else "stop hearing", Net.player_name(pid)]
+		mute.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(mute)
 	if Net.is_host() and pid != 1 and not bool(r.get("bot", false)) and not Net.in_match:
 		var kick: Button = MenuKit.button("Kick", _kick.bind(pid), MenuKit.size("body"))   # T-303: the host can remove a player (30 s rejoin block)
 		kick.name = "Kick"

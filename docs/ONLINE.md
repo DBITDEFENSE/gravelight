@@ -115,6 +115,31 @@ for tests), `data/gravelight/friends.json` (every number), `gravelight/ui/menu_f
 `smoke_friends` runs two clients through the real page on the mock; a run without a window never calls the live
 service.
 
+## Voice chat (T-564)
+Your squad can talk in the lobby and in the match, online and on a LAN. Everyone needs this version of the game.
+
+- **Push to talk** (the default): hold **5**. Change the key in Settings > Controls. A controller has no free button, so
+  bind one there or use Open mic.
+- **Open mic**: your squad hears you whenever you speak, and 5 mutes you. Wear headphones, or they hear themselves.
+- **Who is talking** shows at the right edge of the screen, your own line too while you send.
+- **Mute** someone in the lobby (the button on their row) or in the pause menu under Settings. They are not told.
+- **Settings > Audio** has the mode, the squad's volume, the microphone and its level, and **Test my microphone**, which
+  plays four seconds of you back to you.
+- **In a public lobby you only talk with your friends** (people on your Friends list). To talk with everyone, turn on
+  "Talk with everyone in public lobbies"; they need it on too. Private lobbies and LAN games are open to everyone in them.
+- **A player you blocked** never hears you and you never hear them.
+
+**Privacy.** The game does not touch the microphone before you first press the key with someone there to hear it (in Open
+mic: before you are in a lobby with someone). It closes it when you leave. Nothing is recorded or stored and no voice goes
+through Supabase: it travels from your game to the host's game, which passes it to the players you talk to. Like the rest
+of the match it is encrypted on the way online, and not on a LAN. The host's game handles every voice in the match, so a
+tampered host could listen in: talk with people you trust.
+
+**For developers.** `gravelight/autoload/voice_chat.gd` (who hears whom, microphone, relay), `gravelight/net/voice_codec.gd`
+(16 kHz mono ADPCM in 40 ms packets of 326 bytes), `gravelight/net/voice_speaker.gd` (playback), numbers in
+`data/gravelight/voice_chat.json`. One talker costs about 80 kbit/s up, and the host sends the same again to each listener.
+`smoke_voice_chat` runs three games on one PC with a tone as the microphone.
+
 ## LAN (direct IP)
 Still there for playing on one network or testing: lobby screen → **LAN (direct IP)** → **Host a LAN game** on one PC;
 the others type its address (shown on the host's screen; same PC: `127.0.0.1`). This uses UDP port 24785 directly
@@ -147,7 +172,7 @@ so it costs nothing per match and adds no lag. The schema is `supabase/migration
   address, 500 open lobbies in total; lobbies without a heartbeat for 2 minutes are swept.
 - What others can see about you: your display name, your survivor and ready state, the lobby code. Peer to peer means
   the other players' games learn your internet address (that's how every peer-to-peer game works). There are no
-  accounts, passwords or chat.
+  accounts, passwords or typed chat; voice chat is described above.
 - A rejoin needs the **session token** your game got when it joined; nobody else can take your slot.
 - The host runs the match (host-authoritative, like the LAN game): clients send their inputs and hits, the host checks
   them (hit validation, D-066).

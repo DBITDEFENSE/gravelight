@@ -13,9 +13,9 @@ extends Node
 ## with the key mapping in audio.json "music" / "events" so it stays data-driven.
 
 const BANK_PATH: String = "res://data/gravelight/audio.json"
-const BUSES: PackedStringArray = ["Music", "SFX", "VO", "Jingles", "Ambience", "VODry"]   # T-205: VODry = voices with their own channel (no room)
+const BUSES: PackedStringArray = ["Music", "SFX", "VO", "Jingles", "Ambience", "VODry", "VoiceChat"]   # T-205: VODry = voices with their own channel (no room)
 const VOLUME_KEYS: Dictionary = {"Master": "vol_master", "Music": "vol_music", "SFX": "vol_sfx", "VO": "vol_vo", "VODry": "vol_vo",
-	"Jingles": "vol_jingles", "Ambience": "vol_ambience"}
+	"Jingles": "vol_jingles", "Ambience": "vol_ambience", "VoiceChat": "vol_voice_chat"}
 const SFX_DIRS: PackedStringArray = ["res://gravelight/audio/sfx/final/", "res://gravelight/audio/sfx/placeholder/"]
 const MUSIC_DIRS: PackedStringArray = ["res://gravelight/audio/music/final/", "res://gravelight/audio/music/placeholder/"]
 const SILENT_DB: float = -80.0
