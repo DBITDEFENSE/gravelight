@@ -232,6 +232,16 @@ var _slide_k_prev: float = 0.0
 var wallrunning: bool = false
 var pk_test: bool = false                # tests: parkour on for a bot-driven test body (never set in play)
 var wall_runs: int = 0                   # started this match (tools / tests)
+## The owner (2026-12-19): the Bowie bites a wall (movement.json knife_hold): hanging from the blade, the haul.
+var wall_grip: bool = false              # hanging from the knife in a wall
+var haul_t: float = 0.0                  # seconds left of a haul's pull (the viewmodel's pose)
+var wall_grips: int = 0                  # bitten this match (tools / tests)
+var wall_hauls: int = 0
+var _grip_t: float = 0.0                 # seconds on the blade
+var _grips_left: int = 0                 # grips left this airtime (reset on the floor)
+var _grip_cd: float = 0.0
+var _grip_n: Vector3 = Vector3.ZERO      # the gripped wall's normal
+var _knife_hints: Dictionary = {}        # the how-to lines already shown this match
 var wall_jumps: int = 0                  # done this match (tools / tests)
 var trick_kills: int = 0                 # kills that paid a trick bonus this match
 var _wr_t: float = 0.0                   # seconds into the current wall run
@@ -671,6 +681,7 @@ func _gather_intent() -> Dictionary:
 		"ads": Input.is_action_pressed(&"ads") and not _status_flag("no_ads") and not _carry_no_ads(),   # T-420: snatched, from the hip
 		"reload": reload,
 		"melee": Input.is_action_just_pressed(&"melee"),
+		"melee_held": Input.is_action_pressed(&"melee"),   # the knife kept in the hand (WeaponHolder.knife_out); Takedowns' held-melee reads it too
 		"lethal_held": Input.is_action_pressed(&"lethal"),
 		"tactical": Input.is_action_just_pressed(&"tactical"),
 		"alt_fire": Input.is_action_just_pressed(&"alt_fire"),
@@ -824,6 +835,7 @@ func _update_movement(delta: float) -> void:
 		velocity = Vector3.ZERO
 		return
 	if mantling:
+		_grip_release()   # a ledge caught from the blade: the climb has the body now
 		_tick_mantle(delta)
 		return
 	var on_floor: bool = is_on_floor()
@@ -867,6 +879,8 @@ func _update_movement(delta: float) -> void:
 		return
 	if pk:
 		_pk_tick(delta, input, wish, on_floor)
+	if _knife_grip_tick(delta, input, on_floor, jump_pressed and not lying):
+		return   # hanging from the Bowie in a wall (or hauling off it this tick): the blade has the body
 	if jump_pressed and sliding and on_floor:
 		_slide_jump()
 	elif jump_pressed and prone:
@@ -1435,16 +1449,53 @@ func _dive_shockwave(drop: float) -> void:
 
 
 ## Blastproof Bock's concussive ring (the slide's, T-075; the dive's from a height): zombies within `r`.
+## The owner (2026-12-19): each tier's blast is a little stronger and has its own colour. slide_blast_power x the
+## damage and slide_blast_radius_add m on the reach (perks.json, per tier; 1.0 and 0 without them: tier I is the blast
+## it always was); the look is the tier's (Effects.perk_blast, perk_fx.json), shown to the squad too; tier IV rings a
+## second time slide_blast_aftershock_delay later at slide_blast_aftershock of the damage.
 func _shockwave(shock: float, r: float) -> void:
 	if shock <= 0.0:
 		return
+	var tier: int = maxi(1, PerkManager.tier_of(player_id, &"blastproof_bock"))
+	shock *= float(PerkManager.stat(player_id, "slide_blast_power", 1.0))
+	r += float(PerkManager.stat(player_id, "slide_blast_radius_add", 0.0))
+	var at: Vector3 = global_position
+	_shock_hit(at, shock, r)
+	_shock_show(at, r, tier, false)
+	PerkManager.note_proc(player_id, &"blastproof_bock", &"shockwave")
+	var again: float = float(PerkManager.stat(player_id, "slide_blast_aftershock", 0.0))
+	if again > 0.0 and is_inside_tree():
+		var wait: float = maxf(0.05, float(PerkManager.stat(player_id, "slide_blast_aftershock_delay", 0.35)))   # literal-ok: a floor so a 0 in the data cannot fire both rings in one tick; a perk stat default (perks.json holds the value)
+		get_tree().create_timer(wait).timeout.connect(_shock_again.bind(at, shock * again, r, tier))
+
+
+## The zombies within `r` of `at` take the shockwave (Blastproof III also knocks the survivors down).
+func _shock_hit(at: Vector3, shock: float, r: float) -> void:
 	var dir: ZombieDirector = get_tree().get_first_node_in_group(&"director") as ZombieDirector
-	if dir != null:
-		for z: Zombie in dir.active_zombies():
-			if z.global_position.distance_to(global_position) <= r:
-				PerkManager.slide_hit(self, z, shock)   # Blastproof III also knocks survivors down
-	Effects.explosion(global_position + Vector3.UP * 0.3, r * 0.6)   # literal-ok: the slide shockwave's effect placement (T-075, moved here unchanged)
-	AudioDirector.play_3d("grenade_explode", global_position, -8.0, 0.2)   # literal-ok: the slide shockwave's sound level and pitch spread (T-075, unchanged)
+	if dir == null:
+		return
+	for z: Zombie in dir.active_zombies():
+		if z.global_position.distance_to(at) <= r:
+			PerkManager.slide_hit(self, z, shock)
+
+
+## The blast in its tier's look, here and (online) on every other screen.
+func _shock_show(at: Vector3, r: float, tier: int, aftershock: bool) -> void:
+	Effects.perk_blast(at, r, tier, aftershock)
+	var boom: AudioStreamPlayer3D = AudioDirector.play_3d("grenade_explode", at, -8.0 + float(tier - 1) - (5.0 if aftershock else 0.0), 0.2)   # literal-ok: the slide shockwave's sound level and pitch spread (T-075); 1 dB louder each tier, the late ring 5 dB under
+	if boom != null:
+		boom.pitch_scale *= 1.0 - 0.07 * float(tier - 1)   # literal-ok: a deeper report each tier (the mix, not a gameplay tunable)
+	if is_local and is_instance_valid(Net.session):   # (a match's session can outlive its map by a frame: never a freed one)
+		Net.session.local_fx(&"perk_blast", [at, r, tier, aftershock])
+
+
+## Tier IV's second ring, where the first went off (the player may have slid on, gone down or left).
+func _shock_again(at: Vector3, shock: float, r: float, tier: int) -> void:
+	if not is_inside_tree() or downed or not is_alive():
+		return
+	_shock_hit(at, shock, r)
+	_shock_show(at, r, tier, true)
+	PerkManager.note_proc(player_id, &"blastproof_bock", &"aftershock")
 
 
 # ---------------------------------------------------------------- fall damage (T-351)
@@ -2092,13 +2143,13 @@ func _pk_tick(delta: float, input: Vector2, _wish: Vector3, on_floor: bool) -> v
 ## A tall wall `dir` of the body within reach: {"n": its horizontal normal, "p": the hit} or {}. Two rays (waist and
 ## head height) must both find it, so rails, crates and sills are never run on; world geometry only (no zombies,
 ## barricades, doors or the map's invisible edge), nothing with the no_mantle / no_wallrun meta.
-func wall_probe(dir: Vector3) -> Dictionary:
+func wall_probe(dir: Vector3, reach_m: float = -1.0) -> Dictionary:
 	dir.y = 0.0
 	if dir.length_squared() < 0.01:
 		return {}
 	dir = dir.normalized()
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var reach: float = _capsule.radius + float(_pk().get("wall_reach", 0.45))
+	var reach: float = _capsule.radius + (reach_m if reach_m >= 0.0 else float(_pk().get("wall_reach", 0.45)))   # (the knife's own reach for the grip)
 	var out: Dictionary = {}
 	for h: float in [0.8, 1.5]:
 		var from: Vector3 = global_position + Vector3.UP * h
@@ -2113,8 +2164,142 @@ func wall_probe(dir: Vector3) -> Dictionary:
 		if c != null and (c.has_meta("no_wallrun") or (c.get_parent() != null and c.get_parent().has_meta("no_wallrun"))):
 			return {}
 		if out.is_empty():
-			out = {"n": Vector3(n.x, 0.0, n.z).normalized(), "p": hit["position"]}
+			out = {"n": Vector3(n.x, 0.0, n.z).normalized(), "p": hit["position"], "c": hit["collider"]}
 	return out
+
+
+# ---------------------------------------------------------------- the Bowie in a wall (the owner, 2026-12-19)
+# "if they have the Bowie knife, they can use it to stick onto the wall, or stick and go up another couple feet, so
+# they can use it as a leverage thing." With the knife key held (WeaponHolder.knife_out) and a knife that grips
+# (movement.json knife_hold.grip_weapons) a human in the air facing a tall wall drives the blade in and hangs from it;
+# Jump hauls the body up haul_m (a ledge on the way is climbed like on any jump), the stick back with Jump kicks off
+# the wall. Every number is movement.json knife_hold; the walls are the wall run's (wall_probe), and a landing after a
+# grip is a parkour chain landing (pk_illegal_landing puts you back out of a shut zone).
+
+func _knife_hold() -> Dictionary:
+	return WeaponHolder.knife_hold_cfg()
+
+
+## This body may grip now: a parkour human, the gripping knife out in the hand, nothing else carrying the body.
+func knife_grip_ready() -> bool:
+	if not _pk_on() or weapons == null or not weapons.knife_out or not weapons.knife_grips():
+		return false
+	if not bool(_knife_hold().get("enabled", true)):
+		return false
+	return not (sliding or prone or diving or mantling or _getup_t > 0.0 or carry != null or is_pushed() or BodyShield.holding(self))
+
+
+## Once a movement tick. True while the blade has the body (hanging, or the tick of a haul): the caller moves nothing.
+func _knife_grip_tick(delta: float, input: Vector2, on_floor: bool, jump_pressed: bool) -> bool:
+	haul_t = maxf(0.0, haul_t - delta)
+	_grip_cd = maxf(0.0, _grip_cd - delta)
+	var H: Dictionary = _knife_hold()
+	if on_floor:
+		_grip_release()
+		_grips_left = int(H.get("grips", 2))
+		return false
+	if wall_grip:
+		return _grip_hang(delta, input, jump_pressed, H)
+	return _try_grip(H)
+
+
+## In the air, the knife out, a tall wall ahead within the knife's reach: the blade goes in.
+func _try_grip(H: Dictionary) -> bool:
+	if _grips_left <= 0 or _grip_cd > 0.0 or not knife_grip_ready() or is_on_ceiling():
+		return false
+	if global_position.y - _floor_y < float(H.get("grip_min_height", 0.35)):
+		return false
+	var fwd: Vector3 = -global_basis.z
+	var w: Dictionary = wall_probe(fwd, float(H.get("grip_reach", 0.6)))
+	if w.is_empty() or (w["n"] as Vector3).dot(fwd) > -0.5:
+		return false   # no wall, or a wall met at a glance: that is the wall run's
+	_grips_left -= 1
+	wall_grip = true
+	wall_grips += 1
+	_grip_t = 0.0
+	_grip_n = w["n"]
+	if wallrunning:
+		_end_wallrun(false)
+	sprinting = false
+	velocity = Vector3.ZERO
+	_fall_top_y = global_position.y   # the fall is caught here: its damage starts again from the blade
+	pk_mark_chain()
+	var at: Vector3 = w["p"] as Vector3 + Vector3.UP * 0.25
+	Effects.impact(at, _grip_n, "", w.get("c") as Object)   # the notch the blade leaves, and its dust
+	Effects.dust_puff(at + _grip_n * 0.05, "stone", 4)
+	AudioDirector.play_3d(str(H.get("sound_stick", "bowie_hit")), at, float(H.get("sound_stick_db", -5.0)), 0.08)
+	if is_local and not is_bot:
+		kick_camera(-float(H.get("cam_kick_deg", 1.8)), 0.0, 0.0, float(H.get("cam_recover", 9.0)), float(H.get("cam_shake", 0.12)), 0.0)
+	weapons.on_landed(2.0)   # the arms take the weight
+	knife_hint("grip")
+	return true
+
+
+## On the blade: no fall for hang_s (its last share sliding down), Jump hauls up or (stick back) kicks off.
+func _grip_hang(delta: float, input: Vector2, jump_pressed: bool, H: Dictionary) -> bool:
+	_grip_t += delta
+	var hang: float = maxf(0.1, float(H.get("hang_s", 2.6)))
+	if not knife_grip_ready() or _grip_t >= hang or wall_probe(-_grip_n, float(H.get("grip_reach", 0.6)) + 0.2).is_empty():
+		_grip_release()
+		return false
+	if jump_pressed:
+		var n: Vector3 = _grip_n
+		_grip_release()
+		if input.y > float(H.get("haul_back_stick", 0.3)):
+			return false   # pulled back: the wall jump below takes this press
+		# the haul: up a couple of feet off the blade, leaning into the wall so a ledge is caught on the way
+		var up: float = sqrt(2.0 * GameState.g_player() * maxf(0.05, float(H.get("haul_m", 0.75))))
+		var into: Vector3 = -n * float(H.get("haul_forward", 1.4))
+		velocity = Vector3(into.x, up, into.z)
+		_air_cap = maxf(_air_cap, into.length())
+		haul_t = float(H.get("haul_pose_s", 0.35))
+		wall_hauls += 1
+		_jump_buf = 0.0
+		_mantle_air = true
+		pk_mark_chain()
+		weapons.on_jump()
+		AudioDirector.play_3d(str(H.get("sound_haul", "dive_grunt")), global_position + Vector3.UP * 1.4, float(H.get("sound_haul_db", -7.0)), 0.1)
+		GLBus.player_jumped.emit(player_id, global_position)
+		return true   # (this tick is the haul's: no wall jump, no air hop on the same press)
+	sprinting = false
+	_run_speed = 0.0
+	var slip_at: float = hang * clampf(float(H.get("slip_from", 0.65)), 0.0, 1.0)
+	velocity = Vector3.ZERO
+	if _grip_t > slip_at:
+		if _grip_t - delta <= slip_at:
+			AudioDirector.play_3d(str(H.get("sound_slip", "cloth_sprint_stop")), global_position + Vector3.UP * 1.4, float(H.get("sound_slip_db", -6.0)), 0.1)
+		velocity.y = -float(H.get("slip_speed", 0.5))   # the grip is going: sliding down the wall
+		move_and_slide()
+		velocity = Vector3.ZERO
+	_fall_top_y = global_position.y
+	return true
+
+
+## Off the blade (a drop, a haul, the floor, a climb). A wall just left is not gripped again for grip_cooldown_s.
+func _grip_release() -> void:
+	if not wall_grip:
+		return
+	wall_grip = false
+	_grip_cd = float(_knife_hold().get("grip_cooldown_s", 0.3))
+
+
+## WeaponHolder: the knife went away (the key let go, the hands taken): nothing holds the body on the wall.
+func knife_put_away() -> void:
+	_grip_release()
+
+
+## The how-to on the local human's screen, each once a match: "bought" when the gripping knife comes into the hand,
+## "grip" the first time it bites (movement.json knife_hold.hints, with the keys bound now).
+func knife_hint(which: String) -> void:
+	if not is_local or is_bot or bot_driven or _knife_hints.has(which) or not is_inside_tree():
+		return
+	var text: String = str((_knife_hold().get("hints", {}) as Dictionary).get(which, ""))
+	var hud: Hud = _rocket_hud()
+	if text == "" or hud == null:
+		return
+	_knife_hints[which] = true
+	hud.show_banner(text.replace("{knife}", GLSettings.action_label(&"melee")).replace("{jump}", GLSettings.action_label(&"jump")),
+		float(_knife_hold().get("hint_seconds", 4.5)))
 
 
 func _same_wall(n: Vector3, p: Vector3) -> bool:

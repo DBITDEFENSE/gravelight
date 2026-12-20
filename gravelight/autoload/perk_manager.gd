@@ -550,6 +550,8 @@ func _overclock_burst(player_ref: Variant, e: float, aftershock: bool = false) -
 	Effects.static_burst(pos, radius)
 	AudioDirector.play_3d("perk_overclock_burst", pos, lerpf(-6.0, 0.0, e), 0.08)
 	GLBus.overclock_burst.emit(pid, pos, e, radius)
+	if not aftershock:
+		perk_proc.emit(pid, OVERCLOCK, &"burst")   # the HUD's tag for the reload's own burst (the late ring has its own below)
 	# Overclock III (Aftershock): a burst from a magazine 75%+ empty rings again, once, at half strength
 	var after_e: float = float(stat(pid, "overclock_aftershock_spent", 0.0))
 	if not aftershock and after_e > 0.0 and e >= after_e - 0.0001 and is_inside_tree():
@@ -996,6 +998,40 @@ func _open_window(pid: int, key: String, seconds: float) -> void:
 func _proc(pid: int, perk_id: StringName, effect: StringName) -> void:
 	perk_proc.emit(pid, perk_id, effect)
 	_first_vo(pid, "proc", "PERK_PROC")
+	_cue(pid, perk_id, effect, true)
+
+
+## The owner (2026-12-19): "we just need more visual cues for what these perks do". What a proc shows besides the
+## cap's pop (PerkHud draws the tag from the same signal): a ring of the tonic's colour round the survivor's feet for
+## the effects perk_fx.json gives one (cues.<perk>.<effect>.ring_m), on this screen when it is the local player's or
+## the row is shared, and on the squad's screens for a shared one. A proc the host worked out for a client's survivor
+## (a hit taken, a revive) is passed to that client, whose HUD is the one that should say so: `relay` false there.
+func _cue(pid: int, perk_id: StringName, effect: StringName, relay: bool) -> void:
+	var row: Dictionary = PerkFx.cue_row(perk_id, effect)
+	var mine: bool = pid == maxi(1, Net.local_player_id())
+	if relay and not mine and Net.is_host() and is_instance_valid(Net.session) and not GameState.is_bot(pid) and Net.peer_of(pid) > 1:
+		Net.session.send_player_op(pid, &"perk_proc", [String(perk_id), String(effect)])
+	if float(row.get("ring_m", 0.0)) <= 0.0 or Effects.perk_fx == null:
+		return
+	var shared: bool = bool(row.get("share", false))
+	if not mine and not shared:
+		return
+	var body: Node3D = Effects.player_node(pid)
+	if body == null or not body.is_inside_tree():
+		return
+	Effects.perk_fx.cue(body.global_position, perk_id, effect)
+	if relay and mine and shared and is_instance_valid(Net.session):
+		var key: String = "%d:cue:%s" % [pid, perk_id]
+		if not _active(pid, "cue:%s" % perk_id):
+			_until[key] = Time.get_ticks_msec() + int(float(PerkFx.cfg().get("share_gap_s", 0.4)) * 1000.0)
+			Net.session.local_fx(&"perk_cue", [body.global_position, String(perk_id), String(effect)])
+
+
+## Client: the host says one of this player's tonics fired there (NetMatch op perk_proc). The HUD and the ring only.
+func proc_from_host(perk_id: StringName, effect: StringName) -> void:
+	var pid: int = maxi(1, Net.local_player_id())
+	perk_proc.emit(pid, perk_id, effect)
+	_cue(pid, perk_id, effect, false)
 
 
 ## A perk effect fired for `pid` (world code: Skyhook's hop, the Lodestone's Ballast...): the proc signal and the

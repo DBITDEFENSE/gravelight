@@ -106,6 +106,7 @@ var casings: CasingPool
 var impact_fx: ImpactFx
 var gore: GoreFx
 var blast: BlastFx                       # T-280: every explosion (explosion())
+var perk_fx: PerkFx                      # the tonics' coloured rings (Blastproof Bock's tiers, the proc cues)
 var _shatters: Array[Node3D] = []
 var _shatter_life: PackedFloat32Array = PackedFloat32Array()
 var _nsh: int = 0
@@ -187,6 +188,9 @@ func _ready() -> void:
 	blast.name = "Blasts"
 	blast.setup(vfx.get("blast", {}), _dirt_meshes)
 	add_child(blast)
+	perk_fx = PerkFx.new()   # the tonics' own colours: Blastproof Bock's tiers, the proc rings (perk_fx.json)
+	perk_fx.name = "PerkFx"
+	add_child(perk_fx)
 	var sphere: SphereMesh = SphereMesh.new()
 	sphere.radius = 1.0
 	sphere.height = 2.0
@@ -604,6 +608,17 @@ func explosion(pos: Vector3, radius: float, kind: String = "") -> void:
 		scorch(pos, radius)
 	if blast != null:
 		blast.blast(pos, radius, kind, quality(), particles_k())
+
+
+## Blastproof Bock's shockwave at `pos` (the feet) reaching `radius` m, in its tier's look (the owner, 2026-12-19: a
+## bigger, differently coloured blast each tier). The fireball is the ordinary blast, a little larger each tier; the
+## ring of the tier's colour runs out to the radius the shockwave really reaches. `aftershock`: tier IV's late ring.
+func perk_blast(pos: Vector3, radius: float, tier: int, aftershock: bool = false) -> void:
+	var look: Dictionary = PerkFx.blast_look(tier)
+	if not aftershock:
+		explosion(pos + Vector3.UP * 0.3, radius * float(look.get("blast_scale", 0.6)))
+	if perk_fx != null:
+		perk_fx.slide_blast(pos, radius, tier, aftershock)
 
 
 ## Overclock Cordial's static burst at `pos`, racing out to `radius` (WEAPONS.md section 20.2).

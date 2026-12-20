@@ -88,6 +88,8 @@ Costs are the same solo and co-op.
 
 ### 1.3 Balance notes
 
+**19 December 2026 (T-562), Blastproof Bock.** The table's shockwave numbers are the base keys and still stand. On top of them each tier now has slide_blast_power (x1.15 / x1.3 / x1.5 at II to IV) and slide_blast_radius_add (+0.4 / +0.7 / +1.0 m), so the blast lands at about 776 at II, at least 78% of a zombie's health at III and three times tier III's base at IV, reaching 3.3 / 3.7 / 4.5 / 6.0 m. Tier IV rings a second time 0.35 s later at half strength. Each tier has its own colour (perk_fx.json slide_blast): orange, furnace yellow, concussion blue, violet with a gold second ring.
+
 - **Zombie health** is 150 + 100/round to round 9, then ×1.1 a round (≈ 950 at r10, ≈ 3,700 at r25, ≈ 9,600 at r35).
   Flat-damage effects die off with it, so the tier III damage effects are **multipliers** (Fresh Clip ×1.3, Patience
   ×1.75) or **scale with the round** (Demolition School), and the defensive tiers are **time windows** (iron skin,

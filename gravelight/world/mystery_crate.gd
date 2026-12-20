@@ -577,7 +577,8 @@ func _arrive() -> void:
 func get_prompt(player: Player) -> String:
 	match phase:
 		Phase.CLOSED:
-			return "Hold [%s] to open the Requisition Crate [%s]" % [prompt_key(&"interact"), price_str(player, CrateManager.cost())]
+			return "Hold [%s] to open the Requisition Crate [%s]%s" % [prompt_key(&"interact"), price_str(player, CrateManager.cost()),
+				str(CrateManager.cfg().get("upgraded_prompt", "")) if gives_upgraded() else ""]
 		Phase.OFFERED:
 			if player.player_id != _owner_player:
 				return ""
@@ -685,9 +686,12 @@ func _finish_cycle() -> void:
 	_t = 0.0
 	var weps: Dictionary = GLData.table("weapons")
 	var row: Dictionary = weps["weapons"].get(String(_result), weps["tactical"].get(String(_result), {}))
+	var granted: StringName = granted_id(_result)
+	if granted != _result:
+		row = (weps["upgraded"] as Dictionary).get(String(granted), row)   # the Crucible's name for it
 	_float_label.text = str(row.get("name", _result))
 	CrateFx.fit_plate(_plate, _float_label)
-	_show_model(_result, false)
+	_show_model(_result, false, granted != _result)
 	var tier: String = ""
 	for e: Dictionary in CrateManager.pool():   # T-399: with the Store's weapon rows when the host owns them
 		if StringName(e["id"]) == _result:
@@ -715,9 +719,38 @@ func _give(player: Player) -> void:
 	if GLData.table("weapons")["tactical"].has(String(_result)):
 		player.weapons.give_tactical(_result)
 	else:
-		player.weapons.give_weapon(_result)
-	GLBus.weapon_acquired.emit(player.player_id, _result, &"crate")
+		player.weapons.give_weapon(granted_id(_result))
+	GLBus.weapon_acquired.emit(player.player_id, granted_id(_result), &"crate")
 	_close()
+
+
+## The owner (2026-12-19): "on the second map, I wanted the mystery box to just give you a pack-a-punch gun already".
+## A crate in a district crate.json lists under `upgraded_maps` hands its guns out already through the Crucible: a
+## match on that map, or a spot under that district's mount in the joined One Front map (the Inn's own crates stay as
+## they were). Worked out from the scene alone, so the host and every client agree without a message.
+func gives_upgraded() -> bool:
+	var maps: Array = CrateManager.cfg().get("upgraded_maps", [])
+	if maps.is_empty():
+		return false
+	if GameState.world_links.is_empty():
+		return maps.has(String(GameState.map_id))
+	if not maps.has(str(GameState.world_links.get("valley_map", ""))):
+		return false
+	var n: Node = get_parent()
+	while n != null:
+		if n.name == &"Kaltenbrunn" and n.get_parent() is MapRoot:
+			return true   # (front_valley.gd mounts the second district under this name)
+		n = n.get_parent()
+	return false
+
+
+## What this crate hands over for a rolled `id`: its Crucible row where the crate gives upgraded guns and the gun has
+## one (tacticals and a gun with no upgraded row come as rolled).
+func granted_id(id: StringName) -> StringName:
+	if not gives_upgraded():
+		return id
+	var up: String = String(id) + "_up"
+	return StringName(up) if (GLData.table("weapons").get("upgraded", {}) as Dictionary).has(up) else id
 
 
 func _close() -> void:
@@ -761,12 +794,13 @@ func _maybe_start_chase() -> void:
 
 ## Floating weapon: the real model in its own materials; while the crate is still deciding it wears a violet rim
 ## of the box's light (T-254: the old flat violet ghost hid what gun it was). One holder per id for this opening.
-func _show_model(id: StringName, ghost: bool) -> void:
+func _show_model(id: StringName, ghost: bool, upgraded: bool = false) -> void:
 	if _float_model != null and is_instance_valid(_float_model):
 		_float_model.hide()
-	var holder: Node3D = _models.get(id) as Node3D
+	var key: StringName = StringName(String(id) + "_up") if upgraded else id   # (the Crucible's look is its own model)
+	var holder: Node3D = _models.get(key) as Node3D
 	if holder == null or not is_instance_valid(holder):
-		var model: Node3D = WeaponModels.build(id)
+		var model: Node3D = WeaponModels.build(id, upgraded)
 		var bb: AABB = WeaponModels.model_bounds(model)
 		var length: float = maxf(0.2, bb.size.z)
 		holder = Node3D.new()
@@ -778,7 +812,7 @@ func _show_model(id: StringName, ghost: bool) -> void:
 		model.position = -Vector3(c.z, c.y, -c.x)
 		holder.add_child(model)
 		_float.add_child(holder)
-		_models[id] = holder
+		_models[key] = holder
 	CrateFx.set_overlay(holder, _rim if ghost else null)
 	holder.show()
 	_float_model = holder

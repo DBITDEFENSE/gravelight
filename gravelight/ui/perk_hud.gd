@@ -11,6 +11,15 @@ extends CanvasLayer
 ## (the owner: "perks in coop dont get upgraded when the player buys them"). -1 = follow Net.local_player_id().
 var player_id: int = -1
 var _row: Control
+## The owner (2026-12-19): "more visual cues for what these perks do": the tags that say what just fired (above the
+## cap, in the tonic's colour) and the glow at the screen's edge (perk_fx.json cues, tag_seconds, edge_alpha).
+var _tags: Control
+var _edge: TextureRect
+var _edge_tw: Tween
+var _tag_of: Dictionary = {}     # perk id -> its live tag Label (one per tonic: a new proc replaces it)
+var _tag_at: Dictionary = {}     # perk id -> msec of its last tag (tag_gap_s between two of one tonic)
+## Tags shown this match (tests, the dev overlay).
+var tags_shown: int = 0
 var _font: Font
 var _cap_size: float = 40.0
 var _gap: float = 8.0
@@ -28,6 +37,18 @@ func _ready() -> void:
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	MenuKit.apply_theme(_row)
 	add_child(_row)
+	_edge = TextureRect.new()
+	_edge.name = "ProcEdge"
+	_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_edge.stretch_mode = TextureRect.STRETCH_SCALE
+	_edge.texture = _edge_texture()
+	_edge.modulate = Color(1, 1, 1, 0)
+	add_child(_edge)
+	_edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tags = Control.new()
+	_tags.name = "ProcTags"
+	_tags.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_tags)
 	GLBus.perks_changed.connect(_on_perks_changed)
 	PerkManager.perk_proc.connect(_on_perk_proc)
 	get_viewport().size_changed.connect(_layout)
@@ -52,6 +73,75 @@ func _on_perk_proc(pid: int, perk_id: StringName, _effect: StringName) -> void:
 	for c: Node in _row.get_children():
 		if c is BottleCap and (c as BottleCap).perk_id == perk_id and not c.is_queued_for_deletion():
 			(c as BottleCap).pop()
+			_show_tag(c as BottleCap, perk_id, _effect)
+
+
+## A clear middle and a soft rim: tinted with the tonic's colour for a beat when one of its effects fires.
+static func _edge_texture() -> GradientTexture2D:
+	var g: Gradient = Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 1, 1, 1)])
+	var t: GradientTexture2D = GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 1.0)
+	t.width = 128
+	t.height = 72
+	return t
+
+
+## What `effect` of `perk_id` reads as beside its cap ("" when that proc has no tag: the cap just pops).
+static func tag_text(perk_id: StringName, effect: StringName) -> String:
+	return str(PerkFx.cue_row(perk_id, effect).get("text", ""))
+
+
+## The tag over `cap`: the effect's name in the tonic's colour, rising a little and fading over tag_seconds; the
+## screen's edge takes the colour for a beat. One tag per tonic at a time, tag_gap_s apart.
+func _show_tag(cap: BottleCap, perk_id: StringName, effect: StringName) -> void:
+	var text: String = tag_text(perk_id, effect)
+	if text == "":
+		return
+	var C: Dictionary = PerkFx.cfg()
+	var now: int = Time.get_ticks_msec()
+	if now - int(_tag_at.get(perk_id, -100000)) < int(float(C.get("tag_gap_s", 0.35)) * 1000.0):
+		return
+	_tag_at[perk_id] = now
+	var old: Variant = _tag_of.get(perk_id)   # (untyped: the last tag has usually faded and freed itself by now)
+	if is_instance_valid(old) and not (old as Node).is_queued_for_deletion():
+		(old as Node).queue_free()
+	var col: Color = PerkFx.perk_color(perk_id)
+	if col.get_luminance() < 0.3:
+		col = col.lightened(0.5)   # (a dark enamel would not read on a dark scene)
+	var tag: Label = Label.new()
+	tag.text = text
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.add_theme_font_override("font", _font)
+	tag.add_theme_font_size_override("font_size", maxi(12, int(_cap_size * 0.42)))
+	tag.add_theme_color_override("font_color", col)
+	tag.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	tag.add_theme_constant_override("outline_size", 5)
+	var live: int = 0
+	for other: Node in _tags.get_children():
+		if not other.is_queued_for_deletion():
+			live += 1   # tags of neighbouring caps are wider than a cap: each new one starts a line higher
+	_tags.add_child(tag)
+	var at: Vector2 = _row.position + cap.position + Vector2(0.0, -_cap_size * (0.62 + 0.5 * float(mini(live, 3))))
+	tag.position = at
+	_tag_of[perk_id] = tag
+	tags_shown += 1
+	var secs: float = maxf(0.2, float(C.get("tag_seconds", 1.6)))
+	var tw: Tween = tag.create_tween().set_parallel()
+	tw.tween_property(tag, "position:y", at.y - _cap_size * 0.45, secs).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(tag, "modulate:a", 0.0, secs * 0.4).set_delay(secs * 0.6)
+	tw.chain().tween_callback(tag.queue_free)
+	var peak: float = float(C.get("edge_alpha", 0.22)) * (0.5 if bool(GLSettings.values.get("reduce_motion", false)) else 1.0)
+	if peak > 0.0:
+		if _edge_tw != null:
+			_edge_tw.kill()
+		_edge.modulate = Color(col, peak)
+		_edge_tw = create_tween()
+		_edge_tw.tween_property(_edge, "modulate:a", 0.0, maxf(0.1, float(C.get("edge_seconds", 0.45))))
 
 
 ## The row's top-left: the HUD margin from the left, above the round stamp (stamp height ~ the stamp size x 1.3
