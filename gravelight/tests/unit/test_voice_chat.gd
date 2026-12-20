@@ -237,6 +237,30 @@ func test_open_mic_sends_speech_and_not_the_room() -> void:
 	assert_eq(await _speak_for(200), 0, "muted")
 
 
+## Settings > Audio > Test my microphone, from the main menu (no lobby): it records, plays back and shuts the microphone.
+func test_the_microphone_test_plays_you_back_and_sends_nothing() -> void:
+	Net.mode = Net.Mode.OFFLINE
+	var says: Array = []
+	var note: Callable = func(t: String) -> void: says.append(t)
+	VoiceChat.test_changed.connect(note)
+	var seconds: Variant = VoiceChat._cfg["test_seconds"]
+	VoiceChat._cfg["test_seconds"] = 0.5
+	_feed(0.5)
+	VoiceChat.start_test()
+	assert_eq(await _speak_for(1600), 0, "nothing is sent")
+	assert_eq(says.size(), 3, str(says))
+	assert_string_contains(str(says[-1]), "Done")
+	assert_false(VoiceChat.mic_open)
+	says.clear()
+	_feed(0.0)
+	VoiceChat.start_test()
+	await _speak_for(800)
+	assert_string_contains(str(says[-1]), "heard nothing")
+	assert_false(VoiceChat.mic_open)
+	VoiceChat._cfg["test_seconds"] = seconds
+	VoiceChat.test_changed.disconnect(note)
+
+
 # ------------------------------------------------------------------ playing it
 
 func test_the_speaker_drops_old_packets_and_a_backlog() -> void:
