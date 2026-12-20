@@ -2,8 +2,13 @@ extends Control
 ## One local bearing, plus permanent departure icons on the district chart.
 ## Never issues a bot order or shares the player's pins with a second peer.
 const Region := preload("res://gravelight/world/front_stream.gd")
-const TITLES := ["Train", "Drive", "Fly"]
-const COLOURS := [Color("ffc071"), Color("e5dda8"), Color("9ddbe5")]
+const World := preload("res://gravelight/world/front_world.gd")
+const TITLES := ["Train", "Drive", "Fly", "Ropeway"]
+const COLOURS := [Color("ffc071"), Color("e5dda8"), Color("9ddbe5"), Color("b9d8a6")]
+## T-565: the route to a further district and that district's side number. The first three routes join the Inn
+## (side 0) and Kaltenbrunn (side 1); the ropeway joins the Inn and the harbour (side 2).
+const COAST := 3
+const HARBOUR := 2
 var map: MapRoot
 var targets: Array[Array] = []
 var cfg: Dictionary
@@ -15,6 +20,9 @@ var _update := 0.0
 var _path_left := 0.0
 var _corner := Vector3.INF
 var _stations := PackedStringArray()
+## T-565: the ropeway's two stops (the Inn's, the quay's); empty when the world has no further district.
+var coast: Array[Vector3] = []
+var _coast_line: Node
 
 static func install(root: MapRoot) -> void:
 	var guide = new()
@@ -28,6 +36,11 @@ static func install(root: MapRoot) -> void:
 	guide.targets.assign([service.platforms, [
 		root.get_node("Motorcycles/KradInnStation").home_pos,
 		root.get_node("Motorcycles/KradMinehead").home_pos], flights.platforms])
+	guide._coast_line = root.get_node_or_null("FrontCoastLine")
+	if guide._coast_line != null:
+		guide.coast.assign(guide._coast_line.platforms)
+		if str(root.start_row.get("id", "")) == str(guide._coast_line.cfg.district):
+			guide.side = HARBOUR
 	guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.hud.add_child(guide)
 	guide.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -47,15 +60,42 @@ func _chart() -> void:
 			var label := "%s\n%s to %s\n%d Scrip per squad" % [_stop_name(slot, i), service, destination(i), _fare(slot)]
 			chart.add_marker({"pos": targets[slot][i],
 				"label":label, "kind":"note", "color":COLOURS[slot], "owner":0, "target":"any"})
+	for i in coast.size():
+		chart.add_marker({"pos": coast[i], "label": "Ropeway mast\nRopeway to %s\n%d Scrip per squad" % [
+			_coast_line.cfg.names[1 - i], int(_coast_line.cfg.cost)], "kind": "note", "color": COLOURS[COAST], "owner": 0, "target": "any"})
+
+
+## T-565: the route in force. The harbour's only ride is the ropeway, and Kaltenbrunn has none: from there the
+## way to the coast starts with the express to the Inn.
+func route() -> int:
+	if mode < 0 or coast.is_empty():
+		return mode
+	if side == HARBOUR:
+		return COAST
+	if mode == COAST and side == 1:
+		return 0
+	return mode
+
+
+## Where the route in force leaves from, on the side the player is on.
+func target() -> Vector3:
+	var r := route()
+	if r == COAST:
+		return coast[1 if side == HARBOUR else 0]
+	return targets[r][side]
 
 
 func _stop_name(slot: int, origin: int) -> String:
+	if slot == COAST:
+		return "Ropeway mast"
 	if slot == 2:
 		return "Bomber radio"
 	return _stations[origin] if origin < _stations.size() else "Station"
 
 
 func _fare(slot: int) -> int:
+	if slot == COAST:
+		return int(_coast_line.cfg.cost)
 	return int(map.get_node("FrontExpress").link.cost) if slot == 0 else int(map.links.bomber.cost)
 
 
@@ -63,10 +103,20 @@ func district() -> int:
 	var part := Region.district(map.player.global_position, map.links)
 	if part == Region.ROAD:
 		return int(map.player.global_position.distance_squared_to(targets[0][0]) > map.player.global_position.distance_squared_to(targets[0][1]))
+	if part > Region.ROAD:
+		if coast.is_empty():
+			return 0
+		if World.is_road(map.links, part) and map.player.global_position.distance_squared_to(coast[0]) < map.player.global_position.distance_squared_to(coast[1]):
+			return 0
+		return HARBOUR
 	return part
 
 
 func destination(i: int) -> String:
+	if i == HARBOUR:
+		return str(_coast_line.cfg.names[0])
+	if route() == COAST:
+		return str(_coast_line.cfg.names[1])
 	return map.get_node("FrontExpress").cfg.names[1-i]
 
 
@@ -76,10 +126,10 @@ func select_route(index: int) -> Vector3:
 	mode = index
 	_corner = Vector3.INF
 	_path_left = 0.0
-	if mode == 1:
+	if route() == 1:
 		_bike_target()
 	visible = false
-	return targets[mode][side] if mode >= 0 else Vector3.ZERO
+	return target() if mode >= 0 else Vector3.ZERO
 
 
 func _bike_target() -> void:
@@ -102,7 +152,7 @@ func _bike_target() -> void:
 func _gate() -> BuyDoor:
 	if side == Region.INN and not GameState.is_zone_open(&"GROUNDS"):
 		return map.get_node("Gameplay/Door_Front") as BuyDoor
-	if mode == 2:
+	if route() == 2:
 		var door := map.get_node("Gameplay/Door_Airfield" if side == 0 else "Kaltenbrunn/Gameplay/Door_RailYard") as BuyDoor
 		if not door.is_open:
 			return door
@@ -111,17 +161,17 @@ func _gate() -> BuyDoor:
 
 func _next_turn() -> Vector3:
 	var door := _gate()
-	var target: Vector3 = door.global_position if door else targets[mode][side]
+	var goal: Vector3 = door.global_position if door else target()
 	var nav := map.get_world_3d().navigation_map
 	if NavigationServer3D.map_get_iteration_id(nav) == 0:
-		return target
+		return goal
 	var here := map.player.global_position
-	var path := NavigationServer3D.map_get_path(nav,here,target,true,map.director.nav_mask)
-	if not path.is_empty() and path[-1].distance_to(target) < float(cfg.arrival_m):
+	var path := NavigationServer3D.map_get_path(nav,here,goal,true,map.director.nav_mask)
+	if not path.is_empty() and path[-1].distance_to(goal) < float(cfg.arrival_m):
 		for point in path:
 			if point.distance_to(here) > float(cfg.corner_m):
 				return point
-	return target
+	return goal
 
 
 func _process(dt: float) -> void:
@@ -142,11 +192,11 @@ func _process(dt: float) -> void:
 	if _update > 0:
 		return
 	_update = cfg.refresh_s
-	if p.global_position.distance_to(targets[mode][side]) < float(cfg.arrival_m):
+	if p.global_position.distance_to(target()) < float(cfg.arrival_m):
 		select_route(-1)
 		return
 	if _path_left <= 0.0:
-		if mode == 1:
+		if route() == 1:
 			_bike_target()
 		_corner = _next_turn()
 		_path_left = cfg.path_s
@@ -158,18 +208,19 @@ func _draw() -> void:
 	if mode < 0:
 		return
 	var player := map.player
-	var at: Vector3 = targets[mode][side]
+	var at: Vector3 = target()
+	var way := route()
 	var info := "MOTORCYCLE   /   FREIGHT ROAD"
-	if mode != 1:
-		info = "%s   /   %d SCRIP PER SQUAD" % [_stop_name(mode, side).to_upper(), _fare(mode)]
+	if way != 1:
+		info = "%s   /   %d SCRIP PER SQUAD" % [_stop_name(way, side).to_upper(), _fare(way)]
 	var gate := _gate()
 	if gate:
 		at = gate.global_position
 		info = "OPEN " + gate.label.to_upper()
 	var v := (_corner if _corner.is_finite() else at) - player.global_position
 	var angle := wrapf(atan2(-v.x,-v.z) - player.global_rotation.y, -PI, PI)
-	var heading := "%s   /   %s    %d m" % [TITLES[mode].to_upper(), destination(side).to_upper(), ceili(at.distance_to(player.global_position))]
-	var accent: Color = COLOURS[mode]
+	var heading := "%s   /   %s    %d m" % [TITLES[way].to_upper(), destination(side).to_upper(), ceili(at.distance_to(player.global_position))]
+	var accent: Color = COLOURS[way]
 	var face := MenuKit.stamp_font()
 	var small := MenuKit.type_font()
 	var width := maxf(face.get_string_size(heading,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x,small.get_string_size(info,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x) + 62.0

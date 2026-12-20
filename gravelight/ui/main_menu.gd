@@ -76,8 +76,9 @@ const LINK_HINTS: Dictionary = {
 	"Quit to Desktop": "Close the game.",
 	"Back": "",
 }
-## T-558: added to Solo's line while its Crossroads Inn and Kaltenbrunn start the joined map (MenuCharacter.joined_on).
-const JOINED_SOLO_HINT: String = "Crossroads Inn and Kaltenbrunn are one map, joined by the express, the freight road and the airfields."
+## T-558, T-565: added to Solo's line while its Crossroads Inn, Kaltenbrunn and Totenhafen start the joined map
+## (MenuCharacter.joined_on).
+const JOINED_SOLO_HINT: String = "Crossroads Inn, Kaltenbrunn and Totenhafen are one map, joined by the express, the roads, the ropeway and the airfields."
 
 var scene: MenuScene = null
 var column: String = "main"
@@ -363,6 +364,7 @@ func column_rows(which: String) -> Array:
 			return [["Joined map - start at the Inn", _open_front.bind("front_inn")],
 				["Joined map - start at Kaltenbrunn", _open_front.bind("front_valley")],
 				["Classic maps & co-op" if _shortcuts else "All play modes", show_column.bind("play")],
+				["Joined map - start at Totenhafen", _open_front.bind("front_harbour")],   # T-565
 				["Train & road test", show_column.bind("Train & road test")],
 				["Bell boss gallery", show_column.bind("Bell boss gallery")],
 				["Tank test", show_column.bind("Tank test")],

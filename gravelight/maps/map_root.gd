@@ -263,6 +263,10 @@ func _ready() -> void:
 		preload("res://gravelight/world/front_express.gd").build(self)
 		preload("res://gravelight/world/station_square.gd").build(self)
 		preload("res://gravelight/world/front_bomber.gd").build(self, links)
+		for key: String in districts:   # (T-565: a further district's own ride, named by its row)
+			var ride := str(FrontWorld.by_id(links, key).get("ride", ""))
+			if ride != "":
+				(load(ride) as GDScript).call(&"build", self, districts[key])
 		preload("res://gravelight/world/front_stream.gd").attach(self, links)
 	if has_node("TheDeep") or one_front or map_id == &"map01_kaltenbrunn":
 		preload("res://gravelight/world/underground_access.gd").build(self)
@@ -329,6 +333,8 @@ func _ready() -> void:
 		var convoy := preload("res://gravelight/world/is2_pass.gd").new()
 		convoy.name = "IS2Pass"
 		add_child(convoy)
+	if one_front:
+		ShermanEvent.attach_districts(self)   # T-565: a further district's own raid (the harbour's round 30)
 	ShermanEvent.attach(self)   # T-249: the Sherman, rounds 25..35 (the map json's "sherman_event" block; every peer, the host decides)
 	LazarusCinema.attach(self)   # T-194: the LAZARUS cutscenes at a match start (every peer; the host decides)
 	MatchMoments.attach(self)   # T-402: the match's best moments, this player's own stills (every peer; nothing on the wire)

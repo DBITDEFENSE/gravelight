@@ -42,6 +42,11 @@ var _siren_t: float = 0.0
 var _pending: Array = []               # [{pos, t_left, node, whistled, falling}]
 var _drone: AudioStreamPlayer
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## T-565: the mounted district this raid belongs to in the joined map (null: the map's own raid, as before), and
+## where that district stands (added to the block's shelter points).
+var scope: Node3D = null
+var origin: Vector3 = Vector3.ZERO
+const World := preload("res://gravelight/world/front_world.gd")
 
 
 func _init() -> void:
@@ -115,7 +120,7 @@ func start() -> void:
 	bombs_landed = 0
 	_siren_t = 0.0
 	if host:
-		GLVO.play(StringName(str(cfg.get("vo_warn", ""))))
+		_say(str(cfg.get("vo_warn", "")))
 		if Net.replicating():
 			Net.mirror(self, &"net_phase", [int(Phase.WARN), 0.0])
 	_enter_fx(Phase.WARN)
@@ -135,7 +140,7 @@ func _enter_fx(p: Phase) -> void:
 				var tw: Tween = create_tween()
 				tw.tween_property(_drone, "volume_db", -40.0, 3.0)
 				tw.tween_callback(_drone.stop)
-			if hud != null:
+			if hud != null and concerns_me():
 				hud.set_warning(str(cfg.get("clear_banner", "ALL CLEAR")), "", "", "", true)
 				get_tree().create_timer(3.5).timeout.connect(func() -> void:
 					if hud != null and is_instance_valid(hud):
@@ -143,7 +148,35 @@ func _enter_fx(p: Phase) -> void:
 
 
 func _siren() -> void:
-	AudioDirector.play_2d("a1_siren", -5.0, 0.0)
+	if hears():
+		AudioDirector.play_2d("a1_siren", -5.0, 0.0)
+
+
+## T-565: is this raid the business of someone standing at `at`? A district's own raid: only inside that district.
+## The map's own raid in the joined map: everywhere but a further district (the harbour is a long way from its bombs).
+func concerns(at: Vector3) -> bool:
+	if scope != null:
+		return World.inside(scope, at)
+	return GameState.world_links.is_empty() or World.extra_region(GameState.world_links, Vector2(at.x, at.z)) < 0
+
+
+## T-565: does this peer's own player get this raid's siren, drone and warnings?
+func hears() -> bool:
+	var me: Player = BossFx.local_human(get_tree())
+	if me == null:
+		return scope == null
+	return concerns(me.global_position)
+
+
+## T-565: a raid line: the whole squad's radio on a map of its own, only the players there for a district's raid.
+func _say(line: String) -> void:
+	if line == "":
+		return
+	var th: Totenhafen = Totenhafen.of(get_tree()) if scope != null else null
+	if th != null:
+		th.say(StringName(line))
+	else:
+		GLVO.play(StringName(line))
 
 
 func net_phase(p: int, _secs: float) -> void:
@@ -173,7 +206,7 @@ func _process(delta: float) -> void:
 				phase = Phase.BOMBING
 				t = 0.0
 				_next_bomb = 0.0
-				GLVO.play(StringName(str(cfg.get("vo_during", ""))))
+				_say(str(cfg.get("vo_during", "")))
 				if Net.replicating():
 					Net.mirror(self, &"net_phase", [int(Phase.BOMBING), 0.0])
 				_enter_fx(Phase.BOMBING)
@@ -188,7 +221,7 @@ func _process(delta: float) -> void:
 			if t >= float(cfg.get("duration", 60.0)) and _pending.is_empty():
 				phase = Phase.CLEAR
 				t = 0.0
-				GLVO.play(StringName(str(cfg.get("vo_clear", ""))))
+				_say(str(cfg.get("vo_clear", "")))
 				if Net.replicating():
 					Net.mirror(self, &"net_phase", [int(Phase.CLEAR), 0.0])
 				_enter_fx(Phase.CLEAR)
@@ -203,6 +236,12 @@ func _update_hud() -> void:
 	if hud == null or not is_instance_valid(hud):
 		return
 	var me: Player = BossFx.local_human(get_tree())
+	if _drone != null and phase == Phase.BOMBING:
+		_drone.volume_db = -4.0 if hears() else -80.0
+	if not concerns_me():
+		if phase == Phase.WARN or phase == Phase.BOMBING:
+			hud.clear_warning()
+		return
 	var safe: bool = me != null and is_sheltered(me.global_position)
 	match phase:
 		Phase.WARN:
@@ -213,6 +252,12 @@ func _update_hud() -> void:
 		Phase.BOMBING:
 			hud.set_warning(str(cfg.get("warn_banner", "AIR RAID")), "", "",
 				str(cfg.get("inside_text", "")) if safe else str(cfg.get("outside_text", "")), safe)
+
+
+## T-565: is this peer's own player somewhere this raid's warnings are meant for?
+func concerns_me() -> bool:
+	var me: Player = BossFx.local_human(get_tree())
+	return me == null or concerns(me.global_position)
 
 
 ## Where the next bomb falls (host): a part of them where a player outside stands (with scatter), the rest on open
@@ -227,7 +272,7 @@ func pick_point() -> Vector3:
 		var p: Player = n as Player
 		if p != null and p.is_alive():
 			players.append(p)
-			if not is_sheltered(p.global_position):
+			if not is_sheltered(p.global_position) and concerns(p.global_position):
 				outside.append(p)
 	var rid: RID = get_world_3d().navigation_map
 	if not outside.is_empty() and _rng.randf() < float(cfg.get("aim_at_player_chance", 0.4)):
@@ -421,13 +466,13 @@ static func burst_fx(tree: SceneTree, at: Vector3, r: float, shake: float, shake
 func shelter_for(p: Player) -> Vector3:
 	if phase != Phase.WARN and phase != Phase.BOMBING:
 		return Vector3.INF
-	if p == null or is_sheltered(p.global_position):
+	if p == null or is_sheltered(p.global_position) or not concerns(p.global_position):
 		return Vector3.INF
 	var best: Vector3 = Vector3.INF
 	var best_d: float = INF
 	for a: Variant in map_cfg.get("shelter_points", []):
 		var v: Array = a
-		var q: Vector3 = Vector3(float(v[0]), float(v[1]), float(v[2]))
+		var q: Vector3 = Vector3(float(v[0]), float(v[1]), float(v[2])) + origin
 		var d: float = q.distance_to(p.global_position)
 		if d < best_d:
 			best_d = d

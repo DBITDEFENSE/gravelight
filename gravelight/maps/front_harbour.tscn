@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://gravelight/maps/map00_crossroads/map00.tscn" id="1_inn"]
+
+[node name="OneFront" instance=ExtResource("1_inn")]
+display_name = "One Front"
+intro_text = "ONE FRONT   /   TOTENHAFEN"
+one_front = true
+front_start = "harbour"

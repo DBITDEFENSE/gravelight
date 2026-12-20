@@ -21,8 +21,8 @@
   "sea_gate": {"pos": [51.3, -4.5, 105.0], "width": 16.0, "height": 9.5, "color": "#2a2d2c", "frame": "#4a4c49"},
   "_lights": "Lamps of the harbour fade out with distance so a viewer at the Inn or in the valley does not pay for them: lamps whose range is at most max_range_m begin to fade at begin_m over length_m; their shadows stop at shadow_m.",
   "lights": {"max_range_m": 40.0, "begin_m": 140.0, "length_m": 20.0, "shadow_m": 80.0},
-  "_stream": "What the streamer takes away while the viewer is far (visuals only): the usual branches plus these of the harbour's own. shell: static groups that stay until the far margin (the bunker's mass is seen from the coast road). far_*: that margin.",
-  "stream": {"more": ["Geometry", "TideWater", "SeaWater", "DustPoints", "RainGlass", "TowerSway"], "shell": ["VisGroup_ALL"], "far_warm_m": 150.0, "far_release_m": 175.0},
+  "_stream": "What the streamer takes away while the viewer is far (visuals only): the usual branches plus `more` of the harbour's own. shell: static groups that stay until the far margin (the bunker's mass is seen from the coast road), with the `far` branches. far_*: that margin.",
+  "stream": {"more": ["DustPoints", "RainGlass", "TowerSway"], "far": ["TideWater", "SeaWater"], "shell": ["VisGroup_ALL"], "far_warm_m": 150.0, "far_release_m": 175.0},
   "_scope": "Who the harbour's own banners, voice lines and 2D sounds reach in the joined map: peers whose own player stands inside the district's rects.",
   "sail": {
     "_doc": "While U-1047 sails, a viewer on the deck sees the sea stage and nothing of the joined map outside the harbour. hide: branches of the map root that are hidden for that viewer only (visuals; colliders, navigation, lights and the sky stay).",

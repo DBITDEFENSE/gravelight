@@ -197,6 +197,10 @@ func _geometry(root: Node3D) -> void:
 			var a := i * LANES.size() + lane
 			var b := a + LANES.size()
 			nav.add_polygon(PackedInt32Array([a, a + 1, b + 1, b]))
+	# A sill under each gate: the deck ends in the gate's plane, and the ground beyond starts a hand's width on.
+	for end: int in [0, centres.size() - 1]:
+		var inward := (centres[end] - centres[1 if end == 0 else end - 1]).normalized()
+		_box(centres[end] + inward * 0.42 - Vector3.UP * (float(_cfg.deck_y) + 0.146), Vector3(widths[end] * 2.0, 0.3, 1.0), atan2(inward.x, inward.z))
 	var region := NavigationRegion3D.new()
 	region.name = "CoastNavigation"
 	region.navigation_layers = 1 << (int(_cfg.inn_layer) - 1)

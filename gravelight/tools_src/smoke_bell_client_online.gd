@@ -102,21 +102,25 @@ func _check_crates(map: MapRoot) -> void:
 	if not map.one_front:
 		return
 	var valley: Node = map.get_node_or_null("Kaltenbrunn")
+	var harbour: Node = map.get_node_or_null("Totenhafen")   # T-565: the third district's spots stay ordinary
 	var there := 0
 	var here := 0
+	var quay := 0
 	for n: Node in get_tree().get_nodes_in_group(&"crate_spots"):
 		var crate := n as MysteryCrate
 		var under: bool = valley != null and valley.is_ancestor_of(crate)
+		var at_sea: bool = harbour != null and harbour.is_ancestor_of(crate)
 		there += int(under)
-		here += int(not under)
+		quay += int(at_sea)
+		here += int(not under and not at_sea)
 		if crate.gives_upgraded() != under:
 			_fail("crate %s: gives_upgraded %s, in the valley %s" % [str(map.get_path_to(crate)), str(crate.gives_upgraded()), str(under)])
 		elif under and crate.granted_id(&"mp40") != &"mp40_up":
 			_fail("a valley crate does not hand out the Crucible row")
-	if there == 0 or here == 0:
-		_fail("expected crate spots in both districts (valley %d, Inn %d)" % [there, here])
+	if there == 0 or here == 0 or quay == 0:
+		_fail("expected crate spots in all three districts (valley %d, Inn %d, harbour %d)" % [there, here, quay])
 	else:
-		_log("crates: %d in the valley hand out Crucible guns, %d at the Inn do not" % [there, here])
+		_log("crates: %d in the valley hand out Crucible guns, %d at the Inn and %d at the harbour do not" % [there, here, quay])
 
 
 func _client_tick(_dt: float) -> void:

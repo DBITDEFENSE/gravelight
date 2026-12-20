@@ -6,10 +6,10 @@
   "valley_map": "map01_kaltenbrunn",
   "war_map": {
     "_doc": "T-558, T-565: the Solo war map's panel lines while Crossroads Inn, Kaltenbrunn and Totenhafen start the joined map (WorldMap.link_text). locked: a place not yet open as a start.",
-    "map00_crossroads": "Joined with Kaltenbrunn and Totenhafen. Walk south to Station Square for the Kaltenbrunn express, or north through the churchyard for the coast road and the Coast Line to the harbour.",
-    "map01_kaltenbrunn": "Joined with the Crossroads Inn and Totenhafen. The express leaves the Minehead station. The freight road and the railyard airstrip cross too. The harbour lies north of the Inn.",
-    "map02_totenhafen": "Joined with the Crossroads Inn and Kaltenbrunn. The Coast Line leaves the quay's west steps. The coast road runs south to the Inn's churchyard.",
-    "locked": "Not a start yet. Reach it from the Inn: Kaltenbrunn by the express, the freight road or the airfield, Totenhafen by the coast road or the Coast Line."
+    "map00_crossroads": "One map with Kaltenbrunn and Totenhafen. Open Out Front: Station Square and its express lie south, the harbour ropeway east, the coast road past the churchyard.",
+    "map01_kaltenbrunn": "One map with the Crossroads Inn and Totenhafen. The express leaves the Minehead station. The freight road and the railyard airstrip cross too.",
+    "map02_totenhafen": "One map with the Crossroads Inn and Kaltenbrunn. The ropeway leaves the mast by the quay's parapet. The coast road runs from the parapet's west gap.",
+    "locked": "Not a start yet. Reach it from the Inn: Kaltenbrunn by express, freight road or airfield, Totenhafen by ropeway or coast road."
   },
   "_districts": "T-565: every place of the joined map, in mount order. A String value names one of this file's own top-level keys (Kaltenbrunn's valley_* keys stay where older code and its tests read them). region and road_region are the numbers front_stream.district() answers. rects, origin and spawns: rects in world X,Z (x, z, width, depth); spawns in the place's own frame.",
   "districts": [
@@ -20,7 +20,7 @@
     {"id": "harbour", "place": "map02_totenhafen", "name": "Totenhafen", "region": 3, "node": "Totenhafen",
       "scene": "res://gravelight/maps/map02_totenhafen/map02.tscn", "adapter": "res://gravelight/world/front_harbour.gd",
       "origin": [24,0,-250], "rects": [[-22,-270,124,112]], "spawns": [[24,0,20],[26,0,20],[24,0,22],[26,0,22]],
-      "spawn_yaw": 180, "road": "coast_road", "road_region": 4, "start_zone": "A_QUAY"}
+      "spawn_yaw": 180, "road": "coast_road", "road_region": 4, "chart_floors": [0, 1, 2, 3], "ride": "res://gravelight/world/front_coast_line.gd", "start_zone": "A_QUAY"}
   ],
   "valley_origin": [190,0,150],
   "wayfinding": {"initial_s":75.0, "arrival_m":3.0, "refresh_s":0.10, "path_s":0.65, "corner_m":1.8, "screen_y":0.235},
@@ -33,7 +33,7 @@
   "coast_road": {
     "_doc": "T-565: the walk to Totenhafen. From the churchyard's north wall over the frozen stream, north along the landscape's north road, down to the shingle and east along it to the quay's west steps. corridor_m: how far from the centre line still counts as the road for the region lookup.",
     "type": "walk", "detail": "res://data/gravelight/front_coast_road.json", "corridor_m": 8.0,
-    "points": [[-2.35,0,-55.2],[-2.35,0,-58],[-2.35,0,-66],[-11.4,0,-84],[-12,0,-120],[-19,0,-165],[-26,0,-210],[-24,0,-244],[-17,0,-257.5],[5,0,-258],[21.5,0,-258],[25.2,0,-254.5],[25.2,0,-250.3]],
+    "points": [[6.8,0,-55.2],[6.8,0,-58],[6.8,0,-66],[-4,0,-90],[-12,0,-120],[-19,0,-165],[-26,0,-210],[-24,0,-244],[-17,0,-257.5],[5,0,-258],[21.5,0,-258],[25.2,0,-254.5],[25.2,0,-250.0]],
     "costs": [1000,1250], "zones": ["COAST","HARBOUR_GATE"],
     "requires": ["FRIEDHOF"]
   },

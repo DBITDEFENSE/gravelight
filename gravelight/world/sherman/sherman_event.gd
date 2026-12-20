@@ -67,6 +67,11 @@ var _own_boss_hud: bool = false
 var _net_t: float = 0.0
 var _danger_t: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## T-565: a further district's own raid in the joined map: the mount it belongs to and where that stands (null and
+## zero for the map's own event). Its banners, siren and warnings are for the players in that district only.
+var scope: Node3D = null
+var origin: Vector3 = Vector3.ZERO
+const World := preload("res://gravelight/world/front_world.gd")
 
 
 ## The map's block ({} when it has none).
@@ -96,6 +101,50 @@ static func attach(map: Node) -> ShermanEvent:
 	e.puppet = Net.is_client()
 	map.add_child(e)
 	return e
+
+
+## T-565: the raid of each further district of the joined map whose data asks for one (the adapter's cfg `raid`:
+## {"node": name}): that place's own `sherman_event` block, moved to where the district stands. Every peer builds it
+## under the map with the same name, so the host's calls find it on a guest.
+static func attach_districts(map: Node) -> Array[ShermanEvent]:
+	var out: Array[ShermanEvent] = []
+	var links: Dictionary = map.get("links")
+	var mounts: Dictionary = map.get("districts")
+	for row: Dictionary in World.rows(links):
+		var mount: Node3D = mounts.get(str(row.get("id", ""))) as Node3D
+		if mount == null or str(row.get("adapter", "")) == "":
+			continue
+		var spec: Dictionary = ((load(str(row.adapter)) as GDScript).call(&"cfg") as Dictionary).get("raid", {})
+		var b: Dictionary = block_for(StringName(str(row.place)))
+		if spec.is_empty() or b.is_empty():
+			continue
+		var e: ShermanEvent = ShermanEvent.new()
+		e.name = str(spec.get("node", "DistrictRaid"))
+		e.scope = mount
+		e.origin = mount.position
+		e.map_cfg = moved(b, mount.position)
+		e.cfg = table()
+		e.director = map.get("director") as ZombieDirector
+		e.puppet = Net.is_client()
+		map.add_child(e)
+		out.append(e)
+	return out
+
+
+## T-565: a map block with its world points moved by `by` (pure; the block itself is never changed).
+static func moved(block: Dictionary, by: Vector3) -> Dictionary:
+	var out: Dictionary = block.duplicate(true)
+	for key: String in ["stuka_target", "stuka_from"]:
+		if out.get(key) is Array:
+			var a: Array = out[key]
+			out[key] = [float(a[0]) + by.x, float(a[1]) + by.y, float(a[2]) + by.z]
+	for key: String in ["shelter_points", "inn_box"]:
+		if out.get(key) is Array:
+			var pts: Array = []
+			for a: Array in out[key]:
+				pts.append([float(a[0]) + by.x, float(a[1]) + by.y, float(a[2]) + by.z])
+			out[key] = pts
+	return out
 
 
 ## T-271: sherman.json's `key` block with the map block's own `key` rows laid over it (a map's own banners and numbers).
@@ -170,7 +219,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	add_to_group(&"sherman_event")
+	add_to_group(&"district_raid" if scope != null else &"sherman_event")
 	cfg = with_map_rows(cfg, map_cfg)
 	has_tank = block_has_tank(map_cfg)
 	arrive_round = int(map_cfg.get("arrive_round", arrive_round))
@@ -184,6 +233,9 @@ func _ready() -> void:
 	raid.map_cfg = map_cfg
 	raid.hud = hud
 	raid.host = not puppet
+	raid.scope = scope
+	if scope != null:   # (the block's points are already moved: AirRaid adds nothing more)
+		raid.origin = Vector3.ZERO
 	add_child(raid)
 	raid.finished.connect(_on_raid_finished)
 	if director == null:
@@ -197,14 +249,15 @@ func _ready() -> void:
 	var commands := "%d|stuka|raid|status" % stuka_round
 	if has_tank:
 		commands = "%d|arrive|assist|hold|kill|drive|out|" % arrive_round + commands
-	GLConsole.register("sherman", _cmd, "sherman " + commands)
+	GLConsole.register("sherman" if scope == null else String(name).to_snake_case(), _cmd, ("sherman " if scope == null else String(name).to_snake_case() + " ") + commands)
 
 
 func _exit_tree() -> void:
 	if GLConsole.get("_commands") is Dictionary:
 		var cmds: Dictionary = GLConsole.get("_commands")
-		if cmds.has("sherman") and (cmds["sherman"]["fn"] as Callable).get_object() == self:
-			cmds.erase("sherman")
+		var key: String = "sherman" if scope == null else String(name).to_snake_case()
+		if cmds.has(key) and (cmds[key]["fn"] as Callable).get_object() == self:
+			cmds.erase(key)
 
 
 func _map() -> Node:
@@ -218,6 +271,8 @@ func _banner(text: String, small: String = "") -> void:
 
 
 func net_banner(text: String, small: String) -> void:
+	if scope != null and not World.local_inside(scope):
+		return   # (T-565: a district's raid speaks to the players in that district)
 	var m: Node = _map()
 	var h: Variant = m.get("hud") if m != null else null
 	if h != null and is_instance_valid(h) and (h as Object).has_method("show_banner"):
@@ -788,7 +843,7 @@ func show_hit_nodes() -> int:
 	if m == null:
 		return 0
 	for nm: Variant in map_cfg.get("stuka_hit_show", []):
-		var n: Node3D = m.find_child(str(nm), true, false) as Node3D
+		var n: Node3D = (scope if scope != null else m).find_child(str(nm), true, false) as Node3D
 		if n != null:
 			n.visible = true
 			n_shown += 1

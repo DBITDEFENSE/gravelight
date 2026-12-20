@@ -141,12 +141,12 @@ func _gameplay() -> void:
 	content.add_child(MenuKit.section("Rules and practice"))
 	content.add_child(MenuKit.switch_row("Classic Rules (no character traits)", bool(v["classic_rules"]), _setter("classic_rules")))
 	if not OS.has_feature("web"):   # T-558: the joined start is the desktop's (MenuCharacter.joined_on); the web build's own Solo and host starts keep the separate maps
-		var joined_row: HBoxContainer = MenuKit.switch_row("Inn and Kaltenbrunn as one map", bool(v.get("joined_world", true)), _setter("joined_world"))
+		var joined_row: HBoxContainer = MenuKit.switch_row("Inn, Kaltenbrunn and Totenhafen as one map", bool(v.get("joined_world", true)), _setter("joined_world"))
 		var joined_sw: CheckButton = joined_row.find_child("Switch", true, false) as CheckButton
 		if MenuCharacter.classic_session and joined_sw != null:
 			joined_sw.disabled = true   # a Play.bat session keeps the separate maps whatever the switch says
 		content.add_child(joined_row)
-		content.add_child(MenuKit.help("On: Crossroads Inn and Kaltenbrunn are one joined map. Ride the express from Station Square, south of the Inn, take the freight road, or fly from the airfield. Off: two separate maps, as before. The Campaign always uses the separate maps. In co-op the host's setting decides. Changes apply when you next start a match from the menu."))
+		content.add_child(MenuKit.help("On: Crossroads Inn, Kaltenbrunn and Totenhafen are one joined map. For Kaltenbrunn ride the express from Station Square, south of the Inn, take the freight road, or fly from the airfield. For Totenhafen ride the ropeway from the east edge of the Inn's grounds, or walk the coast road from the churchyard. Off: three separate maps, as before. The Campaign always uses the separate maps. In co-op the host's setting decides. Changes apply when you next start a match from the menu."))
 		if MenuCharacter.classic_session:
 			content.add_child(MenuKit.help("Started from Play.bat: Solo and co-op use the separate maps in this session."))
 	var ht_cur: int = maxi(0, HardTruth.MODES.find(HardTruth.mode_of(v)))

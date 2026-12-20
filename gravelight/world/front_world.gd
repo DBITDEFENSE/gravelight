@@ -143,10 +143,14 @@ static func on_lane(lane: Dictionary, at: Vector2) -> bool:
 	if not (lane.box as Rect2).has_point(at):
 		return false
 	var line: PackedVector2Array = lane.line
-	# Between the two gates only: past either end plane is the place the road leads to.
-	if (at - line[0]).dot(line[1] - line[0]) < 0.0 or (at - line[-1]).dot(line[-1] - line[-2]) > 0.0:
-		return false
 	var half: float = lane.half
+	# Between the two gates only: beside a gate, the side behind it is the place the road leads to. Only beside it:
+	# the road doubles back on the shingle, so a gate's plane says nothing about the road 100 m away.
+	var near := half * 1.5
+	if at.distance_squared_to(line[0]) <= near * near and (at - line[0]).dot(line[1] - line[0]) < 0.0:
+		return false
+	if at.distance_squared_to(line[-1]) <= near * near and (at - line[-1]).dot(line[-1] - line[-2]) > 0.0:
+		return false
 	for i: int in range(1, line.size()):
 		if at.distance_squared_to(Geometry2D.get_closest_point_to_segment(at, line[i - 1], line[i])) <= half * half:
 			return true

@@ -734,14 +734,11 @@ func gives_upgraded() -> bool:
 		return false
 	if GameState.world_links.is_empty():
 		return maps.has(String(GameState.map_id))
-	if not maps.has(str(GameState.world_links.get("valley_map", ""))):
-		return false
-	var n: Node = get_parent()
-	while n != null:
-		if n.name == &"Kaltenbrunn" and n.get_parent() is MapRoot:
-			return true   # (front_valley.gd mounts the second district under this name)
-		n = n.get_parent()
-	return false
+	# T-565: the district this spot stands in, from the joined map's district list (the Inn's own crates: none).
+	# Kaltenbrunn's crates keep their Crucible guns; the harbour's stay as they are unless crate.json lists its map.
+	var world := preload("res://gravelight/world/front_world.gd")
+	var place := str(world.by_id(GameState.world_links, world.of(self)).get("place", ""))
+	return place != "" and maps.has(place)
 
 
 ## What this crate hands over for a rolled `id`: its Crucible row where the crate gives upgraded guns and the gun has

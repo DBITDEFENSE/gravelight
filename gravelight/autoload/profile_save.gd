@@ -587,6 +587,8 @@ func _ensure_shape() -> void:
 func is_map_unlocked(map_id: StringName) -> bool:
 	if map_id == &"front_inn" or map_id == &"front_valley":
 		return true
+	if map_id == &"front_harbour":   # T-565: a start at the harbour stays locked until Totenhafen is earned, as today
+		map_id = &"map02_totenhafen"
 	return (profile.get("maps_unlocked", []) as Array).has(String(map_id))
 
 

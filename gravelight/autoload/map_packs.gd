@@ -18,6 +18,7 @@ const MANIFEST: String = "packs/manifest.json"
 const SCENE_MAP: Dictionary = {
 	"res://gravelight/maps/front_inn.tscn": "front_inn",
 	"res://gravelight/maps/front_valley.tscn": "front_valley",
+	"res://gravelight/maps/front_harbour.tscn": "front_harbour",
 	"res://gravelight/maps/map00_crossroads/map00.tscn": "map00_crossroads",
 	"res://gravelight/maps/map01_kaltenbrunn/map01.tscn": "map01_kaltenbrunn",
 	"res://gravelight/maps/map02_totenhafen/map02.tscn": "map02_totenhafen",
@@ -112,7 +113,7 @@ func ensure(map_or_scene: String) -> bool:
 	if not _split_build():
 		return ResourceLoader.exists(scene) or scene == ""
 	var key := map_id_of(map_or_scene)
-	var joined := key in ["front_inn", "front_valley"]
+	var joined := key in ["front_inn", "front_valley", "front_harbour"]
 	if not await _load_manifest():
 		return not joined and ResourceLoader.exists(scene)
 	# Accept older district-only manifests too. Mount each shared game
@@ -121,7 +122,7 @@ func ensure(map_or_scene: String) -> bool:
 	var need: Array = maps.get(key, [])
 	if joined and need.is_empty():
 		need = []
-		for district: String in ["map00_crossroads", "map01_kaltenbrunn"]:
+		for district: String in ["map00_crossroads", "map01_kaltenbrunn", "map02_totenhafen"]:
 			for item: String in maps.get(district, []):
 				if not need.has(item):
 					need.append(item)

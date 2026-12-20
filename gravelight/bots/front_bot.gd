@@ -5,6 +5,8 @@ extends RefCounted
 const Regions := preload("res://gravelight/world/front_stream.gd")
 const Road := preload("res://gravelight/world/front_road.gd")
 const Train := preload("res://gravelight/world/front_train.gd")
+const World := preload("res://gravelight/world/front_world.gd")
+const Coast := preload("res://gravelight/world/front_coast_road.gd")
 
 var brain: BotBrain
 var p: Player
@@ -22,6 +24,8 @@ var _approach: BuyDoor
 var _bank := -1
 var _shaft := false
 var _destination := -1
+## T-565: the roads to the districts past Kaltenbrunn: {road, points, region (the road's), place (its district's)}.
+var _coasts: Array[Dictionary] = []
 
 
 func _init(b: BotBrain) -> void:
@@ -35,6 +39,18 @@ func _init(b: BotBrain) -> void:
 	_points.append(ClimbLink._v3(road._cfg.link_from))
 	_points.append_array(road.centres)
 	_points.append(ClimbLink._v3(road._cfg.link_to))
+	for row: Dictionary in World.rows(_links):
+		if int(row.region) <= 2 or int(row.road_region) < 0:
+			continue
+		var way := root.get_node_or_null("FrontCoastRoad") as Coast
+		var mount := root.get_node_or_null(str(row.node)) as Node3D
+		if way == null or mount == null:
+			continue
+		var pts: Array[Vector3] = [ClimbLink._v3(way._cfg.link_from)]
+		pts.append_array(way.centres)
+		pts.append(mount.position + ClimbLink._v3(way._cfg.link_to))
+		_coasts.append({"road": way, "points": pts, "region": int(row.road_region), "place": int(row.region),
+			"quests": str(row.place).get_slice("_", 0) + "_"})
 
 
 func local_quest(qid: StringName) -> bool:
@@ -44,6 +60,9 @@ func local_quest(qid: StringName) -> bool:
 	if _apron.has_point(at) or Regions.rect(_links.strip_rect).has_point(at):
 		return false
 	var zone := Regions.district(p.global_position, _links)
+	for leg: Dictionary in _coasts:
+		if String(qid).begins_with(str(leg.quests)):
+			return zone == int(leg.place)
 	if String(qid).begins_with("map01_"):
 		return zone == Regions.MINE
 	if String(qid).begins_with("map00_"):
@@ -56,9 +75,96 @@ func connected(other: Vector3) -> bool:
 	var b := Regions.district(other, _links)
 	if a == b:
 		return true
+	if a > Regions.ROAD or b > Regions.ROAD:
+		return _chain_open(a, b)
 	if (a == Regions.INN or b == Regions.INN) and not road.gates[0].is_open:
 		return false
 	return road.gates[1].is_open or (a != Regions.MINE and b != Regions.MINE)
+
+
+## T-565: with a further district the places stand in a row (the mine, the freight road, the Inn, the coast road,
+## the harbour): two of them are connected when every gate between them is open.
+func _chain_open(a: int, b: int) -> bool:
+	var order: Array[int] = [Regions.MINE, Regions.ROAD, Regions.INN]
+	var between: Array[BuyDoor] = [road.gates[1], road.gates[0]]
+	for leg: Dictionary in _coasts:
+		var way: Coast = leg.road
+		order.append(int(leg.region))
+		order.append(int(leg.place))
+		between.append(way.gates[0])
+		between.append(way.gates[1])
+		break   # (one further district stands on the Inn's other side; a second would branch the row)
+	var i := order.find(a)
+	var j := order.find(b)
+	if i < 0 or j < 0:
+		return false
+	for k in range(mini(i, j), maxi(i, j)):
+		if not between[k].is_open:
+			return false
+	return true
+
+
+## T-565: the leg to or from a further district, walked the way the freight road is: the planner's first shut door
+## on the way to the road's end, the road's points in order, and each of its gates paid from the side the bot is on.
+## Returns [handled, result]: not handled = the leader and the bot are both on the Inn and Kaltenbrunn side.
+func _coast(here: Vector3, there: Vector3, mine: int, theirs: int, now: float) -> Array:
+	for leg: Dictionary in _coasts:
+		var way: Coast = leg.road
+		var place := int(leg.place)
+		var lane := int(leg.region)
+		if mine != place and mine != lane and theirs != place and theirs != lane:
+			continue
+		var pts: Array[Vector3] = leg.points
+		var last := pts.size() - 1
+		if mine == theirs and mine == place:
+			if _destination != theirs:
+				return [true, false]
+			return [true, _move(there)]
+		_destination = theirs
+		var end := last if theirs == place else (_closest(pts, there) if theirs == lane else 0)
+		var start := _closest(pts, here)
+		if mine != lane:
+			var entry := last if mine == place else 0
+			if mine != place and mine != Regions.INN:
+				return [false, false]   # (still on Kaltenbrunn's side: its own road first)
+			if here.distance_to(pts[entry]) > float(_cfg.waypoint_m):
+				if _bank != entry + 100 or now >= _refresh or (is_instance_valid(_approach) and _approach.is_open):
+					_bank = entry + 100
+					_refresh = now + float(_cfg.refresh_s)
+					_approach = _first_door(pts[entry])
+				if is_instance_valid(_approach):
+					return [true, _door(_approach)]
+				return [true, _move(pts[entry])]
+			start = entry
+		if start == end:
+			return [true, _move(there) if theirs == lane else false]
+		var dir := signi(end - start)
+		var next := start
+		if here.distance_to(pts[start]) < float(_cfg.waypoint_m) or (here - pts[start]).dot(pts[start + dir] - pts[start]) >= 0:
+			next += dir
+		while next != end and here.distance_to(pts[next]) < float(_cfg.waypoint_m):
+			next += dir
+		for i in way.gates.size():
+			var gate := way.gates[i]
+			if gate.is_open:
+				continue
+			var index := 1 if i == 0 else last - 1
+			var at_gate := dir * (next - index) >= 0 or pts[next].distance_to(gate.global_position) <= float(_cfg.stand_m)
+			if at_gate and dir * gate.global_basis.z.dot(here - gate.global_position) < 0.0:
+				return [true, _door(gate)]
+		return [true, _move(pts[next])]
+	return [false, false]
+
+
+static func _closest(pts: Array[Vector3], at: Vector3) -> int:
+	var best := INF
+	var index := 0
+	for i in pts.size():
+		var d := at.distance_squared_to(pts[i])
+		if d < best:
+			best = d
+			index = i
+	return index
 
 
 func on_inn_side() -> bool:
@@ -89,6 +195,12 @@ func choose(best: String, now: float) -> bool:
 	if leader.carry != null and (leader.carry.is_in_group(&"front_train") or leader.carry.is_in_group(&"front_bomber") or leader.carry is JetFlight):
 		return false
 	_shaft = false
+	if not _coasts.is_empty() and (mine > Regions.ROAD or theirs > Regions.ROAD):
+		var leg := _coast(here, there, mine, theirs, now)
+		if leg[0]:
+			return leg[1]
+		# A leader at the harbour and a bot still in the valley: home to the Inn first, by Kaltenbrunn's own road.
+		theirs = Regions.INN
 	if mine == theirs and mine != Regions.ROAD:
 		# Crossing the district boundary is not yet regrouping. An old
 		# shopping or radio errand could otherwise pull us straight back.
