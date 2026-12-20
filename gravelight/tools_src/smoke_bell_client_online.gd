@@ -8,11 +8,13 @@ extends "res://gravelight/tools_src/smoke_evac_online.gd"
 const Guardian := preload("res://gravelight/world/bell_guardian.gd")
 const FRONT: String = "res://gravelight/maps/front_inn.tscn"
 const STALL_MS: int = 1500
+const GAP_NOTE_MS: int = 120
 
 var station: Node
 var seen_warning := false
 var seen_fight := false
 var _last_ms := -1
+var _gaps: PackedStringArray = []
 var _gap_ms := 0
 var _watch := false
 var _live := OS.get_environment("BELL_LIVE") != ""
@@ -43,8 +45,16 @@ func _start_host() -> void:
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	if _watch and _last_ms >= 0:
-		_gap_ms = maxi(_gap_ms, now - _last_ms)
+		var gap := now - _last_ms
+		_gap_ms = maxi(_gap_ms, gap)
+		if gap >= GAP_NOTE_MS and _gaps.size() < 24:
+			_gaps.append("%d ms in '%s' at %.1f s" % [gap, _step, _step_t])   # where the long frames fell
 	_last_ms = now
+
+
+## The long frames of this peer, for the log (a drawn run on a real GPU is where a stall would show).
+func _gap_report() -> String:
+	return "none over %d ms" % GAP_NOTE_MS if _gaps.is_empty() else "; ".join(_gaps)
 
 
 func _host_tick(dt: float) -> void:
@@ -84,7 +94,7 @@ func _host_tick(dt: float) -> void:
 		"confirm":
 			if not _client_result.is_empty():
 				_watch = false
-				_log("host longest frame gap %d ms" % _gap_ms)
+				_log("host longest frame gap %d ms (%s)" % [_gap_ms, _gap_report()])
 				if _gap_ms > STALL_MS:
 					_fail("the host stalled %d ms" % _gap_ms)
 				if not GameState.has_flag(Guardian.CLEARED[0]):
@@ -187,7 +197,7 @@ func _client_tick(_dt: float) -> void:
 						seen_fight = true
 			elif GameState.has_flag(Guardian.CLEARED[0]):
 				_watch = false
-				_log("client longest frame gap %d ms, presences %d, echoes %d, presences built %d, puppets %d" % [_gap_ms, _presences_max, _echoes_max, _presence_ids.size(), _puppet_ids.size()])
+				_log("client longest frame gap %d ms, presences %d, echoes %d, presences built %d, puppets %d (%s)" % [_gap_ms, _presences_max, _echoes_max, _presence_ids.size(), _puppet_ids.size(), _gap_report()])
 				if _presence_ids.size() > 1:
 					_fail("the client rebuilt the guardian's presence %d times in one fight" % _presence_ids.size())
 				if not seen_warning:

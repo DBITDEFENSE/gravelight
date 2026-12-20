@@ -19,8 +19,13 @@ func _start_host() -> void:
 	Lobbies.joined.connect(func(lobby: Dictionary) -> void:
 		_code = str(lobby.get("code", ""))
 		_log("lobby %s open (transport %s)" % [_code, "WebRTC" if Net.is_webrtc() else "ENet"])
-		var args: PackedStringArray = ["--headless", "--audio-driver", "Dummy", "--path", ProjectSettings.globalize_path("res://"),
-			(get_script() as Script).resource_path.get_basename() + ".tscn", "--", "--role=client", "--port=%d" % _port, "--code=%s" % _code]
+		# BELL_RENDER=native (the owner's PC, a real GPU): the guest draws with the game's own renderer in a window kept
+		# off the screen and silent, as the host does when it was started that way; the default is the headless guest.
+		var head: PackedStringArray = ["--headless", "--audio-driver", "Dummy"]
+		if OS.get_environment("BELL_RENDER") == "native":
+			head = PackedStringArray(["--audio-driver", "Dummy", "--position", "-4000,-4000", "--resolution", "1280x720"])
+		var args: PackedStringArray = head + PackedStringArray(["--path", ProjectSettings.globalize_path("res://"),
+			(get_script() as Script).resource_path.get_basename() + ".tscn", "--", "--role=client", "--port=%d" % _port, "--code=%s" % _code])
 		_child_pid = OS.create_process(OS.get_executable_path(), args)
 		_log("client process %d" % _child_pid))
 	Lobbies.failed.connect(func(reason: String) -> void:
