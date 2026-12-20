@@ -1085,3 +1085,7 @@ The re-score at FINISH (§1.3) and the blind review (§1.4) use the same sources
 ## One Front provisional review
 
 The [joined district scorecard](u39/BAR.md) records 53/84. The Inn (71) and Kaltenbrunn (77) keep their classic starts pending a blind run, a split performance pass and full quest playthroughs.
+
+## One Front with Totenhafen, 20 December 2026 (T-565)
+
+Scored once, at the end of UPDATE 41, against [the joined scorecard](u39/BAR.md): **53/84**, unchanged. Row 26 (test coverage) stays at 2. The full unit suite and all 246 smokes ran on the branch, with new checks for the district list, the three starts, a tide between two peers and Letzte Fahrt to its end, but two smokes ended red (`smoke_v2_intercept`, the same on master, and `smoke_vo`), so it is not a clean release sweep. The harbour brings the landmark, the traps, the holdout and the egg that its own column already scores as Map 3 in section 1.1b, but inside the joined map none of them was measured by a full playthrough, and the coast was seen only in software-rendered stills (`morning/screenshots/u41/`), so rows 4, 10, 12, 14 and 17 stay where they were. Totenhafen's own column is unchanged: the separate map was not touched.

@@ -19,6 +19,7 @@ var nav_mask: int = 0x7FFFFFFF
 var puppet_mode: bool = false
 var zone_bits: Dictionary = {}     # zone_id -> layer bit index (1-based, like the editor)
 var always_bits: int = 0           # layers that are always walkable (outside, closets)
+var plain_bits: Array = []         # T-565: zone layer bits with no climb partner (the joined map's harbour zones)
 var adjacency: Dictionary = {}     # zone_id -> Array[StringName]
 
 var _front := preload("res://gravelight/world/front_pressure.gd").new()
@@ -100,8 +101,9 @@ func _exit_tree() -> void:
 
 
 ## Called by the map: zone -> nav layer bit, always-on bits, and the adjacency graph.
-func configure_navigation(bits: Dictionary, always: Array, adj: Dictionary) -> void:
+func configure_navigation(bits: Dictionary, always: Array, adj: Dictionary, plain: Array = []) -> void:
 	zone_bits = bits
+	plain_bits = plain
 	always_bits = 0
 	for b: Variant in always:
 		always_bits |= 1 << (int(b) - 1)
@@ -117,7 +119,8 @@ func recompute_nav_mask() -> void:
 	for z: Variant in zone_bits.keys():
 		if GameState.is_zone_open(StringName(z)):
 			m |= 1 << (int(zone_bits[z]) - 1)
-			m |= ClimbLink.climb_bit(int(zone_bits[z]))   # T-153: the zone's ladders open with it
+			if not plain_bits.has(int(zone_bits[z])):   # T-565: a plain zone has no ladder and no climb layer
+				m |= ClimbLink.climb_bit(int(zone_bits[z]))   # T-153: the zone's ladders open with it
 	nav_mask = m
 
 
@@ -763,6 +766,8 @@ func boss_spawn_point(radius: float = 0.5, height: float = 2.3, anchor: Vector3 
 func _mobile_point(id: StringName, anchor: Vector3 = Vector3.INF) -> Vector3:
 	if id == &"screamer":
 		return boss_spawn_point(0.4, 1.9, anchor)
+	if id == &"der_kielholer" and anchor.is_finite():   # T-565: the joined map brings him up where the harbour is
+		return boss_spawn_point(0.5, 2.3, anchor)
 	if id != &"foreman":
 		return boss_spawn_point()
 	var at := boss_spawn_point(0.48, 3.2, anchor)

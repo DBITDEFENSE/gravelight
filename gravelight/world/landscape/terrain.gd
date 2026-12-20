@@ -573,6 +573,8 @@ static func ground_height(x: float, z: float) -> float:
 		h = maxf(h, ridge_surface(1, x, z))
 	if r >= FAR_R0:
 		h = maxf(h, far_surface(x, z))
+	if front != null:
+		h = maxf(h, front.solid(x, z))   # T-565: the harbour's roof and the sea's surface
 	return h if h > -INF else height(x, z)
 
 

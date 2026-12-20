@@ -429,7 +429,7 @@ func join(code: String) -> void:
 # A playing lobby stays out of Quick Match. Only a host-advertised opening
 # can be requested via its exact code. Net rechecks the seat on arrival.
 static func offers_reserve(row: Dictionary) -> bool:
-	if row.get("status","") != "playing" or row.get("map_id","") not in ["front_inn","front_valley"] or not row.get("fill_bots",false):
+	if row.get("status","") != "playing" or row.get("map_id","") not in ["front_inn", "front_valley", "front_harbour"] or not row.get("fill_bots",false):
 		return false
 	for entry: Variant in row.get("players",[]):
 		if entry is Dictionary and entry.get("pid",0) == 1 and entry.get("reserve",false):

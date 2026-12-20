@@ -264,7 +264,7 @@ func _ready() -> void:
 			GLSettings.values["bot_ai_brain"] = a.substr(8)
 	GameState.god_mode = true
 	if _split:
-		if MapPacks.map_id_of(_map_path) not in ["front_inn", "front_valley"] or GameState.bot_count != 3 or _mix != "":
+		if MapPacks.map_id_of(_map_path) not in ["front_inn", "front_valley", "front_harbour"] or GameState.bot_count != 3 or _mix != "":
 			push_error("--split requires --map=front_inn or front_valley, three bots and no --mix")
 			get_tree().quit(1)
 			return

@@ -517,7 +517,7 @@ func start_match(scene: String, campaign: bool = false) -> void:
 	_front_reserves.clear()
 	if fill_bots:
 		fill_bot_slots()
-		if MapPacks.map_id_of(scene) in ["front_inn","front_valley"]:
+		if MapPacks.map_id_of(scene) in ["front_inn", "front_valley", "front_harbour"]:
 			_front_reserves = bot_pids()
 	_rpc_start.rpc(scene, match_seed, campaign)
 	_begin_match(scene, match_seed, campaign)
@@ -1298,7 +1298,7 @@ func _rpc_bye(_reason: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _rpc_rejoin(scene: String, seed_value: int, campaign: bool) -> void:
 	rejoining = true
-	if MapPacks.map_id_of(scene) in ["front_inn","front_valley"]:
+	if MapPacks.map_id_of(scene) in ["front_inn", "front_valley", "front_harbour"]:
 		_front_transport(1,true)
 	_begin_match(scene, seed_value, campaign)
 

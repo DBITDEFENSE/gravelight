@@ -79,6 +79,7 @@ func load_quest(path: String) -> StringName:
 	var def: Dictionary = GLData.load_json(path)
 	if not GameState.world_links.is_empty():
 		def = preload("res://gravelight/world/front_valley.gd").quest(def,GameState.world_links)
+		def = preload("res://gravelight/world/front_harbour.gd").quest(def,GameState.world_links)   # T-565
 	var errors: PackedStringArray = validate(def)
 	if not errors.is_empty():
 		push_error("Quest %s invalid: %s" % [path, ", ".join(errors)])

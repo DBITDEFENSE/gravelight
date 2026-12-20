@@ -304,7 +304,7 @@ func _plan_drop(p: Player) -> void:
 			if hit.is_empty() or hit.normal.y < 0.8 or absf(hit.position.y - lift_ground) > 1.2:
 				continue
 			if check_path:
-				var path := NavigationServer3D.map_get_path(nav, p.global_position, hit.position, true, ClimbLink.WALK_MASK)
+				var path := NavigationServer3D.map_get_path(nav, p.global_position, hit.position, true, ClimbLink.walk_mask())
 				if path.is_empty() or path[-1].distance_to(hit.position) > 0.7:
 					continue
 			_drop_dir = direction

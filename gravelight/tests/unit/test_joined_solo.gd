@@ -8,7 +8,7 @@ extends GutTest
 ## switch, and the One Front column's row says where it leads.
 
 const LINKS: String = "res://data/gravelight/world_links.json"
-const SWITCH: String = "Inn and Kaltenbrunn as one map"
+const SWITCH: String = "Inn, Kaltenbrunn and Totenhafen as one map"   # (T-565: three places)
 
 
 ## The Solo page, but a press records the start instead of loading a map.
@@ -81,7 +81,8 @@ func _solo(joined: bool, unlocked: Array) -> StartRecorder:
 func test_a_place_starts_the_joined_map_only_while_joined() -> void:
 	assert_eq(MenuCharacter.start_id("map00_crossroads", true), "front_inn")
 	assert_eq(MenuCharacter.start_id("map01_kaltenbrunn", true), "front_valley")
-	assert_eq(MenuCharacter.start_id("map02_totenhafen", true), "map02_totenhafen", "the other places stay their own maps")
+	assert_eq(MenuCharacter.start_id("map02_totenhafen", true), "front_harbour", "T-565: Totenhafen starts the joined map at the harbour")
+	assert_eq(MenuCharacter.start_id("map04a_thalbach", true), "map04a_thalbach", "the other places stay their own maps")
 	assert_eq(MenuCharacter.start_id("front_valley", true), "front_valley", "a joined map starts itself")
 	for id: String in ["map00_crossroads", "map01_kaltenbrunn", "map02_totenhafen", "front_inn"]:
 		assert_eq(MenuCharacter.start_id(id, false), id, "off: %s starts itself" % id)
@@ -123,8 +124,10 @@ func test_the_war_map_lines_are_short_plain_and_name_the_way_across() -> void:
 	assert_string_contains(inn, "Out Front", "and which door leads there")
 	assert_string_contains(valley, "Minehead", "Kaltenbrunn says where its station is")
 	assert_ne(locked, "")
-	assert_eq(WorldMap.link_text("map02_totenhafen", false), "", "a place outside the joined map has no line")
-	for line: String in [inn, valley, locked]:
+	var harbour: String = WorldMap.link_text("map02_totenhafen", false)
+	assert_string_contains(harbour, "ropeway", "T-565: Totenhafen says where its ride leaves")
+	assert_eq(WorldMap.link_text("map04a_thalbach", false), "", "a place outside the joined map has no line")
+	for line: String in [inn, valley, harbour, locked]:
 		assert_between(line.length(), 40, 170, "short enough for the panel: %s" % line)
 		assert_false(line.contains(String.chr(0x2014)), "no em dash: %s" % line)
 		assert_false(line.to_lower().contains("gravelight"), "the players' name for the game only: %s" % line)
@@ -141,7 +144,7 @@ func test_solo_starts_the_joined_map_at_the_inn_and_kaltenbrunn() -> void:
 	w.buttons[1].pressed.emit()
 	w.buttons[2].pressed.emit()
 	assert_eq(solo.started, [[MenuCharacter.scene_of("front_inn"), false], [MenuCharacter.scene_of("front_valley"), false],
-		[MenuCharacter.scene_of("map02_totenhafen"), false]], "the Inn and Kaltenbrunn start the joined map; Totenhafen itself")
+		[MenuCharacter.scene_of("front_harbour"), false]], "T-565: the Inn, Kaltenbrunn and Totenhafen each start the joined map at their own place")
 	var bottom: Node = solo.find_child("BottomRow", true, false)
 	assert_not_null(bottom)
 	for f: Array in MenuCharacter.FRONTS:
@@ -161,7 +164,10 @@ func test_solo_starts_the_joined_map_at_the_inn_and_kaltenbrunn() -> void:
 		"the longer panel still needs no more height than the sheet (%s, %s)" % [panel.get_combined_minimum_size(), w.get_combined_minimum_size()])
 	w.buttons[2].grab_focus()
 	await wait_physics_frames(1)
-	assert_false(link.visible, "Totenhafen has no crossing line")
+	assert_eq(link.text, WorldMap.link_text("map02_totenhafen", false), "T-565: and Totenhafen, from the quay")
+	w.buttons[3].grab_focus()
+	await wait_physics_frames(1)
+	assert_false(link.visible, "a place outside the joined map has no crossing line")
 
 
 func test_a_locked_kaltenbrunn_says_how_to_reach_it_and_stays_locked() -> void:
@@ -175,6 +181,11 @@ func test_a_locked_kaltenbrunn_says_how_to_reach_it_and_stays_locked() -> void:
 	assert_eq((panel.find_child("PlaceHint", true, false) as Label).text, WorldMap.link_text("map01_kaltenbrunn", true),
 		"it says how to reach it from the Inn")
 	w.buttons[2].grab_focus()
+	await wait_physics_frames(1)
+	assert_true(w.buttons[2].disabled, "T-565: Totenhafen's unlock rule is unchanged")
+	assert_eq((panel.find_child("PlaceHint", true, false) as Label).text, WorldMap.link_text("map02_totenhafen", true),
+		"T-565: a locked Totenhafen says how to reach it from the Inn too")
+	w.buttons[3].grab_focus()
 	await wait_physics_frames(1)
 	assert_eq((panel.find_child("PlaceHint", true, false) as Label).text, "Locked. You can look, but the road does not reach it yet.",
 		"a locked place outside the joined map keeps its line")
@@ -201,7 +212,8 @@ func test_solo_with_the_setting_off_keeps_the_separate_maps() -> void:
 		assert_not_null(b, "the One Front button for %s is back below the sheet" % f[0])
 		if b != null:
 			b.pressed.emit()
-	assert_eq(solo.started.slice(2), [[MenuCharacter.scene_of("front_inn"), false], [MenuCharacter.scene_of("front_valley"), false]])
+	assert_eq(solo.started.slice(2), [[MenuCharacter.scene_of("front_inn"), false], [MenuCharacter.scene_of("front_valley"), false],
+		[MenuCharacter.scene_of("front_harbour"), false]])
 
 
 func test_the_campaign_keeps_the_separate_maps() -> void:
@@ -293,8 +305,10 @@ func test_the_lan_list_starts_the_joined_map_while_joined() -> void:
 	if not OS.has_feature("web"):
 		assert_eq(MenuLobby.lan_scene("map00_crossroads"), MenuCharacter.scene_of("front_inn"), "the Inn's button starts the joined map")
 		assert_eq(MenuLobby.lan_scene("map01_kaltenbrunn"), MenuCharacter.scene_of("front_valley"), "and Kaltenbrunn's at the valley")
-	assert_eq(MenuLobby.lan_scene("map02_totenhafen"), MenuCharacter.scene_of("map02_totenhafen"), "Totenhafen itself")
+	if not OS.has_feature("web"):
+		assert_eq(MenuLobby.lan_scene("map02_totenhafen"), MenuCharacter.scene_of("front_harbour"), "T-565: and Totenhafen's at the harbour")
 	GLSettings.values["joined_world"] = false
+	assert_eq(MenuLobby.lan_scene("map02_totenhafen"), MenuCharacter.scene_of("map02_totenhafen"), "off: Totenhafen itself")
 	assert_eq(MenuLobby.lan_scene("map00_crossroads"), MenuCharacter.scene_of("map00_crossroads"), "off: the separate Inn")
 	assert_eq(MenuLobby.lan_scene("front_inn"), MenuCharacter.scene_of("front_inn"), "a One Front row starts itself")
 	GLSettings.values["joined_world"] = true

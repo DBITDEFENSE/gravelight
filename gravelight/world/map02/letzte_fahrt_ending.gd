@@ -39,12 +39,15 @@ func _ready() -> void:
 	_dive_at = float(params.get("dive_at", 20.0))
 	_card_s = float(params.get("card_seconds", 6.0))
 	var scene: Node = get_tree().current_scene
-	_boat_art = scene.get_node_or_null("Dressing/U1047") as Node3D if scene != null else null
+	var th: Totenhafen = Totenhafen.of(get_tree())
+	var harbour: Node = th.scene() if th != null else scene   # (T-565: the district in the joined map)
+	_boat_art = harbour.get_node_or_null("Dressing/U1047") as Node3D if harbour != null else null
 	if _boat_art != null:
 		_boat_y = _boat_art.position.y
 	_cut = ExfilCutscene.new()
 	_cut.cutscene_id = str(params.get("cutscene", "m2_letzte_fahrt_dive"))
 	_cut.exfil = null
+	_cut.origin = th.origin if th != null else Vector3.ZERO
 	_cut.skipped.connect(_skip)
 	if scene != null:
 		scene.add_child(_cut)

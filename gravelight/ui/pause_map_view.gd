@@ -295,6 +295,10 @@ func _build() -> void:
 			b.name = title
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			routes.add_child(b)
+		if not (travel.get("coast") as Array).is_empty():   # T-565: the ride to a further district
+			var coast := _small_button("Ropeway", _show_departure.bind(travel, 4), pm_px("help_px",15))
+			coast.name = "Ropeway"
+			_side.add_child(coast)
 		_side.add_child(HSeparator.new())
 	_side.add_child(_label("SQUAD ORDERS" if skin == "ledger" else "CREW", pm_px("side_title_px", 20), _red(), true))
 	_squad_box = VBoxContainer.new()
@@ -322,8 +326,8 @@ func _show_departure(guide: Node, index: int) -> void:
 		_highlights.clear()
 		_show_toast("Travel guide cleared")
 		return
-	var pos: Vector3 = guide.select_route(index)
-	highlight_location(pos, &"", ["Express", "Motorcycle", "Bomber"][index] + "  /  " + guide.destination(guide.side))
+	var pos: Vector3 = guide.select_route(3 if index == 4 else index)
+	highlight_location(pos, &"", ["Express", "Motorcycle", "Bomber", "Ropeway"][guide.route()] + "  /  " + guide.destination(guide.side))
 
 
 ## Each time the MAP tab opens: the match's map state, the floor you are on, the squad.

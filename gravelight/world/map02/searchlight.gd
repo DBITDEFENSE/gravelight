@@ -288,7 +288,7 @@ func _steer(delta: float) -> void:
 	var facing: float = global_rotation.y
 	if auto_track:
 		var tp: Array = _cfg.get("sail_track_point", [7.0, 1.0, 62.0])
-		want = aim_at(beam_origin(), Vector3(float(tp[0]), float(tp[1]), float(tp[2])), facing)
+		want = aim_at(beam_origin(), Vector3(float(tp[0]), float(tp[1]), float(tp[2])) + _home(), facing)
 		want.x += sin(Time.get_ticks_msec() * 0.0008) * 0.12   # a slow searching drift over the deck
 	elif op != null and op.is_bot:
 		want = aim_at(beam_origin(), _bot_target(delta), facing)
@@ -330,7 +330,12 @@ func _bot_target(delta: float) -> Vector3:
 		_sweep_t = float(_cfg.get("bot_sweep_seconds", 4.0))
 		_sweep_i = (_sweep_i + 1) % pts.size()
 	var a: Array = pts[_sweep_i]
-	return Vector3(float(a[0]), float(a[1]), float(a[2]))
+	return Vector3(float(a[0]), float(a[1]), float(a[2])) + _home()
+
+
+## T-565: where the harbour stands (zero on the separate map): map02.json's aim points are in its own frame.
+func _home() -> Vector3:
+	return preload("res://gravelight/world/front_world.gd").origin_of(self)
 
 
 func _light_zombies(step: float) -> void:

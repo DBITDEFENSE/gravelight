@@ -25,7 +25,8 @@ const CHARACTERS: Array = [
 ## [id, name, scene, note, the place it starts at (T-558: the war map's place that starts it while joined)]
 const FRONTS: Array = [
 	["front_inn","One Front / Inn", "res://gravelight/maps/front_inn.tscn", "Both districts", "map00_crossroads"],
-	["front_valley","One Front / Kaltenbrunn", "res://gravelight/maps/front_valley.tscn", "Both districts", "map01_kaltenbrunn"]
+	["front_valley","One Front / Kaltenbrunn", "res://gravelight/maps/front_valley.tscn", "Both districts", "map01_kaltenbrunn"],
+	["front_harbour","One Front / Totenhafen", "res://gravelight/maps/front_harbour.tscn", "All three districts", "map02_totenhafen"]   # T-565
 ]
 const MAPS: Array = [
 	["map00_crossroads", "Crossroads Inn", "res://gravelight/maps/map00_crossroads/map00.tscn", "Always open."],
@@ -66,6 +67,8 @@ func _ready() -> void:
 	elif start_on_front != "":
 		_title = "One Front"
 		subtitle = "Start at %s. Take the express, ride the freight road or fly across." % ("Crossroads Inn" if start_on_front == "front_inn" else "Kaltenbrunn")
+		if start_on_front == "front_harbour":   # T-565
+			subtitle = "Start at Totenhafen. Ride the ropeway from the quay or walk the coast road to the Inn."
 	super._ready()
 
 
@@ -234,7 +237,7 @@ func _build_maps() -> void:
 		for place: Array in FRONTS:
 			var join := MenuKit.button(str(place[1]), _start_place.bind(str(place[0])), 18)
 			join.name = str(place[0])
-			join.tooltip_text = "Both districts. Cross by motorcycle, express train, bomber or fighter."
+			join.tooltip_text = "Three districts. Cross by express, motorcycle, bomber or fighter to Kaltenbrunn, by ropeway or coast road to Totenhafen."
 			bottom.add_child(join)
 	_build_egg_mode(bottom)
 	var note: Node = content.get_node_or_null("BotsNote")   # the bots' paragraph goes under the sheet, so the sheet stays in view

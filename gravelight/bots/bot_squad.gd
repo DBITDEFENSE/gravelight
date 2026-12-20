@@ -620,7 +620,7 @@ func director() -> ZombieDirector:
 ## The open zones' walkable layers. T-153: without the climb layers (ClimbLink): a bot can't climb a ladder, so its
 ## paths take the stairs.
 func nav_mask() -> int:
-	return (map.director.nav_mask if map.director != null else 0x7FFFFFFF) & ClimbLink.WALK_MASK
+	return (map.director.nav_mask if map.director != null else 0x7FFFFFFF) & ClimbLink.walk_mask()
 
 
 func human() -> Player:

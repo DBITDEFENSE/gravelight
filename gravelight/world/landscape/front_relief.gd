@@ -10,6 +10,28 @@ var _bank_slope: float
 var _approach_slope: float
 var _road_cut: float
 var _road_props: float
+# T-565: the harbour's cove (front_landscape.json "harbour"; every rect below is in world X,Z) and the coast road.
+var _cove := false
+var _hole: Rect2
+var _pad_y: float
+var _pad_m: float
+var _cove_slope: float
+var _shore_z: float
+var _shore_slope: float
+var _sea_bed: float
+var _sea_y: float
+var _sea_x: float
+var _sea_half: float
+var _sea_spread: float
+var _basin: Rect2
+var _basin_bed: float
+var _basin_slope: float
+var _roof: Rect2
+var _roof_y: float
+var _coast := PackedVector2Array()
+var _coast_bounds: Rect2
+var _coast_cut: float
+var _coast_props: float
 
 
 func _init(links: Dictionary, cfg: Dictionary) -> void:
@@ -30,6 +52,95 @@ func _init(links: Dictionary, cfg: Dictionary) -> void:
 		_road_bounds = Rect2(xz, Vector2.ZERO) if _road.is_empty() else _road_bounds.expand(xz)
 		_road.append(xz)
 	_road_bounds = _road_bounds.grow(_road_cut + 50.0)
+	_harbour(links, cfg)
+
+
+func _harbour(links: Dictionary, cfg: Dictionary) -> void:
+	var c: Dictionary = cfg.get("harbour", {})
+	var row: Dictionary = {}
+	for d: Variant in links.get("districts", []):
+		if str((d as Dictionary).get("id", "")) == str(c.get("district", "")):
+			row = d
+	if c.is_empty() or row.is_empty():
+		return
+	var at := Vector2(row.origin[0], row.origin[2])
+	_cove = true
+	_hole = _rect(c.hole, at)
+	_pad_y = c.pad_y
+	_pad_m = c.pad_m
+	_cove_slope = c.bank_slope
+	_shore_z = at.y + float(c.shore_z)
+	_shore_slope = c.shore_slope
+	_sea_bed = c.sea_bed_y
+	_sea_y = c.sea_y
+	_sea_x = at.x + float(c.sea.centre_x)
+	_sea_half = c.sea.half_width_m
+	_sea_spread = c.sea.spread
+	_basin = _rect(c.basin.rect, at)
+	_basin_bed = c.basin.bed_y
+	_basin_slope = c.basin.bank_slope
+	_roof = _rect(c.roof.rect, at)
+	_roof_y = c.roof.y
+	var road: Dictionary = links.get(str(row.get("road", "")), {})
+	_coast_cut = c.road_cut_m
+	_coast_props = c.road_props_m
+	for i: int in range(1, (road.get("points", []) as Array).size()):
+		var pt: Array = road.points[i]
+		var xz := Vector2(pt[0], pt[2])
+		_coast_bounds = Rect2(xz, Vector2.ZERO) if _coast.is_empty() else _coast_bounds.expand(xz)
+		_coast.append(xz)
+	_coast_bounds = _coast_bounds.grow(_coast_cut + 60.0)
+
+
+## [x0, z0, x1, z1] in a district's own frame, as a world rect.
+static func _rect(a: Array, at: Vector2) -> Rect2:
+	return Rect2(Vector2(a[0], a[1]) + at, Vector2(float(a[2]) - float(a[0]), float(a[3]) - float(a[1])))
+
+
+static func _outside(r: Rect2, p: Vector2) -> float:
+	var dx := maxf(0.0, maxf(r.position.x - p.x, p.x - r.end.x))
+	var dz := maxf(0.0, maxf(r.position.y - p.y, p.y - r.end.y))
+	return sqrt(dx * dx + dz * dz)
+
+
+func _coast_distance(p: Vector2) -> float:
+	var distance := INF
+	for i: int in range(1, _coast.size()):
+		distance = minf(distance, p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, _coast[i-1], _coast[i])))
+	return sqrt(distance)
+
+
+## How far north of the shore line `p` lies inside the cove's funnel: [metres north, metres outside the funnel].
+func _sea(p: Vector2) -> Vector2:
+	var north := _shore_z - p.y
+	return Vector2(north, absf(p.x - _sea_x) - (_sea_half + maxf(0.0, north) * _sea_spread))
+
+
+## The highest the ground may stand round the harbour: a level pad round the scene's own ground, the beach and the
+## sea bed north of the shore, the dock basin south of the pens, bluffs rising behind all three.
+func _cove_cap(p: Vector2) -> float:
+	var h := _pad_y + maxf(0.0, _outside(_hole, p) - _pad_m) * _cove_slope
+	var sea := _sea(p)
+	if sea.x > 0.0:
+		h = minf(h, maxf(_sea_bed, _pad_y - sea.x * _shore_slope) + maxf(0.0, sea.y) * _cove_slope)
+	return minf(h, _basin_bed + _outside(_basin, p) * _basin_slope)
+
+
+## Open water at (x, z): the cove north of the shore, where nothing stands and a flyer has sea under it.
+func at_sea(x: float, z: float) -> bool:
+	if not _cove:
+		return false
+	var sea := _sea(Vector2(x, z))
+	return sea.x > 0.0 and sea.y < 0.0
+
+
+## What a flyer meets above the terrain: the bunker's roof, the sea's surface (-INF anywhere else).
+func solid(x: float, z: float) -> float:
+	if not _cove:
+		return -INF
+	if _roof.has_point(Vector2(x, z)):
+		return _roof_y
+	return _sea_y if at_sea(x, z) else -INF
 
 
 func _road_distance(p: Vector2) -> float:
@@ -41,6 +152,9 @@ func _road_distance(p: Vector2) -> float:
 
 func by_road(p: Vector3) -> bool:
 	var xz := Vector2(p.x, p.z)
+	if _cove and (_outside(_hole, xz) < _pad_m + 4.0 or at_sea(p.x, p.z) \
+			or (_coast_bounds.has_point(xz) and _coast_distance(xz) < _coast_props)):
+		return true
 	return _road_bounds.has_point(xz) and _road_distance(xz) < _road_props
 
 
@@ -48,7 +162,7 @@ func open_shaft(p: Vector2) -> bool:
 	for shaft: Rect2 in _shafts:
 		if shaft.has_point(p):
 			return true
-	return false
+	return _cove and _hole.has_point(p)   # (T-565: the harbour brings its own ground)
 
 
 func cap(x: float, z: float) -> float:
@@ -66,4 +180,8 @@ func cap(x: float, z: float) -> float:
 	var p := Vector2(x, z)
 	if _road_bounds.has_point(p):
 		h = minf(h, maxf(0.0, _road_distance(p) - _road_cut) * _bank_slope)
+	if _cove:
+		h = minf(h, _cove_cap(p))
+		if _coast_bounds.has_point(p):
+			h = minf(h, maxf(0.0, _coast_distance(p) - _coast_cut) * _cove_slope)
 	return h

@@ -132,3 +132,12 @@ func apply(cell: Dictionary) -> void:
 
 func is_shown(g: String) -> bool:
 	return g == "ALL" or bool(_shown.get(g, true))
+
+
+## T-565: every member back to what the current cell says. The joined map's streamer hides some of a district's
+## members while the viewer is far away and calls this when it brings them back.
+func resync() -> void:
+	for g: String in _members.keys():
+		for n: Variant in _members[g]:
+			if is_instance_valid(n):
+				(n as Node3D).visible = bool(_shown.get(g, true))

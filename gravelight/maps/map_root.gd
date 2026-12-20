@@ -13,8 +13,17 @@ extends Node3D
 
 @export var one_front := false
 @export var valley_start := false
+## T-565: the district a joined match starts in (world_links.json districts id; "" = the Inn, or the valley when
+## valley_start is set, as the two older start scenes say it).
+@export var front_start: String = ""
 var links: Dictionary = {}
 var valley: Node3D
+## T-565: every mounted district by its id (the valley too), and the row of the one this match started in ({} = the Inn).
+var districts: Dictionary = {}
+var start_row: Dictionary = {}
+## T-565: zone layer bits that have no climb partner (the harbour's zones in the joined map).
+var nav_plain_bits: Array = []
+const FrontWorld := preload("res://gravelight/world/front_world.gd")
 @export var map_id: StringName = &"map00_crossroads"
 @export var display_name: String = "Crossroads Inn"
 @export var start_zone: StringName = &"TAPROOM"
@@ -96,14 +105,34 @@ static func joined_start_of(inn_id: StringName, world: Dictionary, from_valley: 
 	return valley_id if from_valley and ProfileSave.is_map_unlocked(valley_id) else inn_id
 
 
+## T-565: the same rule for any district of the list: a start there counts for that place only once this player has
+## unlocked it, else for the Inn. ("" and "inn" are the Inn.)
+static func joined_start_at(inn_id: StringName, world: Dictionary, district: String) -> StringName:
+	var row := FrontWorld.by_id(world, district)
+	if row.is_empty() or int(row.region) == 0:
+		return inn_id
+	var place := StringName(str(row.place))
+	return place if ProfileSave.is_map_unlocked(place) else inn_id
+
+
+## T-565: the id of the district this joined match starts in ("inn" when it is the Inn).
+func start_district() -> String:
+	if front_start != "":
+		return front_start
+	return "valley" if valley_start else "inn"
+
+
 func _reset_world() -> void:
 	GameState.reset_match(map_id, display_name, start_zone)
 	if one_front:
 		GameState.world_links = links
 		# T-558: the district this joined match started in: its best round, challenges and unlocks count there
-		GameState.joined_start = joined_start_of(map_id, links, valley_start)
+		GameState.joined_start = joined_start_at(map_id, links, start_district())
 		GameState.open_zones[&"A_MINEHEAD"] = true
 		GameState.open_zones[&"EAST_STRIP"] = true
+		for row: Dictionary in FrontWorld.rows(links):   # T-565: every district's own start zone is open, as the Minehead is
+			if str(row.get("start_zone", "")) != "":
+				GameState.open_zones[StringName(str(row.start_zone))] = true
 
 func _enter_tree() -> void:
 	# UPDATE 28 (T-384): the match state is this map's before any of its nodes' _ready reads it. A map's children are
@@ -111,13 +140,30 @@ func _enter_tree() -> void:
 	# cabin had read the map before's GameState.power_on: a map loaded after one with the power on showed its tonic
 	# panels lit, its powered doors green, its lever's EIN lamp and the Kranich's cabin lamps burning. (_ready resets
 	# again, so what runs after the children is unchanged.)
+	ClimbLink.walk_extra = 0   # T-565: only a joined map with the harbour mounted widens the bots' walk mask
 	if one_front:
 		links = GLData.load_json("res://data/gravelight/world_links.json")
 	_reset_world()
 	if one_front:
 		valley = preload("res://gravelight/world/front_valley.gd").mount(self, links)
+		districts["valley"] = valley
+		valley.set_meta(FrontWorld.META, "valley")   # (T-565: what a crate or a district's own script asks: which place am I in)
 		preload("res://gravelight/world/front_road.gd").build(self, links.road, valley)
 		preload("res://gravelight/world/front_strip.gd").build(self, links)
+		# T-565: every further district of the list mounts through its own adapter, then its road is built
+		for row: Dictionary in FrontWorld.rows(links):
+			if str(row.get("adapter", "")) == "":
+				continue
+			var mounted: Node3D = (load(str(row.adapter)) as GDScript).call(&"mount", self, links, row)
+			if mounted == null:
+				continue
+			districts[str(row.id)] = mounted
+			var road: Dictionary = links.get(str(row.get("road", "")), {})
+			if road.has("detail"):
+				preload("res://gravelight/world/front_coast_road.gd").build(self, road, mounted)
+		start_row = FrontWorld.by_id(links, start_district())
+		if int(start_row.get("region", 0)) == 0:
+			start_row = {}
 	LookGrade.attach_scene(self)   # UPDATE 12 (T-208): the grade's `lights` block before any lamp script caches its energy
 
 
@@ -184,7 +230,7 @@ func _ready() -> void:
 	director.add_to_group(&"director")
 	add_child(director)
 	if not nav_zone_bits.is_empty():
-		director.configure_navigation(nav_zone_bits, nav_always_bits, zone_adjacency)
+		director.configure_navigation(nav_zone_bits, nav_always_bits, zone_adjacency, nav_plain_bits)
 	ClimbLink.spawn_all(self, map_id, {} if one_front else nav_zone_bits)   # authored climb volumes from the map's json (MZ, T-041)
 	LadderClimb.spawn_all(self, map_id)   # the ladders players climb (T-229), and the zip lines
 	ZipLine.spawn_all(self, map_id)
@@ -217,6 +263,10 @@ func _ready() -> void:
 		preload("res://gravelight/world/front_express.gd").build(self)
 		preload("res://gravelight/world/station_square.gd").build(self)
 		preload("res://gravelight/world/front_bomber.gd").build(self, links)
+		for key: String in districts:   # (T-565: a further district's own ride, named by its row)
+			var ride := str(FrontWorld.by_id(links, key).get("ride", ""))
+			if ride != "":
+				(load(ride) as GDScript).call(&"build", self, districts[key])
 		preload("res://gravelight/world/front_stream.gd").attach(self, links)
 	if has_node("TheDeep") or one_front or map_id == &"map01_kaltenbrunn":
 		preload("res://gravelight/world/underground_access.gd").build(self)
@@ -283,6 +333,8 @@ func _ready() -> void:
 		var convoy := preload("res://gravelight/world/is2_pass.gd").new()
 		convoy.name = "IS2Pass"
 		add_child(convoy)
+	if one_front:
+		ShermanEvent.attach_districts(self)   # T-565: a further district's own raid (the harbour's round 30)
 	ShermanEvent.attach(self)   # T-249: the Sherman, rounds 25..35 (the map json's "sherman_event" block; every peer, the host decides)
 	LazarusCinema.attach(self)   # T-194: the LAZARUS cutscenes at a match start (every peer; the host decides)
 	MatchMoments.attach(self)   # T-402: the match's best moments, this player's own stills (every peer; nothing on the wire)
@@ -457,6 +509,11 @@ func _spawn_players() -> void:
 
 ## Spawn marker for a player id: PlayerSpawn<pid> when the map has one, else the first marker.
 func spawn_transform(pid: int) -> Transform3D:
+	if one_front and not valley_start and not start_row.is_empty():   # T-565: a start in a district of the list (the harbour)
+		var places: Array = start_row.spawns
+		var at: Array = places[clampi(GameState.player_ids.find(pid), 0, places.size() - 1)]
+		var home: Node3D = districts.get(str(start_row.id))
+		return home.global_transform * Transform3D(Basis(Vector3.UP, deg_to_rad(float(start_row.get("spawn_yaw", 0.0)))), Vector3(at[0], at[1], at[2]))
 	if one_front and valley_start:
 		var starts: Array = links.valley_spawns
 		var s: Array = starts[(pid - 1) % starts.size()]
@@ -566,6 +623,8 @@ func _init_crate() -> void:
 
 
 func _exit_tree() -> void:
+	if one_front:
+		ClimbLink.walk_extra = 0
 	if one_front and is_same(GameState.world_links,links):
 		GameState.world_links = {}
 	RoundManager.stop()

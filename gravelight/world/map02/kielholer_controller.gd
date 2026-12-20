@@ -44,6 +44,10 @@ var bots_alone: bool = false
 var _no_human_t: float = 0.0
 var _human_t: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## T-565: where the harbour stands (zero on the separate map; the joined map mounts it as a district). EDGES and
+## map02.json's points are in the harbour's own frame.
+static var origin: Vector3 = Vector3.ZERO
+var joined: bool = false
 
 
 static func attach(tn: Node) -> void:
@@ -70,6 +74,8 @@ func setup(tn: Node) -> void:
 	t = tn
 	var all: Dictionary = tn.get("cfg") if tn != null and tn.get("cfg") is Dictionary else GLData.load_json("res://data/gravelight/map02.json")
 	cfg = all.get("kielholer", {})
+	joined = tn != null and tn.get("district") != null
+	origin = tn.get("origin") if joined else Vector3.ZERO
 	_rng.seed = hash("kielholer_%d" % Time.get_ticks_usec())
 	var i: int = 0
 	for p: Variant in cfg.get("surface_points", []):
@@ -95,8 +101,13 @@ func setup(tn: Node) -> void:
 	GLBus.round_started.connect(_on_round_started)
 	GLBus.boss_spawned.connect(_on_boss_spawned)
 	boss_round = standalone_round(boss_table(), Campaign.active)
-	if boss_round > 0 and HomageBoss.homage_on() and Net.is_authority():
+	# (T-565: in the joined map he owns no round of the one counter: see _on_round_started)
+	if boss_round > 0 and HomageBoss.homage_on() and Net.is_authority() and not joined:
 		RoundManager.reserve_round(boss_round)
+
+
+func _exit_tree() -> void:
+	origin = Vector3.ZERO
 
 
 # ================================================================== pure rules (unit-tested)
@@ -125,7 +136,8 @@ static func standalone_round(table: Dictionary, campaign: bool) -> int:
 
 
 ## The nearest point on the water edges to `p` (flat; y 0).
-static func edge_point(p: Vector3) -> Vector3:
+static func edge_point(world: Vector3) -> Vector3:
+	var p: Vector3 = world - origin
 	var best: Vector3 = Vector3(p.x, 0.0, 38.0)
 	var bd: float = INF
 	for e: Array in EDGES:
@@ -138,7 +150,7 @@ static func edge_point(p: Vector3) -> Vector3:
 		if d < bd:
 			bd = d
 			best = q
-	return best
+	return best + origin
 
 
 static func edge_distance(p: Vector3) -> float:
@@ -486,7 +498,13 @@ func _director() -> ZombieDirector:
 
 
 func _on_round_started(r: int, special: bool) -> void:
-	if special or not Net.is_authority() or boss_summoned or r != boss_round or boss_round <= 0:
+	if joined:
+		# T-565: one round counter for three places. He comes on the first round from his own on that no other
+		# event holds and that starts with someone alive in the harbour.
+		if special or not Net.is_authority() or boss_summoned or boss_round <= 0 or r < boss_round \
+				or RoundManager.is_reserved(r) or RoundManager.boss_due() or not _anchor().is_finite():
+			return
+	elif special or not Net.is_authority() or boss_summoned or r != boss_round or boss_round <= 0:
 		return
 	if not HomageBoss.homage_on() or GameState.has_flag(&"boat_key") or GameState.has_flag(&"kielholer_down"):
 		return
@@ -501,7 +519,28 @@ func summon_standalone() -> void:
 	var tb: Dictionary = boss_table()
 	RoundManager.round_total = maxi(2, int(round(float(RoundManager.round_total) * float(tb.get("horde_fraction", 0.5)))))
 	RoundManager.to_spawn = mini(RoundManager.to_spawn, RoundManager.round_total)
+	if joined:
+		dir.summon_mobile(&"der_kielholer", self, Callable(), _anchor())
+		return
 	dir.summon_mobile(&"der_kielholer", self)
+
+
+## T-565: the living player in the harbour nearest dock 2 (Vector3.INF when the harbour is empty).
+func _anchor() -> Vector3:
+	var docks: Dictionary = ((t.get("cfg") as Dictionary).get("letzte_fahrt", {}) as Dictionary).get("boss_docks", {})
+	var a: Array = docks.get("dock2", [13.2, 0.0, 70.0])
+	var dock: Vector3 = Vector3(float(a[0]), float(a[1]), float(a[2])) + origin
+	var best: Vector3 = Vector3.INF
+	var bd: float = INF
+	for n: Node in get_tree().get_nodes_in_group(&"players"):
+		var p: Player = n as Player
+		if p == null or not p.is_alive() or not bool(t.call(&"holds", p.global_position)):
+			continue
+		var d: float = p.global_position.distance_squared_to(dock)
+		if d < bd:
+			bd = d
+			best = p.global_position
+	return best
 
 
 func _on_boss_spawned(enemy_id: StringName) -> void:

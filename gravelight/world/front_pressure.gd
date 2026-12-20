@@ -2,6 +2,7 @@ extends RefCounted
 ## Host only. Count real walkers at each decision. A revived player, a drop
 ## or an arriving train changes the next spawn without a second round ledger.
 const Regions := preload("res://gravelight/world/front_stream.gd")
+const World := preload("res://gravelight/world/front_world.gd")
 var cursor := 0
 var anchor := Vector3.INF
 var target := -1
@@ -34,9 +35,18 @@ static func quotas(weights: Array, seats: int, first: int) -> Array[int]:
 	return result
 
 func choose(players: Array[Player], walkers: Array[Zombie], links: Dictionary, reserve: int) -> Array:
-	var people := [0,0,0]
-	var living := [0,0,0]
-	var points := [[],[],[]]
+	# T-565: one tally per region the world has (three with the Inn and Kaltenbrunn, five with the harbour).
+	var size := World.regions(links)
+	var people := []
+	var living := []
+	var points := []
+	for i in size:
+		people.append(0)
+		living.append(0)
+		points.append([])
+	while excess.size() < size:
+		excess.append(false)
+		quiet.append(0.0)
 	var count := reserve
 	for p: Player in players:
 		if p.carry is JetFlight or p.carry is Parachute or GameState.front_passenger(p.player_id):

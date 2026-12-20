@@ -2,6 +2,7 @@ extends RefCounted
 ## Combine both survey sheets in metres. Compose only floors the user opens.
 ## Work on match-local copies. The cached classic sheets are always immutable.
 const Region := preload("res://gravelight/world/front_stream.gd")
+const World := preload("res://gravelight/world/front_world.gd")
 const FLOORS := [5,4,1,2] # Vault/Workings, Chapel/Galleries, surface, upper
 const STATIONS := "res://data/gravelight/station_square.json"
 # A front elevation printed in the same dark ink as the express railway.
@@ -29,6 +30,8 @@ var ppm: float
 var size: Vector2i
 var station_rects: Array[Rect2] = []
 var shaft_tops: Array[Vector2] = []
+## T-565: the sheets of the districts past Kaltenbrunn: {data, offset, floors, rect, node, road}.
+var more: Array[Dictionary] = []
 
 static func compose(base: MapData, links: Dictionary) -> MapData:
 	var chart = new()
@@ -43,6 +46,17 @@ func _build(base: MapData, links: Dictionary) -> MapData:
 	var flat := Vector2(offset.x,offset.z)
 	var valley_rect := Rect2(mine.world_rect.position+flat,mine.world_rect.size)
 	bounds = inn.world_rect.merge(valley_rect).merge(Region.rect(links.strip_rect).grow(cfg.chart.pad_m))
+	for row: Dictionary in World.rows(links):
+		if int(row.region) <= 2 or not row.has("chart_floors"):
+			continue
+		var plan := MapData.for_map(StringName(str(row.place)))
+		if plan == null:
+			continue
+		var at: Vector3 = row.origin
+		var road: Dictionary = links.get(str(row.get("road", "")), {})
+		more.append({"data": plan, "offset": at, "floors": row.chart_floors, "node": str(row.node),
+			"rect": Rect2(plan.world_rect.position + Vector2(at.x, at.z), plan.world_rect.size), "road": road})
+		bounds = bounds.merge(more[-1].rect)
 	ppm = float(cfg.chart.pixels_per_m)
 	size = Vector2i((bounds.size*ppm).ceil())
 	sheet.display_name = str(links.name)
@@ -77,6 +91,8 @@ func _build(base: MapData, links: Dictionary) -> MapData:
 		copy.floor_a = FLOORS[int(copy.floor_a)]
 		copy.floor_b = FLOORS[int(copy.floor_b)]
 		sheet.connectors.append(copy)
+	for part: Dictionary in more:
+		_join(sheet, part)
 	_surface_landmarks(sheet)
 	for key in ["road","train","bomber","fighter"]:
 		var route: Array = links[key].points
@@ -84,6 +100,42 @@ func _build(base: MapData, links: Dictionary) -> MapData:
 		var b := ClimbLink._v3(route[-1])
 		sheet.connectors.append({"a":a,"b":b,"kind":key,"floor_a":floor_index(a),"floor_b":floor_index(b)})
 	return sheet
+
+
+## T-565: a further district's zones, places and stairs on the joined sheet, moved to where it stands.
+func _join(sheet: MapData, part: Dictionary) -> void:
+	var plan: MapData = part.data
+	var at: Vector3 = part.offset
+	var flat := Vector2(at.x, at.z)
+	var levels: Array = part.floors
+	var prefix := str(part.node) + "/"
+	for zone: Dictionary in plan.zones:
+		var z := zone.duplicate(true)
+		for j in z.polys.size():
+			var pts: PackedVector2Array = z.polys[j]
+			z.polys[j] = Transform2D(0.0, flat) * pts
+		sheet.zones.append(z)
+	for item: Dictionary in plan.pois:
+		var poi := item.duplicate(true)
+		poi.id = prefix + str(poi.id)
+		if poi.get("node_path", "") != "":
+			poi.node_path = prefix + str(poi.node_path)
+		poi.pos += at
+		poi.floor = int(levels[int(poi.floor)])
+		sheet.pois.append(poi)
+		sheet._poi_index[poi.id] = poi
+	for link: Dictionary in plan.connectors:
+		var copy := link.duplicate(true)
+		copy.a += at
+		copy.b += at
+		copy.floor_a = int(levels[int(copy.floor_a)])
+		copy.floor_b = int(levels[int(copy.floor_b)])
+		sheet.connectors.append(copy)
+	var road: Dictionary = part.road
+	if road.has("points"):
+		var a := ClimbLink._v3(road.points[0])
+		var b := ClimbLink._v3(road.points[-1])
+		sheet.connectors.append({"a": a, "b": b, "kind": "road", "floor_a": floor_index(a), "floor_b": floor_index(b)})
 
 
 func _surface_landmarks(sheet: MapData) -> void:
@@ -141,6 +193,9 @@ func _print_landmarks(canvas: Image, platforms: Array) -> void:
 
 
 func floor_index(at: Vector3) -> int:
+	for part: Dictionary in more:
+		if (part.rect as Rect2).has_point(Vector2(at.x, at.z)):
+			return int(part.floors[(part.data as MapData).floor_at(at - part.offset)])
 	if Region.rect(cfg.valley_rect).has_point(Vector2(at.x,at.z)):
 		return FLOORS[mine.floor_at(at-offset)]
 	return inn.floor_at(at)
@@ -179,6 +234,13 @@ func texture(i: int) -> Texture2D:
 	var local := FLOORS.find(i)
 	if local >= 0:
 		_place(canvas,mine,local,Vector2(offset.x,offset.z))
+	for part: Dictionary in more:
+		var level := (part.floors as Array).find(i)
+		if level >= 0:
+			_place(canvas, part.data, level, Vector2(part.offset.x, part.offset.z))
+		if i == FLOORS[2] and (part.road as Dictionary).has("points"):
+			_stroke(canvas, part.road.points, int(cfg.chart.stroke), Color("ac966e"))
+			_stroke(canvas, part.road.points, 1, Color("453928"))
 	if i == FLOORS[2] or i == FLOORS[1]:
 		var path: Array = cfg.road.points if i == FLOORS[2] else cfg.train.points
 		_stroke(canvas,path,int(cfg.chart.stroke),Color("ac966e"))

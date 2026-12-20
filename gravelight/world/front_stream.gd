@@ -11,9 +11,13 @@ var _resident := [true,true]
 var _batches: Array[Array] = [[],[]]
 var _first := -1
 var _heard := false
+## T-565: the places past the first two stream by the same two means, each with its own rectangle and margins:
+## {rect, warm, release, resident, cursor, leaves: [[mesh, its holder]], branches, view}.
+var _sets: Array[Dictionary] = []
 const INN := 0
 const MINE := 1
 const ROAD := 2
+const World := preload("res://gravelight/world/front_world.gd")
 
 static func attach(root: Node3D, links: Dictionary) -> void:
 	var driver = new()
@@ -35,6 +39,11 @@ static func district(p: Vector3, links: Dictionary) -> int:
 		return ROAD
 	if rect(links.valley_rect).has_point(pos) or rect(links.strip_rect).has_point(pos):
 		return MINE
+	# T-565: a third place and its road bring their own numbers (world_links.json "districts").
+	if links.has("districts"):
+		var more := World.extra_region(links, pos)
+		if more >= 0:
+			return more
 	return INN
 
 func _prepare() -> void:
@@ -50,9 +59,48 @@ func _prepare() -> void:
 			var obj := root.get_node_or_null(key) as Node3D
 			if obj != null and obj.visible:
 				_batches[i].append(obj)
+	_more()
 	# Do not detach gameplay. Remove far render instances from the active
 	# scenario using the parent visibility flag and Godot's visibility tree.
 	_refresh()
+
+
+## T-565: a further district (the harbour). Its static batches sit in visibility groups that its own ViewCells
+## shows and hides, so the groups' holders are left alone: the leaves under them stream. The groups the district's
+## data names as its shell stay until the far margin (a bunker is seen from further than a mine yard).
+func _more() -> void:
+	for row: Dictionary in World.rows(cfg):
+		if int(row.region) <= 2 or str(row.get("adapter", "")) == "":
+			continue
+		var mount := map.get_node_or_null(str(row.node)) as Node3D
+		if mount == null:
+			continue
+		var spec: Dictionary = ((load(str(row.adapter)) as GDScript).call(&"cfg") as Dictionary).get("stream", {})
+		var shell: Array = spec.get("shell", [])
+		var near := {"rect": row.rects[0], "warm": float(cfg.stream.warm_m), "release": float(cfg.stream.release_m),
+			"resident": true, "cursor": 0, "leaves": [], "branches": [], "view": mount.get_node_or_null("ViewCells")}
+		var far := {"rect": row.rects[0], "warm": float(spec.get("far_warm_m", cfg.stream.warm_m)),
+			"release": float(spec.get("far_release_m", cfg.stream.release_m)),
+			"resident": true, "cursor": 0, "leaves": [], "branches": [], "view": null}
+		var holder := mount.get_node_or_null("StaticBatches")
+		if holder:
+			for group: Node in holder.get_children():
+				var into: Dictionary = far if shell.has(String(group.name)) else near
+				for child: Node in group.get_children():
+					if child is MeshInstance3D and child.get_child_count() == 0 and child.get_script() == null:
+						(into.leaves as Array).append([child, group])
+		var keys: Array = ["Dressing", "Decals", "LibraryProps", "Snowfall", "DustMotes", "AirfieldLights"]
+		keys.append_array(spec.get("more", []))
+		for key: String in keys:
+			var obj := mount.get_node_or_null(key) as Node3D
+			if obj != null and obj.visible:
+				(near.branches as Array).append(obj)
+		for key: String in spec.get("far", []):
+			var obj := mount.get_node_or_null(key) as Node3D
+			if obj != null and obj.visible:
+				(far.branches as Array).append(obj)
+		_sets.append(near)
+		_sets.append(far)
 
 # Detaching static leaves unregisters their rendering instances. Keep reusable
 # meshes and materials warm, restore the same instance references for ViewCells.
@@ -70,12 +118,31 @@ func _stream_step() -> void:
 			elif not _resident[i] and item.get_parent() == _containers[i]:
 				_containers[i].remove_child(item)
 			budget -= 1
+	for s: Dictionary in _sets:
+		var budget := int(cfg.stream.batch_per_frame)
+		var leaves: Array = s.leaves
+		while budget > 0 and int(s.cursor) < leaves.size():
+			var pair: Array = leaves[s.cursor]
+			s.cursor = int(s.cursor) + 1
+			var item: Node = pair[0]
+			var home: Node = pair[1]
+			if not is_instance_valid(item) or not is_instance_valid(home):
+				continue
+			if s.resident and not item.get_parent():
+				home.add_child(item)
+			elif not s.resident and item.get_parent() == home:
+				home.remove_child(item)
+			budget -= 1
 
 func _exit_tree() -> void:
 	for cache: Array in _static:
 		for item: Variant in cache:
 			if is_instance_valid(item) and not item.get_parent():
 				item.free()
+	for s: Dictionary in _sets:
+		for pair: Array in s.leaves:
+			if is_instance_valid(pair[0]) and not (pair[0] as Node).get_parent():
+				(pair[0] as Node).free()
 
 func _process(dt: float) -> void:
 	_stream_step()
@@ -100,12 +167,29 @@ func _refresh() -> void:
 			for item: Node3D in _batches[i]:
 				if is_instance_valid(item):
 					item.visible = active
+	for s: Dictionary in _sets:
+		var margin := float(s.release if s.resident else s.warm)
+		var active := (s.rect as Rect2).grow(margin).has_point(at)
+		if active != bool(s.resident):
+			s.resident = active
+			s.cursor = 0
+			for item: Node3D in s.branches:
+				if is_instance_valid(item):
+					item.visible = active
+			if active and s.view != null and is_instance_valid(s.view):
+				(s.view as Node).call(&"resync")   # (a branch the cells also switch goes back to what the cell says)
 	var area := district(p.global_position,cfg)
-	if area == ROAD or not p.is_alive():
+	if area == ROAD or World.is_road(cfg, area) or not p.is_alive():
 		return
 	if _first == -1:
 		_first = area
 	if _first != area and not _heard and map.get("hud") != null:
 		_heard = true
-		GLVO.play_local(StringName(cfg.crossing_vo[area]))
-		map.get("hud").show_banner(str(cfg.crossing[area]),float(cfg.crossing_hold_s))
+		if area < (cfg.crossing as Array).size():
+			GLVO.play_local(StringName(cfg.crossing_vo[area]))
+			map.get("hud").show_banner(str(cfg.crossing[area]),float(cfg.crossing_hold_s))
+		else:   # T-565: a place past the first two words its own crossing (world_links.json crossing_more)
+			var more: Dictionary = (cfg.get("crossing_more", {}) as Dictionary).get(str(area), {})
+			if not more.is_empty():
+				GLVO.play_local(StringName(str(more.vo)))
+				map.get("hud").show_banner(str(more.text),float(cfg.crossing_hold_s))
