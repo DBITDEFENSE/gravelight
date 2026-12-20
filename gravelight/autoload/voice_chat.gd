@@ -215,8 +215,11 @@ func _sync_listen() -> void:
 			(_speakers[pid2] as VoiceSpeaker).hush()
 			_talk_until.erase(pid2)
 	if Net.is_client() and [_mask, _speak] != _told:
-		_told = [_mask, _speak]
-		_rpc_listen.rpc_id(1, _mask, _speak)
+		if multiplayer.get_peers().has(1):
+			_told = [_mask, _speak]
+			_rpc_listen.rpc_id(1, _mask, _speak)
+		else:
+			_dirty = true   # not connected to the host yet: try again on the next frame
 	if _speak == 0 and _test.is_empty():
 		_close_mic()
 	if spoke != _speak:
