@@ -118,7 +118,11 @@ func start(by_player: int = 0) -> void:
 	var dir: ZombieDirector = _director()
 	if dir != null:
 		dir.set_spawn_boost(zone_id, spawn_mult)
-		var pts: Array = Array(spawn_points)
+		# (T-565: spawn_points are in the place's own frame; in the joined map the place stands somewhere else)
+		var at: Vector3 = preload("res://gravelight/world/front_world.gd").origin_of(self)
+		var pts: Array = []
+		for sp: Vector3 in spawn_points:
+			pts.append(sp + at)
 		for i: int in (temp_spawns if spawn_points.is_empty() else 0):
 			var a: float = TAU * float(i) / float(maxi(1, temp_spawns)) + randf() * 0.6
 			pts.append(global_position + Vector3(cos(a), 0, sin(a)) * (radius + 2.0))

@@ -158,6 +158,7 @@ func cast_off() -> void:
 	_board_t = 2.0
 	_shake_t = float(_cfg.get("shake_every_s", 9.0))
 	_build_stage()
+	_view()   # (T-565: a camera outside the harbour never gets a frame of the sea stage)
 	_hum = AudioDirector.make_loop_3d("diesel_start", self)
 	AudioDirector.play_3d("boat_horn", global_position + Vector3.UP * 3.0, 6.0, 0.0)
 	GLBus.sail_started.emit()

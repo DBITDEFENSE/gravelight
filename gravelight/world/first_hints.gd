@@ -10,6 +10,7 @@ extends Node
 
 const PATH: String = "res://data/gravelight/hints.json"
 const POLL_S: float = 0.5
+const World := preload("res://gravelight/world/front_world.gd")
 
 var map: MapRoot = null
 var _poll: float = 0.0
@@ -161,6 +162,12 @@ func _on_round_ended(round_number: int) -> void:
 		Citations.fire("special_survived", info)
 	if round_number == _spring_round:
 		_spring_round = -1
+		# T-565: in the joined map the tide is the harbour's: the citation is for a player who stood there through it
+		var tide: Node = get_tree().get_first_node_in_group(&"tide")
+		if tide != null and World.mount_of(tide) != null:
+			if not World.local_inside(tide):
+				return
+			info = {"map": str(World.mount_of(tide).get_meta(&"front_place", info.map))}
 		Citations.fire("spring_tide", info)
 
 

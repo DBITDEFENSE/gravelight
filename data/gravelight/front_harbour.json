@@ -25,8 +25,8 @@
   "stream": {"more": ["DustPoints", "RainGlass", "TowerSway"], "far": ["TideWater", "SeaWater"], "shell": ["VisGroup_ALL"], "far_warm_m": 150.0, "far_release_m": 175.0},
   "_scope": "Who the harbour's own banners, voice lines and 2D sounds reach in the joined map: peers whose own player stands inside the district's rects.",
   "sail": {
-    "_doc": "While U-1047 sails, a viewer on the deck sees the sea stage and nothing of the joined map outside the harbour. hide: branches of the map root that are hidden for that viewer only (visuals; colliders, navigation, lights and the sky stay).",
-    "hide": ["Landscape", "Totenhafen/Shore", "FrontCoastRoad/Art", "FrontCoastLine/Art", "Geometry", "Dressing", "Decals", "StaticBatches", "LibraryProps", "Snowfall", "DustMotes"]
+    "_doc": "While U-1047 sails, a viewer on the deck sees the sea stage and nothing of the joined map outside the harbour. hide: branches of the map root that are hidden for that viewer only (visuals; colliders, navigation, lights, the snowfall and the sky stay). Every name must exist: smoke_front_lf_online checks the list against the map.",
+    "hide": ["Landscape", "Totenhafen/Shore", "FrontCoastRoad/Art", "FrontCoastLine/Art", "Dressing", "StaticBatches", "LibraryProps"]
   },
   "kielholer": {"_doc": "The Kielholer's own round (bosses/map02.json round) in the joined map: he comes on the first round from then on that starts with a living player in the harbour and is no other event's round.", "needs_player": true},
   "raid": {"_doc": "Totenhafen's round-30 air raid in the joined map (map02.json sherman_event): its banners, siren and counter reach the harbour only.", "node": "HarbourRaid"}

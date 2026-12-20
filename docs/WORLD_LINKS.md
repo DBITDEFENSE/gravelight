@@ -27,9 +27,35 @@ The timetable reads the replicated train state. The boards never initiate travel
 5. Register the connector on the chart, project local floors onto shared floor bands, and add both web packs to the loader. Keep the story transition local to the player crossing. Add both directional entries to the lobby and match setup if the new district is a starting location.
 6. Extend standing-player allocation, including split and departure tests. The director counts the live pool when choosing a district. Riders are handled by the train's attack sequence. Ordinary walkers in a deserted area can rejoin the fight out of view. No new round, economy or save is created. Scripts, quest objects, collisions and navigation are resident. The viewer unloads far static render instances from the scene tree in batches, retaining their resources to warm them on the way back. This does not evict the whole district from RAM.
 
+## Districts are a list (T-565)
+
+`world_links.json` has a `districts` list. Each row gives an id, the place (map id), its region number, the node it mounts as, its scene, origin, survey rectangles, spawns, its road and the road's region, and for a third place onward an `adapter` script, a `ride` script and `chart_floors`. Kaltenbrunn's row points at the `valley_*` keys by name, so those keys, `front_valley.gd` and every test that reads them are unchanged. `front_world.gd` resolves the list: `rows`, `by_id`, `by_place`, `by_region`, `regions`, `extra_region`, and for any node under a mount `of`, `origin_of`, `inside` and `local_inside`.
+
+| Region | Place |
+|---|---|
+| 0, 1, 2 | Inn, Kaltenbrunn, freight road (constants in `front_stream.gd`, as before) |
+| 3 | Totenhafen (rectangle) |
+| 4 | coast road (a corridor along its centre line between the two gates) |
+
+To add a fourth district: add a row with the next two region numbers, write an adapter with `cfg()` and `mount(root, links, row)` after `front_harbour.gd`, and give it a data file like `front_harbour.json`. Nothing else names a district.
+
+## Totenhafen as built
+
+- **Site.** Mounted at (24, 0, -250), translation only, on a new north coast. `front_relief.gd` cuts the cove, the dock basin and the pad under the quay; `front_harbour.gd` adds the far sea, the aprons and the shut sea gate under `Totenhafen/Shore` and strips the separate map's sky, storm cards, cliff blocks, opening, survivors and spawns.
+- **Navigation layers.** Five full walk and climb pairs were free and the harbour has seven zones. Only the pen hall and the boat have ladders, so they take pairs 12 and 13; the quay, cannery and workshop take walk bits 14 to 16 with no climb layer; the lower pens and the signal tower take bits 30 and 31, which are the unused climb layers of 14 and 15. `ClimbLink.walk_mask()` and the director's `nav_plain_bits` carry the two high bits. `test_front_harbour` fails if a layer is used twice.
+- **Coast road** (`front_coast_road.gd`, `front_coast_road.json`, node `FrontCoastRoad`): 258 m from a gate in the churchyard's north wall to the gap in the quay's parapet. Gates `Door_CoastRoad` (1000, zone `COAST`) and `Door_HarbourGate` (1250, zone `HARBOUR_GATE`), each bought once for the squad from either side.
+- **Coast ropeway** (`front_coast_line.gd`, `front_coast_line.json`, node `FrontCoastLine`): a second service on the train controller, key `front_coast`, 500 Scrip a squad, from the Inn's grounds to the quay.
+- **Match-wide state stays in the harbour.** The harbour's scripts read their data in the harbour's own frame and add `World.origin_of(self)`. Banners, the Operator's lines and 2D sounds go through `Totenhafen.say` / `hears()`, the tide's `_announce` and the raid's `concerns()`: a peer gets them only while its own player stands in the harbour's rectangle. The flags `flooded`, `sailing` and `curtain_open` are still set for the match, and only harbour code reads them. While U-1047 sails, a camera in the harbour loses the branches listed in `front_harbour.json` `sail.hide`; a camera anywhere else keeps the world and sees no sea stage. The round hold and the `holdout` flag during the sail, the egg's guide lines and its ending are for the whole squad.
+- **Net paths.** The systems node is `Totenhafen/Systems`; everything it builds at runtime goes under `Totenhafen/Gameplay` with the names the separate map uses, on every peer, so the host's calls find the same path on a guest.
+- **Streaming.** The Inn and valley code path is unchanged. Each further district gets an interior set and a shell set in `front_stream.gd` (`_sets`), with margins from the adapter's `stream` block.
+- **Raid and exfil.** `ShermanEvent.attach_districts` adds `HarbourRaid`: map02's own round-30 block moved to the harbour, with its siren, counter and banners for players in the harbour only. The Inn's round-35 raid no longer warns a player who stands in the harbour. Totenhafen's round-40 exfil belongs to the campaign and is not in the joined map.
+- **Crate.** `MysteryCrate.gives_upgraded()` asks which district the spot stands in and whether `crate.json` `upgraded_maps` lists that place. Kaltenbrunn's crate keeps Crucible guns; the harbour's is ordinary.
+- **Starts.** `front_harbour.tscn` starts the joined map at the harbour. It is locked until Totenhafen is earned, and a match started there counts for Totenhafen.
+- **Not in the joined map:** Totenhafen's own MapAmbience and ZoneAmbience (its storm, rain and room tones), Jakub's two Totenhafen lines, the Slender Man's visit.
+
 ## Regression checks
 
-Run Godot from the worktree with the same imported assets as the original checkout. Run `test_front_pressure`, `test_front_valley` and `test_front_train` under GUT. Launch scenes below with `--headless --audio-driver Dummy --path . res://gravelight/tools_src/<name>.tscn`. Use separate local ports for simultaneous peer tests.
+Run Godot from the worktree with the same imported assets as the original checkout. Run `test_front_pressure`, `test_front_valley`, `test_front_train` and `test_front_harbour` under GUT. Launch scenes below with `--headless --audio-driver Dummy --path . res://gravelight/tools_src/<name>.tscn`. Use separate local ports for simultaneous peer tests.
 
 | Scene | Evidence to inspect |
 |---|---|
@@ -44,6 +70,9 @@ Run Godot from the worktree with the same imported assets as the original checko
 | smoke_front_train_online | independent peers, host-paid ticket, distinct synchronized dismounts |
 | smoke_front_online | one peer per side, round 25, eight live walkers and both gate flags on the client |
 | smoke_front_session | valley start, both schedules and quest graphs, chart, residency, four slots and 24 walkers. Omit headless to record photos and frame samples |
+| smoke_front_three | starts at each of the three places, both coast gates, the walk both ways, the ropeway and the express, a bot along the coast road. --only=front_harbour for one start |
+| smoke_front_tide_online | host at the Inn, client in the lower pens through a tide: the client gets the banners, the lines and the water, the host nothing |
+| smoke_front_lf_online | Totenhafen start; the host sails U-1047 and dives, the client stands in Kaltenbrunn and keeps its world |
 
 The soak command is `--headless --audio-driver Dummy --fixed-fps 60 --path . res://tools_src/ai_soak.tscn -- --map=front --scenario=player3 --runs=1 --seed=39 --max-round=30 --skill=veteran --player-kit=realistic`. Use the same command for both runs. The front_soak log reports deaths to the downed state, gross incoming Scrip and wall-clock physics tick percentiles. Headless tick timing is not rendered frame rate.
 

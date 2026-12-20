@@ -17,16 +17,16 @@ Totenhafen is mounted at world **(24, 0, -250)**, translation only. No rotation:
 
 ## 2. The routes
 
-**Coast road (walk).** From a new gate in the churchyard's north wall at about (-2, -58), over the frozen stream on a plank deck, north-west onto the landscape's north road, north along it past the basin's west bank, down to the shingle at local (-44, -8), east along the beach under the cannery's north wall, and through the quay's west surf steps at local (1.2, 0, 0). About 250 m, flat at y 0 like the freight road, 6 m wide with passing places, cover and two wall chalks.
-- Two paid gates, built by the freight road's code and priced the same: **Coast road gate** at the churchyard wall (1000, opens zone `COAST`) and **Harbour gate** at the surf steps (1250, opens `HARBOUR_GATE`, also `COAST` and `A_QUAY`). Each is bought once for the squad, from either side.
-- Buying the churchyard gate from the road side also opens the church gates and the taproom door, as the freight barricade frees the taproom door today.
-- `front_road.gd` becomes a builder that takes a road block and a detail file. The freight road keeps `front_road.json` and its node name `FrontRoad`; the coast road is `FrontCoastRoad` with `front_coast_road.json`.
+**Coast road (walk).** From a new gate in the churchyard's north wall at (6.8, -58), between the headstones and the wall lamp, over the frozen stream on a plank deck, north-west onto the landscape's north road, north along it past the basin's west bank, down to the shingle, east along the beach under the cannery's north wall, and up through the gap in the quay's parapet at local (1.2, 0, 0). 258 m, flat at y 0 like the freight road, with cover and two wall chalks.
+- Two paid gates, priced like the freight road's: **Coast road gate** at the churchyard wall (1000, opens zone `COAST`) and **Harbour gate** at the parapet (1250, opens `HARBOUR_GATE`, also `COAST` and `A_QUAY`). Each is bought once for the squad, from either side.
+- Buying the churchyard gate from the road side also opens the churchyard for the arrivals, as the freight barricade frees the taproom door today.
+- As built: the coast road has its own builder, `front_coast_road.gd` with `front_coast_road.json` (node `FrontCoastRoad`). `front_road.gd`, `front_road.json` and the node `FrontRoad` are not touched, so the freight road cannot change.
 
-**Coast Line (ride).** A second surface express, not a third stop on the first: the arrival code handles a pair of terminals, and a separate line leaves the Kaltenbrunn express, its tests and its smokes untouched. It reuses the shared train controller with its own ticket and replication keys (`front_coast`), 500 Scrip a squad, the express's timings.
-- Inn end: a halt in the north-west corner of the grounds by the north road. Harbour end: the viaduct ends above the beach at the west steps; riders are set down on the quay, inside the gate, as express riders are set down inside the Minehead gate. Exact stations are fixed by a headless clearance probe and recorded in `front_coast_line.json`.
-- `GameState.front_passenger` learns the new service. Bots call and board it with the express's rules. The horde uses the road; riders are covered by the train's own sequence.
+**Coast ropeway (ride).** As built this is a cable ropeway, not the rail line first planned: a second viaduct across 190 m of hills and the dock basin would have been the largest new structure on the map, and a rope over the spruces needs two terminals and five pylons. It is a second service on the shared train controller (boarding, the ride, the call, the cooldown and the bots' rules are the express's), with its own ticket and replication key (`front_coast`), 500 Scrip a squad, 26 seconds. The Kaltenbrunn express, its tests and its smokes are untouched.
+- Inn end: a mast at the east edge of the grounds, terminal at (55.4, 0, -16.5). Harbour end: on the quay at local (16.9, 0, 1.3), inside the harbour gate, as express riders are set down inside the Minehead gate. The cars cruise at 22 m over the trees, the basin and the pen roof. Numbers: `front_coast_line.json`.
+- `GameState.front_passenger` learns the new service. Bots board with their leader. The horde uses the road; riders are covered by the service's own sequence.
 
-From the valley: express to Station Square, then the coast road or the Coast Line; or the freight road and the coast road on foot. No loading screen on any leg.
+From the valley: express to Station Square, then the coast road or the ropeway; or the freight road and the coast road on foot. No loading screen on any leg.
 
 ## 3. Start rules (as T-558)
 
@@ -70,7 +70,7 @@ Every Easter egg's steps, timings and rewards; the egg guard and Letzte Fahrt te
 1. District list and `front_world.gd`; Kaltenbrunn through the list; its tests green.
 2. `front_harbour.gd` mount, navigation masks, origin-aware Totenhafen scripts, scoped presentation.
 3. Landscape term, sea, stripped backdrop.
-4. Coast road, then the Coast Line.
+4. Coast road, then the coast ropeway.
 5. Streamer, pressure, chart, bots for three districts.
 6. Start rules, menus, lobby, settings, packs.
 7. Raid scope, sail scope, crate.
