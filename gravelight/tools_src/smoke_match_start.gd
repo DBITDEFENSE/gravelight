@@ -48,6 +48,7 @@ func _ready() -> void:
 	GLSettings.path = "user://_smoke_match_start_settings.cfg"
 	GLSettings.values["bots"] = 0
 	GLSettings.values[EggMode.SETTING] = EggMode.MODES[0]
+	GLSettings.values["joined_world"] = false   # T-558: this smoke times the separate Crossroads Inn (smoke_solo_joined covers the joined start)
 	LazarusCinema.force = true
 	_tree.create_timer(1100.0, true, false, true).timeout.connect(func() -> void:
 		print("[match_start] RESULT: FAIL (timeout) %s" % "; ".join(_fails))

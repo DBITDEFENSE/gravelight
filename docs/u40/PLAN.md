@@ -21,8 +21,8 @@ Contents:
 
 - All work happens in the worktree `.wt/u40-00`. Each section gets its own branch cut from master inside that
   worktree (`u40-a5`, `u40-a1`, ...) and reaches master the way T-518 describes once its tests and smokes pass. The
-  main checkout is never touched. Section 0 logs T-521 to T-544; each later section takes its T-numbers from
-  master at merge time, from T-545.
+  main checkout is never touched. Section 0 logs T-521 to T-544; each later section takes the next free
+  T-number on master at merge time.
 - Order of work: A5, A1, A2, A3, A4, A6, A9, A8, A7, Part B, the polish pass (T-519), section 10, section 12.
 - UPDATE 39 is merged, so nothing has to wait for it. A7 and Part B still come late because the order's own sequence
   (order :178) puts them there. Files UPDATE 39 wrote are edited only where a section needs it, with the smallest

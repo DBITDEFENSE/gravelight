@@ -14,7 +14,7 @@ const ROWS: Array = [
 	["map01_kaltenbrunn", "MAP 1", "Kaltenbrunn", "Late December 1944  ·  the salt mine", "res://gravelight/maps/map01_kaltenbrunn/map01.tscn",
 		"Reach round 10 at the inn, or answer the radio.", "map01_requiem"],
 	["map02_totenhafen", "MAP 2", "Totenhafen", "January 1945  ·  the Baltic pens", "res://gravelight/maps/map02_totenhafen/map02.tscn",
-		"Complete \"Requiem for Kaltenbrunn\", or reach round 30 at Kaltenbrunn.", ""],
+		"Complete \"Requiem for Kaltenbrunn\", or reach round 30 in a match started at Kaltenbrunn.", ""],   # T-558: a joined match counts where it starts
 	["map04a_thalbach", "FERNFLUG  ·  ACT I", "Werk Thalbach", "May 1945  ·  the night shift", "res://gravelight/maps/map04_fernflug/map04a.tscn",
 		"Reach round 40 at Totenhafen.", "map04_kuendigung"],
 	["map04b_kranich", "FERNFLUG  ·  ACT II", "Der Kranich", "May 1945  ·  over the Atlantic", "res://gravelight/maps/map04_fernflug/map04b.tscn",
@@ -55,10 +55,14 @@ static func id_for_scene(scene_path: String) -> String:
 	return ""
 
 
+## T-558: the place a map id belongs to: a joined map's start district (front_inn: the Crossroads Inn), else the id
+## itself. Its preview, lore lines and loading clips are that place's.
+static func district_of(id: String) -> String:
+	return MenuCharacter.place_of(id)
+
+
 static func preview_path(map_id: String) -> String:
-	if map_id in ["front_inn","front_valley"]:
-		map_id = "map00_crossroads" if map_id == "front_inn" else "map01_kaltenbrunn"
-	return PREVIEW_DIR + map_id + ".png"
+	return PREVIEW_DIR + district_of(map_id) + ".png"
 
 
 ## The preview, or a night-blue placeholder when the PNG has not been rendered yet.

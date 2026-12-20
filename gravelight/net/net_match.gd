@@ -835,6 +835,17 @@ func local_explosion(pos: Vector3, radius: float, sound: String, db: float, kind
 		Net._rpc_fx.rpc_id(1, &"explosion", args)
 
 
+## An effect this peer's own player made that every other screen should draw too (a tonic's coloured blast, a proc
+## ring): `kind` is one _show_fx knows. Offline it does nothing (the caller has drawn its own).
+func local_fx(kind: StringName, args: Array) -> void:
+	if not Net.is_online():
+		return
+	if Net.is_host():
+		Net._rpc_fx_of.rpc(kind, args)
+	else:
+		Net._rpc_fx.rpc_id(1, kind, args)
+
+
 func on_fx_of(kind: StringName, args: Array) -> void:
 	if kind == &"crucible" and args.size() == 4:
 		preload("res://gravelight/weapons/crucible_fx.gd").play(args[0], args[1], args[2], args[3])
@@ -847,6 +858,18 @@ func _show_fx(kind: StringName, args: Array) -> void:
 		var pos: Vector3 = args[0]
 		Effects.explosion(pos, float(args[1]), str(args[4]) if args.size() >= 5 else "")
 		AudioDirector.play_3d(str(args[2]), pos, float(args[3]), 0.08)
+	elif kind == &"perk_blast" and args.size() >= 3 and args[0] is Vector3:
+		# Blastproof Bock's shockwave in its tier's colour (Player._shock_show); the reach is clamped: a client names it
+		var at: Vector3 = args[0]
+		var tier: int = clampi(int(args[2]), 1, 4)
+		var late: bool = args.size() >= 4 and bool(args[3])
+		Effects.perk_blast(at, clampf(float(args[1]), 0.5, 12.0), tier, late)
+		var boom: AudioStreamPlayer3D = AudioDirector.play_3d("grenade_explode", at, -8.0 + float(tier - 1) - (5.0 if late else 0.0), 0.2)
+		if boom != null:
+			boom.pitch_scale *= 1.0 - 0.07 * float(tier - 1)
+	elif kind == &"perk_cue" and args.size() >= 3 and args[0] is Vector3:
+		if Effects.perk_fx != null:
+			Effects.perk_fx.cue(args[0], StringName(str(args[1])), StringName(str(args[2])))   # a squadmate's tonic firing
 
 
 func local_fired(kind: int, weapon_id: StringName, origin: Vector3, end: Vector3) -> void:
@@ -1363,6 +1386,9 @@ func _apply_op(op: StringName, args: Array) -> void:
 			AudioDirector.play_2d(str(args[0]), float(args[1]))
 		&"takedown":
 			Takedowns.on_owner_op(p, args)   # T-361: a takedown reward that runs on the mover's machine (heal, reload)
+		&"perk_proc":
+			if args.size() >= 2:
+				PerkManager.proc_from_host(StringName(str(args[0])), StringName(str(args[1])))   # one of this player's tonics fired on the host
 	Net.applying = false
 
 

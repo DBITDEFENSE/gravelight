@@ -141,6 +141,8 @@ func _ready() -> void:
 			_through = a.get_slice("=", 1).split(",", false)
 	ProfileSave.path = "user://_qa_webrtc_%s.json" % _role
 	ProfileSave.profile = ProfileSave.new_profile()
+	GLSettings.path = "user://_qa_webrtc_%s.cfg" % _role   # (a rules restore saves: never into the run's own settings file)
+	GLSettings.values["joined_world"] = false   # T-558: this smoke plays the separate maps (map00, or --map=); smoke_lobby covers the joined start
 	_set_test_card()
 	_log_path = "user://_qa_webrtc_%s.log" % _role
 	var f: FileAccess = FileAccess.open(_log_path, FileAccess.WRITE)

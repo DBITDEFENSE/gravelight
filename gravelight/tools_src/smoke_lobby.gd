@@ -28,9 +28,14 @@ extends Node
 ##   play again  game over in the match: the vote opens, "again" (a lone host is a majority) restarts the same map
 ##               with the same lobby code; the second game over's "lobby" takes the squad back to the lobby, still
 ##               the same code, and the row says open again; the lobby room's 3D lineup shows the host
+## T-558, the steps above run with the joined map off (the separate maps); then:
+##   joined      the host's joined map on: a lobby on the Crossroads Inn starts the joined map, the row names it, and
+##               with bots filling the seats the row offers a reserve seat once the match runs; back in the lobby the
+##               lobby and its row name the Inn again and the room card the joined map; switched off, Start plays the
+##               separate Crossroads Inn
 ## Prints one RESULT line. Usage: godot --headless --audio-driver Dummy --path . res://gravelight/tools_src/smoke_lobby.tscn
 
-const TIMEOUT_S: float = 200.0
+const TIMEOUT_S: float = 420.0   # (T-558: the joined map's load on top)
 
 var _fails: PackedStringArray = []
 var _t: float = 0.0
@@ -51,6 +56,8 @@ func _ready() -> void:
 	ProfileSave.path = "user://_qa_lobby.json"
 	ProfileSave.profile = ProfileSave.new_profile()
 	ProfileSave.profile["maps_unlocked"] = ["map00_crossroads", "map01_kaltenbrunn", "map02_totenhafen"]   # T-303: a 3-map vote
+	GLSettings.path = "user://_qa_lobby.cfg"   # (a rules restore saves: never into the run's own settings file)
+	GLSettings.values["joined_world"] = false   # T-558: the steps up to "joined" are about the separate maps
 	_run()
 
 
@@ -315,7 +322,108 @@ func _run() -> void:
 	Lobbies._save_session("OPENAA", "t".repeat(32), 0.0)
 	_check(not Lobbies.can_rejoin(), "a live session isn't a rejoin")
 	Lobbies._clear_session()
+	await _joined_start(table)
 	_finish()
+
+
+## T-558: the host's joined-map setting (on by default): a lobby on the Crossroads Inn starts the joined map. The row
+## names it, so the bots that fill the empty seats are kept as reserve seats, as in a One Front lobby.
+func _joined_start(table: MockLobbyBackend) -> void:
+	print("[lobby] joined start")
+	GLSettings.values["joined_world"] = true
+	_joined.clear()
+	_starting.clear()
+	Lobbies.create("map00_crossroads", false, "", 2, true)
+	if not await _wait(func() -> bool: return not _joined.is_empty(), 10.0):
+		_named("joined_start_plays_the_joined_map", "never joined our own lobby")
+		return
+	var code: String = str(Lobbies.current.get("code", ""))
+	var bad: PackedStringArray = []
+	if not Lobbies.start():
+		_named("joined_start_plays_the_joined_map", "start() refused")
+		return
+	if not await _wait(func() -> bool: return not _starting.is_empty(), 5.0):
+		bad.append("no match_starting")
+	if str(Lobbies.current.get("map_id", "")) != "front_inn":
+		bad.append("lobby map %s, want front_inn" % str(Lobbies.current.get("map_id", "")))
+	if not _starting.is_empty() and str(_starting[0]) != MenuCharacter.scene_of("front_inn"):
+		bad.append("scene %s" % str(_starting[0]))
+	if Net._front_reserves.is_empty():
+		bad.append("the bots are not kept as reserve seats")
+	var loaded: bool = await _wait(func() -> bool:
+		var m: MapRoot = get_tree().current_scene as MapRoot
+		return m != null and m.session != null and m.session.begun, 300.0)
+	var map: MapRoot = get_tree().current_scene as MapRoot
+	if not loaded or map == null or not map.one_front or GameState.joined_start != &"map00_crossroads":
+		bad.append("map %s, joined start '%s'" % [map.scene_file_path if map != null else "not loaded", GameState.joined_start])
+	await _sleep(1.0)
+	Lobbies.heartbeat()
+	await _sleep(0.5)
+	var row: Dictionary = table.rows.get(code, {}) as Dictionary
+	if str(row.get("map_id", "")) != "front_inn" or not LobbyService.offers_reserve(row):
+		bad.append("row map %s, reserve seat %s" % [str(row.get("map_id", "")), str(LobbyService.offers_reserve(row))])
+	_named("joined_start_plays_the_joined_map", "; ".join(bad))
+	if loaded:
+		await _joined_back_to_lobby(code, table)
+	Lobbies.leave()
+	await _sleep(0.5)
+
+
+## T-558: back in the lobby the lobby names the place again: the lobby and its row say the Crossroads Inn (Quick Match
+## for the Inn finds it), and the room card names what Start loads. Then the host switches the joined map off (in a
+## real match, the pause menu's Settings): the guests are told, and Start plays the separate Crossroads Inn.
+func _joined_back_to_lobby(code: String, table: MockLobbyBackend) -> void:
+	print("[lobby] joined: back to the lobby")
+	Net.return_to_lobby()
+	var back: bool = await _wait(func() -> bool: return not Net.in_match and not (get_tree().current_scene is MapRoot), 20.0)
+	await _wait(func() -> bool: return Lobbies.state == LobbyService.State.IN_LOBBY, 5.0)
+	await _wait(func() -> bool: return _room_map_label() != null, 10.0)   # the main menu reopens the Co-op screen
+	await _sleep(1.0)   # the debounced heartbeat
+	var bad: PackedStringArray = []
+	if not back or Lobbies.state != LobbyService.State.IN_LOBBY:
+		bad.append("not back in the lobby (state %d)" % Lobbies.state)
+	if str(Lobbies.current.get("map_id", "")) != "map00_crossroads" or str(Net.lobby.get("map_id", "")) != "map00_crossroads" \
+			or Lobbies.current.has("place_id"):
+		bad.append("lobby map %s / %s, want the Inn" % [str(Lobbies.current.get("map_id", "")), str(Net.lobby.get("map_id", ""))])
+	var row: Dictionary = table.rows.get(code, {}) as Dictionary
+	if str(row.get("map_id", "")) != "map00_crossroads" or str(row.get("status", "")) != "open":
+		bad.append("row map %s, status %s (Quick Match for the Inn compares the map id)" % [str(row.get("map_id", "")), str(row.get("status", ""))])
+	if not bool(Net.lobby.get("joined", false)):
+		bad.append("the guests are not told that Start loads the joined map")
+	var card: Label = _room_map_label()
+	if card == null or card.text != LobbyService.map_name("front_inn"):
+		bad.append("the room card says '%s'" % (card.text if card != null else "nothing"))
+	_named("joined_back_to_lobby_names_the_place", "; ".join(bad))
+	GLSettings.values["joined_world"] = false
+	var bad2: PackedStringArray = []
+	if not await _wait(func() -> bool: return not bool(Net.lobby.get("joined", true)), 3.0):
+		bad2.append("the guests are still told the joined map")
+	_starting.clear()
+	if not Lobbies.start():
+		_named("joined_off_starts_the_separate_inn", "start() refused")
+		return
+	if not await _wait(func() -> bool: return not _starting.is_empty(), 5.0):
+		bad2.append("no match_starting")
+	elif str(_starting[0]) != MenuCharacter.scene_of("map00_crossroads"):
+		bad2.append("scene %s" % str(_starting[0]))
+	if str(Lobbies.current.get("map_id", "")) != "map00_crossroads":
+		bad2.append("lobby map %s" % str(Lobbies.current.get("map_id", "")))
+	var loaded: bool = await _wait(func() -> bool:
+		var m: MapRoot = get_tree().current_scene as MapRoot
+		return m != null and m.session != null and m.session.begun, 120.0)
+	var map: MapRoot = get_tree().current_scene as MapRoot
+	if not loaded or map == null or map.one_front or GameState.joined_start != &"":
+		bad2.append("map %s, joined start '%s'" % [map.scene_file_path if map != null else "not loaded", GameState.joined_start])
+	_named("joined_off_starts_the_separate_inn", "; ".join(bad2))
+
+
+## The lobby room's map line (MenuLobby._room_head), once the Co-op screen is up; null before.
+func _room_map_label() -> Label:
+	for head: Node in get_tree().root.find_children("RoomHead", "", true, false):
+		var l: Label = head.find_child("Map", true, false) as Label
+		if l != null and not head.is_queued_for_deletion():
+			return l
+	return null
 
 
 ## T-303: game over -> the Play Again vote -> "again" (same map, same code) -> game over -> "lobby" (back to the lobby,

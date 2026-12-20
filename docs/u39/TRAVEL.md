@@ -4,7 +4,13 @@
 
 ## Where to start
 
-Launch **Play.bat** from an updated checkout. Pick **Joined map - start at the Inn** for a normal match. For immediate practice choose **Train & road test** and **Board the express**. In the desktop game the same choices live under **Play** and **One Front**. Classic Crossroads Inn and Kaltenbrunn remain separate.
+Start the game from the launcher and choose **Play**, then **Solo**, a character and **Crossroads Inn** on the war map. Since T-558 that is the joined map: the Inn and Kaltenbrunn are one match, and the place panel says how to cross. Kaltenbrunn starts the joined map at the valley once it is unlocked. In **Co-op** the host's setting decides in the same way. To play the two maps separately, turn off **Settings > Gameplay > Inn and Kaltenbrunn as one map**. The Campaign always uses the separate maps.
+
+**Play.bat** keeps its own column: **Joined map - start at the Inn** for a normal match, or **Train & road test** and **Board the express** for practice. In a Play.bat session **Classic maps & co-op** stays separate maps. From the launcher the same row reads **All play modes**, because there Solo and Co-op start the joined map.
+
+In the web build, Solo and a web host's co-op keep the separate maps. The two One Front buttons under its war map still start the joined map. A web guest in a desktop host's lobby follows the host.
+
+A match started at Kaltenbrunn counts for Kaltenbrunn only once Kaltenbrunn is unlocked. Before that it counts for the Inn, so round 10 still opens Kaltenbrunn.
 
 ![Joined game and practice menu](../../morning/screenshots/u39/travel/menu.jpg)
 

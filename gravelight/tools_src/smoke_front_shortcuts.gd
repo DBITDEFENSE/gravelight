@@ -42,6 +42,9 @@ func run() -> void:
 	get_tree().current_scene = menu
 	await wait_frames(3)
 	check(menu.column == "One Front", "Play.bat column")
+	# T-558: a Play.bat session keeps Solo and co-op on the separate maps, and its row says so
+	check(MenuCharacter.classic_session and not MenuCharacter.joined_on(), "Play.bat session keeps Solo on the separate maps")
+	check(str(menu.column_rows("One Front")[2][0]) == "Classic maps & co-op", "its Classic maps & co-op row")
 	if errors:
 		get_tree().quit(1)
 		return

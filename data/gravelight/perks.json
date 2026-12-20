@@ -339,30 +339,38 @@
     "2": {
      "name": "Liability Waiver",
      "cost": 3000,
-     "desc": "Explosions that reach you heal you 25 instead, and the slide shockwave hits harder.",
+     "desc": "Explosions that reach you heal you 25 instead, and the slide shockwave burns furnace yellow: harder and a little wider.",
      "effects": {
       "blast_heal": 25,
-      "slide_shockwave_damage": 675
+      "slide_shockwave_damage": 675,
+      "slide_blast_power": 1.15,
+      "slide_blast_radius_add": 0.4
      }
     },
     "3": {
      "name": "Demolition School",
      "cost": 6500,
-     "desc": "The slide shockwave grows with the round (at least 60% of a zombie's health), reaches further and knocks survivors down.",
+     "desc": "The slide shockwave becomes a blue concussion ring that grows with the round (most of a zombie's health), reaches 4.5 m and knocks survivors down.",
      "effects": {
       "slide_shockwave_round_mult": 0.6,
       "slide_shockwave_stagger": true,
-      "slide_shockwave_radius": 3.8
+      "slide_shockwave_radius": 3.8,
+      "slide_blast_power": 1.3,
+      "slide_blast_radius_add": 0.7
      }
     },
     "4": {
      "name": "Sapper's Pride",
      "cost": 13000,
-     "desc": "Permanent. The slide shockwave hits twice as hard, reaches 5 m and kills crawlers outright.",
+     "desc": "Permanent. The slide shockwave turns violet, hits twice as hard again, reaches 6 m, kills crawlers outright and rings a second time.",
      "effects": {
       "slide_shockwave_mult": 2.0,
       "slide_shockwave_radius": 5.0,
-      "slide_kills_crawlers": true
+      "slide_kills_crawlers": true,
+      "slide_blast_power": 1.5,
+      "slide_blast_radius_add": 1.0,
+      "slide_blast_aftershock": 0.5,
+      "slide_blast_aftershock_delay": 0.35
      }
     }
    }

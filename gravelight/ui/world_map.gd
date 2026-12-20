@@ -81,6 +81,9 @@ const NAMES: Array = [
 	["NORTH  SEA", Vector2(0.625, 0.27), 13],
 ]
 
+## T-558: the Inn and Kaltenbrunn start the joined map (MenuCharacter.joined_on): their panels say how to cross
+## (link_text). Set it before build().
+var joined: bool = false
 var buttons: Array[Button] = []
 var selected: int = -1
 var _states: Array[Dictionary] = []
@@ -154,6 +157,20 @@ static func state(map_id: String, unlocked: bool, best: int, egg: String) -> Dic
 static func profile_state(map_id: String) -> Dictionary:
 	return state(map_id, ProfileSave.is_map_unlocked(StringName(map_id)), ProfileSave.best_round(StringName(map_id)),
 		MapCards.egg_status(map_id))
+
+
+const LINKS_JSON: String = "res://data/gravelight/world_links.json"
+static var _war_map: Dictionary = {}
+
+
+## T-558: the joined map's line for a place's panel (world_links.json "war_map"): how to cross from there; for a
+## locked place, how to reach it from the Inn. "" for a place that is not part of the joined map.
+static func link_text(map_id: String, locked: bool) -> String:
+	if _war_map.is_empty():
+		_war_map = GLData.load_json(LINKS_JSON).get("war_map", {}) as Dictionary
+	if not _war_map.has(map_id):
+		return ""
+	return str(_war_map.get("locked", "")) if locked else str(_war_map[map_id])
 
 
 ## Which legs are drawn as travelled: both ends open (pure). `open[i]` = place i is unlocked.
@@ -399,6 +416,7 @@ func build(on_start: Callable) -> void:
 	for i: int in PLACES.size():
 		var id: String = str(PLACES[i][0])
 		var st: Dictionary = profile_state(id)
+		st["link"] = link_text(id, bool(st["locked"])) if joined else ""   # T-558
 		_states.append(st)
 		var b: Button = Button.new()
 		b.name = "Place_" + id
@@ -809,7 +827,8 @@ static func _glyph(on: CanvasItem, parts: Array, at: Vector2, angle: float, scal
 # ================================================================== the side panel
 
 ## The panel beside the sheet: the place under the focus with its 16:9 preview, its date line, its progress or its
-## unlock rule, and how the route reaches it. Fill it with `fill_panel`.
+## unlock rule, how the route reaches it and (T-558, joined) how to cross to the other district. Fill it with
+## `fill_panel`.
 static func make_panel(width: float = 430.0) -> PanelContainer:
 	var p: PanelContainer = PanelContainer.new()
 	p.name = "PlacePanel"
@@ -879,6 +898,11 @@ static func make_panel(width: float = 430.0) -> PanelContainer:
 	route.name = "PlaceRoute"
 	route.custom_minimum_size = Vector2(inner, 0.0)
 	v.add_child(route)
+	var link: Label = MenuKit.para("", 17, MenuKit.PAPER)   # T-558: how to cross the joined map from here
+	link.name = "PlaceLink"
+	link.custom_minimum_size = Vector2(inner, 0.0)
+	link.visible = false
+	v.add_child(link)
 	var hint: Label = MenuKit.para("", 17, MenuKit.GOLD)
 	hint.name = "PlaceHint"
 	hint.custom_minimum_size = Vector2(inner, 0.0)
@@ -931,8 +955,15 @@ static func fill_panel(panel: PanelContainer, st: Dictionary) -> void:
 	lock.visible = locked
 	lock.text = "To unlock: " + str(st["unlock"])
 	(panel.find_child("PlaceRoute", true, false) as Label).text = route_text(i)
+	var link_line: String = str(st.get("link", ""))   # T-558: the joined map's way across ("" = none)
+	var link: Label = panel.find_child("PlaceLink", true, false) as Label
+	if link != null:
+		link.text = "" if locked else link_line
+		link.visible = link_line != "" and not locked
 	var hint: Label = panel.find_child("PlaceHint", true, false) as Label
-	hint.text = "Locked. You can look, but the road does not reach it yet." if locked else "Press to start the match here."
+	hint.text = "Press to start the match here."
+	if locked:   # a locked joined place says how to reach it from the Inn instead
+		hint.text = link_line if link_line != "" else "Locked. You can look, but the road does not reach it yet."
 	hint.add_theme_color_override("font_color", MenuKit.DIM if locked else MenuKit.GOLD)
 	var body: Control = panel.find_child("Body", true, false) as Control
 	if body != null and body.is_inside_tree():   # the new place fades in (0.06 s with Reduce motion)

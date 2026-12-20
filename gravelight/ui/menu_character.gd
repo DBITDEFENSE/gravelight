@@ -11,6 +11,10 @@ extends MenuScreen
 ## just its card. Step 1 shows the character under the focus in 3D beside the list (MenuModelView), a line in the
 ## header says which step this is, and the top row of step 2 holds the character (press to change), the loadout
 ## and the bots.
+## T-558 (the owner: "I STILL CANT FIND THE TRAIN IN THE GAME", then "IT SHOULDNT BE HIDDEN FROM SOLO"): while the
+## joined_world setting is on (the default, desktop only), the war map's Crossroads Inn and Kaltenbrunn start the
+## joined One Front map at that place (both districts, the express, the freight road and the airfields between them).
+## The place ids, their order and the press signal stay the same: `_start_place` resolves the start (start_id).
 
 const CHARACTERS: Array = [
 	["dutch", "Sgt. Walter \"Dutch\" Kowalczyk", "US Army Ranger", "+10% melee damage"],
@@ -18,14 +22,15 @@ const CHARACTERS: Array = [
 	["deacon", "Cpl. Elijah \"Deacon\" Brooks", "761st Tank Battalion mechanic", "Repairs, builds and trap cooldowns 15% faster"],
 	["wren", "Zofia \"Wren\" Nowak", "Polish Home Army sniper", "+10 Scrip (the money you spend in a match) on headshot kills"],
 ]
+## [id, name, scene, note, the place it starts at (T-558: the war map's place that starts it while joined)]
 const FRONTS: Array = [
-	["front_inn","One Front / Inn", "res://gravelight/maps/front_inn.tscn", "Both districts"],
-	["front_valley","One Front / Kaltenbrunn", "res://gravelight/maps/front_valley.tscn", "Both districts"]
+	["front_inn","One Front / Inn", "res://gravelight/maps/front_inn.tscn", "Both districts", "map00_crossroads"],
+	["front_valley","One Front / Kaltenbrunn", "res://gravelight/maps/front_valley.tscn", "Both districts", "map01_kaltenbrunn"]
 ]
 const MAPS: Array = [
 	["map00_crossroads", "Crossroads Inn", "res://gravelight/maps/map00_crossroads/map00.tscn", "Always open."],
 	["map01_kaltenbrunn", "Kaltenbrunn", "res://gravelight/maps/map01_kaltenbrunn/map01.tscn", "Reach round 10 at the inn, or answer the radio."],
-	["map02_totenhafen", "Totenhafen", "res://gravelight/maps/map02_totenhafen/map02.tscn", "Complete \"Requiem for Kaltenbrunn\", or reach round 30 at Kaltenbrunn."],
+	["map02_totenhafen", "Totenhafen", "res://gravelight/maps/map02_totenhafen/map02.tscn", "Complete \"Requiem for Kaltenbrunn\", or reach round 30 in a match started at Kaltenbrunn."],
 	["map04a_thalbach", "Fernflug — Act I: Werk Thalbach", "res://gravelight/maps/map04_fernflug/map04a.tscn", "Reach round 40 at Totenhafen."],
 	["map04b_kranich", "Fernflug — Act II: der Kranich", "res://gravelight/maps/map04_fernflug/map04b.tscn", "Board the Kranich at Werk Thalbach (act round 15)."],
 	["map04c_groomlake", "Fernflug — Act III: Groom Lake", "res://gravelight/maps/map04_fernflug/map04c.tscn", "Rip out the Kranich's autopilot (act round 20)."],
@@ -44,6 +49,9 @@ var _who_trait: Label = null
 var _step: Label = null
 ## T-270: the war map of step 2 (Solo); null on the Campaign page and in step 1.
 var world: WorldMap = null
+## T-558: a Play.bat session (--one-front) keeps Solo and co-op on the separate maps: its own column offers the joined
+## starts, and its "Classic maps & co-op" row must stay what it says. Set by the main menu, never saved.
+static var classic_session: bool = false
 
 
 func _init() -> void:
@@ -209,6 +217,7 @@ func _build_maps() -> void:
 	row.add_theme_constant_override("separation", 16)
 	content.add_child(row)
 	world = WorldMap.new()
+	world.joined = joined_on()   # T-558: the Inn and Kaltenbrunn panels say how to cross (before build: it fills them)
 	row.add_child(world)
 	var panel: PanelContainer = WorldMap.make_panel()
 	row.add_child(panel)
@@ -221,11 +230,12 @@ func _build_maps() -> void:
 	bottom.name = "BottomRow"
 	bottom.add_theme_constant_override("separation", 14)
 	content.add_child(bottom)
-	for place: Array in FRONTS:
-		var join := MenuKit.button(str(place[1]), _start_place.bind(str(place[0])), 18)
-		join.name = str(place[0])
-		join.tooltip_text = "Both districts. Cross by motorcycle, express train, bomber or fighter."
-		bottom.add_child(join)
+	if not world.joined:   # T-558: while joined the two places start these maps themselves; the buttons would repeat them
+		for place: Array in FRONTS:
+			var join := MenuKit.button(str(place[1]), _start_place.bind(str(place[0])), 18)
+			join.name = str(place[0])
+			join.tooltip_text = "Both districts. Cross by motorcycle, express train, bomber or fighter."
+			bottom.add_child(join)
 	_build_egg_mode(bottom)
 	var note: Node = content.get_node_or_null("BotsNote")   # the bots' paragraph goes under the sheet, so the sheet stays in view
 	if note != null:
@@ -243,8 +253,38 @@ static func scene_of(map_id: String) -> String:
 	return ""
 
 
+## T-558: is the joined start on for these settings (pure)? The setting (on when missing), never on the web build,
+## never in a Play.bat session.
+static func joined_rule(values: Dictionary, web: bool, classic: bool) -> bool:
+	return bool(values.get("joined_world", true)) and not web and not classic
+
+
+## T-558: the rule for this session: read when the Solo page is built, when a place is pressed and when a co-op host
+## starts a match; never during a match, never by the Campaign.
+static func joined_on() -> bool:
+	return joined_rule(GLSettings.values, OS.has_feature("web"), classic_session)
+
+
+## T-558: the map a place starts (pure): with `joined`, the joined map that begins there (FRONTS' last column), else
+## the place itself. A joined map's own id always starts itself.
+static func start_id(map_id: String, joined: bool) -> String:
+	if joined:
+		for f: Array in FRONTS:
+			if str(f[4]) == map_id:
+				return str(f[0])
+	return map_id
+
+
+## T-558: the place a joined map begins at (pure; start_id read backwards); any other id is its own place.
+static func place_of(id: String) -> String:
+	for f: Array in FRONTS:
+		if str(f[0]) == id:
+			return str(f[4])
+	return id
+
+
 func _start_place(map_id: String) -> void:
-	_start(scene_of(map_id))
+	_start(scene_of(start_id(map_id, joined_on())))
 
 
 ## T-181 Easter Egg Mode (EggMode): a practice match for the egg, few or no zombies, no profile progress.

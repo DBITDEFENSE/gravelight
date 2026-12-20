@@ -87,10 +87,21 @@ func joined_chart(source: MapData) -> MapData:
 		return source
 	return preload("res://gravelight/world/front_chart.gd").compose(source,links)
 
+## T-558: the district a joined match's records belong to, decided once at load. A valley start counts for Kaltenbrunn
+## only once this player has unlocked it. Before that it counts as the Inn, as every joined match did before T-558:
+## round 10 still opens Kaltenbrunn, and round 30 cannot open Totenhafen while Kaltenbrunn is locked. (Host a Game,
+## the lobby lists, Play.bat and the One Front buttons can start the valley with Kaltenbrunn locked.)
+static func joined_start_of(inn_id: StringName, world: Dictionary, from_valley: bool) -> StringName:
+	var valley_id := StringName(str(world.get("valley_map", "map01_kaltenbrunn")))
+	return valley_id if from_valley and ProfileSave.is_map_unlocked(valley_id) else inn_id
+
+
 func _reset_world() -> void:
 	GameState.reset_match(map_id, display_name, start_zone)
 	if one_front:
 		GameState.world_links = links
+		# T-558: the district this joined match started in: its best round, challenges and unlocks count there
+		GameState.joined_start = joined_start_of(map_id, links, valley_start)
 		GameState.open_zones[&"A_MINEHEAD"] = true
 		GameState.open_zones[&"EAST_STRIP"] = true
 

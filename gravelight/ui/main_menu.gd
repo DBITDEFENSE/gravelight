@@ -51,6 +51,8 @@ const LINK_HINTS: Dictionary = {
 	"Bell boss gallery": "Practice a single duel at its altar. No profile progress.",
 	"Joined map - start at the Inn": "Choose your survivor and squad. Begin a regular match at Crossroads Inn.",
 	"Joined map - start at Kaltenbrunn": "Choose your survivor and squad. Begin a regular match at the minehead.",
+	"Classic maps & co-op": "Solo, Co-op and the Campaign, with the Inn and Kaltenbrunn as separate maps.",
+	"All play modes": "Back to Solo, Co-op and the Campaign.",
 	"Tank test": "Face a heavy tank with a Panzerschreck. Practice only.",
 	"Air travel test": "Take the controls or ride in a gunner seat. Practice only.",
 	"Main menu": "All game modes, your loadout, settings and extras.",
@@ -74,6 +76,8 @@ const LINK_HINTS: Dictionary = {
 	"Quit to Desktop": "Close the game.",
 	"Back": "",
 }
+## T-558: added to Solo's line while its Crossroads Inn and Kaltenbrunn start the joined map (MenuCharacter.joined_on).
+const JOINED_SOLO_HINT: String = "Crossroads Inn and Kaltenbrunn are one map, joined by the express, the freight road and the airfields."
 
 var scene: MenuScene = null
 var column: String = "main"
@@ -157,6 +161,8 @@ func _ready() -> void:
 	# · 1 request"), so it is placed again whenever that width changes (connected here, once: _layout adds nothing)
 	_strip.minimum_size_changed.connect(_layout)
 	_layout()
+	if _shortcuts:   # T-558: Play.bat's column offers the joined starts; its "Classic maps & co-op" stays separate maps
+		MenuCharacter.classic_session = true
 	show_column("One Front" if _shortcuts else "main", false)
 	var guard: Control = Control.new()   # swallow clicks for a moment (T-025)
 	guard.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -352,9 +358,11 @@ func _open_cutscenes() -> void:
 func column_rows(which: String) -> Array:
 	match which:
 		"One Front":
+			# T-558: only a Play.bat session keeps Solo and Co-op on the separate maps (MenuCharacter.classic_session);
+			# from the launcher the same row leads to a Play column whose Solo and Co-op start the joined map
 			return [["Joined map - start at the Inn", _open_front.bind("front_inn")],
 				["Joined map - start at Kaltenbrunn", _open_front.bind("front_valley")],
-				["Classic maps & co-op", show_column.bind("play")],
+				["Classic maps & co-op" if _shortcuts else "All play modes", show_column.bind("play")],
 				["Train & road test", show_column.bind("Train & road test")],
 				["Bell boss gallery", show_column.bind("Bell boss gallery")],
 				["Tank test", show_column.bind("Tank test")],
@@ -464,6 +472,8 @@ func _show_hint(hint: Label, label_text: String) -> void:
 	if not is_instance_valid(hint):
 		return
 	hint.text = str(LINK_HINTS.get(label_text, ""))
+	if label_text == "Solo" and MenuCharacter.joined_on():
+		hint.text += " " + JOINED_SOLO_HINT
 	for entry: Array in FrontPractice.LESSONS.get(column, []):
 		if entry[0] == label_text:
 			hint.text = str(entry[2]) + "   /   Practice only"

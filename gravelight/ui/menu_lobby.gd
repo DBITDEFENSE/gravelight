@@ -352,10 +352,12 @@ func _build_create() -> void:
 	var names: PackedStringArray = []
 	var ids: Array[String] = []
 	var sel: int = 0
-	for m: Array in MenuCharacter.MAPS + MenuCharacter.FRONTS:
+	var joined: bool = MenuCharacter.joined_on()   # T-558: while joined the Inn and Kaltenbrunn start the joined map
+	var want: String = MenuCharacter.place_of(_create_map) if joined else _create_map
+	for m: Array in LobbyService.map_rows(joined):
 		if not ProfileSave.is_map_unlocked(StringName(m[0])) or str(m[2]) == "":
 			continue
-		if str(m[0]) == _create_map:
+		if str(m[0]) == want:
 			sel = ids.size()
 		ids.append(str(m[0]))
 		names.append(str(m[1]))
@@ -620,7 +622,11 @@ func _room_head(host: bool, online: bool) -> Control:
 	info.add_theme_constant_override("separation", MenuKit.gap("s"))
 	line.add_child(info)
 	if online:
-		var map_l: Label = MenuKit.one_line(MenuKit.text("subheading", LobbyService.map_name(str(Net.lobby.get("map_id", LobbyService.DEFAULT_MAP)))))
+		# T-558: what Start loads: the joined map for the Inn and Kaltenbrunn while the host's setting is on (the host
+		# shares it as "joined", LobbyService._process), as the host's own footer says
+		var joined: bool = MenuCharacter.joined_on() if host else bool(Net.lobby.get("joined", false))
+		var shown: String = MenuCharacter.start_id(str(Net.lobby.get("map_id", LobbyService.DEFAULT_MAP)), joined)
+		var map_l: Label = MenuKit.one_line(MenuKit.text("subheading", LobbyService.map_name(shown)))
 		map_l.name = "Map"
 		info.add_child(map_l)
 		var chips: HFlowContainer = HFlowContainer.new()
@@ -753,10 +759,10 @@ func _build_host_controls(online: bool) -> void:
 		return
 	var all_ready: bool = Net.all_ready()
 	content.add_child(MenuKit.heading("Start a map"))
-	for m: Array in MenuCharacter.MAPS + MenuCharacter.FRONTS:
+	for m: Array in LobbyService.map_rows(MenuCharacter.joined_on()):   # T-558: no repeats of the joined starts
 		var id2: StringName = StringName(m[0])
 		var open: bool = ProfileSave.is_map_unlocked(id2) and str(m[2]) != ""
-		var b2: Button = MenuKit.button(str(m[1]) + ("" if open else "   [locked]"), _start_lan.bind(str(m[2])), MenuKit.size("button"), "ui_confirm")
+		var b2: Button = MenuKit.button(str(m[1]) + ("" if open else "   [locked]"), _start_lan.bind(str(m[0])), MenuKit.size("button"), "ui_confirm")
 		b2.disabled = not open or not all_ready
 		content.add_child(b2)
 
@@ -806,7 +812,8 @@ func _build_room_footer(host: bool, online: bool) -> void:
 		main.name = "StartButton"
 		main.disabled = not all_ready
 		main.set_meta("map_id", start_map)
-		note = (LobbyService.map_name(start_map) + ("  (the vote's pick)" if vote else "")) if all_ready else waiting + "."
+		# T-558: the name of what Start loads (the joined map for the Inn and Kaltenbrunn while the setting is on)
+		note = (LobbyService.map_name(MenuCharacter.start_id(start_map, MenuCharacter.joined_on())) + ("  (the vote's pick)" if vote else "")) if all_ready else waiting + "."
 	else:
 		note = "Pick a map in the list to start." if all_ready else waiting + "."
 	if main != null:
@@ -840,10 +847,12 @@ func _build_host_settings() -> void:
 	var ids: Array[String] = []
 	var cur: String = str(Net.lobby.get("map_id", LobbyService.DEFAULT_MAP))
 	var sel: int = 0
-	for m: Array in MenuCharacter.MAPS + MenuCharacter.FRONTS:
+	var joined: bool = MenuCharacter.joined_on()   # T-558: while joined a lobby on a joined map shows its place
+	var want: String = MenuCharacter.place_of(cur) if joined else cur
+	for m: Array in LobbyService.map_rows(joined):
 		if not ProfileSave.is_map_unlocked(StringName(m[0])) or str(m[2]) == "":
 			continue
-		if str(m[0]) == cur:
+		if str(m[0]) == want:
 			sel = ids.size()
 		ids.append(str(m[0]))
 		names.append(str(m[1]))
@@ -1040,8 +1049,14 @@ func _start_campaign() -> void:
 		Net.start_match(Campaign.scene_for(Campaign.first_map()), true)
 
 
-func _start_lan(scene: String) -> void:
-	Net.start_match(scene)
+## T-558: the scene a LAN list button starts for its map id: the host's joined-map setting turns the Inn and
+## Kaltenbrunn into the joined map ("" = not built).
+static func lan_scene(map_id: String) -> String:
+	return MenuCharacter.scene_of(MenuCharacter.start_id(map_id, MenuCharacter.joined_on()))
+
+
+func _start_lan(map_id: String) -> void:
+	Net.start_match(lan_scene(map_id))
 
 
 func _host_lan() -> void:

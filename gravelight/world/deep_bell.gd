@@ -13,6 +13,7 @@ static var GOAL: int:
 var _remote_fx: Node
 var _remote_actor: Zombie
 var _remote_serial := -1
+var _remote_retry := 0.0   # a client builds a guardian's presence once; a failed build is tried again after a beat, never every tick
 const BOTTOM := &"deep_bell_bottom"
 const PLACES := [
 	[Vector3(21.23, -10, 10.91), 0.92, -90.0, "I   •   CHAPEL"],
@@ -72,9 +73,10 @@ func _ready() -> void:
 
 ## The existing world snapshot carries the latest cue for spectators and
 ## late arrivals. Wait for the matching puppet before consuming its serial.
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not Net.is_client() or Net.session == null:
 		return
+	_remote_retry = maxf(0.0, _remote_retry - delta)
 	var cue: Dictionary = GameState.flags.get(Guardian.DUEL, {})
 	if int(cue.get("stage", -1)) != stage:
 		if is_instance_valid(_remote_fx):
@@ -82,6 +84,7 @@ func _physics_process(_delta: float) -> void:
 		_remote_fx = null
 		_remote_actor = null
 		_remote_serial = -1
+		_remote_retry = 0.0
 		return
 	var net_id := int(cue.get("actor", -1))
 	if net_id < 0:
@@ -91,14 +94,28 @@ func _physics_process(_delta: float) -> void:
 		return
 	var arriving: bool = cue.get("state") == &"arriving"
 	if _remote_actor != actor or not is_instance_valid(_remote_fx):
+		# 2026-12-19 (the owner reported a freeze at the ring online; it did not reproduce in the loopback runs, so this
+		# is a guard, not a proven cause): a presence that could not be built, or that went with a puppet the host
+		# recycled, used to be built again on the very next tick, sixty times a second: its echo node, lamp, mist,
+		# sounds and procedural fittings each time. One build per puppet; a second try waits a second.
+		if _remote_actor == actor and _remote_retry > 0.0:
+			return
+		var first: bool = _remote_actor != actor
 		_remote_actor = actor
 		_remote_serial = -1
+		_remote_retry = 1.0
 		actor.set_meta(&"bell_stage", stage)
-		_remote_fx = Guardian.attach_presence(actor, stage, float(cue.remaining) if arriving else 0.0)
-		if arriving:
+		var stale: Node = actor.get_node_or_null(^"BellPresence")
+		if stale != null:
+			stale.name = "BellPresenceOld"
+			stale.queue_free()   # never two on one body
+		_remote_fx = Guardian.attach_presence(actor, stage, float(cue.get("remaining", 0.0)) if arriving else 0.0)
+		if arriving and first:
 			_toll()
-	if int(cue.serial) != _remote_serial:
-		_remote_serial = int(cue.serial)
+		if not is_instance_valid(_remote_fx):
+			return
+	if int(cue.get("serial", -1)) != _remote_serial:
+		_remote_serial = int(cue.get("serial", -1))
 		actor.visible = not arriving
 		if not arriving:
 			_remote_fx.apply_snapshot(cue)
@@ -208,10 +225,23 @@ func interact(p: Player) -> void:
 		encounter = Guardian.new()
 		if not encounter.begin(stage, p, get_parent().map.director):
 			encounter.free()
+			encounter = null
+			_refused(p)
 			return
 		add_child(encounter)
 	_toll()
 	Net.mirror(self, &"_toll")
+
+
+## The guardian found no ground to rise on (the room is packed, or the ringer stands off the floor): until now the
+## held Use simply did nothing, on the host's screen and a guest's alike. The ringer hears the refusal and reads why.
+func _refused(p: Player) -> void:
+	Interactable.feedback_2d(p, "deny", -2.0)
+	var line := "The bell will not answer yet. Clear the room around the altar and ring again."
+	if is_instance_valid(Net.session):
+		Net.session.notify_player(p.player_id, &"banner", [line, 3.0])
+	elif p.is_local and get_parent().map.hud != null:
+		get_parent().map.hud.show_banner(line, 3.0)
 
 
 func _toll() -> void:

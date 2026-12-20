@@ -80,6 +80,13 @@ var _melee_hit_pending: bool = false
 var _melee_swing: float = 0.0
 var _melee_delay: float = 0.13
 var melee_variant: int = 0
+## The owner (2026-12-19): the knife kept in the hand while the knife key is held (movement.json knife_hold; the local
+## human only): the gun is down, Fire swings the knife, and the Bowie can bite a wall (Player.wall_grip).
+var knife_out: bool = false
+var _knife_hold_t: float = 0.0     # seconds the knife key has been held
+var _sheath_t: float = 0.0         # the beat after the knife goes away before the gun shoots
+var _knife_rest: Transform3D = Transform3D.IDENTITY   # where the held knife is now (eased between the rest poses)
+var _knife_rest_live: bool = false
 var _melee_end_msec: int = -100000
 var _sprint_out_t: float = 0.0
 var _cooking: bool = false
@@ -343,7 +350,7 @@ func is_reloading() -> bool:
 
 
 func is_busy() -> bool:
-	return _swap_t > 0.0 or _melee_t > 0.0
+	return _swap_t > 0.0 or _melee_t > 0.0 or knife_out
 
 
 ## T-288: holding a cooked grenade (the pose flag PF_COOK carries it to the other peers).
@@ -401,7 +408,12 @@ func ads_zoom(w: WeaponInstance) -> float:
 
 func move_mult() -> float:
 	var w: WeaponInstance = current()
-	return 1.0 if w == null else w.f("move_mult", 1.0)
+	var m: float = 1.0 if w == null else w.f("move_mult", 1.0)
+	if knife_out:
+		# knife in hand, the gun slung: light on the feet (movement.json knife_hold sprint_mult / walk_mult)
+		var H: Dictionary = knife_hold_cfg()
+		m = maxf(m, 1.0) * float(H.get("sprint_mult", 1.06) if _sprinting else H.get("walk_mult", 1.0))
+	return m
 
 
 ## ADS-walk speed as a share of the walk speed: the weapon row's ads_move_mult, else movement.json's (0.6).
@@ -553,6 +565,8 @@ func set_melee(weapon_id: StringName) -> void:
 	_forward_op(&"set_melee", [weapon_id])
 	melee_id = weapon_id
 	_rebuild_knife()
+	if knife_grips() and player != null and is_instance_valid(player) and player.has_method(&"knife_hint"):
+		player.call(&"knife_hint", "bought")   # the how-to, once a match (the knife that bites walls is in the hand)
 
 
 func refill_grenades() -> void:
@@ -821,7 +835,8 @@ func tick(delta: float, intent: Dictionary) -> void:
 	_presentation_busy = fire_block or bool(intent.get("fire_held", false)) or bool(intent.get("fire_pressed", false)) \
 			or bool(intent.get("ads", false)) or bool(intent.get("reload", false)) or bool(intent.get("mantle", false))
 	# ADS
-	var want_ads: bool = bool(intent.get("ads", false)) and not sprinting and _melee_t <= 0.0 and not bool(intent.get("mantle", false)) and not action_block
+	_tick_knife_hold(delta, intent, action_block)   # the knife key held: the knife stays in the hand
+	var want_ads: bool = bool(intent.get("ads", false)) and not sprinting and _melee_t <= 0.0 and not knife_out and not bool(intent.get("mantle", false)) and not action_block
 	_tick_ads(delta, want_ads, w)
 	# UPDATE 25: the wristwatch is up while check_watch is held; aiming, firing, a reload, a swing or a grenade put it down
 	_watch_wanted = bool(intent.get("check_watch", false)) and not bool(intent.get("ads", false)) and not bool(intent.get("fire_held", false)) 		and not _reloading and _melee_t <= 0.0 and not _cooking and not sprinting
@@ -839,7 +854,7 @@ func tick(delta: float, intent: Dictionary) -> void:
 	if _pending_weapon != null:
 		_tick_pending_shot(delta,w,action_block or holstered or hands_mode != &"")
 	# Melee
-	_tick_melee(delta, bool(intent.get("melee", false)) and not holstered and hands_mode == &"" and not action_block)
+	_tick_melee(delta, (bool(intent.get("melee", false)) or (knife_out and bool(intent.get("fire_pressed", false)))) and not holstered and hands_mode == &"" and not action_block)
 	# Grenades / tactical
 	_tick_grenade(delta, bool(intent.get("lethal_held", false)) and not action_block)
 	if bool(intent.get("tactical", false)) and not action_block:
@@ -860,10 +875,12 @@ func tick(delta: float, intent: Dictionary) -> void:
 	# Fire
 	_fired_this_frame = false
 	_burst_cd = maxf(0.0, _burst_cd - delta)
-	var can_shoot: bool = w != null and not sprinting and _sprint_out_t <= 0.0 and _swap_t <= 0.0 and _melee_t <= 0.0 and not _cooking and not fire_block
+	var can_shoot: bool = w != null and not sprinting and _sprint_out_t <= 0.0 and _swap_t <= 0.0 and _melee_t <= 0.0 and not _cooking and not fire_block \
+			and not knife_out and _sheath_t <= 0.0
 	# A press while the gun is still coming out of a sprint (or early in a slide, or mid-mantle) is remembered and
 	# fires the moment it can: the input is never eaten.
-	if bool(intent.get("fire_pressed", false)) and w != null and (sprinting or _sprint_out_t > 0.0 or fire_block) and _swap_t <= 0.0 and _melee_t <= 0.0 and not action_block:
+	if bool(intent.get("fire_pressed", false)) and w != null and (sprinting or _sprint_out_t > 0.0 or fire_block) and _swap_t <= 0.0 and _melee_t <= 0.0 and not action_block \
+			and not knife_out:
 		_move_fire_buffer = MOVE_FIRE_BUFFER
 	if w != null and w.data.has("bell"):
 		_tick_bell(w, delta, can_shoot and bool(intent.get("fire_held", false)), bool(intent.get("fire_pressed", false)))
@@ -1490,7 +1507,7 @@ func gravity_logic() -> Lodestone:
 
 func start_reload() -> void:
 	var w: WeaponInstance = current()
-	if w == null or _reloading or w.reserve <= 0 or w.mag >= w.mag_size() or _melee_t > 0.0:
+	if w == null or _reloading or w.reserve <= 0 or w.mag >= w.mag_size() or _melee_t > 0.0 or knife_out:
 		return
 	if _sprinting and not sprint_reload_allowed(w):
 		# Sprinting and reloading don't mix for this gun: remember the request and start when the sprint ends.
@@ -2963,7 +2980,8 @@ func _animate(delta: float, sprinting: bool) -> void:
 			_arm_l[1].visible = false
 	else:
 		var td_hand: bool = td_item == &"knife" or td_item == &"fist" or td_item == &"open"   # T-362
-		var melee: bool = _melee_t > 0.0 or td_hand
+		var held_knife: bool = knife_out and _melee_t <= 0.0 and not td_hand   # the knife at rest in the hand (no swing running)
+		var melee: bool = _melee_t > 0.0 or td_hand or held_knife
 		_gun.visible = not melee
 		_td_hand_shape(td_item if td_hand and td_item != &"knife" else &"")
 		if td_hand:
@@ -2974,7 +2992,13 @@ func _animate(delta: float, sprinting: bool) -> void:
 			else:
 				_knife.hide()   # the empty hand on the knife's own grip frame (its -Z where the hand points)
 				_pose_arm(_hand_r, _arm_r, _forearm_r, td_xf * Transform3D(Basis(Vector3.RIGHT, -1.45), Vector3(0, 0.0, 0.035)), SHOULDER_R, 1.0, HANDS_GRIP)
+		elif held_knife:
+			_knife.show()
+			_knife.transform = _knife_rest_pose(delta)
+			_pose_arm(_hand_r, _arm_r, _forearm_r, _knife.transform * Transform3D(Basis(Vector3.RIGHT, -1.45), Vector3(0, 0.0, 0.035)),
+				SHOULDER_R, 1.0, 0.013)
 		elif melee:
+			_knife_rest_live = false   # a swing owns the knife: the rest pose starts again from where the swing ends
 			var md: Dictionary = _melee_data()
 			# (T-412: over this swing's own length; a stand-in pose set from outside runs over the row's)
 			var swing_len: float = _melee_swing if _melee_swing > 0.0 and _melee_t <= _melee_swing + 0.0001 else float(md["swing"])
@@ -4308,3 +4332,102 @@ static func _copy_plain(src: Node) -> Node3D:
 	for c: Node in src.get_children():
 		out.add_child(_copy_plain(c))
 	return out
+
+
+# ---------------------------------------------------------------- the knife held in the hand (the owner, 2026-12-19)
+
+static func knife_hold_cfg() -> Dictionary:
+	return GLData.table("movement").get("knife_hold", {}) as Dictionary
+
+
+## True when this holder's body may keep the knife out: the local human with knife_hold on (a bot or a puppet never).
+func knife_hold_allowed() -> bool:
+	if player == null or not is_instance_valid(player) or not player.is_local or player.is_bot or player.bot_driven:
+		return player != null and is_instance_valid(player) and bool(player.get(&"pk_test"))   # (the tests' body)
+	return bool(knife_hold_cfg().get("enabled", true))
+
+
+## True when the knife in hand can bite a wall (movement.json knife_hold.grip_weapons: the Bowie).
+func knife_grips() -> bool:
+	return (knife_hold_cfg().get("grip_weapons", []) as Array).has(String(melee_id))
+
+
+## Once a tick, before the swing: the knife key held draw_s past its press keeps the knife out once the swing it
+## began is over; letting go (or anything that takes the hands: a grenade cooking, a takedown, a ladder, a station, a
+## body in the arm, an action block) puts it away, and the gun shoots again sheath_s later.
+func _tick_knife_hold(delta: float, intent: Dictionary, action_block: bool) -> void:
+	_sheath_t = maxf(0.0, _sheath_t - delta)
+	var H: Dictionary = knife_hold_cfg()
+	var held: bool = bool(intent.get("melee_held", false)) and knife_hold_allowed() and not holstered and hands_mode == &"" \
+			and not action_block and not _cooking and td_item == &""
+	if not held:
+		_knife_hold_t = 0.0
+		if knife_out:
+			put_knife_away()
+		return
+	_knife_hold_t += delta
+	if not knife_out and _melee_t <= 0.0 and _knife_hold_t >= float(H.get("draw_s", 0.22)):
+		knife_out = true
+		_cancel_reload()
+		_move_fire_buffer = 0.0
+		_burst_left = 0
+		AudioDirector.play_2d("cloth_aim_in", -8.0, 0.1)
+
+
+## The knife goes back (the key let go, or something took the hands).
+func put_knife_away() -> void:
+	if not knife_out:
+		return
+	knife_out = false
+	_knife_rest_live = false
+	_sheath_t = float(knife_hold_cfg().get("sheath_s", 0.18))
+	_swap_t = maxf(_swap_t, _sheath_t)   # the gun comes up as on a swap's last beat
+	if player != null and is_instance_valid(player) and player.has_method(&"knife_put_away"):
+		player.call(&"knife_put_away")
+	AudioDirector.play_2d("cloth_aim_out", -8.0, 0.1)
+
+
+static func _pose_xf(row: Array) -> Transform3D:
+	if row.size() < 6:
+		return Transform3D(Basis.IDENTITY, Vector3(0.25, -0.27, -0.36))
+	return Transform3D(Basis.from_euler(Vector3(deg_to_rad(float(row[3])), deg_to_rad(float(row[4])), deg_to_rad(float(row[5])))),
+		Vector3(float(row[0]), float(row[1]), float(row[2])))
+
+
+## Which rest pose the held knife wants now: "grip" / "haul" on a wall (the Bowie), "air", "run" or "ready".
+func knife_rest_key() -> String:
+	if player != null and is_instance_valid(player):
+		if bool(player.get(&"wall_grip")):
+			return "grip"
+		if float(player.get(&"haul_t")) > 0.0:
+			return "haul"
+		if not player.is_on_floor():
+			return "air"
+	return "run" if _sprinting else "ready"
+
+
+## The held knife's place in the rig this frame: eased toward its rest pose at pose_rate, pumped with the stride on a
+## run (run_pump_m along the view, run_swing_deg about it: a runner's arm, the blade back along the forearm), a small
+## breath standing, a tremble while the arm holds the body's weight on the wall.
+func _knife_rest_pose(delta: float) -> Transform3D:
+	var H: Dictionary = knife_hold_cfg()
+	var key: String = knife_rest_key()
+	var poses: Dictionary = H.get("pose", {})
+	var want: Transform3D = _pose_xf(poses.get(key, poses.get("ready", [])) as Array)
+	var t: float = float(Time.get_ticks_msec()) / 1000.0
+	if key == "run" and player != null and is_instance_valid(player) and player.has_method(&"step_phase"):
+		var ph: float = float(player.call(&"step_phase")) * TAU
+		var pump: float = float(H.get("run_pump_m", 0.07))
+		want.origin += Vector3(0.0, absf(sin(ph)) * pump * 0.5, sin(ph) * pump)
+		want.basis = want.basis * Basis(Vector3.RIGHT, deg_to_rad(float(H.get("run_swing_deg", 16.0))) * sin(ph))
+	elif key == "grip":
+		var tr: float = float(H.get("grip_tremble_m", 0.004))
+		want.origin += Vector3(sin(t * 41.0), sin(t * 53.0 + 1.3), 0.0) * tr
+	elif key == "ready":
+		want.origin.y += sin(t * 1.7) * 0.004
+	if not _knife_rest_live:
+		_knife_rest_live = true
+		_knife_rest = want if _melee_end_msec < 0 else _knife.transform   # from where the swing left the blade
+	var k: float = 1.0 - exp(-float(H.get("pose_rate", 14.0)) * delta)
+	_knife_rest = Transform3D(_knife_rest.basis.orthonormalized().slerp(want.basis.orthonormalized(), k), _knife_rest.origin.lerp(want.origin, k))
+	return _knife_rest

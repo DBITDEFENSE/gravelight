@@ -3,6 +3,13 @@
   "name": "One Front",
   "inn_scene": "res://gravelight/maps/map00_crossroads/map00.tscn",
   "valley_scene": "res://gravelight/maps/map01_kaltenbrunn/map01.tscn",
+  "valley_map": "map01_kaltenbrunn",
+  "war_map": {
+    "_doc": "T-558: the Solo war map's panel lines while Crossroads Inn and Kaltenbrunn start the joined map (WorldMap.link_text). locked: a place not yet open as a start.",
+    "map00_crossroads": "Joined with Kaltenbrunn. Open Out Front and walk south to Station Square for the express. The freight road and the airfield cross too.",
+    "map01_kaltenbrunn": "Joined with the Crossroads Inn. The express leaves the Minehead station. The freight road and the railyard airstrip cross too.",
+    "locked": "Not a start yet. Reach it from the Inn by the express, the freight road or the airfield."
+  },
   "valley_origin": [190,0,150],
   "wayfinding": {"initial_s":75.0, "arrival_m":3.0, "refresh_s":0.10, "path_s":0.65, "corner_m":1.8, "screen_y":0.235},
   "road": {

@@ -18,7 +18,7 @@ static func gravelight(tree: SceneTree, intel_ids: Array) -> Dictionary:
 		"game": "gravelight", "map_id": String(GameState.map_id), "round": RoundManager.current_round,
 		"power": GameState.power_on, "flags": flags, "zones": zones, "jakub": _jakub_state(tree),
 		"exfil_active": _exfil_active(tree), "settings": GLSettings.values.duplicate(),
-		"intel_match": intel_rows(intel_ids), "challenges": challenges(GameState.map_id), "quests": quests(),
+		"intel_match": intel_rows(intel_ids), "challenges": challenges(ProfileSave.record_key(GameState.map_id)), "quests": quests(),   # T-558: a joined start's own list
 	}
 	return snap
 

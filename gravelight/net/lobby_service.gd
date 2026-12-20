@@ -200,6 +200,13 @@ static func map_name(map_id: String) -> String:
 	return map_id
 
 
+## T-558: the maps the lobby's lists offer (Host a Game, the room's Map selector, the LAN list, the vote's pool). While
+## the host's joined map is on (MenuCharacter.joined_on), Crossroads Inn and Kaltenbrunn start it, so the two One Front
+## rows would only repeat them: they are left out. Off, both are listed as before.
+static func map_rows(joined: bool) -> Array:
+	return MenuCharacter.MAPS + ([] if joined else MenuCharacter.FRONTS)
+
+
 ## A player-facing sentence for a backend error key.
 static func friendly(e: String) -> String:
 	match e:
@@ -647,12 +654,15 @@ func set_map_vote(on: bool) -> void:
 
 
 ## The vote's maps: `host_map` first, then others the host has unlocked, drawn per lobby code (stable while it's open).
+## T-558: while joined a lobby on a joined map votes for its place, so no two choices load the same map.
 func vote_maps(host_map: String) -> Array:
+	var joined: bool = MenuCharacter.joined_on()
 	var pool: Array = []
-	for m: Array in MenuCharacter.MAPS + MenuCharacter.FRONTS:
+	for m: Array in map_rows(joined):
 		if str(m[2]) != "" and ProfileSave.is_map_unlocked(StringName(m[0])):
 			pool.append(str(m[0]))
-	return LobbyRules.vote_choices(host_map, pool, int(LobbyRules.cfg().get("vote_maps", 3)), hash(str(current.get("code", ""))))
+	var first: String = MenuCharacter.place_of(host_map) if joined else host_map
+	return LobbyRules.vote_choices(first, pool, int(LobbyRules.cfg().get("vote_maps", 3)), hash(str(current.get("code", ""))))
 
 
 ## Host: removes a player from the lobby; their session token can't join again for kick_block_s.
@@ -766,6 +776,16 @@ func start(campaign: bool = false) -> bool:
 		if won != "" and won != str(current.get("map_id", "")):
 			current["map_id"] = won
 			Net.share_lobby({"map_id": won})
+	if not campaign:
+		# T-558: the host's joined-map setting: the Inn and Kaltenbrunn start the joined map. The row names it while the
+		# match runs, which the reserve seats (offers_reserve) and a rejoin read; Play Again replays the same scene. The
+		# place is kept: back in the lobby the lobby names it again (_restore_place).
+		var here: String = str(current.get("map_id", DEFAULT_MAP))
+		var sid: String = MenuCharacter.start_id(here, MenuCharacter.joined_on())
+		if sid != here:
+			current["place_id"] = here
+			current["map_id"] = sid
+			Net.share_lobby({"map_id": sid})
 	var scene: String = Campaign.scene_for(Campaign.first_map()) if campaign else map_scene(str(current.get("map_id", DEFAULT_MAP)))
 	if scene == "":
 		return false
@@ -835,10 +855,15 @@ func _process(delta: float) -> void:
 			_browse_t = 0.0
 			refresh()
 	if state == State.IN_MATCH and Net.is_online() and not Net.in_match:
+		_restore_place()   # (before the state change, so the lobby room is built with the place)
 		_set_state(State.IN_LOBBY)   # the host took everyone back to the lobby
 		_queue_push()
 	if not is_host:
 		return
+	# T-558: the guests' lobby room names what Start loads (MenuLobby._room_head): the host shares its joined-map rule
+	# whenever it differs from what the lobby says (a new lobby; a setting changed in the pause menu during a match)
+	if state == State.IN_LOBBY and Net.is_online() and bool(Net.lobby.get("joined", false)) != MenuCharacter.joined_on():
+		Net.share_lobby({"joined": MenuCharacter.joined_on()})
 	_hb_t += delta
 	if _hb_t >= float(_cfg.get("lobby_heartbeat_s", 20)):
 		heartbeat()
@@ -846,6 +871,19 @@ func _process(delta: float) -> void:
 		_push_t -= delta
 		if _push_t < 0.0:
 			heartbeat()
+
+
+## T-558 (host): back in the lobby after a match that start() turned into the joined map, the lobby names the place
+## again. The next Start then applies the host's setting afresh (a host who switched it off gets the separate map),
+## and Quick Match for that place finds the lobby. The row kept the joined id only while the match ran.
+func _restore_place() -> void:
+	if not is_host or not current.has("place_id"):
+		return
+	var place: String = str(current["place_id"])
+	current.erase("place_id")
+	if place != "" and place != str(current.get("map_id", "")):
+		current["map_id"] = place
+		Net.share_lobby({"map_id": place})
 
 
 func _set_state(s: State) -> void:

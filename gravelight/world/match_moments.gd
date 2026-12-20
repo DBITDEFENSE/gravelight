@@ -295,7 +295,7 @@ func setup(map_root: Node, root: String = "") -> void:
 		n += 1
 	local_pid = Net.local_player_id()
 	_t0 = now()
-	_best_before = ProfileSave.best_round(StringName(map_id)) if map_id != "" else 0
+	_best_before = ProfileSave.best_round(ProfileSave.record_key(StringName(map_id))) if map_id != "" else 0   # T-558: a joined start's own record
 
 
 ## Method connections (not lambdas): they go away with this node.

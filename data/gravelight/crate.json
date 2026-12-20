@@ -7,6 +7,9 @@
  "drummer_after_uses_max": 12,
  "pity_first_pulls": 3,
  "move_beam_seconds": 20.0,
+ "upgraded_maps": ["map01_kaltenbrunn"],
+ "upgraded_prompt": "   •   Comes out of the Crucible",
+ "_upgraded_doc": "The owner (2026-12-19): the second map's crate hands its guns out already upgraded. upgraded_maps: map ids whose crates give a gun's Crucible row (weapons.json upgraded, <id>_up) in place of the rolled gun; in the joined One Front map that is every crate spot under the Kaltenbrunn district, and the Inn's stay as they were. Tacticals come as rolled. The price is still `cost`. [] turns it off.",
  "look": {
   "_doc": "T-254, presentation only: what lies on a crate that stands under the open sky, per map id up to its first underscore (cover: snow or none).",
   "default": {"cover": "none"},

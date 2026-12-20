@@ -606,6 +606,17 @@ func best_round(map_id: StringName) -> int:
 	return int((profile.get("best_round", {}) as Dictionary).get(String(map_id), 0))
 
 
+## T-558: the place a match's records belong to. A joined match (Crossroads Inn and Kaltenbrunn as one map) runs under
+## the Inn's map id from either start, so its best round, challenges, map unlocks and set pieces go to the district
+## it started in (GameState.joined_start, kept until the next match starts, so a quit to the menu still counts
+## there; a valley start counts as the Inn until Kaltenbrunn is unlocked: MapRoot.joined_start_of). Joined and
+## separate play share a place's records. Any other match: its own map id.
+static func record_key(map_id: StringName) -> StringName:
+	if GameState.joined_start != &"" and map_id == GameState.map_id:
+		return GameState.joined_start
+	return map_id
+
+
 # ================================================================== rank & prestige
 
 func curve() -> Dictionary:
@@ -1495,9 +1506,10 @@ func _on_match_started(map_id: StringName) -> void:
 	var no_prog: Array = _prog.get("no_progress_maps", [])
 	# Practice maps must block direct XP and record writes as well as match tracking.
 	practice = no_prog.has(String(map_id)) or EggMode.on() or GLFeel.deviates() or (Net.is_online() and bool(Net.lobby.get("cheats", false)))   # T-357: a saved feel preset, a hand-tuned value or a Cheats lobby is a practice match too
+	var key: StringName = record_key(map_id)   # T-558: a joined match counts for the district it started in
 	cur_match = {
 		"active": not practice,
-		"map": String(map_id), "character": String(GameState.character_id),
+		"map": String(key), "character": String(GameState.character_id),
 		"xp": 0, "kills": 0, "headshots": 0, "revives": 0, "weapon_kills": {},
 		"perks": false, "doors": false, "special": false, "special_damage": false,
 		"challenge_progress": {}, "challenges": [], "unlocks": [],
@@ -1510,7 +1522,7 @@ func _on_match_started(map_id: StringName) -> void:
 	}
 	squad_totals = {}
 	if bool(cur_match["active"]):
-		active_challenges(map_id)
+		active_challenges(key)
 		refresh_board()
 		cur_match["snap"] = cosmetic_snapshot()   # T-299: what this match unlocks = the difference at the end
 	_apply_egg_rewards(map_id)
@@ -1587,9 +1599,11 @@ func _on_round_started(round_number: int, is_special: bool) -> void:
 	if practice:
 		return
 	# Map 1 unlocks on reaching round 10 at the inn (or the radio quest); Map 2 on round 30 at Kaltenbrunn.
+	# T-558: a joined match counts as the district it started in (record_key).
+	var here: String = String(record_key(GameState.map_id))
 	for target: Variant in (_prog.get("map_unlock_rounds", {}) as Dictionary).keys():
 		var rule: Dictionary = _prog["map_unlock_rounds"][target]
-		if String(GameState.map_id) == str(rule["from"]) and round_number >= int(rule["round"]):
+		if here == str(rule["from"]) and round_number >= int(rule["round"]):
 			unlock_map(StringName(str(target)))
 	if not _tracked():
 		return
@@ -1729,7 +1743,7 @@ func _on_game_over(_stats: Dictionary) -> void:
 func finish_match() -> void:
 	_play_tick = -1
 	var gstats: Dictionary = GameState.stats
-	var map_key: String = String(GameState.map_id)
+	var map_key: String = String(record_key(GameState.map_id))   # T-558: a joined match's best round goes to its start district
 	var r: int = match_round()   # T-403: not gstats round alone: a co-op client never writes it
 	if not profile.has("best_round"):
 		profile["best_round"] = {}

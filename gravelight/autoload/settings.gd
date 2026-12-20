@@ -89,6 +89,7 @@ var values: Dictionary = {
 	"vol_master": 1.0, "vol_music": 0.8, "vol_sfx": 1.0, "vol_vo": 1.0, "vol_jingles": 0.8, "vol_ambience": 1.0,
 	"vo_room_acoustics": true,     # T-205: voices sit in the room they are spoken in (VORoomAcoustics); off = studio-dry
 	"classic_rules": false,
+	"joined_world": true,          # T-558: Solo and the co-op host start Crossroads Inn and Kaltenbrunn as the joined One Front map (MenuCharacter.joined_on); read on the desktop only (the web build's own starts stay separate; a web guest follows its host), never by the Campaign
 	"hard_truth": "auto",          # T-192 the fourth-day rule (HardTruth): auto (on unless Classic Rules) / on / off; online the host's
 	"egg_mode": "off",            # T-181 Easter Egg Mode: off / sparse (a few crawlers) / none (no zombies); practice, no profile progress (EggMode)
 	"hint_mode": false,

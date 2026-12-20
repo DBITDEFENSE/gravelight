@@ -1,6 +1,6 @@
 # One Front
 
-Use **Play.bat** to choose the Inn or Kaltenbrunn. Both starts share the round, power grid and economy. To join a running game, enter its exact lobby code. The host needs Fill Bots enabled and a healthy unoccupied AI seat. Disconnected players keep their slots and reconnect with their existing token.
+Choose **Play**, then **Solo**, and pick the Inn or Kaltenbrunn on the war map (Play.bat's own column works too). Both starts share the round, power grid and economy. To join a running game, enter its exact lobby code. The host needs Fill Bots enabled and a healthy unoccupied AI seat. Disconnected players keep their slots and reconnect with their existing token.
 
 ## The Drowned Bell
 
@@ -18,7 +18,7 @@ After the last fight, hold the altar prompt to claim the Totenglocke. The first 
 
 ## Getting to Kaltenbrunn
 
-**Quick start.** Run Play.bat and choose **Train & road test** then **Board the express** to start at the lever with a funded ticket. In a normal match use either **Joined map** start. From the regular desktop menu choose **Play** then **One Front**. Classic maps keep their original boundaries.
+**Quick start.** Choose **Play**, then **Solo**, a character and **Crossroads Inn**. On the desktop the Inn and Kaltenbrunn are one joined map by default, so the express, the freight road and the airfields are all in reach. Kaltenbrunn starts the same joined map at the valley once you have unlocked it. To play them as two separate maps, turn off **Settings > Gameplay > Inn and Kaltenbrunn as one map**. The Campaign always uses the separate maps. Play.bat's **Train & road test** then **Board the express** still starts you at the lever with a funded ticket.
 
 Look for the **clock tower** at the Inn's south fence. The parcels office and the benches face the square. Read the board beside the ticket gate for the destination, squad fare, boarding state and arrival countdown. The station on the Minehead wall sits between the freight gate and the ore cart. Both stops have train symbols on the surface chart.
 
@@ -83,3 +83,13 @@ Open Play.bat and choose either district for a normal round-one match. Pick your
 - **Air travel test** has a ready fighter and a boarding radio. The other seat in the squad belongs to a bot.
 
 These three practice choices are offline and do not advance your profile. Restart in the pause menu to repeat an encounter.
+
+## The knife in the hand, and the Bowie in the wall
+
+Tap the knife key and it swings as before. **Hold it** and the knife stays out: the gun is down, Fire swings the knife, and you sprint a little faster. Let go to put it away.
+
+With the **Bowie** (the 3,000 chalk at the Inn) the knife does one more thing. In the air, knife out, facing a tall wall, the blade goes in and you hang from it for about two and a half seconds. **Jump** hauls you up roughly two and a half feet, and a ledge above is climbed as on any jump. Pull the stick back and jump to kick off the wall instead. Let go of the knife key to drop. One jump gives two bites, so a wall is leverage and not a ladder. Rails, doors, barricades and windows never take the blade, and a climb that ends behind a shut door puts you back where you started.
+
+## Kaltenbrunn's crate
+
+The Requisition Crate in the Kaltenbrunn district hands every gun out already through the Crucible, for the usual 950. The prompt says so. The Inn's crates give plain guns as before.

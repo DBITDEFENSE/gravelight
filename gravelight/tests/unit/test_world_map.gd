@@ -251,6 +251,30 @@ func test_reduce_motion_stills_the_ring() -> void:
 
 
 func test_the_solo_page_is_the_war_map() -> void:
+	await _check_solo_page(true)   # T-558: the default, the Inn and Kaltenbrunn start the joined map
+	# the campaign page keeps its card and has no sheet
+	var camp: MenuCharacter = MenuCharacter.new()
+	camp.campaign_only = true
+	add_child_autofree(camp)
+	await wait_physics_frames(2)
+	camp.call("_pick", "peg")
+	await wait_physics_frames(3)
+	assert_null(camp.world)
+	assert_null(camp.find_child("World", true, false), "the Campaign page has no war map")
+	assert_not_null(camp.find_child("Card_Campaign", true, false))
+
+
+func test_the_solo_page_with_the_separate_maps() -> void:
+	await _check_solo_page(false)   # T-558: the joined map switched off in Settings
+
+
+## The Solo page's war map with the joined map on or off (T-558): the same sheet, panel and focus walk either way.
+## Joined, the Inn's panel says how to cross and the bottom row has no separate One Front buttons; separate, the
+## panel has no crossing line and the two buttons are back.
+func _check_solo_page(joined: bool) -> void:
+	var saved_classic: bool = MenuCharacter.classic_session
+	MenuCharacter.classic_session = false
+	GLSettings.values["joined_world"] = joined
 	ProfileSave.profile["maps_unlocked"] = ["map00_crossroads", "map01_kaltenbrunn", "map02_totenhafen"]
 	ProfileSave.profile["best_round"] = {"map00_crossroads": 23}
 	ProfileSave.profile["eggs_done"] = {"map00_radio": true}
@@ -271,6 +295,15 @@ func test_the_solo_page_is_the_war_map() -> void:
 	assert_eq((panel.find_child("PlaceEgg", true, false) as Label).text, "EGG  DONE")
 	assert_not_null((panel.find_child("Preview", true, false) as TextureRect).texture, "with its preview")
 	assert_false((panel.find_child("LockStamp", true, false) as Control).visible)
+	var link: Label = panel.find_child("PlaceLink", true, false) as Label
+	assert_not_null(link, "the panel has a line for the joined map")
+	assert_eq(w.joined, joined)
+	assert_eq(link.visible, joined, "the Inn says how to cross only while it starts the joined map")
+	if joined:
+		assert_string_contains(link.text, "Station Square")
+	var bottom: Node = solo.find_child("BottomRow", true, false)
+	for f: Array in MenuCharacter.FRONTS:
+		assert_eq(bottom.get_node_or_null(str(f[0])) != null, not joined, "the %s button below the sheet (joined %s)" % [f[0], joined])
 	w.buttons[4].grab_focus()
 	await wait_physics_frames(1)
 	assert_eq((panel.find_child("PlaceName", true, false) as Label).text, "Der Kranich")
@@ -278,6 +311,7 @@ func test_the_solo_page_is_the_war_map() -> void:
 	assert_true((panel.find_child("PlaceLock", true, false) as Label).text.ends_with(str(MapCards.row("map04b_kranich")["unlock"])),
 		"and says what unlocks it, in the words of its card")
 	assert_false((panel.find_child("Progress", true, false) as Control).visible)
+	assert_false(link.visible, "no crossing line on a place outside the joined map")
 	# the rows round the sheet stay reachable with a controller
 	var who: Button = solo.find_child("CharacterButton", true, false) as Button
 	var egg: Button = solo.find_child("EggModeButton", true, false) as Button
@@ -291,13 +325,6 @@ func test_the_solo_page_is_the_war_map() -> void:
 	assert_lte(page.size.x, screen.x + 0.5, "the page is no wider than the screen (%s)" % page.size)
 	assert_lte(page.size.y, screen.y + 0.5, "nor taller (%s)" % page.size)
 	assert_gte(w.size.x, 1250.0, "the sheet has its width (%s)" % w.size)
-	# the campaign page keeps its card and has no sheet
-	var camp: MenuCharacter = MenuCharacter.new()
-	camp.campaign_only = true
-	add_child_autofree(camp)
-	await wait_physics_frames(2)
-	camp.call("_pick", "peg")
-	await wait_physics_frames(3)
-	assert_null(camp.world)
-	assert_null(camp.find_child("World", true, false), "the Campaign page has no war map")
-	assert_not_null(camp.find_child("Card_Campaign", true, false))
+	assert_lte(panel.get_combined_minimum_size().y, w.get_combined_minimum_size().y + 0.5,
+		"the panel needs no more height than the sheet (%s, %s)" % [panel.get_combined_minimum_size(), w.get_combined_minimum_size()])
+	MenuCharacter.classic_session = saved_classic

@@ -111,7 +111,7 @@ func _ready() -> void:
 	if map_id == "":
 		map_id = demo_map
 	tip = pick_tip()
-	lore = lore_override if lore_override != "" else lore_line(lore_key if lore_key != "" else map_id)
+	lore = lore_override if lore_override != "" else lore_line(lore_key if lore_key != "" else MapCards.district_of(map_id))   # T-558: a joined start reads its district's lines
 	_build()
 	if curtain_s > 0.0:
 		_curtain_run()
@@ -262,7 +262,7 @@ func _build() -> void:
 
 ## T-267: the clip, when one is wanted and found: full screen (cover), over the art and under the grade and the text.
 func _build_video() -> void:
-	clip_path = LoadingClips.choose(Campaign.active, map_id, curtain_s > 0.0)
+	clip_path = LoadingClips.choose(Campaign.active, MapCards.district_of(map_id), curtain_s > 0.0)   # T-558: a joined start plays its district's clips
 	var stream: VideoStream = LoadingClips.open(clip_path)
 	if stream == null:
 		clip_path = ""

@@ -22,6 +22,10 @@ var bot_ids: Array[int] = []
 ## or "local" (a local LLM through Ollama picks, the scores are the fallback).
 var bot_ai_mode: String = "off"
 var world_links: Dictionary = {}  # Populated for a joined match only.
+## T-558: the district a joined match started in (map00_crossroads or map01_kaltenbrunn; "" in any other match). Its
+## records belong there (ProfileSave.record_key). A valley start counts as the Inn while Kaltenbrunn is still locked
+## (MapRoot.joined_start_of). Kept after the map leaves, so a quit to the menu still commits there.
+var joined_start: StringName = &""
 var power_on: bool = false
 var open_zones: Dictionary = {}    # zone_id -> true
 var flags: Dictionary = {}         # e.g. {&"crate_has_moved": true}
@@ -67,6 +71,7 @@ func reset_match(new_map_id: StringName, display_name: String, start_zone: Strin
 	if _in_range() and traits_enabled() and range_abilities().has(character_id):
 		range_ability = character_id
 	world_links = {}
+	joined_start = &""
 	power_on = false
 	flags.clear()
 	_flag_holders.clear()
