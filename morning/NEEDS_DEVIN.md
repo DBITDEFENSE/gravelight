@@ -2,9 +2,9 @@
 
 ## Your five screenshots (T-566) | 21 December
 
-Nothing here stops the work. It is on branch `par-with-inn`, not on master.
+Nothing here stops the work. It is merged to master (your "push and merge", 21 December).
 
-- [ ] **Look at it on the real screen, then say "merge" or what to change.** Ride the ropeway both ways, walk Kaltenbrunn's lobby and Totenhafen's cannery, stand at the churchyard's coast gate. I only saw off-screen frames: `C:\Users\Devin\PROJECTS\gravelight\morning\screenshots\par\before` and `after`.
+- [ ] **Look at it on the real screen and say what to change.** Ride the ropeway both ways, walk Kaltenbrunn's lobby and Totenhafen's cannery, stand at the churchyard's coast gate. I only saw off-screen frames: `C:\Users\Devin\PROJECTS\gravelight\morning\screenshots\par\before` and `after`.
 - [ ] **Brightness of the districts' rooms.** They now use the values each map was authored with (Kaltenbrunn's lobby is about twice as bright as the Inn's taproom setting). If a room is too bright next to the Inn, say which; it is one number per district in `data/gravelight/front_air.json` (`night`).
 - [ ] **The ropeway's way down to the quay is steep**, because the stop stayed where it was. Say if you would rather move the quay stop back from the wall.
 
