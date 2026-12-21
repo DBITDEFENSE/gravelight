@@ -32,6 +32,9 @@ var _coast := PackedVector2Array()
 var _coast_bounds: Rect2
 var _coast_cut: float
 var _coast_props: float
+# How far from a road, a district or a ride the ground is still drawn as near ground, and the rides' ground tracks.
+var _near_m := 0.0
+var _near_lines: Array[PackedVector2Array] = []
 
 
 func _init(links: Dictionary, cfg: Dictionary) -> void:
@@ -52,6 +55,12 @@ func _init(links: Dictionary, cfg: Dictionary) -> void:
 		_road_bounds = Rect2(xz, Vector2.ZERO) if _road.is_empty() else _road_bounds.expand(xz)
 		_road.append(xz)
 	_road_bounds = _road_bounds.grow(_road_cut + 50.0)
+	_near_m = float(cfg.get("near_m", 0.0))
+	for line: Array in cfg.get("near_lines", []):
+		var track := PackedVector2Array()
+		for pt: Array in line:
+			track.append(Vector2(pt[0], pt[1]))
+		_near_lines.append(track)
 	_harbour(links, cfg)
 
 
@@ -144,10 +153,33 @@ func solid(x: float, z: float) -> float:
 
 
 func _road_distance(p: Vector2) -> float:
+	return _line_distance(_road, p)
+
+
+static func _line_distance(line: PackedVector2Array, p: Vector2) -> float:
 	var distance := INF
-	for i: int in range(1, _road.size()):
-		distance = minf(distance, p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, _road[i-1], _road[i])))
+	for i: int in range(1, line.size()):
+		distance = minf(distance, p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, line[i-1], line[i])))
 	return sqrt(distance)
+
+
+## Ground a walker or a rider sees from close by takes the Inn's own snow instead of the far hills' flat tone
+## (terrain.gd build_grid): the cut ground itself, and everything within near_m of a road, a district or a ride's
+## track. The seam between the two then lies out in the haze, as the Inn's own does.
+func near(x: float, z: float) -> bool:
+	if cap(x, z) < 8.0:
+		return true
+	if _near_m <= 0.0:
+		return false
+	var p := Vector2(x, z)
+	if _outside(_shelf, p) < _near_m or _line_distance(_road, p) < _near_m:
+		return true
+	if _cove and (_outside(_hole, p) < _near_m or _line_distance(_coast, p) < _near_m):
+		return true
+	for track: PackedVector2Array in _near_lines:
+		if _line_distance(track, p) < _near_m:
+			return true
+	return false
 
 
 func by_road(p: Vector3) -> bool:

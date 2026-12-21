@@ -1,0 +1,9 @@
+{
+  "_doc": "T-566: the air each district of the joined map keeps (FrontAir, DayCycle). A district's own fill light, exposure and fog colour come from its scene and its data/look file, its night table from day_cycle.json; this file says where they apply. rect: [x0, z0, x1, z1] in the district's own frame: inside it the camera gets the district's air, and it fades out over margin_m outside, and over the same distance above ceiling_m (a plane over a district keeps the Inn's air). deep_rect: the rect for a camera below deep_y (Kaltenbrunn's mine runs 80 m further south than its yard, under ground that is not the district's). fog_share: how much of the district's fog colour the haze takes (the sky stays the Inn's). night: keys laid over the district's night table for the joined map only.",
+  "margin_m": 30.0,
+  "ceiling_m": 45.0,
+  "places": {
+    "valley": {"rect": [-40, -25, 100, 62], "deep_y": -2.5, "deep_rect": [-22, 40, 108, 145], "fog_share": 1.0, "night": {}},
+    "harbour": {"rect": [-44, -15, 76, 85], "fog_share": 0.45, "night": {}}
+  }
+}

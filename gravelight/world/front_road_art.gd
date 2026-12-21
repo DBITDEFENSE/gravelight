@@ -83,7 +83,7 @@ static func cover(shell: Node3D, spec: Dictionary) -> Vector3:
 				for z: int in [-1,1]:
 					Props.obox(shell, Vector3(1.18*x,1.52,2.49*z), Vector3(0.16,3.04,0.16), "beam")
 				for j in 6:
-					Props.obox(shell, Vector3(1.23*x,2.49,0.73*(j-2.5)), Vector3(0.04,0.6,0.65), "lantern_glass")
+					Props.obox(shell, Vector3(1.23*x,2.49,0.73*(j-2.5)), Vector3(0.04,0.6,0.65), "glass_amber")   # (T-566: a lit pane; a lantern flame's glow over 4 m of glass burned out white)
 				Props.obox(shell, Vector3(1.24*x,2.09,0), Vector3(0.16,0.09,4.7), "beam")
 			Props.cyl(shell, Vector3(0.72,3.95,1.65),0.16,1.35,"rust")
 			Props.cyl(shell, Vector3(0.72,4.63,1.65),0.21,0.12,"iron")

@@ -45,6 +45,15 @@ var depth: float = 0.0
 ## T-337: how far the camera is in the night table's below-ground tier (0..1, followed like `depth`).
 var cellar: float = 0.0
 var _in_cellar: float = -1.0
+## T-566: the joined map's districts keep their own air (FrontAir). Each place: {origin, rect (its own frame, XZ),
+## margin, cfg (its day-cycle table), levels (its night values, top level first), steps ([top, full] camera heights
+## between one level and the next), fog_share}. `place` is the one the camera is at, `place_share` how much of its
+## air is in (1 inside its rect, 0 `margin` metres outside), `place_y` the camera's height in it.
+var places: Array[Dictionary] = []
+var place: int = -1
+var place_share: float = 0.0
+var place_y: float = 0.0
+var _in_place: Vector3 = Vector3(-1, 0, 0)
 
 var _round_base: int = -1
 var _key_basis: Basis
@@ -298,6 +307,28 @@ static func step_hour(cur: float, target: float, step: float, snap_hours: float 
 	return fposmod(cur + minf(gap, maxf(0.0, step)), 24.0)
 
 
+## T-566: how much of a place's air a camera at `p` (the place's frame, XZ) gets: all of it inside `rect`, none
+## `margin` metres outside it.
+static func place_share_at(rect: Rect2, margin: float, p: Vector2) -> float:
+	var dx: float = maxf(0.0, maxf(rect.position.x - p.x, p.x - rect.end.x))
+	var dz: float = maxf(0.0, maxf(rect.position.y - p.y, p.y - rect.end.y))
+	return 1.0 - smoothstep(0.0, maxf(0.01, margin), sqrt(dx * dx + dz * dz))
+
+
+## T-566: a place's own night values for a camera at height `y`: its first level, blended into each next one between
+## that step's two heights (Kaltenbrunn: the yard, the salt depths, the vault).
+static func place_air(levels: Array, steps: Array, y: float) -> Dictionary:
+	var out: Dictionary = (levels[0] as Dictionary).duplicate()
+	for i: int in range(1, levels.size()):
+		var step: Array = steps[i - 1]
+		var k: float = smoothstep(0.0, 1.0, clampf(inverse_lerp(float(step[0]), float(step[1]), y), 0.0, 1.0))
+		if k <= 0.0:
+			break
+		for prop: Variant in out.keys():
+			out[prop] = mix_value(out[prop], (levels[i] as Dictionary)[prop], k)
+	return out
+
+
 ## The share of the daylight the air gets for a camera `under_roof` (0..1) and `below_ground` (0..1).
 static func air_share(under_roof: float, below_ground: float, c: Dictionary) -> float:
 	return lerpf(1.0, float(c.get("indoor_share", 0.3)), clampf(under_roof, 0.0, 1.0)) * (1.0 - clampf(below_ground, 0.0, 1.0))
@@ -305,6 +336,8 @@ static func air_share(under_roof: float, below_ground: float, c: Dictionary) -> 
 
 ## A colour value from the file: "#rrggbb" or [r, g, b].
 static func col(v: Variant, fallback: Color = Color.WHITE) -> Color:
+	if v is Color:
+		return v
 	if v is String:
 		return Color(v as String)
 	if v is Array and (v as Array).size() >= 3:
@@ -423,7 +456,35 @@ func _process(delta: float) -> void:
 	hour = target if _snap else step_hour(hour, target, step)
 	_at_target = hour == target
 	var cam: Camera3D = get_viewport().get_camera_3d() if get_viewport() != null else null
-	var below: float = 1.0 if cam != null and cam.global_position.y < float(cfg.get("below_y", -2.5)) else 0.0
+	# T-566: which district's air the camera is in, and that district's own heights for "below ground"
+	# (a plane high over a district keeps the Inn's air: the share fades out above the place's ceiling; and the share
+	# follows the camera at the roof's rate, so nothing pops when a fast camera crosses the edge)
+	var want: float = 0.0
+	var at: int = -1
+	if cam != null:
+		for i: int in places.size():
+			var local: Vector3 = cam.global_position - (places[i]["origin"] as Vector3)
+			var margin: float = places[i]["margin"]
+			var rect: Rect2 = places[i]["deep_rect"] if local.y < float(places[i].get("deep_y", -INF)) else places[i]["rect"]
+			var share: float = place_share_at(rect, margin, Vector2(local.x, local.z)) \
+				* (1.0 - smoothstep(float(places[i]["ceiling"]), float(places[i]["ceiling"]) + margin, local.y))
+			if i == place:
+				place_y = local.y
+			if share > want:
+				want = share
+				at = i
+	if place != at and (place_share <= 0.0 or _snap):
+		place = at
+		if place >= 0:
+			place_y = cam.global_position.y - (places[place]["origin"] as Vector3).y
+	var share_to: float = want if place == at else 0.0
+	place_share = share_to if _snap else lerpf(place_share, share_to, 1.0 - exp(-delta * float(cfg.get("follow", 1.6))))
+	if absf(place_share - share_to) < SETTLE_EPS:
+		place_share = share_to
+	if place_share <= 0.0:
+		place = -1
+	var tiers: Dictionary = places[place]["cfg"] if place_share >= 0.5 else cfg
+	var below: float = 1.0 if cam != null and cam.global_position.y < float(tiers.get("below_y", -2.5)) else 0.0
 	var k: float = 1.0 if _snap else 1.0 - exp(-delta * float(cfg.get("follow", 1.6)))
 	var roof: float = 1.0 if _roofed else 0.0
 	indoor = lerpf(indoor, roof, k)
@@ -433,7 +494,7 @@ func _process(delta: float) -> void:
 	if absf(depth - below) < SETTLE_EPS:
 		depth = below
 	# T-337: the night table's "below ground" tier (a cellar, the mine), by its own camera height
-	var cel: float = 1.0 if cam != null and cam.global_position.y < float((cfg.get("night", {}) as Dictionary).get("below_y", -0.5)) else 0.0
+	var cel: float = 1.0 if cam != null and cam.global_position.y < float((tiers.get("night", {}) as Dictionary).get("below_y", -0.5)) else 0.0
 	cellar = lerpf(cellar, cel, k)
 	if absf(cellar - cel) < SETTLE_EPS:
 		cellar = cel
@@ -449,6 +510,7 @@ func _process(delta: float) -> void:
 		_in_indoor = indoor
 		_in_depth = depth
 		_in_cellar = cellar
+		_in_place = Vector3(place, place_share, place_y)
 	if absf(hour - _applied_hour) > 0.002:
 		_applied_hour = hour
 		_apply_sky()
@@ -466,6 +528,8 @@ static func hour_settled(h: float, applied: float, at_target: bool, step: float 
 ## T-265: nothing this frame would write differs from what is there (see ENV_PROPS above).
 func _settled() -> bool:
 	if not hour_settled(hour, _in_hour, _at_target) or indoor != _in_indoor or depth != _in_depth or cellar != _in_cellar:
+		return false
+	if _in_place != Vector3(place, place_share, place_y if place_share > 0.0 and (places[place]["levels"] as Array).size() > 1 else _in_place.z):
 		return false
 	if is_instance_valid(key):
 		if not is_equal_approx(key.light_energy, _key_wrote) or key.light_color != _key_color_wrote 				or key.light_volumetric_fog_energy != _key_fog_wrote or not key.global_basis.is_equal_approx(_key_basis_wrote):
@@ -544,7 +608,13 @@ static func night_of(tree: SceneTree, e: Environment, prop: String) -> Variant:
 ## The fog colour out of doors at this hour (the Landscape's haze and sky follow it; the Environment's own copy is
 ## dimmed for a camera under a roof).
 func outdoor_fog(night: Color) -> Color:
-	return _fog_at(night_air("fog_light_color", night, cfg.get("night", {})) as Color, float(now["day"]))   # T-337: the lifted night
+	var fog: Color = _fog_at(night_air("fog_light_color", night, cfg.get("night", {})) as Color, float(now["day"]))   # T-337: the lifted night
+	if place_share > 0.0:   # T-566: the haze round a district is that district's
+		var pl: Dictionary = places[place]
+		var own: Color = (pl["levels"] as Array)[0]["fog_light_color"]   # out of doors: the place's top level
+		fog = fog.lerp(_fog_of(night_air("fog_light_color", own, (pl["cfg"] as Dictionary).get("night", {})) as Color, float(now["day"]), pl["cfg"]),
+			place_share * float(pl["fog_share"]))
+	return fog
 
 
 func outdoor_background(night: Color) -> Color:
@@ -552,7 +622,11 @@ func outdoor_background(night: Color) -> Color:
 
 
 func _fog_at(night: Color, k: float) -> Color:
-	return night.lerp(col(cfg.get("fog_day", "#6b7887")), k).lerp(col(cfg.get("twilight_fog", "#80543f")), float(now["twilight"]) * k * 0.6)
+	return _fog_of(night, k, cfg)
+
+
+func _fog_of(night: Color, k: float, c: Dictionary) -> Color:
+	return night.lerp(col(c.get("fog_day", "#6b7887")), k).lerp(col(c.get("twilight_fog", "#80543f")), float(now["twilight"]) * k * 0.6)
 
 
 func _apply_air() -> void:
@@ -560,10 +634,25 @@ func _apply_air() -> void:
 	var k: float = day * air_share(indoor, depth, cfg)
 	# T-337: the night value is the authored one lifted by the night table (air_value / night_air)
 	var ins: float = maxf(indoor, depth)   # under a roof or below ground: the night table's indoor tier, then the cellar's
-	_put("ambient_light_color", air_value("ambient_light_color", _base("ambient_light_color"), k, cfg, 1.0, 1.0, ins, cellar))
-	_put("ambient_light_energy", air_value("ambient_light_energy", _base("ambient_light_energy"), k, cfg, _amb_mult, _expo_mult, ins, cellar))
-	_put("tonemap_exposure", air_value("tonemap_exposure", _base("tonemap_exposure"), k, cfg, _amb_mult, _expo_mult, ins, cellar))
-	_put("fog_light_color", _fog_at(night_air("fog_light_color", _base("fog_light_color"), cfg.get("night", {})) as Color, k))
+	var air: Dictionary = {}
+	for prop: String in ["ambient_light_color", "ambient_light_energy", "tonemap_exposure"]:
+		air[prop] = air_value(prop, _base(prop), k, cfg, _amb_mult, _expo_mult, ins, cellar)
+	air["fog_light_color"] = _fog_at(night_air("fog_light_color", _base("fog_light_color"), cfg.get("night", {})) as Color, k)
+	if place_share > 0.0:
+		# T-566: a district's own air over the Inn's: its night values at the camera's level, lifted by its own night
+		# table and brought to its own day
+		var pl: Dictionary = places[place]
+		var c2: Dictionary = pl["cfg"]
+		var own: Dictionary = place_air(pl["levels"], pl["steps"], place_y)
+		var k2: float = day * air_share(indoor, depth, c2)
+		var amb2: float = float(c2.get("ambient_energy_day", 0.9)) / maxf(0.01, float(own["ambient_light_energy"]))
+		var expo2: float = float(c2.get("exposure_day", 1.0)) / maxf(0.01, float(own["tonemap_exposure"]))
+		for prop: String in ["ambient_light_color", "ambient_light_energy", "tonemap_exposure"]:
+			air[prop] = mix_value(air[prop], air_value(prop, own[prop], k2, c2, amb2, expo2, ins, cellar), place_share)
+		air["fog_light_color"] = (air["fog_light_color"] as Color).lerp(_fog_of(night_air("fog_light_color", own["fog_light_color"],
+			c2.get("night", {})) as Color, k2, c2), place_share * float(pl["fog_share"]))
+	for prop: String in air.keys():
+		_put(prop, air[prop])
 	# T-337: the sky's rim on the zombies' silhouettes (zombie_body.gd's skin and kit shaders), out with the daylight
 	ZombieBody.ensure_globals()
 	RenderingServer.global_shader_parameter_set(G_RIM, night_rim(cfg.get("night", {}), day))

@@ -41,6 +41,8 @@
     [5,2.4,null,[1,0]]
   ],
   "rail_lead": [[210,0,131],[230,0,136],[238,0,144],[238,0,163]],
+  "_hut_lamp": "T-566: the storm lantern under each eave of a signal cabin (hung from the eave out_m off the wall, along_m from the middle toward one end on each side) and its light.",
+  "hut_lamp": {"out_m": 0.13, "height_m": 2.78, "along_m": 2.05, "color": "#ffcd98", "energy": 1.4, "range_m": 6.5, "fade_begin_m": 80.0, "fade_length_m": 20.0, "draw_m": 140.0},
   "_cover": "Aisle cutouts use whole nav cells. Side -1 across the left shoulder and +1 across the right.",
   "cover": [
     {"row":5,"side":1,"type":"hut","buy":"mp40"},
