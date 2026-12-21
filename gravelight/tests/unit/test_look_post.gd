@@ -125,6 +125,29 @@ func test_lights_block_scales_once_and_shrinks_violet() -> void:
 	assert_almost_eq(lamp.light_energy, once, 0.0001, "the lights block applies once per map")
 	assert_gt(once, 1.0, "Map 0's practicals are stronger (darker nights)")
 	map.free()
+	# T-566: a district mounted in the joined map keeps its own map's rules, in its own frame
+	var joined: Node3D = Node3D.new()
+	joined.set_script(load("res://gravelight/maps/map_root.gd"))
+	joined.set("map_id", &"map00_crossroads")
+	var district: Node3D = Node3D.new()
+	district.position = Vector3(190, 0, 150)
+	district.set_meta(LookGrade.PLACE_META, "map01_kaltenbrunn")
+	joined.add_child(district)
+	var boxed: OmniLight3D = OmniLight3D.new()   # inside the box of Kaltenbrunn's own rule (its frame)
+	boxed.name = "Lamp_Test"
+	boxed.light_energy = 1.0
+	boxed.omni_range = 10.0
+	boxed.position = Vector3(10, 2, 40)
+	district.add_child(boxed)
+	var inn_lamp: OmniLight3D = OmniLight3D.new()
+	inn_lamp.light_energy = 1.0
+	joined.add_child(inn_lamp)
+	LookGrade.attach_scene(joined)
+	var rule: Dictionary = (LookGrade.resolved("map01_kaltenbrunn")["lights"]["rules"] as Array)[0]
+	assert_almost_eq(boxed.light_energy, float(rule["energy_scale"]), 0.0001, "the district's lamp takes its own map's rule, once")
+	assert_almost_eq(boxed.omni_range, 10.0 * float(rule["range_scale"]), 0.0001)
+	assert_almost_eq(inn_lamp.light_energy, once, 0.0001, "and the Inn's lamp the Inn's")
+	joined.free()
 
 
 func test_groom_lake_is_dust_not_lavender() -> void:

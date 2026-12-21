@@ -262,6 +262,12 @@ func _cover(spec: Dictionary) -> void:
 	var size := Art.cover(shell, spec)
 	_box(centre + Vector3.UP * 0.5 * size.y, size, yaw)
 	Props.bake(shell)
+	if str(spec.type) == "hut" and _cfg.has("hut_lamp"):
+		# T-566: a storm lantern under each eave: the cabin stood as a black box with glowing panes
+		var lamp: Dictionary = _cfg.hut_lamp
+		for x: float in [-1.0, 1.0]:
+			preload("res://gravelight/world/front_coast_line_art.gd").lantern(shell,
+				Vector3(x * (size.x * 0.5 + float(lamp.out_m)), float(lamp.height_m), x * float(lamp.along_m)), 0.8, lamp, float(lamp.draw_m))
 	if spec.has("buy"):
 		var wb := WallBuy.new()
 		wb.weapon_id = StringName(spec.buy)

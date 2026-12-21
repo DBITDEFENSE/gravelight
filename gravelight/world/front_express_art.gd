@@ -80,6 +80,8 @@ static func coach(parent: Node3D, i: int, cfg: Dictionary) -> Node3D:
 		var signboard := SurfaceText.make(car,"KALTENBRUNN    /    0%d" % (i+1),Vector3(0,top+0.5,side*1.48),55,Color("ffe1ae"),0.006)
 		signboard.rotation.y = PI if side < 0 else 0.0
 		b.box(Vector3(side*2.87,top+0.38,0),Vector3(0.11,0.76,2.81),"beam")
-	b.box(Vector3(0,top+2.54,0),Vector3(1.6,0.08,0.22),"bulb_warm")
 	b.emit(car,float(cfg.bridge_draw_m))
+	# T-566: two storm lanterns under the roof that light the coach (a glowing strip that lit nothing hung here)
+	for x: float in cfg.lantern.x:
+		preload("res://gravelight/world/front_coast_line_art.gd").lantern(car, Vector3(x, top+2.37, 0), 0.8, cfg.lantern, float(cfg.bridge_draw_m))
 	return car

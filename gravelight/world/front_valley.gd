@@ -20,6 +20,7 @@ static func mount(root: Node3D, cfg: Dictionary) -> Node3D:
 	valley.position = ClimbLink._v3(cfg["valley_origin"])
 	# Keep the cable car and siren, but skip the second sky and terrain.
 	(valley.get_node("Landscape") as KaltenLandscape).district_only = true
+	preload("res://gravelight/world/front_air.gd").read(valley, str(id), "valley")   # T-566: before its WorldEnvironment goes
 	for path: String in ["WorldEnvironment", "Moon", "PostFx",
 			"Gameplay/InnOpening", "Gameplay/InnSurvivors",
 			"Gameplay/PlayerSpawn1", "Gameplay/PlayerSpawn2", "Gameplay/PlayerSpawn3", "Gameplay/PlayerSpawn4"]:

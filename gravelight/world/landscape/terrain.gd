@@ -334,7 +334,7 @@ static func build_grid() -> ArrayMesh:
 				var r: float = radius(mid.x, mid.z)
 				if r > GRID_R:
 					continue
-				var close := r < NEAR_R or (front != null and front.cap(mid.x, mid.z) < 8.0)
+				var close := r < NEAR_R or (front != null and front.near(mid.x, mid.z))
 				if (surf == 0) != close:
 					continue
 				var k: int = j * n + i

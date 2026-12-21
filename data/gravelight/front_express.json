@@ -10,6 +10,8 @@
   "cost": 500, "cooldown": 12, "duration": 19, "boarding_s": 6, "call_s": 14,
   "sync_s": 0.2, "bot_call_m": 22, "bot_board_m": 4.5, "attack_windows": [],
   "deck_m": 1.04, "engine_offset_m": 12.5, "coach_centre_m": [10,28.45],
+  "_lantern": "The storm lanterns under each coach's roof: where along the coach they hang, their light and how far away it is still lit.",
+  "lantern": {"x": [-1.5, 1.5], "color": "#ffcd98", "energy": 1.0, "range_m": 5.0, "fade_begin_m": 80.0, "fade_length_m": 20.0},
   "seat_spacing_m": 6.0, "seat_width_m": 1.12,
   "pier_spacing_m": 11, "clear_spans_x": [[32,42],[195,214]],
   "track_span_m": 2.5, "interaction_size": [3.4,2.4,1.2],

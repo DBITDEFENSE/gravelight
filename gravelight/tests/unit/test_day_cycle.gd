@@ -153,6 +153,75 @@ func test_the_day_is_blended_over_what_other_scripts_write() -> void:
 	assert_almost_eq(moon.light_energy, float(d.cfg["sun_energy"]), 0.001)
 
 
+## T-566: in the joined map a district keeps its own air: all of it inside its rect, none `margin` outside, its
+## levels by the camera's height, and its own night table over its own night values.
+func test_a_district_keeps_its_own_air() -> void:
+	var rect := Rect2(-10, -10, 20, 20)
+	assert_eq(DayCycle.place_share_at(rect, 30.0, Vector2.ZERO), 1.0)
+	assert_eq(DayCycle.place_share_at(rect, 30.0, Vector2(10, -10)), 1.0, "the edge is inside")
+	assert_almost_eq(DayCycle.place_share_at(rect, 30.0, Vector2(25, 0)), 0.5, 0.001, "half way out")
+	assert_eq(DayCycle.place_share_at(rect, 30.0, Vector2(40, 0)), 0.0)
+	var levels: Array = [{"e": 1.0, "c": Color(1, 0, 0)}, {"e": 3.0, "c": Color(0, 0, 1)}, {"e": 5.0, "c": Color(0, 1, 0)}]
+	var steps: Array = [[-2.0, -8.0], [-12.0, -16.0]]
+	assert_eq(float(DayCycle.place_air(levels, steps, 0.0)["e"]), 1.0, "the yard")
+	assert_almost_eq(float(DayCycle.place_air(levels, steps, -5.0)["e"]), 2.0, 0.001, "on the way down")
+	assert_eq(float(DayCycle.place_air(levels, steps, -10.0)["e"]), 3.0, "the depths")
+	assert_eq(DayCycle.place_air(levels, steps, -20.0)["c"], Color(0, 1, 0), "the vault, colours too")
+	assert_eq(float(DayCycle.place_air([{"e": 2.0}], [], -30.0)["e"]), 2.0, "a place with one level has it at every height")
+	assert_eq(DayCycle.col(Color(0.1, 0.2, 0.3)), Color(0.1, 0.2, 0.3), "a colour is a colour")
+	# on the node: a camera in the place gets the place's exposure and fill, a camera at the Inn the Inn's
+	var rig: Array = _rig()
+	var env: Environment = rig[1]
+	var d: DayCycle = rig[3]
+	var cam := Camera3D.new()
+	(rig[0] as Node3D).add_child(cam)
+	cam.make_current()
+	d.hold_hour(0.0)
+	d._process(0.016)
+	var inn_exposure: float = env.tonemap_exposure
+	var inn_fill: float = env.ambient_light_energy
+	var own: Dictionary = DayCycle.config_for("map02_totenhafen")
+	d.places.append({"origin": Vector3(200, 0, 0), "rect": rect, "margin": 30.0, "ceiling": 45.0, "fog_share": 1.0, "cfg": own, "steps": [],
+		"levels": [{"ambient_light_color": Color(0.22, 0.27, 0.36), "ambient_light_energy": 0.54, "tonemap_exposure": 1.7,
+			"fog_light_color": Color(0.16, 0.23, 0.2)}]})
+	d._process(0.016)
+	assert_eq(d.place, -1)
+	assert_almost_eq(env.tonemap_exposure, inn_exposure, 0.0001, "nothing changes at the Inn")
+	cam.global_position = Vector3(200, 1.6, 0)
+	d._process(0.016)
+	assert_between(d.place_share, 0.001, 0.2, "a camera that arrives there eases into it")
+	d.hold_hour(0.0)   # (a held hour snaps: the values below are the settled ones)
+	d._process(0.016)
+	var night: Dictionary = own["night"]
+	assert_eq(d.place, 0)
+	assert_eq(d.place_share, 1.0)
+	assert_almost_eq(env.tonemap_exposure, 1.7 * float(night["exposure_scale"]), 0.001, "the harbour's exposure under its own night table")
+	assert_almost_eq(env.ambient_light_energy, maxf(0.54 * float(night["ambient_scale"]), float(night["ambient_floor"])), 0.001)
+	assert_gt(env.fog_light_color.g, env.fog_light_color.b, "and its green-grey haze")
+	cam.global_position = Vector3(225, 1.6, 0)   # half way out of it
+	d.hold_hour(0.0)
+	d._process(0.016)
+	assert_almost_eq(env.tonemap_exposure, lerpf(inn_exposure, 1.7 * float(night["exposure_scale"]), 0.5), 0.001, "the two blend on the way in")
+	(d.places[0] as Dictionary).merge({"deep_y": -2.5, "deep_rect": Rect2(-10, -10, 20, 120)})
+	cam.global_position = Vector3(200, 1.6, 80)
+	d.hold_hour(0.0)
+	d._process(0.016)
+	assert_eq(d.place_share, 0.0, "on the ground over the mine it is not the district")
+	cam.global_position = Vector3(200, -12.0, 80)
+	d.hold_hour(0.0)
+	d._process(0.016)
+	assert_eq(d.place_share, 1.0, "in the mine under that ground it is")
+	cam.global_position = Vector3(200, 90.0, 0)
+	d.hold_hour(0.0)
+	d._process(0.016)
+	assert_almost_eq(env.tonemap_exposure, inn_exposure, 0.0001, "a plane high over the harbour keeps the Inn's air")
+	cam.global_position = Vector3.ZERO
+	d.hold_hour(0.0)
+	d._process(0.016)
+	assert_almost_eq(env.tonemap_exposure, inn_exposure, 0.0001, "back at the Inn it is the Inn's again")
+	assert_almost_eq(env.ambient_light_energy, inn_fill, 0.0001)
+
+
 func test_off_maps_get_none() -> void:
 	var m: Node3D = Node3D.new()
 	m.set_script(load("res://gravelight/tests/unit/day_cycle_map_stub.gd"))

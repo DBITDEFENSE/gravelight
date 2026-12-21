@@ -233,6 +233,9 @@ static func apply_nodes(root: Node, list: Array) -> int:
 	return n
 
 
+const PLACE_META: StringName = &"gl_look_place"   # on a mounted district: the map id whose look file is its own
+
+
 ## T-208: the MapRoot's _enter_tree hook, before any child's _ready (so a flicker or power script caches the new
 ## energy): the grade's `lights` block on the map's omni / spot lights. Returns how many lights it changed.
 static func attach_scene(map: Node) -> int:
@@ -242,7 +245,14 @@ static func attach_scene(map: Node) -> int:
 	if id == "" or not has(id):
 		return 0
 	map.set_meta("gl_look_lights", id)
-	return apply_lights(map, resolved(id).get("lights", {}))
+	# T-566: a district mounted in the joined map (FrontAir marks it) keeps its own map's lamp rules, in its own frame
+	var own: Array[Node] = []
+	var n: int = 0
+	for child: Node in map.get_children():
+		if child.has_meta(PLACE_META):
+			own.append(child)
+			n += apply_lights(child, resolved(str(child.get_meta(PLACE_META))).get("lights", {}))
+	return n + apply_lights(map, resolved(id).get("lights", {}), own)
 
 
 ## The `lights` block (darker nights, stronger practicals; DECISIONS T-208) on every OmniLight3D / SpotLight3D under
@@ -259,7 +269,7 @@ static func attach_scene(map: Node) -> int:
 ##                          left under it: the tube keeps its own violet pool while its fill goes neutral, T-214).
 ##                          Groom Lake's crater lamps keep their violet on the Nachtglas and stop lighting the salt.
 ## The base energy a script keeps in the light's `energy` meta (power switches, the director's fog tween) scales too.
-static func apply_lights(root: Node, block: Dictionary) -> int:
+static func apply_lights(root: Node, block: Dictionary, skip: Array[Node] = []) -> int:
 	if root == null or block.is_empty():
 		return 0
 	var practical: float = float(block.get("practical_scale", 1.0))
@@ -267,6 +277,8 @@ static func apply_lights(root: Node, block: Dictionary) -> int:
 	var n: int = 0
 	for l: Node in root.find_children("*", "Light3D", true, false):
 		var lt: Light3D = l as Light3D
+		if skip.any(func(branch: Node) -> bool: return branch.is_ancestor_of(lt)):
+			continue   # another place's lamps: its own block has them
 		var at: Vector3 = _rel_origin(lt, root)
 		var rule: Dictionary = light_rule(lt.light_color, rules, lt, at)
 		if lt is DirectionalLight3D and rule.is_empty():

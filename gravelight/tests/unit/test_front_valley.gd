@@ -123,6 +123,11 @@ func test_joined_land_and_approach_clearance() -> void:
 	assert_lt(tallest, 0.0)
 	assert_true(cut.by_road(Vector3(43,0,71)))
 	assert_false(cut.by_road(Vector3(20,0,-35)))
+	# T-566: ground seen from close by is drawn as near ground (the Inn's snow, not the far hills' flat tone)
+	assert_true(cut.near(-60,-150), "a hillside 50 m west of the coast road")
+	assert_true(cut.near(100,-100), "under the ropeway")
+	assert_true(cut.near(110,150), "beside Kaltenbrunn's shelf")
+	assert_false(cut.near(-250,-150), "open country far from every road and district")
 	var strip: Array = config.strip_rect
 	var end: float = strip[0] + strip[2]
 	var obstruction := -INF

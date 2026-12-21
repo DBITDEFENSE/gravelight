@@ -190,7 +190,7 @@ func test_the_shore_faces_up_and_the_bunker_is_dressed() -> void:
 		assert_almost_eq(_facing(harbour.get_node("Shore/Apron%d" % i), Vector3.UP), 1.0, 0.001, "apron %d is seen from above" % i)
 	var shell := harbour.get_node("StaticBatches/VisGroup_ALL")
 	var b: Dictionary = c.bunker
-	for part: String in ["BunkerConcrete", "BunkerBands", "BunkerSnow", "BunkerLadder", "BunkerDoor", "BunkerLamp", "BunkerDrifts"]:
+	for part: String in ["BunkerConcrete", "BunkerBands", "BunkerSnow", "BunkerLadder", "BunkerDoor", "BunkerLamp", "BunkerDrifts", "BunkerRoofWalk", "BunkerStreaks", "BunkerWindow", "BunkerBeacon"]:
 		var mi := shell.get_node_or_null(part) as MeshInstance3D
 		assert_not_null(mi, part)
 		if mi == null:
@@ -213,10 +213,62 @@ func test_the_shore_faces_up_and_the_bunker_is_dressed() -> void:
 			up += 1.0
 	assert_gt(up, 0.0)
 	assert_almost_eq(_facing(shell.get_node("BunkerDrifts"), Vector3(0, 1, 0)), 1.0, 0.35, "the drifts' slopes look up")
+	# T-566: the face toward the Inn carries lamps that are still lit from the churchyard, 110 m off
+	var seen := 0
+	for pool: Node in harbour.get_node("Shore").get_children():
+		if String(pool.name).begins_with("BunkerFar"):
+			seen += 1
+			assert_gt((pool as OmniLight3D).distance_fade_begin, 150.0, "lit from the churchyard")
+			assert_false((pool as OmniLight3D).shadow_enabled)
+	assert_eq(seen, (b.far.lamps.x as Array).size())
 	# nothing of it collides or is walked on
 	for part: Node in shell.get_children():
 		if String(part.name).begins_with("Bunker"):
 			assert_true(part is MeshInstance3D and not (part is CollisionObject3D))
+
+
+## T-566: the ropeway's cars cross the pen bunker's roof, over its snow and its vents: no part of their path lies
+## in the roof block (it once ran through it at 22 m, and the block's wall filled the view from the seat).
+func test_the_ropeway_clears_the_pen_bunker() -> void:
+	var w := _world()
+	var harbour: Node3D = w[2]
+	var line: Dictionary = GLData.load_json("res://data/gravelight/front_coast_line.json")
+	var b: Dictionary = Harbour.cfg().bunker
+	var pts: Array = (line.inn_points as Array).duplicate()
+	for p: Array in line.harbour_points:
+		pts.append([p[0] + harbour.position.x, p[1] + harbour.position.y, p[2] + harbour.position.z])
+	var path: Curve3D = preload("res://gravelight/world/front_train.gd").curve(pts)
+	var reach := 1.6 + 0.25   # half a cabin and its roof's overhang
+	var over := 0
+	var d := 0.0
+	while d <= path.get_baked_length():
+		var p := path.sample_baked(d) - harbour.position
+		d += 0.5
+		if p.x < float(b.wall[0]) or p.x > float(b.wall[2]) or p.z < float(b.wall[1]) - reach or p.z > float(b.hall[3]) + reach:
+			continue
+		over += 1
+		var need := float(b.top_y) + float(b.snow_m) + 1.0
+		for v: Array in b.vents:
+			if absf(p.x - float(v[0])) < float(b.vent.half_m) + 1.4 and absf(p.z - float(v[1])) < float(b.vent.half_m) + reach:
+				need = float(b.top_y) + float(b.vent.height_m) + float(b.snow_m) + 0.5
+		assert_gt(p.y - 0.2, need, "the cabin's underframe at (%.1f, %.1f) is over the roof" % [p.x, p.z])
+	assert_gt(over, 50, "the path does cross the roof")
+	for tower: Array in line.harbour_pylons:
+		assert_almost_eq(float(tower[1]), float(b.top_y) + float(b.snow_m), 0.1, "a tower on the roof stands on its snow")
+
+
+## T-566: a mounted district carries its own air and its own lamp rules into the joined map.
+func test_the_districts_keep_their_own_air() -> void:
+	var w := _world()
+	var air: Dictionary = (w[2] as Node3D).get_meta(&"front_air", {})
+	assert_eq((air.get("levels", []) as Array).size(), 1, "Totenhafen has one level")
+	assert_almost_eq(float(air["levels"][0]["tonemap_exposure"]), float(LookGrade.data("map02_totenhafen")["exposure"]), 0.001)
+	assert_eq(str((w[2] as Node3D).get_meta(LookGrade.PLACE_META, "")), "map02_totenhafen")
+	var mine: Dictionary = (w[1] as Node3D).get_meta(&"front_air", {})
+	assert_eq((mine.get("levels", []) as Array).size(), 3, "Kaltenbrunn has the yard, the depths and the vault")
+	assert_eq((mine.get("steps", []) as Array).size(), 2)
+	assert_gt(float(mine["levels"][1]["ambient_light_energy"]), float(mine["levels"][0]["ambient_light_energy"]), "the depths have more fill than the yard")
+	assert_null((w[1] as Node3D).get_node_or_null("WorldEnvironment"), "and the district's own sky is still stripped")
 
 
 func test_crates_power_and_ladders_follow_the_mount() -> void:

@@ -31,6 +31,7 @@ static func mount(root: Node3D, links: Dictionary, row: Dictionary) -> Node3D:
 	harbour.position = row.origin
 	harbour.set_meta(World.META, str(row.id))
 	harbour.set_meta(&"front_place", str(id))
+	preload("res://gravelight/world/front_air.gd").read(harbour, str(id), str(row.id))   # T-566: before its WorldEnvironment goes
 	for path: String in c.strip:
 		var gone := harbour.get_node_or_null(path)
 		if gone != null:
@@ -415,6 +416,7 @@ static func _bunker(harbour: Node3D, b: Dictionary) -> void:
 	var steel: Array = []
 	var door: Array = []
 	var lamp: Array = []
+	var walk: Array = []
 	var lip := float(b.cornice.proud_m)
 	var lip_y := top - float(b.cornice.height_m)
 	var cap := float(b.snow_m)
@@ -444,6 +446,40 @@ static func _bunker(harbour: Node3D, b: Dictionary) -> void:
 		var high := float(b.vent.height_m)
 		solid.append([Vector3(v[0] - half, top, v[1] - half), Vector3(v[0] + half, top + high, v[1] + half)])
 		snow.append([Vector3(v[0] - half - 0.08, top + high, v[1] - half - 0.08), Vector3(v[0] + half + 0.08, top + high + cap, v[1] + half + 0.08)])
+	# T-566: the roof as the ropeway's riders cross it. The slab's pour joints lie under the snow as low ridges, and a
+	# duckboard walk with a handrail runs from the south edge to the quay face, beside the two towers.
+	var roof: Dictionary = b.get("roof", {})
+	if not roof.is_empty():
+		var jw := float(roof.joint_w_m) * 0.5
+		var jh := float(roof.joint_h_m)
+		var jx := x0 + float(roof.joint_m)
+		while jx < x1 - 2.0:
+			snow.append([Vector3(jx - jw, top + cap - 0.02, z0 + 0.4), Vector3(jx + jw, top + cap + jh, z1 - 0.4)])
+			jx += float(roof.joint_m)
+		var jz := z0 + float(roof.joint_m)
+		while jz < z1 - 2.0:
+			snow.append([Vector3(x0 + 0.4, top + cap - 0.02, jz - jw), Vector3(x1 - 0.4, top + cap + jh * 0.8, jz + jw)])
+			jz += float(roof.joint_m)
+		var deck := top + cap + float(roof.walk.lift_m)
+		var half := float(roof.walk.width_m) * 0.5
+		for run: Array in roof.walk.runs:   # [x0, z0, x1, z1]: straight along X or along Z
+			var a := Vector3(run[0], deck, run[1])
+			var c := Vector3(run[2], deck, run[3])
+			var along_x := absf(c.x - a.x) > absf(c.z - a.z)
+			var grow := Vector3(0.0, 0.0, half) if along_x else Vector3(half, 0.0, 0.0)
+			var lo := Vector3(minf(a.x, c.x), deck - 0.05, minf(a.z, c.z)) - grow
+			var hi := Vector3(maxf(a.x, c.x), deck, maxf(a.z, c.z)) + grow
+			walk.append([lo, hi])
+			# the rail on the side away from the rope: posts and one bar
+			var side := float(roof.walk.rail_side)
+			var edge := grow * side
+			var n := maxi(1, int(a.distance_to(c) / float(roof.walk.post_m)))
+			for i: int in n + 1:
+				var foot := a.lerp(c, float(i) / float(n)) + edge
+				steel.append([foot - Vector3(0.025, 0.05, 0.025), foot + Vector3(0.025, 1.0, 0.025)])
+			var bar_lo := Vector3(minf(a.x, c.x), deck + 0.96, minf(a.z, c.z)) + edge - Vector3(0.02, 0.0, 0.02)
+			var bar_hi := Vector3(maxf(a.x, c.x), deck + 1.0, maxf(a.z, c.z)) + edge + Vector3(0.02, 0.0, 0.02)
+			steel.append([bar_lo, bar_hi])
 	# the wall's two wings past the hall stand on piers
 	for side: Array in [[float(wall[0]), 1.0], [float(wall[2]), -1.0]]:
 		var at := float(side[0])
@@ -514,13 +550,98 @@ static func _bunker(harbour: Node3D, b: Dictionary) -> void:
 		pool.distance_fade_begin = glow.fade_begin_m
 		pool.distance_fade_length = glow.fade_m
 		shore.add_child(pool)
+	# T-566: what the bunker shows the churchyard and the ropeway, 100 to 200 m off. From there it was one dark box
+	# with nothing on it. Lamps under the eave over the pen's curtain, damp runs under the cornice and the eave
+	# ledge, the lift head on the roof with a lit slit toward the Inn and one toward the rope, an aerial with a red lamp.
+	var far: Dictionary = b.get("far", {})
+	var streaks: Array = []
+	var beacon: Array = []
+	var window: Array = []
+	if not far.is_empty():
+		var fl: Dictionary = far.lamps
+		var hang := ledge_y - 0.06
+		for x: float in fl.x:
+			var at := Vector3(x, hang - 0.1, z1 + float(fl.off_m))
+			lamp.append([at - Vector3(0.14, 0.09, 0.12), at + Vector3(0.14, 0.09, 0.12)])
+			steel.append([Vector3(x - 0.03, hang, z1), Vector3(x + 0.03, hang + 0.06, at.z + 0.12)])
+			_pool(shore, "BunkerFar%d" % int(round(x)), at + Vector3(0.0, -float(fl.drop_m), float(fl.out_m)), fl)
+		var fc: Dictionary = far.face   # the quay face above its floods, beside the rope's way down to the quay
+		for p: Array in fc.points:
+			var at := Vector3(p[0], p[1], float(wall[1]) - float(fc.off_m))
+			lamp.append([at - Vector3(0.14, 0.09, 0.12), at + Vector3(0.14, 0.09, 0.12)])
+			steel.append([Vector3(at.x - 0.03, at.y + 0.09, at.z), Vector3(at.x + 0.03, at.y + 0.15, float(wall[1]))])
+			_pool(shore, "BunkerFace%d_%d" % [int(round(at.x)), int(round(at.y))], at + Vector3(0.0, -float(fc.drop_m), -float(fc.out_m)), fc)
+		var sk: Dictionary = far.streaks
+		var pr := float(sk.proud_m)
+		for face: Array in [[z0, z1, 0], [z0, z1, 1], [x0, x1, 2]]:   # west, east, toward the Inn
+			var which := int(face[2])
+			var s := float(face[0]) + 1.5
+			while s < float(face[1]) - 1.5:
+				var r1 := absf(sin(s * 12.9898 + float(which) * 78.233))
+				var r2 := absf(sin(s * 4.1414 + float(which) * 9.17 + 1.3))
+				var w := lerpf(float(sk.width_m[0]), float(sk.width_m[1]), r1) * 0.5
+				var run := lerpf(float(sk.length_m[0]), float(sk.length_m[1]), r2)
+				for from: float in ([lip_y] if which == 2 else [lip_y, ledge_y]):
+					var lo := maxf(from - run, eave + 0.1 if from == lip_y else 0.3)
+					match which:
+						0: streaks.append([Vector3(x0 - pr, lo, s - w), Vector3(x0, from, s + w)])
+						1: streaks.append([Vector3(x1, lo, s - w), Vector3(x1 + pr, from, s + w)])
+						_: streaks.append([Vector3(s - w, lo, z1), Vector3(s + w, from, z1 + pr)])
+				s += float(sk.step_m) * (0.6 + 0.8 * r2)
+		var house: Dictionary = far.house
+		var hr: Array = house.rect
+		var hy := top + float(house.height_m)
+		var slab := float(house.slab_m)
+		solid.append([Vector3(hr[0], top, hr[1]), Vector3(hr[2], hy, hr[3])])
+		solid.append([Vector3(hr[0] - 0.2, hy, hr[1] - 0.2), Vector3(hr[2] + 0.2, hy + slab, hr[3] + 0.2)])
+		snow.append([Vector3(hr[0] - 0.2, hy + slab, hr[1] - 0.2), Vector3(hr[2] + 0.2, hy + slab + cap * 0.8, hr[3] + 0.2)])
+		var slit: Dictionary = house.slit
+		var sw := float(slit.width_m) * 0.5
+		var sy := top + float(slit.y)
+		var mx := (float(hr[0]) + float(hr[2])) * 0.5
+		var mz := (float(hr[1]) + float(hr[3])) * 0.5
+		window.append([Vector3(mx - sw, sy, float(hr[3])), Vector3(mx + sw, sy + float(slit.height_m), float(hr[3]) + 0.03)])
+		window.append([Vector3(float(hr[2]), sy, mz - sw), Vector3(float(hr[2]) + 0.03, sy + float(slit.height_m), mz + sw)])
+		var mast: Dictionary = far.mast
+		var foot := Vector3(mast.at[0], hy + slab, mast.at[1])
+		var tip := float(mast.height_m)
+		var pole := float(mast.pole_m) * 0.5
+		steel.append([foot - Vector3(pole, 0.0, pole), foot + Vector3(pole, tip, pole)])
+		for yard: Array in mast.yards:   # [share of the height, half length]
+			var yy := foot.y + tip * float(yard[0])
+			steel.append([Vector3(foot.x - float(yard[1]), yy - 0.03, foot.z - 0.03), Vector3(foot.x + float(yard[1]), yy + 0.03, foot.z + 0.03)])
+		var bulb := float(mast.lamp_m) * 0.5
+		beacon.append([foot + Vector3(-bulb, tip, -bulb), foot + Vector3(bulb, tip + bulb * 2.0, bulb)])
+		_boxes(host, "BunkerStreaks", streaks, Mats.get_mat(str(sk.material)), false)
+		_boxes(host, "BunkerWindow", window, Mats.get_mat(str(slit.material)), false)
+		_boxes(host, "BunkerBeacon", beacon, Mats.get_mat(str(mast.lamp)), false)
 	_boxes(host, "BunkerConcrete", solid, own, true)
 	_boxes(host, "BunkerBands", bands, Mats.get_mat(str(b.bands.material)), false)
 	_boxes(host, "BunkerSnow", snow, Mats.get_mat("snow"), false)
 	_boxes(host, "BunkerLadder", steel, Mats.get_mat("steel"), false)
+	if not walk.is_empty():
+		_boxes(host, "BunkerRoofWalk", walk, Mats.get_mat(str(b.roof.walk.material)), false)
 	_boxes(host, "BunkerDoor", door, Mats.get_mat(str(b.door.material)), false)
 	_boxes(host, "BunkerLamp", lamp, Mats.get_mat(str(b.door.lamp)), false)
 	_drifts(host, b, x0, x1, z0, z1)
+
+
+## A lamp's pool on the bunker: a small light with no shadows that fades out with distance. `c`: {color, energy,
+## range_m, fade_begin_m, fade_m}.
+static func _pool(shore: Node, label: String, at: Vector3, c: Dictionary) -> void:
+	if shore == null:
+		return
+	var pool := OmniLight3D.new()
+	pool.name = label
+	pool.position = at
+	pool.light_color = Color(str(c.color))
+	pool.light_energy = c.energy
+	pool.omni_range = c.range_m
+	pool.shadow_enabled = false
+	pool.distance_fade_enabled = true
+	pool.distance_fade_begin = c.fade_begin_m
+	pool.distance_fade_length = c.fade_m
+	shore.add_child(pool)
 
 
 ## Wind-packed snow against the foot of the two long walls: a wedge whose height wanders along the wall.

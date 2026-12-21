@@ -365,6 +365,8 @@ func _ready() -> void:
 	ZoneAmbience.attach(self)   # T-145: per-zone beds + one-shots when data/gravelight/ambience/<map>.json exists
 	_attach_map_ambience()   # UPDATE 10 (contract C1): the living world from data/gravelight/<map>_ambience.json
 	DayCycle.attach(self)   # T-259: one day every 24 rounds (data/gravelight/day_cycle.json); presentation only
+	if one_front:
+		preload("res://gravelight/world/front_air.gd").attach(DayCycle.of(self), districts)   # T-566: each district's own air
 	JetHub.attach(self)
 	if one_front:
 		preload("res://gravelight/world/jet/front_wing.gd").attach(self)   # T-295: the Ho 229's flights (data/gravelight/jet.json "maps")
