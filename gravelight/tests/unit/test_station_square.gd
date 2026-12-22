@@ -7,18 +7,31 @@ const District := preload("res://gravelight/world/front_stream.gd")
 
 
 func test_signs_and_map_follow_the_actual_ticket_and_platform() -> void:
+	# T-567: a square is the ground under a raised platform. Its plot holds the platform's pad, the coach gates and
+	# the foot of the stair, the gates are on the side the express stands at (local +Z), and the stair starts on
+	# the square's own ground.
 	var sites: Array = GLData.load_json(Sites.DATA).sites
 	var express := GLData.load_json("res://data/gravelight/front_express.json")
 	assert_eq(sites.size(), express.stations.size())
+	assert_eq(sites.size(), express.stages.size())
 	for i in sites.size():
 		var spec: Dictionary = sites[i]
+		var stage: Dictionary = express.stages[i]
 		var centre := ClimbLink._v3(spec.center)
-		assert_eq(centre, ClimbLink._v3(express.stations[i]))
-		var pad := ClimbLink._v3(express.platforms[i])
-		var approach := (pad-centre).rotated(Vector3.UP, -deg_to_rad(spec.yaw))
-		assert_lt(approach.z, -1.0)
-		assert_true(District.rect(spec.bounds).has_point(Vector2(approach.x,approach.z)))
-		assert_true(District.rect(spec.paving).has_point(Vector2(approach.x,approach.z)))
+		var plot := District.rect(spec.bounds)
+		var flat := func(p: Vector3) -> Vector2:
+			var v := (p-centre).rotated(Vector3.UP, -deg_to_rad(spec.yaw))
+			return Vector2(v.x,v.z)
+		var pad: Vector2 = flat.call(ClimbLink._v3(express.platforms[i]))
+		var ticket: Vector2 = flat.call(ClimbLink._v3(express.stations[i]))
+		var foot := ClimbLink._v3(stage.flights[0].foot)
+		assert_true(plot.has_point(pad), "%s: pad in the plot" % spec.name)
+		assert_true(plot.has_point(ticket), "%s: gates in the plot" % spec.name)
+		assert_true(plot.has_point(flat.call(foot)), "%s: stair foot in the plot" % spec.name)
+		assert_gt(ticket.y, pad.y+1.0, "%s: gates on the express side of the pad" % spec.name)
+		assert_eq(foot.y, centre.y, "%s: the stair starts on the square" % spec.name)
+		assert_almost_eq(float(express.platforms[i][1]), float(stage.top), 0.001)
+		assert_almost_eq(float(express.stations[i][1]), float(stage.top), 0.001)
 
 
 func test_timetable_observes_the_host_without_dispatching_a_train() -> void:

@@ -75,7 +75,13 @@ func _run() -> void:
 		p.use_interactable(t)
 		p.use_interactable(t)
 		_check(train.state==&"boarding" and Economy.get_scrip(p.player_id)==balance-fare,"one payment")
-		await _wait(float(train.cfg.boarding_s)+float(train.link.duration)*0.43)
+		# T-567: the train leaves once everyone is aboard, so wait for the departure, not for the longest wait
+		var patience := float(train.cfg.boarding_s)+1.0
+		while train.state==&"boarding" and patience>0.0:
+			await get_tree().physics_frame
+			patience -= 1.0/Engine.physics_ticks_per_second
+		_check(train.elapsed<1.0 and patience>float(train.cfg.boarding_s)-float(train.cfg.all_aboard_s)-float(train.cfg.step_max_s)-1.0,"all aboard leaves early (%.1f s of %d)" % [float(train.cfg.boarding_s)+1.0-patience,int(train.cfg.boarding_s)])
+		await _wait(float(train.link.duration)*0.43)
 		_check(train.state==&"ride" and p.carry==train and p.global_position.distance_to(t.global_position)>30,"moving passenger")
 		var boards: Array = map.get_node("Stations").boards
 		_check(boards[side].text=="EN ROUTE" and boards[1-side].text.begins_with("ARRIVES"),"live departure and arrival times")
@@ -84,10 +90,18 @@ func _run() -> void:
 			_check(bot.carry == train, "nearby bot boards")
 		if "--shots" in OS.get_cmdline_user_args():
 			await _shot("express%d" % side,p.global_position+Vector3(9,5,-15),p.global_position)
-		await _wait(float(train.link.duration)*0.58)
-		_check(p.carry==null and not GameState.front_passenger(1) and p.global_position.distance_to(train.platforms[1-side])<2.5,"on foot at %s" % p.global_position)
+		patience = float(train.link.duration)
+		while train.state==&"ride" and patience>0.0:
+			await get_tree().physics_frame
+			patience -= 1.0/Engine.physics_ticks_per_second
+		_check(p.carry==train,"riders walk out of the coach")
+		await _wait(float(train.cfg.step_max_s)+0.3)
+		var deck: Vector3 = train.platforms[1-side]
+		_check(p.carry==null and not GameState.front_passenger(1) and absf(p.global_position.y-deck.y)<0.2 and p.is_on_floor()
+			and train.exit_spots[1-side].any(func(spot: Vector3) -> bool: return spot.distance_to(p.global_position)<0.3),"on foot on the far platform at %s" % p.global_position)
 		if bot != null:
-			_check(bot.carry==null and bot.global_position.distance_to(p.global_position)<5,"bot on platform")
+			# T-567: the bot gets off by its own door and is free to walk on, so the check is the deck, not the player's side
+			_check(bot.carry==null and absf(bot.global_position.y-deck.y)<0.3 and Vector2(bot.global_position.x-deck.x,bot.global_position.z-deck.z).length()<9.0,"bot on platform at %s, carried by %s" % [bot.global_position,bot.carry])
 		if i==0:
 			await _wait(float(train.link.cooldown))
 	_check(GameState.is_zone_open(&"GROUNDS") and map.get_node("Gameplay/Door_Front").is_open, "arrival opens return route")

@@ -212,7 +212,11 @@ func _ride(train: Train, side: int, expect: int) -> void:
 	await _wait(float(train.link.duration) * 0.5 + 0.6)
 	var space := map.get_world_3d().direct_space_state
 	var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p.global_position + Vector3.UP * 0.4, p.global_position - Vector3.UP * 0.6, 1))
-	_check(p.carry == null and not GameState.front_passenger(p.player_id) and p.global_position.distance_to(train.platforms[1 - side]) < 3.0 and not floor_hit.is_empty(),
+	# T-567: a rider gets off by its own car's door, at one of the places marked on that platform
+	var landed := p.global_position.distance_to(train.platforms[1 - side]) < 3.0
+	if not train.stages.is_empty():
+		landed = train.exit_spots[1 - side].any(func(spot: Vector3) -> bool: return spot.distance_to(p.global_position) < 0.3)
+	_check(p.carry == null and not GameState.front_passenger(p.player_id) and landed and not floor_hit.is_empty(),
 		"%s: on foot at the far stop, %s" % [train.name, p.global_position])
 	_check(_region() == expect, "%s: arrived in region %d (%d)" % [train.name, expect, _region()])
 

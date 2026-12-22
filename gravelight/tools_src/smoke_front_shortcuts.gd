@@ -88,7 +88,18 @@ func run() -> void:
 		check(not is_instance_valid(SquadSocial.of(get_tree()).lineup), "ticket clear of squad banner")
 		await capture("front-ticket")
 		check(map.get_node("Gameplay/Door_Front").is_open, "practice return to taproom")
-		check(Lesson.choice == "express" and p._probe_interactable() == express.terminals[0], "spawn at live ticket lever")
+		# T-567: the lesson starts at the foot of the platform's stair; the walk mesh leads from there to the coach gates
+		var pad: Vector3 = express.platforms[0]
+		var climb := NavigationServer3D.map_get_path(map.get_world_3d().navigation_map, p.global_position, pad, true, 1)
+		check(Lesson.choice == "express" and p.is_on_floor() and p.global_position.y < 0.6 and not climb.is_empty() and climb[-1].distance_to(pad) < 0.3,
+			"spawn at the foot of the platform stair (%s, %d path points)" % [p.global_position, climb.size()])
+		p.global_position = pad + Vector3.UP * 0.08
+		p.velocity = Vector3.ZERO
+		p.look_at(Vector3(express.terminals[0].global_position.x, p.global_position.y, express.terminals[0].global_position.z))
+		p.set_look_pitch(-0.15)
+		p.reset_physics_interpolation()
+		await wait_frames(12)
+		check(p._probe_interactable() == express.terminals[0], "live coach gate from the platform")
 		check(Economy.get_scrip(1) >= int(express.link.cost), "funded train practice")
 		p.use_interactable(express.terminals[0])
 		await wait_frames(20)
@@ -116,7 +127,8 @@ func run() -> void:
 	Lesson.choice = "express"
 	scene._surface()
 	await wait_frames(12)
-	check(p._probe_interactable() == map.get_node("FrontExpress/Inn"), "express ticket in view")
+	var line = map.get_node("FrontExpress")
+	check(p.global_position.distance_to(ClimbLink._v3(line.cfg.stages[0].seam[1])) < 0.6 and p.is_on_floor(), "express lesson at the stair foot")
 	Lesson.choice = "drive"
 	scene._surface()
 	await wait_frames(12)

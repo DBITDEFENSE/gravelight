@@ -5,6 +5,9 @@ const Shuttle := preload("res://gravelight/world/rail_cart_art.gd")
 var cars: Array[Node3D] = []
 var stock: Array = []
 var signals: Array[MeshInstance3D] = []
+## T-567: the cars' sliding doors: [leaf, the dock whose platform it faces (-1: both)]. A leaf carries the same
+## "shut" and "slide" metas as a platform gate (TransitStage.slide).
+var door_leaves: Array = []
 var _distance := 0.0
 
 
@@ -36,6 +39,11 @@ func station(t: Interactable, label: String, subtitle := "SCHACHTBAHN") -> void:
 	_collision(block, Transform3D(Basis.IDENTITY, Vector3(0, 1.48, 0.22)), Vector3(3.0, 2.95, 0.4))
 	_collision(block, Transform3D(Basis.IDENTITY, Vector3(0, 0.95, -0.17)), Vector3(0.46, 1.9, 0.34))
 	_lamp(g, Vector3(0, 2.1, -0.8))
+
+
+func doors(dock: int, open: bool, seconds: float) -> void:
+	for row: Array in door_leaves:
+		preload("res://gravelight/world/transit_stage.gd").slide(row[0], open and (int(row[1]) < 0 or int(row[1]) == dock), seconds)
 
 
 func signal_state(dock: int, state: StringName) -> void:

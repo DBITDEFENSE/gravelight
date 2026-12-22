@@ -1,8 +1,10 @@
 extends RefCounted
-## The same rolling stock as the Kaltenbrunn shed. Batch the fixed trestle,
-## sleepers and open-sided dispatch coaches by material.
+## The same rolling stock as the Kaltenbrunn shed. The fixed trestle and its sleepers batch by material; each
+## open-sided coach is one mesh that carries its own textures.
 const Batch := preload("res://gravelight/world/detail_batch.gd")
 const Track := preload("res://gravelight/world/front_train_art.gd")
+const Ride := preload("res://gravelight/world/ride_mesh.gd")
+const Lantern := preload("res://gravelight/world/front_coast_line_art.gd")
 
 static func bridge(parent: Node3D, path: Curve3D, cfg: Dictionary) -> void:
 	var deck := StaticBody3D.new()
@@ -48,7 +50,7 @@ static func bridge(parent: Node3D, path: Curve3D, cfg: Dictionary) -> void:
 	b.emit(deck,float(cfg.bridge_draw_m))
 
 
-static func locomotive(parent: Node3D) -> Node3D:
+static func locomotive(parent: Node3D, cfg: Dictionary = {}) -> Node3D:
 	var engine := Node3D.new()
 	engine.name = "ExpressEngine"
 	parent.add_child(engine)
@@ -56,32 +58,141 @@ static func locomotive(parent: Node3D) -> Node3D:
 	loco.kind = "locomotive"
 	loco.rotation.y = -PI*0.5
 	engine.add_child(loco)
+	# T-567: the engine is in steam (smoke from its chimney, wherever it stands)
+	if cfg.has("smoke"):
+		var puff: Dictionary = cfg.smoke
+		Props.smoke(engine, ClimbLink._v3(puff.at), float(puff.extent), float(puff.rise), int(puff.amount))
 	return engine
 
 
-static func coach(parent: Node3D, i: int, cfg: Dictionary) -> Node3D:
+## T-567: one coach as a single mesh whose timber and paint ride with it (RideMesh; the old one took its texture
+## from the world, so the boards slid across it as it ran). Boarded to the waist and open above it, a sliding half
+## door in the middle of each side (`art.door_leaves`: the leaf, and the end of the line whose platform it faces),
+## a bench across each end, a lantern roof on ribs, buffers, and a tail lamp on the last coach.
+## +X is the way to Kaltenbrunn; the origin is the rail under the coach's middle.
+static func coach(parent: Node3D, i: int, cfg: Dictionary, art: Track = null) -> Node3D:
 	var car := Node3D.new()
 	car.name = "Coach%d" % (i+1)
 	parent.add_child(car)
-	var b := Batch.new()
+	var k := Ride.new()
 	var top := float(cfg.deck_m)
-	b.box(Vector3(0,top-0.15,0),Vector3(5.98,0.3,2.91),"beam")
-	b.box(Vector3(0,top-0.38,0),Vector3(6.02,0.24,2.62),"iron")
-	b.box(Vector3(0,top+2.68,0),Vector3(5.97,0.18,3.21),"loco_black")
+	var body: Dictionary = cfg.coach
+	var half := float(body.half_length_m)      # 2.99
+	var wide := float(body.half_width_m)       # 1.455
+	var waist := float(body.waist_m)           # 0.98
+	var head := float(body.head_m)             # 2.6
+	var door := float(body.door_half_m)        # 0.62
+	var wall := wide - 0.045
+	# the underframe: solebars, headstocks with their buffers and a hook, four wheels with boxes and springs
+	k.box(Vector3(0,top-0.36,0),Vector3(half*2.0+0.04,0.22,wide*2.0-0.3),"iron")
 	for side: float in [-1.0,1.0]:
-		b.box(Vector3(0,top+0.49,side*1.41),Vector3(5.86,0.98,0.12),"red_paint")
-		b.box(Vector3(0,top+0.98,side*1.41),Vector3(5.86,0.08,0.16),"steel")
-		b.box(Vector3(0,top+2.46,side*1.41),Vector3(5.92,0.30,0.14),"red_paint")
-		for x in [-2.86,-1.25,1.25,2.86]:
-			b.box(Vector3(x,top+1.28,side*1.41),Vector3(0.11,2.6,0.13),"beam")
-		for x in [-2.1,2.1]:
-			b.pole(Vector3(x,0.45,side*0.66),Vector3(x,0.45,side*0.88),0.84,"loco_black")
-			b.pole(Vector3(x,0.45,side*0.88),Vector3(x,0.45,side*0.93),0.51,"iron")
-		var signboard := SurfaceText.make(car,"KALTENBRUNN    /    0%d" % (i+1),Vector3(0,top+0.5,side*1.48),55,Color("ffe1ae"),0.006)
-		signboard.rotation.y = PI if side < 0 else 0.0
-		b.box(Vector3(side*2.87,top+0.38,0),Vector3(0.11,0.76,2.81),"beam")
-	b.emit(car,float(cfg.bridge_draw_m))
+		k.box(Vector3(0,top-0.27,side*(wide-0.09)),Vector3(half*2.0,0.3,0.14),"iron")
+		k.box(Vector3(side*(half+0.04),top-0.3,0),Vector3(0.16,0.34,wide*2.0-0.1),"red_paint")
+		for z: float in [-0.86,0.86]:
+			k.tube(Vector3(side*(half+0.12),top-0.3,z),Vector3(side*(half+0.42),top-0.3,z),0.055,"steel",8)
+			k.tube(Vector3(side*(half+0.42),top-0.3,z),Vector3(side*(half+0.47),top-0.3,z),0.17,"iron",12)
+		k.box(Vector3(side*(half+0.2),top-0.36,0),Vector3(0.26,0.07,0.07),"iron")
+		for x: float in [-2.1,2.1]:
+			k.tube(Vector3(x,0.45,side*0.66),Vector3(x,0.45,side*0.86),0.42,"loco_black",16)
+			k.tube(Vector3(x,0.45,side*0.86),Vector3(x,0.45,side*0.93),0.26,"iron",12)
+			k.tube(Vector3(x,0.45,side*0.6),Vector3(x,0.45,side*0.66),0.455,"steel",16)
+			k.box(Vector3(x,0.52,side*1.0),Vector3(0.3,0.3,0.14),"iron")
+			k.box(Vector3(x,0.78,side*1.0),Vector3(1.1,0.07,0.1),"steel")
+			k.box(Vector3(x,0.71,side*1.0),Vector3(0.76,0.05,0.1),"steel")
+		for x: float in [-2.1,2.1]:
+			k.tube(Vector3(x,0.45,-0.6),Vector3(x,0.45,0.6),0.06,"iron",8)
+	# the floor: boards across the coach
+	var boards := int(body.floor_boards)
+	for j in boards:
+		k.box(Vector3(-half+(j+0.5)*half*2.0/boards,top-0.05,0),Vector3(half*2.0/boards-0.012,0.1,wide*2.0),"floorboards")
+	# the frame: corner posts, door posts, the cantrail, a rib under the roof at every post
+	var posts: Array[float] = [-(half-0.07),-1.72,-(door+0.07),door+0.07,1.72,half-0.07]
+	for side: float in [-1.0,1.0]:
+		for x: float in posts:
+			k.box(Vector3(x,top+head*0.5,side*wall),Vector3(0.12,head,0.12),"beam")
+		k.box(Vector3(0,top+head-0.14,side*wall),Vector3(half*2.0-0.06,0.3,0.13),"red_paint")
+		k.box(Vector3(0,top+head-0.31,side*(wall+0.01)),Vector3(half*2.0-0.06,0.04,0.15),"cream")
+		# the waist: upright boards outside the posts with a lining behind them, a capping rail, an iron strap,
+		# on both sides of the door
+		for end: float in [-1.0,1.0]:
+			var from := door+0.13
+			var to := half-0.13
+			var n := int(body.wall_boards)
+			for j in n:
+				var x := end*(from+(j+0.5)*(to-from)/n)
+				k.box(Vector3(x,top+waist*0.5,side*(wall+0.05)),Vector3((to-from)/n-0.01,waist,0.03),"red_paint")
+			var mid := end*(from+to)*0.5
+			k.box(Vector3(mid,top+waist*0.5,side*(wall-0.02)),Vector3(to-from,waist,0.02),"wood_red")
+			k.box(Vector3(mid,top+waist+0.03,side*wall),Vector3(to-from+0.12,0.07,0.17),"beam")
+			k.box(Vector3(mid,top+waist*0.55,side*(wall+0.07)),Vector3(to-from,0.05,0.012),"iron")
+			k.box(Vector3(mid,top+0.06,side*(wall+0.07)),Vector3(to-from,0.1,0.014),"iron")
+			# a brace from the door post's foot up to the corner under the capping
+			k.span(Vector3(end*(from+0.05),top+0.12,side*(wall+0.075)),Vector3(end*(to-0.05),top+waist-0.08,side*(wall+0.075)),0.05,0.012,"iron")
+		# the door's runner over the opening and the sill under it
+		k.box(Vector3(door*0.5+0.35,top+waist+0.09,side*(wall-0.1)),Vector3(door*3.0+0.5,0.04,0.03),"steel")
+		k.box(Vector3(0,top+0.005,side*(wide-0.02)),Vector3(door*2.0,0.03,0.09),"brass")
+		# hand holds on the door posts
+		for x: float in [-(door+0.07),door+0.07]:
+			k.tube(Vector3(x,top+1.15,side*(wall-0.11)),Vector3(x,top+1.95,side*(wall-0.11)),0.018,"brass",6)
+	for end: float in [-1.0,1.0]:
+		var x := end*(half-0.07)
+		# the end: boarded to the waist, a mid post, a rail at the head, a bench across it
+		var n := int(body.end_boards)
+		for j in n:
+			k.box(Vector3(end*(half-0.02),top+waist*0.5,-(wall-0.08)+(j+0.5)*(wall*2.0-0.16)/n),Vector3(0.03,waist,(wall*2.0-0.16)/n-0.01),"red_paint")
+		k.box(Vector3(end*(half-0.085),top+waist*0.5,0),Vector3(0.02,waist,wall*2.0-0.16),"wood_red")
+		k.box(Vector3(x,top+waist+0.03,0),Vector3(0.17,0.07,wall*2.0-0.1),"beam")
+		k.box(Vector3(x,top+head*0.5,0),Vector3(0.1,head,0.1),"beam")
+		k.box(Vector3(x,top+head-0.14,0),Vector3(0.13,0.3,wall*2.0-0.1),"red_paint")
+		k.box(Vector3(end*(half-0.36),top+0.46,0),Vector3(0.42,0.05,wall*2.0-0.5),"floorboards")
+		k.box(Vector3(end*(half-0.16),top+0.78,0),Vector3(0.04,0.36,wall*2.0-0.5),"floorboards")
+		for z: float in [-(wall-0.4),0.0,wall-0.4]:
+			k.box(Vector3(end*(half-0.5),top+0.22,z),Vector3(0.05,0.44,0.05),"iron")
+	# the roof: ribs on the cantrails, tin over them, a raised lantern strip along the middle, snow that rides on it
+	for x: float in posts:
+		k.box(Vector3(x,top+head+0.02,0),Vector3(0.09,0.1,wide*2.0+0.2),"beam")
+	for x: float in [-0.9,0.0,0.9]:
+		k.box(Vector3(x,top+head+0.02,0),Vector3(0.06,0.08,wide*2.0+0.2),"beam")
+	k.box(Vector3(0,top+head+0.11,0),Vector3(half*2.0+0.06,0.08,wide*2.0+0.3),"loco_black")
+	k.box(Vector3(0,top+head+0.25,0),Vector3(half*2.0-1.0,0.2,1.3),"red_paint")
+	k.box(Vector3(0,top+head+0.37,0),Vector3(half*2.0-0.8,0.05,1.5),"loco_black")
+	k.box(Vector3(0,top+head+0.42,0),Vector3(half*2.0-0.9,0.05,1.4),"snow")
+	for side: float in [-1.0,1.0]:
+		k.box(Vector3(0,top+head+0.17,side*(wide-0.25)),Vector3(half*2.0-0.1,0.05,0.75),"snow")
+		k.box(Vector3(0,top+head+0.07,side*(wide+0.15)),Vector3(half*2.0+0.06,0.1,0.03),"iron")
+	# a rail under the roof to hold on to
+	k.tube(Vector3(-2.2,top+2.08,0),Vector3(2.2,top+2.08,0),0.02,"steel")
+	for x: float in [-2.2,-0.75,0.75,2.2]:
+		k.tube(Vector3(x,top+2.08,0),Vector3(x,top+head,0),0.012,"iron",6)
+	if i == 1:   # the last coach carries the tail lamp
+		k.box(Vector3(-(half+0.04),top+1.25,wall-0.3),Vector3(0.12,0.2,0.16),"iron")
+		k.box(Vector3(-(half+0.11),top+1.25,wall-0.3),Vector3(0.03,0.13,0.11),"lamp_red_lit")
+	k.emit(car,float(cfg.bridge_draw_m))
+	for side: float in [-1.0,1.0]:
+		var plate := SurfaceText.make(car,"KALTENBRUNN    /    0%d" % (i+1),Vector3(0,top+head-0.14,side*(wall+0.07)),42,Color("ffe1ae"),0.006)
+		plate.rotation.y = PI if side < 0 else 0.0
+		plate.visibility_range_end = float(cfg.sign_distance_m)
+		# the half door: boards in an iron frame, hung from the runner inside the wall; it slides toward +X
+		var leaf := Node3D.new()
+		leaf.name = "DoorNorth" if side < 0 else "DoorSouth"
+		leaf.position = Vector3(0,top,side*(wall-0.1))
+		car.add_child(leaf)
+		var d := Ride.new()
+		var n := 6
+		for j in n:
+			d.box(Vector3(-door+(j+0.5)*door*2.0/n,waist*0.5,0),Vector3(door*2.0/n-0.008,waist-0.04,0.028),"red_paint")
+		for y: float in [0.06,waist-0.05]:
+			d.box(Vector3(0,y,side*0.02),Vector3(door*2.0,0.07,0.012),"iron")
+		d.span(Vector3(-door+0.04,0.1,side*0.021),Vector3(door-0.04,waist-0.1,side*0.021),0.05,0.01,"iron")
+		for x: float in [-door+0.1,door-0.1]:
+			d.tube(Vector3(x,waist-0.02,0),Vector3(x,waist+0.11,0),0.02,"steel",6)
+		d.box(Vector3(-door+0.14,waist*0.62,side*0.035),Vector3(0.05,0.18,0.04),"brass")
+		d.emit(leaf,float(cfg.bridge_draw_m))
+		leaf.set_meta("shut",leaf.position)
+		leaf.set_meta("slide",Vector3(door*2.0+0.05,0,0))
+		if art != null:
+			art.door_leaves.append([leaf, 0 if side < 0 else 1])
 	# T-566: two storm lanterns under the roof that light the coach (a glowing strip that lit nothing hung here)
 	for x: float in cfg.lantern.x:
-		preload("res://gravelight/world/front_coast_line_art.gd").lantern(car, Vector3(x, top+2.37, 0), 0.8, cfg.lantern, float(cfg.bridge_draw_m))
+		Lantern.lantern(car, Vector3(x, top+head-0.31, 0), 0.8, cfg.lantern, float(cfg.bridge_draw_m))
 	return car

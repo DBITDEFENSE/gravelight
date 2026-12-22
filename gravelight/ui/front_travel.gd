@@ -61,7 +61,7 @@ func _chart() -> void:
 			chart.add_marker({"pos": targets[slot][i],
 				"label":label, "kind":"note", "color":COLOURS[slot], "owner":0, "target":"any"})
 	for i in coast.size():
-		chart.add_marker({"pos": coast[i], "label": "Ropeway mast\nRopeway to %s\n%d Scrip per squad" % [
+		chart.add_marker({"pos": coast[i], "label": "Ropeway station\nRopeway to %s\n%d Scrip per squad" % [
 			_coast_line.cfg.names[1 - i], int(_coast_line.cfg.cost)], "kind": "note", "color": COLOURS[COAST], "owner": 0, "target": "any"})
 
 
@@ -87,7 +87,7 @@ func target() -> Vector3:
 
 func _stop_name(slot: int, origin: int) -> String:
 	if slot == COAST:
-		return "Ropeway mast"
+		return "Ropeway station"
 	if slot == 2:
 		return "Bomber radio"
 	return _stations[origin] if origin < _stations.size() else "Station"

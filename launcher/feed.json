@@ -12,7 +12,7 @@
       "headline": "Station Square",
       "backdrop": "repo:launcher/assets/news/merge_T-552.jpg",
       "summary": "Explore the station square at Crossroads Inn, the return stop at Kaltenbrunn and the shafts beneath the snow.",
-      "body": "On One Front, leave the Inn through Out Front and head to the south fence. Find the ticket lever at the station, or choose Train on the pause map for directions. The 500 Scrip fare covers everyone who boards.\n\nTaking the lower route? Look for the marked shaft in the Grounds or climb down the old well to the Galleries. Keep an eye out for the other entrances near the airfield and rocket site.",
+      "body": "On One Front, leave the Inn through Out Front and head to the south fence. Climb the stair to the station platform and hold Use at a coach gate, or choose Train on the pause map for directions. The 500 Scrip fare covers everyone who boards.\n\nTaking the lower route? Look for the marked shaft in the Grounds or climb down the old well to the Galleries. Keep an eye out for the other entrances near the airfield and rocket site.",
       "image": "repo:launcher/assets/news/merge_T-552.jpg",
       "video": {
         "src": "repo:launcher/media/merge/T-552.mp4",
@@ -31,7 +31,7 @@
       "headline": "All Aboard",
       "backdrop": "repo:launcher/assets/news/merge_T-545.jpg",
       "summary": "Ride the express from Crossroads Inn to Kaltenbrunn. One 500 Scrip ticket covers the squad.",
-      "body": "Choose either joined start in One Front. At the Inn, go through Out Front to the south fence. In Kaltenbrunn, head to the north end of the Minehead. Hold Use at the ticket lever. Call the train back for free.\n\nPrefer to drive or fly? Find the motorcycle beside the station or radio the bomber at the airfield. Pause, open Map and choose Train, Drive or Fly to get directions.",
+      "body": "Choose either joined start in One Front. At the Inn, go through Out Front to the south fence. In Kaltenbrunn, head to the north end of the Minehead. Climb the stair to the platform and hold Use at a coach gate. Call the train back for free.\n\nPrefer to drive or fly? Find the motorcycle beside the station or radio the bomber at the airfield. Pause, open Map and choose Train, Drive or Fly to get directions.",
       "image": "repo:launcher/assets/news/merge_T-545.jpg",
       "video": {
         "src": "repo:launcher/media/merge/T-545.mp4",

@@ -1,5 +1,15 @@
 # NEEDS DEVIN
 
+## The stations and the ropeway stops (T-567) | 21 December
+
+Nothing here stops the work. It is merged to master (your "push and merge", 21 December).
+
+- [ ] **Say if I read you wrong.** I read "train station and gondola" as the Express's two stations and the coast ropeway's two stops in One Front. If you meant something else, say which.
+- [ ] **Walk both platforms on the real screen.** I only saw off-screen frames: `C:\Users\Devin\PROJECTS\gravelight\.wt\u41\morning\screenshots\u42`. Frames 08 to 14 and 24 to 30 are a ride seen through the rider's eyes.
+- [ ] **The wait before leaving.** Alone it is 2.5 seconds after you step aboard; with others within 30 m it waits for them, 12 seconds at most. All three are numbers in `data/gravelight/front_express.json` and `front_coast_line.json` (`all_aboard_s`, `wait_for_m`, `boarding_s`).
+- [ ] **The Minehead platform stands inside the paid yard wall**, so the gate you buy is still the only way to it. Say if you would rather reach it from outside.
+- [ ] **Frame rate near the stations.** Four roofs and eight lanterns are new; I did not measure it on your card.
+
 ## Your five screenshots (T-566) | 21 December
 
 Nothing here stops the work. It is merged to master (your "push and merge", 21 December).
