@@ -60,18 +60,23 @@ func _chart() -> void:
 			var label := "%s\n%s to %s\n%d Scrip per squad" % [_stop_name(slot, i), service, destination(i), _fare(slot)]
 			chart.add_marker({"pos": targets[slot][i],
 				"label":label, "kind":"note", "color":COLOURS[slot], "owner":0, "target":"any"})
+	var express = map.get_node("FrontExpress")
+	for i in range(2, targets[0].size()):   # T-568: the express's stops beyond the first two (the quay halt)
+		_stations.append(chart.data.zone_label_at(targets[0][i]))
+		chart.add_marker({"pos": targets[0][i], "label": "%s\nExpress to %s\n%d Scrip per squad" % [
+			_stop_name(0, i), express.cfg.names[express.next_stop(i)], _fare(0)], "kind": "note", "color": COLOURS[0], "owner": 0, "target": "any"})
 	for i in coast.size():
 		chart.add_marker({"pos": coast[i], "label": "Ropeway station\nRopeway to %s\n%d Scrip per squad" % [
 			_coast_line.cfg.names[1 - i], int(_coast_line.cfg.cost)], "kind": "note", "color": COLOURS[COAST], "owner": 0, "target": "any"})
 
 
-## T-565: the route in force. The harbour's only ride is the ropeway, and Kaltenbrunn has none: from there the
-## way to the coast starts with the express to the Inn.
+## T-565: the route in force. The harbour's rides are the ropeway and (T-568) the express's quay halt, and
+## Kaltenbrunn has no ropeway: from there the way to the coast is the express, which goes on to the quay.
 func route() -> int:
 	if mode < 0 or coast.is_empty():
 		return mode
 	if side == HARBOUR:
-		return COAST
+		return 0 if mode == 0 and targets[0].size() > HARBOUR else COAST
 	if mode == COAST and side == 1:
 		return 0
 	return mode
@@ -113,11 +118,12 @@ func district() -> int:
 
 
 func destination(i: int) -> String:
+	var express = map.get_node("FrontExpress")
 	if i == HARBOUR:
-		return str(_coast_line.cfg.names[0])
+		return str(express.cfg.names[express.next_stop(i)]) if route() == 0 else str(_coast_line.cfg.names[0])
 	if route() == COAST:
 		return str(_coast_line.cfg.names[1])
-	return map.get_node("FrontExpress").cfg.names[1-i]
+	return express.cfg.names[1-i]
 
 
 func select_route(index: int) -> Vector3:

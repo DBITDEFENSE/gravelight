@@ -19,8 +19,8 @@ func _on_walk(stage: Dictionary, at: Array) -> bool:
 func test_the_ticket_the_pad_and_the_exits_are_on_the_deck() -> void:
 	for file: String in FILES:
 		var cfg := GLData.load_json(file)
-		assert_eq(cfg.stages.size(), 2, file)
-		for i in 2:
+		assert_eq(cfg.stages.size(), cfg.stations.size(), file)
+		for i in cfg.stages.size():
 			var stage: Dictionary = cfg.stages[i]
 			var tag := "%s %s" % [file.get_file(), stage.name]
 			var top := float(stage.top)
@@ -43,7 +43,9 @@ func test_the_ticket_the_pad_and_the_exits_are_on_the_deck() -> void:
 			var flight: Dictionary = stage.flights[0]
 			var foot := ClimbLink._v3(flight.foot)
 			var head := ClimbLink._v3(flight.head)
-			assert_almost_eq(foot.y, float(stage.ground), 0.001, tag + ": the stair's foot is on the ground")
+			# T-568: an open flight comes down onto another platform's deck, not onto the ground
+			var landing := float(stage.seam[1][1]) if bool(flight.get("open", false)) else float(stage.ground)
+			assert_almost_eq(foot.y, landing, 0.001, tag + ": the stair's foot is on the ground")
 			assert_almost_eq(head.y, top, 0.001, tag + ": the stair's head is at the deck")
 			assert_lt((head.y - foot.y) / Vector2(head.x - foot.x, head.z - foot.z).length(), 0.8, tag + ": a stair, not a ladder")
 			assert_lt(ClimbLink._v3(stage.seam[0]).distance_to(foot), 0.6, tag + ": the walk mesh joins the ground at the stair's foot")

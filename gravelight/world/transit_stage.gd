@@ -190,7 +190,7 @@ class Kit extends RefCounted:
 			b.box(mid + way * (float(i) / joists - 0.5) * (run - 0.14) - Vector3.UP * 0.19, Vector3(0.11, 0.2, across - 0.3), timber, turn)
 
 	## A straight flight {foot, head, width}: a ramp to walk on, treads and risers over it, a handrail each side,
-	## trestle frames under its high part and a boarded base under its low part.
+	## trestle frames under its high part and a boarded base under its low part (`open`: neither: it lands on a deck).
 	func _flight(f: Dictionary) -> void:
 		var a: Vector3 = ClimbLink._v3(f.foot)
 		var c: Vector3 = ClimbLink._v3(f.head)
@@ -224,6 +224,8 @@ class Kit extends RefCounted:
 			if i % 4 == 2:
 				for s: float in [-1.0, 1.0]:
 					b.box(at + z * s * (w * 0.5 - 0.05) + Vector3.UP * (rail_h * 0.5), Vector3(0.07, rail_h, 0.07), timber)
+		if bool(f.get("open", false)):   # T-568: a flight from one deck down to another has nothing under it
+			return
 		# the low part: nobody fits under it, so it is boarded in and its footprint leaves the ground's walk mesh
 		var low := run * minf(1.0, (float(look.headroom_m) + thick * 1.25) / rise)
 		# (a box under the flight where it is high enough for one; at the foot a slab sunk in the ground, which only

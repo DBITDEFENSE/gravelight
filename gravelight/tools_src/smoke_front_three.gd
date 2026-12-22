@@ -81,7 +81,9 @@ func _match(scene: String, region: int, place: String) -> void:
 		await _wait(0.3)
 		return
 	_check(map.get_node_or_null("Kaltenbrunn") != null and map.get_node_or_null("FrontRoad") != null, "Kaltenbrunn and its freight road as before")
-	_check(rope.dock == int(region == HARBOUR) and express.dock == int(region == Regions.MINE), "each ride waits at the start's own stop")
+	# T-568: the express has a stop in each district (0 the Inn, 1 Kaltenbrunn, 2 the quay halt)
+	_check(rope.dock == int(region == HARBOUR) and express.dock == (2 if region == HARBOUR else int(region == Regions.MINE)) and express.platforms.size() == 3,
+		"each ride waits at the start's own stop (express at %d)" % express.dock)
 	var th := Totenhafen.of(get_tree())
 	_check(th != null and map.get_path_to(th) == NodePath("Totenhafen/Systems") and map.has_node("Totenhafen/Gameplay/Tide"),
 		"the harbour's systems and tide sit under its mount")
@@ -194,7 +196,7 @@ func _ride(train: Train, side: int, expect: int) -> void:
 		p.global_position = train.platforms[side] + Vector3.UP * 0.08
 		await _wait(0.2)
 		p.use_interactable(t)
-		await _wait(float(train.cfg.call_s) + 0.5)
+		await _wait(train.seconds() + 0.5)
 	if train.state == &"cooldown":
 		await _wait(float(train.link.cooldown) + 0.2)
 	p.global_position = train.platforms[side] + Vector3.UP * 0.08
@@ -203,13 +205,16 @@ func _ride(train: Train, side: int, expect: int) -> void:
 	var fare := int(train.link.cost)
 	var balance := Economy.get_scrip(p.player_id)
 	_check(train.state == &"idle" and train.dock == side and t.can_interact(p), "%s waits at stop %d" % [train.name, side])
-	_check(t.get_prompt(p).contains(str(train.cfg.names[1 - side])), "%s names its destination: %s" % [train.name, t.get_prompt(p)])
+	_check(t.get_prompt(p).contains(str(train.cfg.names[train.next_stop(side)])), "%s names its destination: %s" % [train.name, t.get_prompt(p)])
 	p.use_interactable(t)
 	p.use_interactable(t)
 	_check(train.state == &"boarding" and Economy.get_scrip(p.player_id) == balance - fare, "%s: one fare of %d" % [train.name, fare])
 	await _wait(float(train.cfg.boarding_s) + float(train.link.duration) * 0.5)
 	_check(train.state == &"ride" and p.carry == train and GameState.front_passenger(p.player_id), "%s: riding at %s" % [train.name, p.global_position])
 	await _wait(float(train.link.duration) * 0.5 + 0.6)
+	if train.state == &"dwell":   # T-568: the express waits at a stop of its round; whoever wants it gets off there
+		p.use_interactable(train.terminals[1 - side])
+		await _wait(float(train.cfg.step_max_s) + 0.6)
 	var space := map.get_world_3d().direct_space_state
 	var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p.global_position + Vector3.UP * 0.4, p.global_position - Vector3.UP * 0.6, 1))
 	# T-567: a rider gets off by its own car's door, at one of the places marked on that platform

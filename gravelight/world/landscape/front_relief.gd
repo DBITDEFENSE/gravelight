@@ -35,6 +35,8 @@ var _coast_props: float
 # How far from a road, a district or a ride the ground is still drawn as near ground, and the rides' ground tracks.
 var _near_m := 0.0
 var _near_lines: Array[PackedVector2Array] = []
+var _tree_lines: Array[PackedVector2Array] = []
+var _tree_line_m := 0.0
 
 
 func _init(links: Dictionary, cfg: Dictionary) -> void:
@@ -61,6 +63,12 @@ func _init(links: Dictionary, cfg: Dictionary) -> void:
 		for pt: Array in line:
 			track.append(Vector2(pt[0], pt[1]))
 		_near_lines.append(track)
+	_tree_line_m = float(cfg.get("tree_line_m", 0.0))
+	for line: Array in cfg.get("tree_lines", []):
+		var rails := PackedVector2Array()
+		for pt: Array in line:
+			rails.append(Vector2(pt[0], pt[1]))
+		_tree_lines.append(rails)
 	_harbour(links, cfg)
 
 
@@ -178,6 +186,15 @@ func near(x: float, z: float) -> bool:
 		return true
 	for track: PackedVector2Array in _near_lines:
 		if _line_distance(track, p) < _near_m:
+			return true
+	return false
+
+
+## T-568: true where a forest tree would stand in a train's way (the Express's branch runs at tree height).
+func on_track(p: Vector3) -> bool:
+	var xz := Vector2(p.x, p.z)
+	for rails: PackedVector2Array in _tree_lines:
+		if _line_distance(rails, xz) < _tree_line_m:
 			return true
 	return false
 

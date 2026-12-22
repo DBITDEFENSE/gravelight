@@ -474,8 +474,9 @@ func _build_forests() -> void:
 		near_by.append([] as Array[Transform3D])
 		mid_by.append([] as Array[Transform3D])
 		card_by.append([] as Array[Transform3D])
+	var rails = LandscapeTerrain.front   # FrontRelief, or null outside the joined map
 	for xf: Transform3D in tr["mesh"]:
-		if preload("res://gravelight/world/c47/impact_detail.gd").in_cut(xf.origin):
+		if preload("res://gravelight/world/c47/impact_detail.gd").in_cut(xf.origin) or (rails != null and rails.on_track(xf.origin)):
 			continue
 		var sec: int = int(LandscapeTerrain.bearing(xf.origin.x, xf.origin.z) / (360.0 / sectors)) % sectors
 		if LandscapeTerrain.radius(xf.origin.x, xf.origin.z) < LandscapeTerrain.NEAR_R:
@@ -484,7 +485,7 @@ func _build_forests() -> void:
 			(mid_by[sec] as Array[Transform3D]).append(xf)
 	var cards: Array[Transform3D] = []
 	for xf2: Transform3D in tr["cards"]:
-		if preload("res://gravelight/world/c47/impact_detail.gd").in_cut(xf2.origin):
+		if preload("res://gravelight/world/c47/impact_detail.gd").in_cut(xf2.origin) or (rails != null and rails.on_track(xf2.origin)):
 			continue
 		var hgt: float = xf2.basis.get_scale().y
 		cards.append(Transform3D(Basis.from_scale(Vector3(hgt * 0.42, hgt, 1.0)), xf2.origin))
