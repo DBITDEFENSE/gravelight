@@ -2039,8 +2039,9 @@ func _dress_kaue_detail() -> void:
 			_noshadow(OB(Vector3(bx, 0.03, 24.35 + (k % 2) * 0.07), Vector3(0.25, 0.035, 2.5 - (k % 3) * 0.12), "planks", Vector3(0, (k % 2) * 1.2 - 0.6, 0)))
 		for cz: float in [23.5, 24.4, 25.2]:
 			_noshadow(B(Vector3(bc - 0.72, 0.0, cz - 0.05), Vector3(bc + 0.72, 0.016, cz + 0.05), "beam", false))
-		for bank: float in [bc - 0.95, bc + 0.95]:
-			Props.snow_drift(dress, Vector3(bank, 0, 24.3), Vector3(0.5, 0.16, 2.6))
+		# (low and wide, in the trodden snow's material: a steep bank in the yard's own snow stood dark beside the lit boards)
+		for bank: float in [bc - 1.02, bc + 1.02]:
+			_noshadow(Props.ball(dress, Vector3(bank, 0, 24.3), Vector3(0.66, 0.07, 2.7), "snow_trodden"))
 	_noshadow(B(Vector3(4.35, 0.012, zr0 - 0.12), Vector3(15.65, 0.02, zr0 + 0.1), "steel_grate", false))
 	for dx: float in [3.95, 16.05]:
 		_noshadow(Props.ball(dress, Vector3(dx, 0.014, zr0 + 0.1), Vector3(1.1, 0.014, 0.8), "puddle"))
