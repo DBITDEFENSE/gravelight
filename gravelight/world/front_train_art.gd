@@ -48,7 +48,7 @@ func doors(dock: int, open: bool, seconds: float) -> void:
 
 func signal_state(dock: int, state: StringName) -> void:
 	for i in signals.size():
-		var ready := state == &"idle" or state == &"boarding"
+		var ready := state in [&"idle", &"boarding", &"dwell"]
 		signals[i].material_override = Mats.get_mat(("lamp_green" if dock == i else "lamp_amber") if ready else "lamp_red_lit")
 
 

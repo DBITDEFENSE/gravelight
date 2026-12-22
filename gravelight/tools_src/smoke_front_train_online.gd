@@ -7,6 +7,7 @@ var surface := false
 var saw_attack := false
 var peer_credit := 0
 var rescues := 0
+var _asked := -9.0
 
 
 func _stage(map: MapRoot, train: Train) -> void:
@@ -64,6 +65,9 @@ func _host_tick(_dt: float) -> void:
 					return
 				_goto("crossing")
 		"crossing":
+			# T-568: the express waits at the far stop with its riders aboard; each gets off through its ticket line
+			if train.state == &"dwell" and 1 in train.riders:
+				map.player.use_interactable(train.terminals[train.dock])
 			if train.state == &"cooldown":
 				if not surface and (train.raid.landed < 2 or train.raid.hits < 1):
 					_fail("train attack did not reach the riders")
@@ -115,6 +119,9 @@ func _client_tick(_dt: float) -> void:
 			if train.state == &"ride":
 				saw_attack = saw_attack or map.director.living_count() > 0
 				observed = observed or (map.player.carry == train and map.player.carry_fire and map.player.global_position.distance_to(train.platforms[0]) > 50.0)
+			if train.state == &"dwell" and map.player.player_id in train.riders and _step_t - _asked > 0.5:
+				_asked = _step_t   # a request to the host, not a call on this peer's copy
+				map.player.use_interactable(train.terminals[train.dock])
 			if train.state == &"cooldown":
 				if not observed or (not surface and not saw_attack):
 					_fail("missing live train or attack")

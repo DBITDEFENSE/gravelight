@@ -33,6 +33,15 @@ var shaft_tops: Array[Vector2] = []
 ## T-565: the sheets of the districts past Kaltenbrunn: {data, offset, floors, rect, node, road}.
 var more: Array[Dictionary] = []
 
+## T-568: a district's levels as whole numbers. A data file gives 1.0, and Array.find(1) does not match 1.0, so
+## `texture` never found the district's level and Totenhafen was missing from the drawn sheet.
+static func whole(levels: Array) -> Array[int]:
+	var out: Array[int] = []
+	for level: Variant in levels:
+		out.append(int(level))
+	return out
+
+
 static func compose(base: MapData, links: Dictionary) -> MapData:
 	var chart = new()
 	return chart._build(base,links)
@@ -54,7 +63,7 @@ func _build(base: MapData, links: Dictionary) -> MapData:
 			continue
 		var at: Vector3 = row.origin
 		var road: Dictionary = links.get(str(row.get("road", "")), {})
-		more.append({"data": plan, "offset": at, "floors": row.chart_floors, "node": str(row.node),
+		more.append({"data": plan, "offset": at, "floors": whole(row.chart_floors), "node": str(row.node), "id": str(row.id),
 			"rect": Rect2(plan.world_rect.position + Vector2(at.x, at.z), plan.world_rect.size), "road": road})
 		bounds = bounds.merge(more[-1].rect)
 	ppm = float(cfg.chart.pixels_per_m)
@@ -248,8 +257,18 @@ func texture(i: int) -> Texture2D:
 		_stroke(canvas,path,1,Color("453928"))
 	if i == FLOORS[2]:
 		var service := GLData.load_json("res://data/gravelight/front_express.json")
-		_stroke(canvas,service.points,int(cfg.chart.stroke),Color("d4b877"))
-		_stroke(canvas,service.points,1,Color("593d2c"))
+		var lines: Array = [service.points]
+		for part: Dictionary in more:   # T-568: the branch to the quay halt, when that district is on the sheet
+			if part.id != str(service.branch.district):
+				continue
+			var branch: Array = [service.points[int(service.branch.junction)]] + (service.branch.points as Array)
+			for knot: Array in service.branch.harbour_points:
+				branch.append([knot[0] + part.offset.x, knot[1], knot[2] + part.offset.z])
+			lines.append(branch)
+		for line: Array in lines:
+			_stroke(canvas,line,int(cfg.chart.stroke),Color("d4b877"))
+		for line: Array in lines:
+			_stroke(canvas,line,1,Color("593d2c"))
 		var strip := Region.rect(cfg.strip_rect)
 		canvas.fill_rect(Rect2i(Vector2i((strip.position-bounds.position)*ppm),Vector2i(strip.size*ppm)),Color("ac966e"))
 		_print_landmarks(canvas, service.platforms)

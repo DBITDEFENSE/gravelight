@@ -1,6 +1,7 @@
 extends RefCounted
 ## A low, broken ring of frozen soil and a scorched centre. Each strip samples
 ## the surface under it, never the height of the roof that was just removed.
+const Chart := preload("res://gravelight/world/rocket/strike_chart.gd")
 const SEGMENTS := 32
 const RADII := [0.01, 1.12, 2.10, 2.68, 3.32, 4.16, 5.57, 6.72]
 const HEIGHT := [0.0, 0.023, 0.12, 0.31, 0.16, 0.055, 0.02, 0.0]
@@ -46,7 +47,11 @@ static func _debris(scar: Node3D, material: String, poses: Array) -> void:
 static func build(root: MapRoot, site: Vector3, fresh := true) -> Node3D:
 	var scar := Node3D.new()
 	scar.name = "Impact"
-	scar.position = Vector3(site.x, 0, site.z) if root.map_id == &"map00_crossroads" else site
+	# (T-568: on the joined map only the Inn's own charted ground is the flat y = 0 the Crossroads scar assumes;
+	# another district and the country between them take the scar where the rocket met them, as a separate map does)
+	var flat: bool = root.map_id == &"map00_crossroads" \
+		and (not root.one_front or Chart.on_chart(MapData.for_map(Chart.HOME), Vector2(site.x, site.z)))
+	scar.position = Vector3(site.x, 0, site.z) if flat else site
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2(site.x,site.z))
 	var space := root.get_world_3d().direct_space_state
@@ -110,7 +115,7 @@ static func build(root: MapRoot, site: Vector3, fresh := true) -> Node3D:
 		scar.add_child(soil)
 	root.add_child(scar)
 	BotProf.add(&"strike.rim", probe)
-	if fresh and root.map_id != &"map00_crossroads" and DisplayServer.get_name() != "headless":
+	if fresh and not flat and DisplayServer.get_name() != "headless":
 		Props.smoke(scar, Vector3.UP * 0.2, 1.2, 3.5, 23)
 		var smoke := scar.get_node("Smoke")
 		root.get_tree().create_timer(8.0).timeout.connect(smoke.queue_free)

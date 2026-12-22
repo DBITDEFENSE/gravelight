@@ -1383,6 +1383,7 @@ func build_dressing() -> void:
 	_dress_treads()
 	_dress_readability()
 	_dress_weather()
+	_dress_detail()
 	_dress_u29()   # last: its power lights take the highest indices, the yard floods' shadows go by index
 
 
@@ -1870,6 +1871,202 @@ func _dress_kaue() -> void:
 	for pxx: float in [7.0, 13.0]:
 		pendant("A_MINEHEAD", Vector3(pxx, KAUE_H - 0.95, 29.0), _kaue_roof_y(29.0) - 0.1, "enamel_green")
 		power("A_MINEHEAD", Vector3(pxx, KAUE_H - 1.05, 29.0), 8.0, 1.1, INCAND)
+	_dress_kaue_detail()
+
+
+## T-568 (the owner's "more detail to the starting location"): what a shift leaves behind in the Waschkaue and before
+## it. Inside: the men's coats, helmets and towels on hook rails over both benches, a shelf of helmets and lunch tins
+## over the west one, mugs, a newspaper and a flask on the benches, the hot-water tank over the tag board with its
+## pipe under the rafters down to the trough's taps, a clock, the "GLÜCK AUF" board over the lockers, the notice
+## board and the dressing box by the doors, grating mats, snow trodden in and wet prints to the benches. Outside:
+## icicles along the gutter, enamel plates on the corner pilasters, a shovel and a broom against them, boards laid
+## from each doorway into the yard, the eaves' drain with ice under the downpipes, a vent with steam on the roof, the
+## siren horn and the wires to the hoist house and the Administration. All of it is dressing: nothing here has a
+## collider, and it lies flat, hangs on a wall, sits on a solid bench or hangs overhead, so the yard's navigation and
+## the squad's way through the doors are as they were.
+func _dress_kaue_detail() -> void:
+	var x0: float = KAUE_X0 + 0.15
+	var x1: float = KAUE_X1 - 0.15
+	var z0: float = KAUE_Z0 + 0.15
+	var zf: float = KAUE_Z0 - 0.15
+	var wz: float = KAUE_ZW
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 2312
+	var cloths: Array = ["cloth_navy", "feldgrau", "leather", "cloth_cream", "cloth_navy", "feldgrau"]
+	# ---- the hook rails over the benches (clear of the gable windows): a coat, a helmet, a towel or a satchel a hook
+	for side: Array in [[x0, 1.0], [x1, -1.0]]:
+		var wx: float = float(side[0])
+		var o: float = float(side[1])
+		for run: Array in [[27.35, 28.25], [29.95, 31.35]]:
+			B(Vector3(minf(wx, wx + o * 0.03), 1.78, float(run[0])), Vector3(maxf(wx, wx + o * 0.03), 1.86, float(run[1])), "beam")
+			var hz: float = float(run[0]) + 0.12
+			while hz < float(run[1]) - 0.05:
+				Props.strut(dress, Vector3(wx + o * 0.03, 1.81, hz), Vector3(wx + o * 0.1, 1.83, hz), 0.014, "iron", true)
+				var pick: int = rng.randi_range(0, 5)
+				var hx: float = wx + o * 0.11
+				if pick <= 1:   # a work coat, its collar on the hook
+					OB(Vector3(hx, 1.42, hz), Vector3(0.11, 0.78, 0.34), str(cloths[rng.randi_range(0, 5)]), Vector3(0, rng.randf_range(-7, 7), o * -3.0))
+					OB(Vector3(hx, 1.78, hz), Vector3(0.12, 0.1, 0.2), "leather")
+				elif pick == 2:   # a helmet by its strap
+					_noshadow(Props.ball(dress, Vector3(hx + o * 0.04, 1.68, hz), Vector3(0.25, 0.17, 0.27), "helmet"))
+					Props.strut(dress, Vector3(hx, 1.82, hz), Vector3(hx + o * 0.04, 1.74, hz), 0.012, "leather")
+				elif pick == 3:   # a towel
+					OB(Vector3(hx - o * 0.03, 1.5, hz), Vector3(0.03, 0.6, 0.22), "linen", Vector3(0, 0, o * -2.0))
+				elif pick == 4:   # a satchel on its strap
+					Props.strut(dress, Vector3(hx - o * 0.03, 1.82, hz), Vector3(hx, 1.4, hz), 0.014, "leather")
+					OB(Vector3(hx, 1.27, hz), Vector3(0.1, 0.26, 0.3), "leather", Vector3(0, 0, o * -4.0))
+				hz += 0.26
+	# the west wall's shelf over the window (the east wall's baskets hang against it): helmets, lunch tins, a folded blanket
+	B(Vector3(x0, 2.72, 27.3), Vector3(x0 + 0.26, 2.75, 31.3), "planks")
+	for bz: float in [27.5, 28.2, 30.0, 31.1]:   # (clear of the window's frame)
+		Props.strut(dress, Vector3(x0 + 0.02, 2.5, bz), Vector3(x0 + 0.24, 2.72, bz), 0.02, "iron")
+	var sz: float = 27.5
+	while sz < 31.2:
+		var kind: int = rng.randi_range(0, 4)
+		if kind <= 1:
+			_noshadow(Props.ball(dress, Vector3(x0 + 0.13, 2.83, sz), Vector3(0.24, 0.17, 0.26), "helmet"))
+			B(Vector3(x0 + 0.02, 2.75, sz - 0.14), Vector3(x0 + 0.24, 2.765, sz + 0.14), "helmet")   # its brim
+		elif kind == 2:
+			OB(Vector3(x0 + 0.13, 2.81, sz), Vector3(0.14, 0.11, 0.22), "tin", Vector3(0, rng.randf_range(-12, 12), 0))
+			Props.cable(dress, Vector3(x0 + 0.13, 2.865, sz - 0.08), Vector3(x0 + 0.13, 2.865, sz + 0.08), -0.05, 0.005, 4, "iron")
+		elif kind == 3:
+			OB(Vector3(x0 + 0.13, 2.8, sz), Vector3(0.2, 0.09, 0.3), "cloth_cream" if rng.randf() < 0.5 else "feldgrau", Vector3(0, rng.randf_range(-6, 6), 0))
+		sz += rng.randf_range(0.38, 0.52)
+	# ---- on the benches (their tops are solid): a mug, soap on a folded towel and a newspaper on the west one; a flask,
+	# a lunch tin, a helmet and a pair of gloves on the east one
+	CYL(Vector3(x0 + 0.2, 0.5, 28.75), 0.045, 0.09, "enamel_white")
+	Props.strut(dress, Vector3(x0 + 0.245, 0.47, 28.75), Vector3(x0 + 0.275, 0.53, 28.75), 0.012, "enamel_white")
+	OB(Vector3(x0 + 0.24, 0.47, 29.15), Vector3(0.24, 0.04, 0.32), "linen", Vector3(0, 6, 0))
+	OB(Vector3(x0 + 0.24, 0.505, 29.12), Vector3(0.07, 0.03, 0.1), "wax", Vector3(0, 25, 0))
+	_noshadow(OB(Vector3(x0 + 0.23, 0.455, 30.35), Vector3(0.3, 0.008, 0.42), "paper_old", Vector3(0, -9, 0)))
+	_noshadow(OB(Vector3(x0 + 0.27, 0.462, 30.33), Vector3(0.28, 0.006, 0.2), "paper", Vector3(0, -3, 0)))
+	OB(Vector3(x0 + 0.2, 0.47, 31.2), Vector3(0.24, 0.04, 0.12), "leather", Vector3(0, 14, 0))
+	OB(Vector3(x0 + 0.26, 0.47, 31.34), Vector3(0.24, 0.04, 0.12), "leather", Vector3(0, -8, 0))
+	CYL(Vector3(x1 - 0.2, 0.58, 27.75), 0.045, 0.26, "chrome_worn")
+	CYL(Vector3(x1 - 0.2, 0.725, 27.75), 0.035, 0.03, "black_paint")
+	OB(Vector3(x1 - 0.24, 0.5, 28.1), Vector3(0.15, 0.1, 0.23), "tin", Vector3(0, -12, 0))
+	_noshadow(Props.ball(dress, Vector3(x1 - 0.23, 0.54, 29.35), Vector3(0.25, 0.17, 0.27), "helmet"))
+	B(Vector3(x1 - 0.36, 0.45, 29.2), Vector3(x1 - 0.1, 0.465, 29.5), "helmet")
+	OB(Vector3(x1 - 0.22, 0.49, 29.85), Vector3(0.3, 0.08, 0.36), "cloth_navy", Vector3(0, 4, 0))
+	# ---- the back wall: the hot-water tank over the tag board on its brackets, fed from the stove's stack; its pipe runs
+	# under the boards of the roof beside a rafter to the pier and drops to the taps, a stop valve at hand height
+	CYL(Vector3(11.85, 3.3, 31.55), 0.26, 1.5, "zinc", Vector3(0, 0, 90))
+	for tx: float in [11.25, 11.85, 12.45]:
+		CYL(Vector3(tx, 3.3, 31.55), 0.268, 0.04, "iron", Vector3(0, 0, 90))
+	for tx2: float in [11.35, 12.35]:
+		B(Vector3(tx2 - 0.03, 3.0, 31.3), Vector3(tx2 + 0.03, 3.05, wz), "iron")
+		Props.strut(dress, Vector3(tx2, 2.75, wz - 0.02), Vector3(tx2, 3.0, 31.36), 0.03, "iron")
+	Props.pipe(dress, Vector3(10.3, 3.36, 31.0), Vector3(10.3, 3.36, 31.55), 0.035, "copper")   # out of the stack's back
+	Props.pipe(dress, Vector3(10.3, 3.36, 31.55), Vector3(11.1, 3.36, 31.55), 0.035, "copper")
+	Props.gauge(dress, Vector3(12.25, 3.3, 31.28), 0.0, 0.07)
+	var px: float = 10.75
+	var py: float = _kaue_roof_y(z0 + 0.12) - 0.12
+	Props.pipe(dress, Vector3(11.1, 3.5, 31.55), Vector3(px, _kaue_roof_y(31.55) - 0.12, 31.55), 0.03, "copper")
+	Props.pipe(dress, Vector3(px, _kaue_roof_y(31.55) - 0.12, 31.55), Vector3(px, py, z0 + 0.12), 0.03, "copper")
+	Props.pipe(dress, Vector3(px, py, z0 + 0.12), Vector3(px, 1.22, z0 + 0.12), 0.03, "copper")
+	for cy: float in [1.75, 2.45]:   # its clips on the pier
+		B(Vector3(px - 0.05, cy, z0), Vector3(px + 0.05, cy + 0.03, z0 + 0.16), "iron")
+	Props.valve_wheel(dress, Vector3(px, 1.5, z0 + 0.19), 0.0, 0.07)
+	# the clock over the lamp rack (ten to eleven: the night shift is an hour in) and the greeting over the lockers
+	CYL(Vector3(14.45, 2.62, wz - 0.03), 0.23, 0.06, "brass", Vector3(90, 0, 0))
+	_noshadow(CYL(Vector3(14.45, 2.62, wz - 0.065), 0.2, 0.012, "gauge_face", Vector3(90, 0, 0)))
+	# (the dial faces north, so its left is the world's +X: the hour hand 35 degrees before twelve, the minute hand on ten)
+	_noshadow(OB(Vector3(14.45 + 0.034, 2.62 + 0.049, wz - 0.075), Vector3(0.014, 0.12, 0.006), "black_paint", Vector3(0, 0, -35)))
+	_noshadow(OB(Vector3(14.45 + 0.074, 2.62 + 0.043, wz - 0.078), Vector3(0.01, 0.17, 0.006), "black_paint", Vector3(0, 0, -60)))
+	_noshadow(CYL(Vector3(14.45, 2.62, wz - 0.08), 0.015, 0.012, "brass", Vector3(90, 0, 0)))
+	B(Vector3(5.5, 3.0, wz - 0.035), Vector3(8.5, 3.36, wz), "enamel_green")
+	B(Vector3(5.46, 2.96, wz - 0.03), Vector3(8.54, 3.4, wz - 0.005), "black_paint")
+	_label("GLÜCK  AUF", Vector3(7.0, 3.18, wz - 0.04), 180.0, 44, Color(0.93, 0.9, 0.8, 0.95))
+	# ---- by the doors: the notice board on the west wall (the roster, the safety rules, a hand-written note), the
+	# dressing box inside the east doorway
+	B(Vector3(x0, 1.22, 26.3), Vector3(x0 + 0.025, 2.08, 27.14), "board_wood")
+	B(Vector3(x0, 2.08, 26.27), Vector3(x0 + 0.045, 2.13, 27.17), "beam")
+	_label("AUSHANG", Vector3(x0 + 0.03, 2.2, 26.72), 90.0, 16, Color(0.85, 0.82, 0.72, 0.85))
+	for sheet: Array in [[26.35, 1.55, 0.3, 0.44, "paper", 2.0], [26.7, 1.62, 0.24, 0.34, "paper_old", -3.0],
+			[26.98, 1.52, 0.14, 0.2, "paper", 5.0], [26.7, 1.28, 0.38, 0.26, "paper_old", 1.0], [26.36, 1.27, 0.26, 0.2, "paper", -4.0]]:
+		_noshadow(OB(Vector3(x0 + 0.03, float(sheet[1]) + float(sheet[3]) * 0.5, float(sheet[0]) + float(sheet[2]) * 0.5),
+			Vector3(0.004, float(sheet[3]), float(sheet[2])), str(sheet[4]), Vector3(float(sheet[5]), 0, 0)))
+	B(Vector3(15.5, 1.58, z0), Vector3(15.8, 2.0, z0 + 0.13), "enamel_white")   # (over the broom's handle)
+	B(Vector3(15.49, 1.77, z0 + 0.13), Vector3(15.81, 1.8, z0 + 0.135), "iron")
+	B(Vector3(15.63, 1.68, z0 + 0.13), Vector3(15.67, 1.73, z0 + 0.15), "brass")
+	_label("VERBAND", Vector3(15.65, 1.91, z0 + 0.14), 0.0, 9, Color(0.12, 0.12, 0.14, 0.9))
+	# ---- the floor: a grating mat in each doorway, the snow trodden in over it, wet prints to both benches, the wet
+	# round the drain and under the trough
+	for d: Array in KAUE_DOORS:
+		var dc: float = (float(d[0]) + float(d[1])) * 0.5
+		_noshadow(B(Vector3(dc - 0.9, 0.012, zf - 0.05), Vector3(dc + 0.9, 0.028, z0 + 0.4), "steel_grate", false))
+		for edge: float in [dc - 0.93, dc + 0.9]:
+			_noshadow(B(Vector3(edge, 0.012, zf - 0.08), Vector3(edge + 0.03, 0.032, z0 + 0.43), "iron", false))
+		_noshadow(Props.ball(dress, Vector3(dc + 0.2, 0.03, z0 + 0.05), Vector3(1.3, 0.02, 0.7), "snow_trodden"))
+		_noshadow(Props.ball(dress, Vector3(dc - 0.5, 0.016, z0 + 0.75), Vector3(0.6, 0.012, 0.45), "snow_dust"))
+		var to_x: float = x0 + 1.5 if dc < 10.0 else x1 - 1.5   # (they stop at the duckboards)
+		for step: int in 7:
+			var t: float = float(step) / 6.0
+			var fp: Vector3 = Vector3(lerpf(dc, to_x, t), 0.014, lerpf(z0 + 0.7, 28.2, t))
+			var across: float = 0.11 if step % 2 == 0 else -0.11
+			_noshadow(OB(fp + Vector3(across, 0, 0), Vector3(0.1, 0.004, 0.26), "wet_concrete",
+				Vector3(0, rad_to_deg(atan2(to_x - dc, 28.2 - (z0 + 0.7))) + (6.0 if step % 2 == 0 else -6.0), 0)))
+	_noshadow(Props.ball(dress, Vector3(10.15, 0.0125, 29.2), Vector3(1.7, 0.005, 1.3), "wet_concrete"))   # (under the grate's top)
+	_noshadow(B(Vector3(9.0, 0.012, z0 + 0.02), Vector3(11.0, 0.016, z0 + 0.75), "wet_concrete", false))
+	# ---- outside. Icicles along the gutter and at the barge boards' ends, longest where the downpipes choke
+	var zr0: float = zf - 0.45
+	var gy: float = _kaue_roof_y(zr0) - 0.27
+	var ix: float = 3.75
+	while ix < 16.3:
+		var near_pipe: float = minf(absf(ix - 3.7), absf(ix - 16.3))
+		var len_i: float = rng.randf_range(0.1, 0.32) + (0.3 if near_pipe < 0.9 else 0.0)
+		if rng.randf() < 0.82 and absf(ix - 16.0) > 0.24:   # (none through the siren horn)
+			_noshadow(Props._mesh(dress, Props.unit_tip(), Vector3(ix, gy - len_i * 0.5, zr0 - 0.02 + rng.randf_range(-0.03, 0.03)),
+				Vector3(rng.randf_range(0.035, 0.07), len_i, rng.randf_range(0.035, 0.07)), "frosted", Vector3(180, 0, 0)))
+		ix += rng.randf_range(0.16, 0.42)
+	# enamel plates on the corner pilasters, under their lanterns
+	for plate: Array in [[4.0, "SCHICHTWECHSEL\n6  ·  14  ·  22"], [16.0, "ZUTRITT NUR\nFÜR BELEGSCHAFT"]]:
+		var cx: float = float(plate[0])
+		B(Vector3(cx - 0.22, 1.5, zf - 0.165), Vector3(cx + 0.22, 1.84, zf - 0.15), "black_paint")
+		B(Vector3(cx - 0.205, 1.515, zf - 0.172), Vector3(cx + 0.205, 1.825, zf - 0.163), "enamel_white")
+		_label(str(plate[1]), Vector3(cx, 1.67, zf - 0.176), 180.0, 11, Color(0.1, 0.1, 0.12, 0.95))
+	# a snow shovel against the west pilaster and a yard broom against the east one (flat to the wall, out of the doorways)
+	# (east and west of the downpipes' shoes)
+	Props.strut(dress, Vector3(4.1, 0.3, zf - 0.42), Vector3(4.14, 1.45, zf - 0.19), 0.03, "pine", true)
+	OB(Vector3(4.1, 0.18, zf - 0.45), Vector3(0.3, 0.36, 0.02), "zinc", Vector3(-11, 0, 0))
+	Props.strut(dress, Vector3(15.9, 0.1, zf - 0.4), Vector3(15.86, 1.45, zf - 0.19), 0.028, "pine", true)
+	OB(Vector3(15.9, 0.07, zf - 0.41), Vector3(0.34, 0.14, 0.07), "straw_floor", Vector3(-10, 0, 0))
+	# boards laid from each doorway out to the trodden lane, snow banked along them; the eaves' drain under the drip
+	# line, ice where the downpipes spill
+	for d2: Array in KAUE_DOORS:
+		var bc: float = (float(d2[0]) + float(d2[1])) * 0.5
+		for k: int in 5:
+			var bx: float = bc - 0.56 + k * 0.28
+			_noshadow(OB(Vector3(bx, 0.03, 24.35 + (k % 2) * 0.07), Vector3(0.25, 0.035, 2.5 - (k % 3) * 0.12), "planks", Vector3(0, (k % 2) * 1.2 - 0.6, 0)))
+		for cz: float in [23.5, 24.4, 25.2]:
+			_noshadow(B(Vector3(bc - 0.72, 0.0, cz - 0.05), Vector3(bc + 0.72, 0.016, cz + 0.05), "beam", false))
+		# (low and wide, in the trodden snow's material: a steep bank in the yard's own snow stood dark beside the lit boards)
+		for bank: float in [bc - 1.02, bc + 1.02]:
+			_noshadow(Props.ball(dress, Vector3(bank, 0, 24.3), Vector3(0.66, 0.07, 2.7), "snow_trodden"))
+	_noshadow(B(Vector3(4.35, 0.012, zr0 - 0.12), Vector3(15.65, 0.02, zr0 + 0.1), "steel_grate", false))
+	for dx: float in [3.95, 16.05]:
+		_noshadow(Props.ball(dress, Vector3(dx, 0.014, zr0 + 0.1), Vector3(1.1, 0.014, 0.8), "puddle"))
+		_noshadow(Props.ball(dress, Vector3(dx, 0.02, zr0 + 0.1), Vector3(0.45, 0.07, 0.36), "frosted"))
+	decal(Vector3(10.0, 0.0, 24.95), Vector3(3.0, 0.6, 3.0), Color(0.05, 0.04, 0.035, 0.6))   # the brazier's soot on the snow
+	# ---- on the roof: the wash room's vent with its steam, west of the stove's stack
+	var vy: float = _kaue_roof_y(29.0)
+	CYL(Vector3(6.5, vy + 0.32, 29.0), 0.11, 0.7, "zinc")
+	_noshadow(Props.cone(dress, Vector3(6.5, vy + 0.74, 29.0), 0.2, 0.14, "zinc"))
+	Props.smoke(dress, Vector3(6.5, vy + 0.9, 29.0), 0.12, 0.5, 8)
+	# ---- the siren horn on the east corner and the wires: horn to the hoist house, the west corner to the Administration
+	# (the horn under the gutter, over the corner lantern's bracket; [insulator, where its bracket meets the wall])
+	B(Vector3(15.97, 2.7, zf - 0.42), Vector3(16.03, 2.75, zf - 0.15), "iron")
+	_noshadow(Props.cone(dress, Vector3(16.0, 2.78, zf - 0.5), 0.17, 0.34, "machine_grey", Vector3(90, 0, 0)))
+	CYL(Vector3(16.0, 2.78, zf - 0.3), 0.06, 0.12, "black_paint", Vector3(90, 0, 0))
+	Props.cable(dress, Vector3(16.0, 2.78, zf - 0.24), Vector3(16.2, 3.3, zf - 0.2), -0.04, 0.008, 4, "rubber")
+	for post: Array in [[Vector3(16.2, 3.3, zf - 0.2), Vector3(16.2, 3.25, zf - 0.15), Vector3(17.0, 5.3, 19.84), Vector3(17.0, 5.25, 20.0)],
+			[Vector3(3.8, 3.3, zf - 0.2), Vector3(3.8, 3.25, zf - 0.15), Vector3(0.3, 3.75, 22.6), Vector3(0.15, 3.7, 22.6)]]:
+		for k2: int in 2:
+			var ins: Vector3 = post[k2 * 2]
+			Props.strut(dress, post[k2 * 2 + 1], ins, 0.02, "iron")
+			CYL(ins + Vector3(0, 0.06, 0), 0.03, 0.1, "enamel_white")
+			CYL(ins + Vector3(0, 0.02, 0), 0.012, 0.16, "iron")
+		Props.cable(dress, (post[0] as Vector3) + Vector3(0, 0.09, 0), (post[2] as Vector3) + Vector3(0, 0.09, 0), 0.22, 0.008, 10, "rubber")
 
 
 ## The Kaue's lean-to roof line at z (the eaves at the front wall, KAUE_BACK at the yard wall).
@@ -2111,7 +2308,7 @@ func _dress_admin() -> void:
 	Props.gauge(dress, Vector3(-14.8, 4.85, 10.98), 0.0, 0.07)
 	Props.gauge(dress, Vector3(-14.55, 4.85, 10.98), 0.0, 0.05)
 	B(Vector3(-15.9, 4.6, 9.2), Vector3(-15.6, 5.6, 9.8), "machine_green")
-	Props.picture(dress, Vector3(-9.0, 5.6, 8.2), 180.0, 2.0, 1.2)
+	Props.picture(dress, Vector3(-12.6, 5.6, 8.2), 180.0, 2.0, 1.2)   # west of the window (it hung across half of it)
 	Props.chair(dress, Vector3(-13.7, 3.8, 10.5), 90.0)
 	_desk(Vector3(-6.0, 3.8, 26.0), 0.0, 2.0, 0.54)   # (T-239: one chair, pushed in; a second stood behind it facing the wall)
 	_dress_admin_upper()
@@ -3553,6 +3750,1161 @@ func _dress_ramps() -> void:
 	bulkhead("I_CORE", Vector3(60.0, CY + 2.6, 112.17), 180.0, "sodium")
 	power("I_CORE", Vector3(60.0, CY + 2.4, 113.0), 10.0, 1.9)   # (T-393: 9 m at 1.1, alone in 27 m of drift)
 	emergency(Vector3(66.0, CY + 2.6, 117.83), 0.0, 0.6, 7.0)
+
+# ================================================================== the detail pass over the thin places
+## The owner's "improve Kaltenbrunn, add more details" (2026-12-22): the wall faces, ceilings and solid tops that the
+## survey frames showed bare: the yard's walls and houses, the rail yard, the Administration's upper floor, the
+## barracks and mess, the lift house and its bay, the stair shaft, the ramps. Everything here is drawing only: on a
+## wall (0.3 m deep at most), overhead, on a solid top or a thin mark on the floor, clear of the windows, doors,
+## wall-buys, perks, ammo boxes, bells and quest parts. No collider, no light, no change to a walk mesh.
+
+const DETAIL_INK: Color = Color(0.1, 0.1, 0.12, 0.95)
+const DETAIL_CREAM: Color = Color(0.93, 0.9, 0.8, 0.95)
+const DETAIL_STENCIL: Color = Color(0.85, 0.82, 0.72, 0.85)
+
+
+func _dress_detail() -> void:
+	var before: Dictionary = {}
+	var have: Dictionary = {}
+	for holder: Node in [geo, dress]:
+		for n: Node in holder.find_children("*", "MeshInstance3D", true, false):
+			before[n] = true
+			var mi: MeshInstance3D = n as MeshInstance3D
+			if mi.mesh is PrimitiveMesh and mi.material_override != null:
+				have[_batch_key(mi, mi.cast_shadow)] = true
+	_detail_yard_walls()
+	_detail_yard_houses()
+	_detail_railyard()
+	_detail_admin_upper()
+	_detail_barracks()
+	_detail_mess()
+	_detail_lift()
+	_detail_stairs()
+	_detail_ramps()
+	# The static merge makes one draw call per material, shadow setting and 22 m cell. Where a new piece's material is
+	# already drawn in its cell with the other shadow setting, it takes that setting; where the material is new to the
+	# cell but a look-alike (DETAIL_KIN) is drawn there, it takes the look-alike. Either way it costs no draw call.
+	var joined: int = 0
+	var fresh: int = 0
+	var count: int = 0
+	for n2: Node in dress.find_children("*", "MeshInstance3D", true, false):
+		var mi2: MeshInstance3D = n2 as MeshInstance3D
+		if before.has(n2) or not (mi2.mesh is PrimitiveMesh) or mi2.material_override == null:
+			continue
+		count += 1
+		var on: int = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		var other: int = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if mi2.cast_shadow == on else on
+		if have.has(_batch_key(mi2, mi2.cast_shadow)):
+			continue
+		if have.has(_batch_key(mi2, other)):
+			mi2.cast_shadow = other as GeometryInstance3D.ShadowCastingSetting
+			joined += 1
+			continue
+		var key: String = str(Mats._cache.find_key(mi2.material_override))
+		var done: bool = false
+		for kin: Array in DETAIL_KIN:
+			if not kin.has(key):
+				continue
+			for alt: String in kin:
+				var am: Material = Mats.get_mat(alt)
+				for sh: int in [mi2.cast_shadow, other]:
+					if not done and alt != key and have.has(_batch_key(mi2, sh, am)):
+						mi2.material_override = am
+						mi2.cast_shadow = sh as GeometryInstance3D.ShadowCastingSetting
+						done = true
+		if done:
+			joined += 1
+		else:
+			have[_batch_key(mi2, mi2.cast_shadow)] = true
+			fresh += 1
+	print("  detail pass: %d pieces, %d joined a batch already drawn, %d new batches" % [count, joined, fresh])
+
+
+## Materials that read alike at a prop's size: a detail piece whose own material is not drawn in its cell takes one of
+## its kin that is.
+const DETAIL_KIN: Array = [
+	["black_paint", "frame_black", "bakelite", "rubber"],
+	["enamel_white", "enamel_plate", "limewash"],
+	["walnut", "frame_walnut", "furniture", "board_wood", "wainscot", "beam"],
+	["pine", "planks"],
+	["paper", "paper_old"],
+	["sandbag", "rope", "straw_floor", "cardboard"],
+	["tin", "zinc", "steel", "lead", "machine_grey"],
+	["brass", "brass_plate", "gilt", "frame_gold"],
+	["feldgrau", "olive_drab", "tarp", "helmet"],
+	["cloth_cream", "linen"],
+	["red_paint", "wood_red", "cloth_red"],
+	["cloth_green", "felt_green", "shutter_green", "enamel_green"],
+]
+
+
+## The static merge's batch key for a mesh (see merge_static_meshes) with the shadow setting `shadow` (and, when
+## given, the material `mat` in place of its own).
+func _batch_key(mi: MeshInstance3D, shadow: int, mat: Material = null) -> String:
+	var c: Vector3 = _xform_to_root(mi).origin
+	var cell: Vector3i = Vector3i(floori(c.x / 22.0), floori((c.y + 3.0) / 9.0), floori(c.z / 22.0))
+	if absf(c.x - 30.0) > 120.0 or absf(c.z - 40.0) > 120.0:
+		cell = Vector3i(9999, 0, 0)
+	return "%d|%d|%s" % [(mat if mat != null else mi.material_override).get_instance_id(), shadow, cell]
+
+
+## A wall frame: its origin on the wall's face (and on the floor the heights are measured from), local -Z into the room
+## (the props' yaw convention: a wall on the room's south side 0, north 180, east 90, west -90). The helpers below take
+## the WORLD coordinate along the wall (x or z), a height over the frame's floor and a depth out of the wall.
+func _wall(p: Vector3, yaw: float, n: String = "Detail") -> Node3D:
+	return Props.group(dress, n, p, yaw)
+
+
+func _u(g: Node3D, a: float) -> float:
+	var c: float = cos(g.rotation.y)
+	var s: float = sin(g.rotation.y)
+	if absf(c) > 0.5:   # the wall runs along X (local +X is the world's (cos, 0, -sin))
+		return (a - g.position.x) * signf(c)
+	return (g.position.z - a) * signf(s)
+
+
+func _wp(g: Node3D, a: float, y: float, d: float) -> Vector3:
+	return Vector3(_u(g, a), y, -d)
+
+
+func _wb(g: Node3D, a0: float, y0: float, a1: float, y1: float, d0: float, d1: float, key: String, shadow: bool = true) -> MeshInstance3D:
+	var u0: float = _u(g, a0)
+	var u1: float = _u(g, a1)
+	return Props.block(g, Vector3(minf(u0, u1), y0, -d1), Vector3(maxf(u0, u1), y1, -d0), key, shadow)
+
+
+func _wl(g: Node3D, text: String, a: float, y: float, d: float, px: int, color: Color = DETAIL_INK) -> void:
+	_label(text, g.transform * _wp(g, a, y, d), rad_to_deg(g.rotation.y) + 180.0, px, color)
+
+
+## An enamel plate (a black edge, a face) with its text.
+func _plate(g: Node3D, a: float, y: float, w: float, h: float, text: String, px: int, face: String = "enamel_white", ink: Color = DETAIL_INK) -> void:
+	_wb(g, a - w * 0.5 - 0.015, y - h * 0.5 - 0.015, a + w * 0.5 + 0.015, y + h * 0.5 + 0.015, 0.0, 0.012, "black_paint", false)
+	_wb(g, a - w * 0.5, y - h * 0.5, a + w * 0.5, y + h * 0.5, 0.012, 0.02, face, false)
+	if text != "":
+		_wl(g, text, a, y, 0.026, px, ink)
+
+
+## A brick pier on a wall: a wider foot, a weathered cap, snow on the cap out of doors.
+func _pier(g: Node3D, a: float, h: float, snow: bool = true, w: float = 0.5, d: float = 0.12) -> void:
+	_wb(g, a - w * 0.5, 0.0, a + w * 0.5, h - 0.08, 0.0, d, "brick")
+	_wb(g, a - w * 0.5 - 0.04, 0.0, a + w * 0.5 + 0.04, 0.5, 0.0, d + 0.04, "brick")
+	_wb(g, a - w * 0.5 - 0.03, h - 0.08, a + w * 0.5 + 0.03, h, 0.0, d + 0.03, "concrete")
+	if snow:
+		_noshadow(_wb(g, a - w * 0.5 - 0.02, h, a + w * 0.5 + 0.02, h + 0.04, 0.0, d + 0.02, "snow", false))
+
+
+## A pipe along a wall, a clip every `step`.
+func _wall_pipe(g: Node3D, a0: float, a1: float, y: float, d: float, r: float, key: String, step: float = 1.8) -> void:
+	Props.pipe(g, _wp(g, a0, y, d), _wp(g, a1, y, d), r, key)
+	var a: float = minf(a0, a1) + 0.35
+	while a < maxf(a0, a1) - 0.1:
+		_wb(g, a - 0.025, y - r - 0.02, a + 0.025, y + r + 0.02, 0.0, d + r + 0.012, "iron")
+		a += step
+
+
+## Two wires along a wall's head on white pots, a bracket at each station.
+func _wall_wires(g: Node3D, stations: Array, y: float, sag: float = 0.14) -> void:
+	for k: int in stations.size():
+		var a: float = float(stations[k])
+		_wb(g, a - 0.03, y - 0.17, a + 0.03, y - 0.11, 0.0, 0.32, "iron")
+		for wd: float in [0.14, 0.26]:
+			Props.cyl(g, _wp(g, a, y - 0.06, wd), 0.03, 0.1, "enamel_white")
+			if k > 0:
+				Props.cable(g, _wp(g, float(stations[k - 1]), y, wd), _wp(g, a, y, wd), sag, 0.008, 10, "rubber")
+
+
+## A row of icicles under an edge (world points).
+func _icicles(a: Vector3, b: Vector3, rng: RandomNumberGenerator, max_len: float = 0.3, density: float = 0.6) -> void:
+	var n: float = a.distance_to(b)
+	var t: float = 0.1
+	while t < n - 0.05:
+		if rng.randf() < density:
+			var len_i: float = rng.randf_range(0.08, max_len)
+			_noshadow(Props._mesh(dress, Props.unit_tip(), a.lerp(b, t / n) - Vector3(0, len_i * 0.5, 0),
+				Vector3(rng.randf_range(0.03, 0.06), len_i, rng.randf_range(0.03, 0.06)), "frosted", Vector3(180, 0, 0)))
+		t += rng.randf_range(0.18, 0.5)
+
+
+## A notice board: pinned sheets under a header rail.
+func _notice_board(g: Node3D, a: float, y: float, w: float, h: float, seed_v: int) -> void:
+	_wb(g, a - w * 0.5, y - h * 0.5, a + w * 0.5, y + h * 0.5, 0.0, 0.03, "board_wood")
+	_wb(g, a - w * 0.5 - 0.04, y + h * 0.5, a + w * 0.5 + 0.04, y + h * 0.5 + 0.05, 0.0, 0.05, "beam")
+	_wb(g, a - w * 0.5 - 0.04, y - h * 0.5 - 0.04, a + w * 0.5 + 0.04, y - h * 0.5, 0.0, 0.045, "beam")
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed_v
+	var x: float = a - w * 0.5 + 0.06
+	while x < a + w * 0.5 - 0.22:
+		var sw: float = rng.randf_range(0.16, 0.3)
+		var sh: float = rng.randf_range(0.2, minf(0.42, h - 0.12))
+		if x + sw > a + w * 0.5 - 0.04:
+			break
+		var cy: float = y + rng.randf_range(-1.0, 1.0) * (h - sh - 0.08) * 0.5
+		_noshadow(Props.obox(g, _wp(g, x + sw * 0.5, cy, 0.034), Vector3(sw, sh, 0.004), "paper" if rng.randf() < 0.6 else "paper_old",
+			Vector3(0, 0, rng.randf_range(-4, 4))))
+		x += sw + rng.randf_range(0.03, 0.08)
+
+
+## A wall clock, stopped at ten to eleven like the wash house's (`d`: how far its back stands off the wall).
+func _wall_clock(g: Node3D, a: float, y: float, r: float = 0.2, d: float = 0.0) -> void:
+	Props.cyl(g, _wp(g, a, y, d + 0.03), r + 0.03, 0.06, "brass", Vector3(90, 0, 0))
+	_noshadow(Props.cyl(g, _wp(g, a, y, d + 0.065), r, 0.012, "gauge_face", Vector3(90, 0, 0)))
+	for hand: Array in [[-35.0, r * 0.55, 0.014], [-60.0, r * 0.82, 0.01]]:
+		var ph: float = deg_to_rad(float(hand[0]))
+		var ln: float = float(hand[1])
+		_noshadow(Props.obox(g, _wp(g, a, y, d + 0.076) + Vector3(-sin(ph), cos(ph), 0) * ln * 0.5, Vector3(float(hand[2]), ln, 0.006), "black_paint",
+			Vector3(0, 0, float(hand[0]))))
+	_noshadow(Props.cyl(g, _wp(g, a, y, d + 0.08), 0.015, 0.012, "brass", Vector3(90, 0, 0)))
+
+
+## A shelf on iron brackets, its top at `y`.
+func _wall_shelf(g: Node3D, a0: float, a1: float, y: float, depth: float = 0.24, key: String = "planks") -> void:
+	_wb(g, a0, y - 0.03, a1, y, 0.0, depth, key)
+	var lo: float = minf(a0, a1)
+	var hi: float = maxf(a0, a1)
+	var n: int = maxi(2, int((hi - lo) / 1.1) + 1)
+	for k: int in n:
+		var a: float = lerpf(lo + 0.12, hi - 0.12, float(k) / float(n - 1))
+		Props.strut(g, _wp(g, a, y - 0.24, 0.02), _wp(g, a, y - 0.03, depth - 0.03), 0.02, "iron")
+
+
+## A hook rail with a thing on each hook: "coat", "cap", "helmet", "towel", "satchel" or "" (an empty hook).
+func _hook_rail(g: Node3D, a0: float, a1: float, y: float, rng: RandomNumberGenerator, kinds: Array, cloths: Array) -> void:
+	_wb(g, a0, y - 0.04, a1, y + 0.04, 0.0, 0.03, "beam")
+	var a: float = minf(a0, a1) + 0.16
+	while a < maxf(a0, a1) - 0.1:
+		Props.strut(g, _wp(g, a, y, 0.03), _wp(g, a, y + 0.02, 0.1), 0.014, "iron", true)
+		var kind: String = str(kinds[rng.randi() % kinds.size()])
+		var key: String = str(cloths[rng.randi() % cloths.size()])
+		match kind:
+			"coat":
+				Props.obox(g, _wp(g, a, y - 0.4, 0.11), Vector3(0.34, 0.78, 0.11), key, Vector3(0, 0, rng.randf_range(-3, 3)))
+				Props.obox(g, _wp(g, a, y - 0.03, 0.11), Vector3(0.2, 0.1, 0.12), key)
+			"cap":
+				_noshadow(Props.ball(g, _wp(g, a, y - 0.07, 0.12), Vector3(0.24, 0.12, 0.22), key))
+				_noshadow(Props.obox(g, _wp(g, a, y - 0.12, 0.2), Vector3(0.2, 0.015, 0.1), "black_paint", Vector3(-20, 0, 0)))
+			"helmet":
+				_noshadow(Props.ball(g, _wp(g, a, y - 0.14, 0.14), Vector3(0.27, 0.17, 0.25), "helmet"))
+				Props.strut(g, _wp(g, a, y, 0.1), _wp(g, a, y - 0.08, 0.14), 0.012, "leather")
+			"towel":
+				Props.obox(g, _wp(g, a, y - 0.3, 0.08), Vector3(0.22, 0.6, 0.03), "linen", Vector3(0, 0, rng.randf_range(-2, 2)))
+			"satchel":
+				Props.strut(g, _wp(g, a, y, 0.08), _wp(g, a, y - 0.42, 0.11), 0.014, "leather")
+				Props.obox(g, _wp(g, a, y - 0.55, 0.11), Vector3(0.3, 0.26, 0.1), "leather", Vector3(0, 0, rng.randf_range(-4, 4)))
+		a += 0.4 if kind == "coat" else 0.32
+
+
+## A bucket on its hook (the hook at `y`).
+func _bucket(g: Node3D, a: float, y: float, key: String = "red_paint") -> void:
+	Props.strut(g, _wp(g, a, y, 0.0), _wp(g, a, y, 0.16), 0.014, "iron", true)
+	Props.cyl(g, _wp(g, a, y - 0.25, 0.16), 0.12, 0.26, key)
+	_noshadow(Props.cyl(g, _wp(g, a, y - 0.115, 0.16), 0.128, 0.02, "iron"))
+	Props.cable(g, _wp(g, a - 0.11, y - 0.12, 0.16), _wp(g, a + 0.11, y - 0.12, 0.16), -0.11, 0.006, 5, "iron")
+
+
+## A wall telephone: the box, the mouthpiece, the receiver on its hook, the crank, its conduit to `top`.
+func _wall_phone(g: Node3D, a: float, y: float, top: float) -> void:
+	_wb(g, a - 0.15, y - 0.22, a + 0.15, y + 0.22, 0.0, 0.14, "walnut")
+	_wb(g, a - 0.17, y + 0.22, a + 0.17, y + 0.25, 0.0, 0.16, "walnut")
+	_noshadow(Props.cone(g, _wp(g, a, y + 0.06, 0.2), 0.05, 0.12, "bakelite", Vector3(90, 0, 0)))
+	_noshadow(Props.cyl(g, _wp(g, a + 0.2, y - 0.02, 0.07), 0.028, 0.2, "bakelite"))
+	_noshadow(Props.cyl(g, _wp(g, a + 0.2, y + 0.09, 0.07), 0.042, 0.03, "bakelite"))
+	Props.strut(g, _wp(g, a + 0.15, y + 0.03, 0.07), _wp(g, a + 0.2, y + 0.03, 0.07), 0.014, "brass")
+	Props.strut(g, _wp(g, a - 0.15, y - 0.05, 0.07), _wp(g, a - 0.21, y - 0.05, 0.07), 0.014, "iron")
+	Props.strut(g, _wp(g, a - 0.21, y - 0.05, 0.07), _wp(g, a - 0.21, y - 0.12, 0.07), 0.014, "iron")
+	Props.cable(g, _wp(g, a + 0.2, y - 0.12, 0.07), _wp(g, a + 0.05, y - 0.22, 0.07), 0.14, 0.006, 6, "black_paint")
+	Props.pipe(g, _wp(g, a, y + 0.25, 0.04), _wp(g, a, top, 0.04), 0.014, "iron")
+
+
+# ---------------------------------------------------------------- the yard's walls
+
+func _detail_yard_walls() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5691
+	# ---- the east wall (the rail yard behind it): piers, the steam main from the winding house on its clips with an
+	# expansion loop over the night shift's drums, a hydrant and its hose, the fire point south of the door, two wires
+	var ge: Node3D = _wall(Vector3(39.85, 0, 0), 90.0, "DetailYardE")
+	var piers_e: Array = [2.2, 9.9, 15.4, 21.4, 30.3]
+	for pz: float in piers_e:
+		_pier(ge, pz, 3.6)
+	_wall_wires(ge, piers_e, 3.83)
+	var my: float = 2.75
+	Props.pipe(dress, Vector3(38.0, my, 9.0), Vector3(39.65, my, 9.0), 0.07, "zinc")   # over the lane, clear of every head
+	for fx: float in [38.03, 39.6]:
+		CYL(Vector3(fx, my, 9.0), 0.11, 0.04, "iron", Vector3(0, 0, 90))
+	_wall_pipe(ge, 9.0, 12.4, my, 0.2, 0.07, "zinc")
+	Props.pipe(ge, _wp(ge, 12.4, my, 0.2), _wp(ge, 12.4, my + 0.5, 0.2), 0.07, "zinc")
+	Props.pipe(ge, _wp(ge, 12.4, my + 0.5, 0.2), _wp(ge, 13.4, my + 0.5, 0.2), 0.07, "zinc")
+	Props.pipe(ge, _wp(ge, 13.4, my + 0.5, 0.2), _wp(ge, 13.4, my, 0.2), 0.07, "zinc")
+	_wall_pipe(ge, 13.4, 22.9, my, 0.2, 0.07, "zinc")
+	Props.pipe(ge, _wp(ge, 22.9, my, 0.2), _wp(ge, 22.9, my, 0.0), 0.07, "zinc")   # through the wall, to the water crane
+	_wb(ge, 22.74, my - 0.16, 23.06, my + 0.16, 0.0, 0.03, "iron")
+	# the hydrant: a red standpipe off the main, its wheel at hand height, the outlet, the hose coiled on its saddle
+	Props.pipe(ge, _wp(ge, 17.2, my, 0.2), _wp(ge, 17.2, 0.95, 0.2), 0.045, "red_paint")
+	for cy: float in [1.75, 2.3]:
+		_wb(ge, 17.14, cy, 17.26, cy + 0.04, 0.0, 0.26, "iron")
+	Props.valve_wheel(ge, _wp(ge, 17.2, 1.3, 0.27), 0.0, 0.1)
+	Props.cyl(ge, _wp(ge, 17.2, 0.98, 0.27), 0.05, 0.14, "brass", Vector3(90, 0, 0))
+	Props.cyl(ge, _wp(ge, 16.45, 1.45, 0.09), 0.3, 0.14, "sandbag", Vector3(90, 0, 0))
+	_noshadow(Props.cyl(ge, _wp(ge, 16.45, 1.45, 0.165), 0.14, 0.02, "iron", Vector3(90, 0, 0)))
+	_wb(ge, 16.4, 1.72, 16.5, 1.78, 0.0, 0.2, "iron")
+	Props.cyl(ge, _wp(ge, 16.45, 1.05, 0.12), 0.035, 0.22, "brass")
+	# the fire point: a red board, two buckets, an axe, the long hook on its pegs over them
+	_wb(ge, 27.25, 0.95, 28.95, 2.15, 0.0, 0.02, "black_paint", false)
+	_wb(ge, 27.28, 0.98, 28.92, 2.12, 0.02, 0.03, "red_paint", false)
+	_plate(ge, 28.1, 2.0, 1.0, 0.14, "FEUERLÖSCHGERÄT", 18)
+	for bz: float in [27.6, 28.05]:
+		_bucket(ge, bz, 1.72)
+	Props.strut(ge, _wp(ge, 28.45, 1.1, 0.06), _wp(ge, 28.72, 1.85, 0.06), 0.035, "pine", true)
+	Props.obox(ge, _wp(ge, 28.7, 1.82, 0.06), Vector3(0.26, 0.1, 0.03), "steel", Vector3(0, 0, 20))
+	Props.strut(ge, _wp(ge, 26.9, 2.38, 0.1), _wp(ge, 29.5, 2.38, 0.1), 0.035, "pine", true)
+	Props.obox(ge, _wp(ge, 29.56, 2.34, 0.1), Vector3(0.05, 0.16, 0.03), "steel", Vector3(0, 0, 25))
+	for pg: float in [27.3, 29.1]:
+		_wb(ge, pg - 0.025, 2.3, pg + 0.025, 2.34, 0.0, 0.15, "iron")
+	# ---- the north wall, either side of the gate: piers, the tool rack in the gatehouse lane, the notices by the gate,
+	# a ladder on its hooks behind the winding house, icicles under the coping
+	var gn: Node3D = _wall(Vector3(0, 0, 0.15), 180.0, "DetailYardN")
+	for px: float in [1.4, 5.6, 10.4, 14.6, 25.6, 29.6, 34.0, 39.2]:
+		_pier(gn, px, 3.6)
+	_wb(gn, 2.2, 2.0, 5.0, 2.08, 0.0, 0.04, "beam")
+	var tools: Array = ["shovel", "pick", "shovel", "sledge", "pick"]
+	for k: int in tools.size():
+		var tx: float = 2.6 + k * 0.5
+		var lean: float = rng.randf_range(-0.03, 0.03)
+		for pg2: float in [-0.05, 0.05]:
+			_wb(gn, tx + pg2 - 0.012, 1.93, tx + pg2 + 0.012, 1.96, 0.04, 0.14, "iron")
+		match str(tools[k]):
+			"shovel":
+				Props.strut(gn, _wp(gn, tx, 1.98, 0.09), _wp(gn, tx + lean, 0.98, 0.09), 0.03, "pine", true)
+				Props.obox(gn, _wp(gn, tx, 2.0, 0.09), Vector3(0.14, 0.035, 0.035), "pine")
+				Props.obox(gn, _wp(gn, tx + lean, 0.82, 0.09), Vector3(0.24, 0.34, 0.02), "steel")
+			"pick":
+				Props.strut(gn, _wp(gn, tx, 1.99, 0.09), _wp(gn, tx + lean, 1.08, 0.09), 0.035, "pine", true)
+				Props.obox(gn, _wp(gn, tx, 2.0, 0.09), Vector3(0.44, 0.045, 0.045), "iron", Vector3(0, 0, 4))
+			"sledge":
+				Props.strut(gn, _wp(gn, tx, 1.99, 0.09), _wp(gn, tx + lean, 1.15, 0.09), 0.035, "pine", true)
+				Props.obox(gn, _wp(gn, tx, 2.02, 0.09), Vector3(0.2, 0.09, 0.09), "iron")
+	_notice_board(gn, 24.3, 1.6, 1.2, 0.9, 77)
+	_plate(gn, 24.3, 2.24, 0.95, 0.13, "BEKANNTMACHUNGEN", 18)
+	_plate(gn, 23.0, 1.75, 0.6, 0.3, "ANMELDUNG\nBEI DER WACHE", 14)
+	Props.ladder_stowed(gn, _wp(gn, 37.0, 1.95, 0.0), 0.0, 3.4, "pine")
+	_icicles(Vector3(0.4, 4.0, 0.25), Vector3(16.4, 4.0, 0.25), rng, 0.3, 0.45)
+	_icicles(Vector3(23.6, 4.0, 0.25), Vector3(39.6, 4.0, 0.25), rng, 0.3, 0.45)
+	# ---- the hut's yard face east of the wash house: the gutter under its eaves with its icicles and downpipe, skis on
+	# their rail, a ladder over the pit props, a sledge on its hook
+	var gs: Node3D = _wall(Vector3(0, 0, 31.85), 0.0, "DetailYardS")
+	Props.pipe(dress, Vector3(16.5, 4.2, 31.42), Vector3(39.75, 4.2, 31.42), 0.07, "zinc")
+	var gx: float = 17.5
+	while gx < 39.5:
+		Props.strut(dress, Vector3(gx, 4.32, 31.52), Vector3(gx, 4.13, 31.4), 0.02, "iron")
+		gx += 2.2
+	Props.pipe(dress, Vector3(39.6, 4.16, 31.42), Vector3(39.6, 3.8, 31.74), 0.05, "zinc")
+	Props.pipe(dress, Vector3(39.6, 3.8, 31.74), Vector3(39.6, 0.35, 31.74), 0.05, "zinc")
+	Props.pipe(dress, Vector3(39.6, 0.35, 31.74), Vector3(39.6, 0.16, 31.5), 0.05, "zinc")
+	for cy2: float in [1.2, 2.7]:
+		_wb(gs, 39.53, cy2, 39.67, cy2 + 0.04, 0.0, 0.17, "iron")
+	_noshadow(Props.ball(dress, Vector3(39.55, 0.014, 31.3), Vector3(0.9, 0.014, 0.7), "puddle"))
+	_noshadow(Props.ball(dress, Vector3(39.58, 0.02, 31.4), Vector3(0.4, 0.07, 0.32), "frosted"))
+	_icicles(Vector3(16.6, 4.12, 31.4), Vector3(39.3, 4.12, 31.4), rng, 0.34, 0.8)
+	_wb(gs, 16.95, 1.5, 17.85, 1.56, 0.0, 0.03, "beam")
+	for sk: Array in [[17.1, "pine", 1.95], [17.22, "pine", 1.95], [17.5, "wood_red", 1.8], [17.62, "wood_red", 1.8]]:
+		var sx: float = float(sk[0])
+		var sl: float = float(sk[2])
+		_wb(gs, sx - 0.04, 0.02, sx + 0.04, sl - 0.2, 0.05, 0.07, str(sk[1]))
+		Props.obox(gs, _wp(gs, sx, sl - 0.1, 0.1), Vector3(0.08, 0.24, 0.02), str(sk[1]), Vector3(-22, 0, 0))
+		_wb(gs, sx - 0.05, 0.95, sx + 0.05, 0.98, 0.07, 0.09, "leather", false)
+	for pl: float in [17.33, 17.4, 17.74, 17.8]:
+		Props.strut(gs, _wp(gs, pl, 0.03, 0.07), _wp(gs, pl + 0.01, 1.4, 0.05), 0.016, "pine", true)
+		_noshadow(Props.cyl(gs, _wp(gs, pl, 0.14, 0.07), 0.05, 0.01, "leather", Vector3(90, 0, 0)))
+	Props.ladder_stowed(gs, _wp(gs, 24.4, 2.55, 0.0), 0.0, 4.0, "pine")
+	var sc: float = 33.45
+	_wb(gs, sc - 0.03, 2.0, sc + 0.03, 2.05, 0.0, 0.27, "iron")
+	for side: float in [-0.17, 0.17]:
+		_wb(gs, sc + side - 0.02, 0.9, sc + side + 0.02, 2.0, 0.22, 0.26, "pine")
+		_noshadow(_wb(gs, sc + side - 0.022, 0.9, sc + side + 0.022, 2.0, 0.26, 0.268, "iron", false))
+		Props.obox(gs, _wp(gs, sc + side, 2.07, 0.19), Vector3(0.04, 0.22, 0.04), "pine", Vector3(35, 0, 0))
+		for uy: float in [1.15, 1.75]:
+			_wb(gs, sc + side - 0.02, uy, sc + side + 0.02, uy + 0.04, 0.06, 0.22, "pine")
+	for slat: float in [-0.13, 0.0, 0.13]:
+		_wb(gs, sc + slat - 0.05, 1.05, sc + slat + 0.05, 1.9, 0.04, 0.06, "pine")
+	# ---- the Administration's lane: piers, the works railway's timetable in its frame by the door, the letter box
+	var ga: Node3D = _wall(Vector3(0.15, 0, 0), -90.0, "DetailYardW")
+	for pz3: Array in [[5.9, 3.6], [9.3, 3.6], [14.8, 3.0], [27.0, 3.6], [31.2, 3.6]]:
+		_pier(ga, float(pz3[0]), float(pz3[1]), float(pz3[1]) > 3.2)
+	_wb(ga, 27.9, 1.1, 28.7, 2.1, 0.0, 0.03, "frame_black")
+	_noshadow(_wb(ga, 27.95, 1.15, 28.65, 2.05, 0.03, 0.035, "paper", false))
+	_noshadow(_wb(ga, 28.0, 1.95, 28.6, 2.02, 0.035, 0.037, "black_paint", false))
+	for row: int in 9:
+		_noshadow(_wb(ga, 28.0, 1.2 + row * 0.08, 28.6 - (row % 3) * 0.07, 1.212 + row * 0.08, 0.035, 0.037, "black_paint", false))
+	_wl(ga, "FAHRPLAN  ·  WERKSBAHN", 28.3, 2.22, 0.02, 14, DETAIL_INK)   # ink: the stencil cream was lost on the stucco
+	_wb(ga, 29.22, 1.2, 29.58, 1.62, 0.0, 0.14, "black_paint")
+	_wb(ga, 29.2, 1.62, 29.6, 1.65, 0.0, 0.17, "black_paint")
+	_noshadow(_wb(ga, 29.27, 1.5, 29.53, 1.53, 0.14, 0.145, "brass", false))
+
+
+# ---------------------------------------------------------------- the yard's houses
+
+func _detail_yard_houses() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5692
+	# ---- the hoist house's west face: the air main up to the deck with its wheel and gauge, the notice by the
+	# ladder, a junction box and its conduit; icicles under the cornice on three sides (none over the ladder)
+	var gh: Node3D = _wall(Vector3(15.0, 0, 0), 90.0, "DetailHoistW")
+	Props.pipe(gh, _wp(gh, 11.3, 0.98, 0.14), _wp(gh, 11.3, 5.55, 0.14), 0.05, "machine_grey")
+	for cy: float in [1.95, 3.3, 4.7]:
+		_wb(gh, 11.22, cy, 11.38, cy + 0.04, 0.0, 0.2, "iron")
+	Props.valve_wheel(gh, _wp(gh, 11.3, 1.45, 0.22), 0.0, 0.09)
+	Props.gauge(gh, _wp(gh, 11.62, 1.75, 0.0), 0.0, 0.08)
+	Props.strut(gh, _wp(gh, 11.3, 1.75, 0.14), _wp(gh, 11.56, 1.75, 0.05), 0.02, "copper", true)
+	_plate(gh, 14.05, 1.7, 0.54, 0.4, "BETRETEN DES\nFÖRDERTURMS\nVERBOTEN", 13)
+	Props.fuse_box(gh, _wp(gh, 18.75, 1.6, 0.0), 0.0, 0.5, 0.7)
+	Props.pipe(gh, _wp(gh, 18.85, 1.98, 0.05), _wp(gh, 18.85, 5.55, 0.05), 0.022, "iron")
+	_icicles(Vector3(14.9, 5.55, 10.3), Vector3(14.9, 5.55, 14.5), rng, 0.4, 0.5)
+	_icicles(Vector3(14.9, 5.55, 15.5), Vector3(14.9, 5.55, 19.7), rng, 0.4, 0.5)
+	_icicles(Vector3(25.1, 5.55, 10.3), Vector3(25.1, 5.55, 19.7), rng, 0.4, 0.5)
+	_icicles(Vector3(15.3, 5.55, 9.9), Vector3(24.7, 5.55, 9.9), rng, 0.4, 0.5)
+	# ---- the winding house and the gatehouse, their yard faces: a concrete plinth, brick pilasters, the coal hatch
+	# with its spill, icicles under the roof slabs (none over the gatehouse's bell)
+	var gw: Node3D = _wall(Vector3(0, 0, 10.0), 180.0, "DetailHousesS")
+	_wb(gw, 28.0, 0.0, 38.0, 0.45, 0.0, 0.05, "concrete")
+	for px: float in [28.25, 31.4, 34.75, 37.75]:
+		_wb(gw, px - 0.2, 0.45, px + 0.2, 2.9, 0.0, 0.06, "brick")
+	_wb(gw, 35.06, 0.5, 35.62, 1.08, 0.05, 0.08, "iron")
+	for hy: float in [0.62, 0.94]:
+		_noshadow(_wb(gw, 35.02, hy, 35.2, hy + 0.04, 0.08, 0.095, "black_paint", false))
+	_wb(gw, 35.5, 0.74, 35.56, 0.84, 0.08, 0.12, "iron")
+	_noshadow(Props.ball(dress, Vector3(35.35, 0.02, 10.5), Vector3(0.85, 0.32, 0.55), "coal"))   # a heap, not a flat patch (it read as a hole in the snow)
+	for cl: int in 7:
+		_noshadow(Props.ball(dress, Vector3(35.35 + rng.randf_range(-0.5, 0.5), 0.04, 10.3 + rng.randf_range(0.0, 0.5)),
+			Vector3(0.12, 0.08, 0.1) * rng.randf_range(0.6, 1.2), "coal"))
+	_icicles(Vector3(27.8, 3.0, 10.28), Vector3(32.2, 3.0, 10.28), rng, 0.3, 0.6)
+	_icicles(Vector3(33.8, 3.0, 10.28), Vector3(38.2, 3.0, 10.28), rng, 0.3, 0.6)
+	_wb(gw, 4.0, 0.0, 12.0, 0.4, 0.0, 0.05, "concrete")
+	_icicles(Vector3(3.9, 3.5, 10.18), Vector3(7.0, 3.5, 10.18), rng, 0.3, 0.6)
+	_icicles(Vector3(9.0, 3.5, 10.18), Vector3(12.1, 3.5, 10.18), rng, 0.3, 0.6)
+	var gwe: Node3D = _wall(Vector3(38.0, 0, 0), -90.0, "DetailWindE")
+	_wb(gwe, 4.0, 0.0, 10.0, 0.45, 0.0, 0.05, "concrete")
+	for pz: float in [4.25, 9.75]:
+		_wb(gwe, pz - 0.2, 0.45, pz + 0.2, 2.9, 0.0, 0.06, "brick")
+
+
+# ---------------------------------------------------------------- the rail yard
+
+func _detail_railyard() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5693
+	# ---- the west wall: piers, the platelayers' rack, the telephone, sleepers stacked flat to the wall
+	var gw: Node3D = _wall(Vector3(40.15, 0, 0), -90.0, "DetailRailW")
+	for pz: float in [18.6, 21.2, 27.4, 35.2, 42.6]:
+		_pier(gw, pz, 3.6)
+	_wb(gw, 19.0, 2.0, 20.9, 2.08, 0.0, 0.04, "beam")
+	for sp: Array in [[19.2, 0.9], [19.45, 0.75], [19.7, 1.05]]:   # spanners, the jaw down
+		var sa: float = float(sp[0])
+		Props.strut(gw, _wp(gw, sa, 1.98, 0.07), _wp(gw, sa, 1.98 - float(sp[1]), 0.07), 0.035, "steel")
+		Props.obox(gw, _wp(gw, sa, 1.93 - float(sp[1]), 0.07), Vector3(0.11, 0.1, 0.03), "steel")
+		_wb(gw, sa - 0.012, 1.99, sa + 0.012, 2.02, 0.04, 0.12, "iron")
+	Props.strut(gw, _wp(gw, 20.05, 2.0, 0.08), _wp(gw, 20.08, 0.7, 0.08), 0.03, "iron", true)   # the crowbar
+	Props.strut(gw, _wp(gw, 20.5, 1.99, 0.08), _wp(gw, 20.52, 1.2, 0.08), 0.035, "pine", true)   # the spike hammer
+	Props.obox(gw, _wp(gw, 20.5, 2.02, 0.08), Vector3(0.3, 0.06, 0.06), "iron")
+	_wb(gw, 19.1, 1.36, 20.8, 1.4, 0.05, 0.09, "yellow_paint")   # the track gauge on its two pegs
+	for lug: float in [19.12, 20.72]:
+		_wb(gw, lug, 1.28, lug + 0.06, 1.4, 0.05, 0.1, "iron")
+		_wb(gw, lug + 0.01, 1.33, lug + 0.05, 1.36, 0.0, 0.12, "iron")
+	_wall_phone(gw, 34.3, 1.5, 3.95)
+	_plate(gw, 34.3, 1.92, 0.42, 0.11, "FERNSPRECHER", 11)
+	for tier: int in 4:
+		_wb(gw, 35.7 + (tier % 2) * 0.06, tier * 0.15, 38.2 + (tier % 2) * 0.06, tier * 0.15 + 0.14, 0.01, 0.26, "beam")
+	_noshadow(_wb(gw, 35.72, 0.6, 38.24, 0.63, 0.0, 0.27, "snow", false))
+	# ---- the east wall: piers, the point rodding from the signal box along its foot, brake shoes and coupling chains
+	# in the lane behind the boxcar
+	var ge: Node3D = _wall(Vector3(59.85, 0, 0), 90.0, "DetailRailE")
+	for pz2: float in [17.2, 20.0, 24.4, 28.4, 33.8, 40.2, 43.6]:
+		_pier(ge, pz2, 3.6)
+	for rod: Array in [[0.26, 0.2], [0.34, 0.26]]:
+		Props.strut(ge, _wp(ge, 44.4, float(rod[0]), float(rod[1])), _wp(ge, 17.6, float(rod[0]), float(rod[1])), 0.03, "steel", true)
+	var rz: float = 43.9
+	while rz > 17.6:
+		_wb(ge, rz - 0.05, 0.0, rz + 0.05, 0.42, 0.14, 0.32, "iron")
+		rz -= 3.0
+	_wb(ge, 25.2, 1.05, 27.6, 1.11, 0.0, 0.05, "iron")
+	for k: int in 5:
+		var ba: float = 25.5 + k * 0.45
+		Props.strut(ge, _wp(ge, ba, 1.08, 0.05), _wp(ge, ba, 1.0, 0.11), 0.014, "iron", true)
+		Props.obox(ge, _wp(ge, ba, 0.82, 0.11), Vector3(0.12, 0.34, 0.07), "yellow_paint" if k % 2 == 0 else "rust", Vector3(0, 0, rng.randf_range(-5, 5)))
+		Props.obox(ge, _wp(ge, ba, 0.66, 0.15), Vector3(0.12, 0.05, 0.14), "iron")
+	for ch: float in [28.95, 29.35]:
+		_wb(ge, ch - 0.02, 1.9, ch + 0.02, 1.94, 0.0, 0.12, "iron")
+	for ch2: Array in [[28.95, 29.35, 0.55], [28.95, 29.35, 0.8]]:
+		Props.cable(ge, _wp(ge, float(ch2[0]), 1.9, 0.1), _wp(ge, float(ch2[1]), 1.9, 0.1), float(ch2[2]), 0.02, 10, "iron")
+	# ---- the north wall: the track numbers over the three roads (bars for I, II, III on a white plate), icicles
+	var gn: Node3D = _wall(Vector3(0, 0, 14.15), 180.0, "DetailRailN")
+	var roads: Array = [44.0, 52.0, 57.0]
+	for k2: int in roads.size():
+		var ra: float = float(roads[k2])
+		_wb(gn, ra - 0.3, 2.78, ra + 0.3, 3.32, 0.0, 0.012, "black_paint", false)
+		_wb(gn, ra - 0.28, 2.8, ra + 0.28, 3.3, 0.012, 0.02, "enamel_white", false)
+		var bars: int = k2 + 1
+		for b: int in bars:
+			var bx: float = ra + (float(b) - float(bars - 1) * 0.5) * 0.11
+			_noshadow(_wb(gn, bx - 0.025, 2.9, bx + 0.025, 3.2, 0.02, 0.024, "black_paint", false))
+		for sy: float in [2.88, 3.19]:
+			_noshadow(_wb(gn, ra - float(bars) * 0.055 - 0.03, sy, ra + float(bars) * 0.055 + 0.03, sy + 0.03, 0.02, 0.024, "black_paint", false))
+	_icicles(Vector3(40.4, 4.0, 14.25), Vector3(59.6, 4.0, 14.25), rng, 0.3, 0.4)
+	# ---- the south wall: the red stop boards where roads II and III end, the telegraph's wires along its head
+	var gs: Node3D = _wall(Vector3(0, 0, 47.85), 0.0, "DetailRailS")
+	for stop: float in [52.0, 57.0]:
+		_wb(gs, stop - 0.4, 1.0, stop + 0.4, 1.5, 0.0, 0.02, "enamel_white", false)
+		_noshadow(_wb(gs, stop - 0.34, 1.06, stop + 0.34, 1.44, 0.02, 0.03, "red_paint", false))
+		for post: float in [stop - 0.3, stop + 0.3]:
+			_wb(gs, post - 0.03, 0.0, post + 0.03, 1.0, 0.0, 0.05, "iron")
+	_wall_wires(gs, [41.2, 46.2, 51.6, 56.6], 3.83)
+
+
+# ---------------------------------------------------------------- the Administration's upper floor
+
+func _detail_admin_upper() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5694
+	var fy: float = 3.8
+	var lin: float = 0.012   # just proud of the plaster (the dado below 1 m is 0.03: only solid things hang there)
+	var gw: Node3D = _wall(Vector3(-15.85 + lin, fy, 0), -90.0, "DetailAdminW")
+	var gn: Node3D = _wall(Vector3(0, fy, 8.15 + lin), 180.0, "DetailAdminN")
+	var ge: Node3D = _wall(Vector3(-0.15 - lin, fy, 0), 90.0, "DetailAdminE")
+	var gp: Node3D = _wall(Vector3(0, fy, 15.85 - lin), 0.0, "DetailAdminPartN")
+	var gq: Node3D = _wall(Vector3(0, fy, 16.15 + lin), 180.0, "DetailAdminPartS")
+	var gs: Node3D = _wall(Vector3(0, fy, 31.85 - lin), 0.0, "DetailAdminS")
+	# ---- the radio room. West wall: the schedules pinned over the desk, the headphones on their hook, the aerial's
+	# lead-in down to the set, the accumulators on their shelf, the clock
+	_notice_board(gw, 11.0, 2.15, 1.7, 0.8, 91)
+	Props.strut(gw, _wp(gw, 9.95, 1.62, 0.0), _wp(gw, 9.95, 1.64, 0.08), 0.012, "iron", true)
+	Props.cable(gw, _wp(gw, 9.87, 1.5, 0.06), _wp(gw, 10.03, 1.5, 0.06), -0.13, 0.008, 6, "black_paint")
+	for ear: float in [9.87, 10.03]:
+		_noshadow(Props.cyl(gw, _wp(gw, ear, 1.46, 0.06), 0.045, 0.03, "bakelite", Vector3(0, 0, 90)))
+	Props.cyl(gw, _wp(gw, 12.05, 2.85, 0.07), 0.035, 0.14, "enamel_white", Vector3(90, 0, 0))
+	Props.cable(gw, _wp(gw, 11.8, 1.32, 0.7), _wp(gw, 12.05, 2.85, 0.14), 0.2, 0.006, 10, "copper")
+	Props.pipe(gw, _wp(gw, 12.05, 2.85, 0.03), _wp(gw, 12.05, 3.15, 0.03), 0.012, "iron")
+	_wall_shelf(gw, 12.4, 13.9, 0.78, 0.28, "furniture")
+	for k: int in 4:
+		var ja: float = 12.62 + k * 0.35
+		_wb(gw, ja - 0.11, 0.78, ja + 0.11, 1.02, 0.04, 0.25, "bakelite")
+		_noshadow(_wb(gw, ja - 0.1, 1.02, ja + 0.1, 1.035, 0.05, 0.24, "lead", false))
+		for term: float in [-0.06, 0.06]:
+			_noshadow(Props.cyl(gw, _wp(gw, ja + term, 1.06, 0.14), 0.012, 0.05, "brass"))
+		if k > 0:
+			Props.cable(gw, _wp(gw, ja - 0.29, 1.08, 0.14), _wp(gw, ja - 0.06, 1.08, 0.14), -0.04, 0.005, 4, "copper")
+	_wall_clock(gw, 14.8, 2.3, 0.17)
+	# North wall: a shelf over the cot (books, a photograph, his mug), his coat and cap on their hooks; the case and
+	# boots under the cot (inside its collider), a runner beside it
+	_wall_shelf(gn, -5.9, -4.2, 1.55, 0.2, "furniture")
+	var bx: float = -5.8
+	for k2: int in 6:
+		var bw: float = rng.randf_range(0.04, 0.07)
+		var bk: String = ["cloth_red", "cloth_green", "leather", "cloth_navy"][rng.randi() % 4]
+		_wb(gn, bx, 1.55, bx + bw, 1.55 + rng.randf_range(0.17, 0.24), 0.03, 0.17, bk)
+		bx += bw + 0.005
+	Props.painting(gn, _wp(gn, -4.75, 1.69, 0.06), 0.0, 0.14, 0.18, "photo", 2, "frame_black")
+	PropsStory.mug(gn, _wp(gn, -4.4, 1.55, 0.1))
+	_hook_rail(gn, -3.5, -2.3, 1.75, rng, ["coat", "cap", "satchel"], ["feldgrau"])
+	B(Vector3(-5.5, fy, 8.4), Vector3(-4.75, fy + 0.22, 8.9), "leather")
+	for st: float in [-5.3, -4.95]:
+		_noshadow(B(Vector3(st - 0.02, fy, 8.39), Vector3(st + 0.02, fy + 0.225, 8.91), "black_paint", false))
+	for bt: float in [-5.95, -5.82]:
+		B(Vector3(bt, fy, 8.85), Vector3(bt + 0.1, fy + 0.26, 8.97), "leather")
+		B(Vector3(bt, fy, 8.97), Vector3(bt + 0.1, fy + 0.1, 9.12), "leather")
+	_noshadow(B(Vector3(-6.3, fy + 0.001, 9.25), Vector3(-3.9, fy + 0.012, 10.2), "runner", false))
+	# East wall: a landscape over the chart rack
+	Props.painting(ge, _wp(ge, 10.4, 2.0, 0.0), 0.0, 1.3, 0.85, "landscape", 1)
+	for hk: float in [9.95, 10.85]:
+		_wb(ge, hk - 0.02, 1.0, hk + 0.02, 1.04, 0.0, 0.17, "iron")
+		_wb(ge, hk - 0.02, 1.04, hk + 0.02, 1.12, 0.15, 0.17, "iron")
+	for roll: Array in [[1.08, 0.05, "paper"], [1.08, 0.125, "paper_old"], [1.15, 0.085, "paper"], [1.22, 0.07, "paper_old"]]:
+		_noshadow(Props.cyl(ge, _wp(ge, 10.4 + rng.randf_range(-0.05, 0.05), float(roll[0]), float(roll[1])), 0.036, 1.1, str(roll[2]), Vector3(0, 0, 90)))
+	# The partition: the district's map with its pins east of the door, the dressing box; three frames and the light
+	# switch west of it
+	_wb(gp, -7.1, 1.25, -5.1, 2.5, 0.0, 0.02, "frame_walnut")
+	_noshadow(_wb(gp, -7.04, 1.31, -5.16, 2.44, 0.02, 0.026, "paper_old", false))
+	for ln: Array in [[-6.6, 1.6, 0.9, 24.0, "cloth_navy"], [-5.85, 1.95, 0.8, 18.0, "cloth_navy"], [-6.3, 2.15, 1.1, -12.0, "black_paint"],
+			[-5.6, 1.55, 0.7, -30.0, "black_paint"], [-6.1, 1.85, 0.5, 70.0, "black_paint"], [-6.75, 2.0, 0.4, 55.0, "rust"]]:
+		_noshadow(Props.obox(gp, _wp(gp, float(ln[0]), float(ln[1]), 0.028), Vector3(float(ln[2]), 0.01, 0.002), str(ln[4]), Vector3(0, 0, float(ln[3]))))
+	for pin: Array in [[-6.1, 1.86, "red_paint"], [-5.5, 2.05, "red_paint"], [-6.7, 1.7, "yellow_paint"], [-5.9, 1.5, "enamel_white"], [-6.45, 2.25, "red_paint"]]:
+		_noshadow(Props.ball(gp, _wp(gp, float(pin[0]), float(pin[1]), 0.04), Vector3(0.03, 0.03, 0.03), str(pin[2])))
+	Props.strut(gp, _wp(gp, -6.1, 1.86, 0.045), _wp(gp, -5.5, 2.05, 0.045), 0.005, "cloth_red")
+	_wb(gp, -3.5, 1.3, -3.05, 1.85, 0.0, 0.14, "enamel_white")
+	_noshadow(_wb(gp, -3.5, 1.62, -3.05, 1.68, 0.14, 0.145, "enamel_green", false))
+	_noshadow(_wb(gp, -3.3, 1.5, -3.25, 1.56, 0.14, 0.16, "brass", false))
+	var frames: Array = [["photo", 1, 0.4], ["licence", 0, 0.62], ["photo", 2, 0.4]]
+	for k3: int in 3:
+		Props.painting(gp, _wp(gp, -14.2 + k3 * 1.2, 1.9, 0.0), 0.0, 0.5, float(frames[k3][2]), str(frames[k3][0]), int(frames[k3][1]),
+			"frame_black", rng.randf_range(-1.5, 1.5), true)
+	_noshadow(Props.cyl(gp, _wp(gp, -10.2, 1.3, 0.02), 0.04, 0.04, "bakelite", Vector3(90, 0, 0)))
+	Props.pipe(gp, _wp(gp, -10.2, 1.34, 0.015), _wp(gp, -10.2, 3.1, 0.015), 0.012, "iron")
+	# on the radio desk: the key, the log and its pencil, a mug
+	B(Vector3(-13.36, 4.6, 10.92), Vector3(-13.2, 4.62, 11.12), "walnut")
+	Props.strut(dress, Vector3(-13.28, 4.64, 10.94), Vector3(-13.28, 4.65, 11.1), 0.014, "brass")
+	_noshadow(CYL(Vector3(-13.28, 4.67, 11.1), 0.018, 0.02, "bakelite"))
+	_noshadow(OB(Vector3(-13.3, 4.61, 10.1), Vector3(0.26, 0.02, 0.2), "paper_old", Vector3(0, 8, 0)))
+	_noshadow(OB(Vector3(-13.3, 4.622, 10.1), Vector3(0.24, 0.004, 0.18), "paper", Vector3(0, 8, 0)))
+	Props.strut(dress, Vector3(-13.22, 4.63, 10.04), Vector3(-13.14, 4.63, 10.17), 0.008, "yellow_paint", true)
+	PropsStory.mug(dress, Vector3(-13.2, 4.6, 11.6))
+	# ---- the director's office. West wall, north of the stair head: the regulator clock, two photographs over the
+	# plan rack; a still life in the corner by the phonograph
+	_wb(gw, 16.85, 1.5, 17.15, 2.3, 0.0, 0.14, "walnut")
+	_wb(gw, 16.82, 2.3, 17.18, 2.36, 0.0, 0.16, "walnut")
+	_wall_clock(gw, 17.0, 2.13, 0.1, 0.11)
+	_noshadow(_wb(gw, 16.91, 1.56, 17.09, 1.96, 0.14, 0.144, "window_dark", false))
+	Props.strut(gw, _wp(gw, 17.0, 1.98, 0.15), _wp(gw, 17.02, 1.7, 0.15), 0.008, "brass")
+	_noshadow(Props.cyl(gw, _wp(gw, 17.02, 1.68, 0.15), 0.04, 0.008, "brass", Vector3(90, 0, 0)))
+	Props.painting(gw, _wp(gw, 18.4, 1.95, 0.0), 0.0, 0.5, 0.38, "photo", 1, "frame_black", 0.0, true)
+	Props.painting(gw, _wp(gw, 19.6, 1.95, 0.0), 0.0, 0.5, 0.38, "photo", 2, "frame_black", 0.0, true)
+	_wall_shelf(gw, 17.9, 20.2, 1.02, 0.26, "furniture")
+	for k4: int in 7:
+		_noshadow(Props.cyl(gw, _wp(gw, 18.1 + k4 * 0.16, 1.062 + (k4 % 2) * 0.008, 0.13), 0.04, 0.24, "paper" if k4 % 3 != 0 else "paper_old", Vector3(90, 0, 0)))
+	_wb(gw, 19.4, 1.02, 19.75, 1.1, 0.03, 0.25, "cloth_red")
+	_wb(gw, 19.42, 1.1, 19.73, 1.17, 0.04, 0.24, "cloth_green")
+	Props.painting(gw, _wp(gw, 29.9, 2.0, 0.0), 0.0, 0.9, 0.62, "stilllife", 0)
+	# South wall: a landscape over the filing cabinets, box files and a plant on their tops, the key board, a hunting piece
+	Props.painting(gs, _wp(gs, -8.0, 2.4, 0.0), 0.0, 1.4, 0.8, "landscape", 2)
+	for k5: int in 3:
+		B(Vector3(-8.35 + k5 * 0.24, fy + 1.5, 31.45), Vector3(-8.15 + k5 * 0.24, fy + 1.82, 31.78), "cardboard")
+		_noshadow(B(Vector3(-8.3 + k5 * 0.24, fy + 1.6, 31.44), Vector3(-8.2 + k5 * 0.24, fy + 1.68, 31.45), "paper", false))
+	CYL(Vector3(-6.85, fy + 1.58, 31.55), 0.09, 0.16, "brick")
+	for leaf: Vector3 in [Vector3(-6.85, fy + 1.8, 31.55), Vector3(-6.95, fy + 1.74, 31.6), Vector3(-6.76, fy + 1.75, 31.5)]:
+		_noshadow(Props.ball(dress, leaf, Vector3(0.2, 0.24, 0.2), "cloth_green"))
+	_wb(gs, -12.6, 1.3, -11.2, 2.1, 0.0, 0.03, "walnut")
+	for row: int in 3:
+		for col: int in 8:
+			var ka: float = -12.48 + col * 0.165
+			var ky: float = 1.95 - row * 0.24
+			_noshadow(_wb(gs, ka - 0.006, ky, ka + 0.006, ky + 0.012, 0.03, 0.05, "iron", false))
+			if (row * 8 + col) % 5 != 3:
+				_noshadow(Props.obox(gs, _wp(gs, ka, ky - 0.05, 0.045), Vector3(0.022, 0.09, 0.006), "brass", Vector3(0, 0, rng.randf_range(-8, 8))))
+	Props.painting(gs, _wp(gs, -4.0, 2.0, 0.0), 0.0, 1.0, 0.7, "hunting", 0)
+	# The partition's office side: the output chart over the waiting bench, visitors' hooks west of the door, a paper
+	# and a hat left on the bench
+	_wb(gq, -7.2, 1.3, -3.8, 2.5, 0.0, 0.02, "frame_black")
+	_noshadow(_wb(gq, -7.14, 1.36, -3.86, 2.44, 0.02, 0.026, "paper", false))
+	var chart: Array = [1.62, 1.78, 1.74, 1.92, 2.05, 1.98, 2.12, 1.85, 1.6]
+	for cx: int in 9:
+		var ca: float = -7.0 + cx * 0.385
+		_noshadow(_wb(gq, ca - 0.003, 1.42, ca + 0.003, 2.2, 0.026, 0.028, "tin", false))
+		if cx > 0:
+			Props.strut(gq, _wp(gq, ca - 0.385, float(chart[cx - 1]), 0.032), _wp(gq, ca, float(chart[cx]), 0.032), 0.012, "red_paint")
+	for cy: int in 4:
+		_noshadow(_wb(gq, -7.0, 1.42 + cy * 0.26, -3.92, 1.426 + cy * 0.26, 0.026, 0.028, "tin", false))
+	_wl(gq, "FÖRDERUNG  ·  TONNEN JE WOCHE", -5.5, 2.33, 0.03, 16)
+	_hook_rail(gq, -13.4, -11.4, 1.75, rng, ["coat", "cap", ""], ["cloth_navy", "feldgrau", "leather"])
+	_noshadow(OB(Vector3(-4.3, fy + 0.457, 16.4), Vector3(0.3, 0.012, 0.22), "paper_old", Vector3(0, 12, 0)))
+	_noshadow(Props.ball(dress, Vector3(-6.6, fy + 0.52, 16.4), Vector3(0.2, 0.14, 0.22), "felt_green"))
+	_noshadow(CYL(Vector3(-6.6, fy + 0.457, 16.4), 0.16, 0.012, "felt_green"))
+	# East wall: the mine's section in its frame (the shaft, the stair shaft, both levels, the ramps down to the vault),
+	# the coat hooks by the plan table
+	_wb(ge, 17.4, 1.15, 20.4, 2.65, 0.0, 0.025, "frame_walnut")
+	_noshadow(_wb(ge, 17.47, 1.22, 20.33, 2.58, 0.025, 0.03, "paper_old", false))
+	var ink: Array = [   # [z, y] to [z, y]
+		[17.6, 2.3, 20.2, 2.3], [18.1, 2.3, 18.2, 2.5], [18.2, 2.5, 18.3, 2.3], [18.2, 2.3, 18.2, 1.85],
+		[17.78, 2.3, 17.92, 2.15], [17.92, 2.15, 17.78, 2.0], [17.78, 2.0, 17.92, 1.85], [17.75, 1.85, 19.6, 1.85],
+		[18.45, 2.0, 19.0, 2.0], [18.45, 1.85, 18.45, 2.0], [19.0, 1.85, 19.0, 2.0],
+		[19.2, 1.85, 19.75, 1.5], [19.6, 1.85, 20.05, 1.5], [19.5, 1.5, 20.2, 1.5],
+	]
+	for seg: Array in ink:
+		Props.strut(ge, _wp(ge, float(seg[0]), float(seg[1]), 0.034), _wp(ge, float(seg[2]), float(seg[3]), 0.034), 0.012, "black_paint")
+	_noshadow(_wb(ge, 18.47, 1.86, 18.98, 1.99, 0.03, 0.032, "linen", false))
+	_noshadow(_wb(ge, 19.85, 1.5, 20.1, 1.62, 0.03, 0.034, "cloth_red", false))
+	for tick: int in 9:
+		var tz: float = 18.5 + tick * 0.2
+		Props.strut(ge, _wp(ge, tz, 2.29, 0.033), _wp(ge, tz + 0.07, 2.21, 0.033), 0.006, "black_paint")
+	_wl(ge, "GRUBENRISS  KALTENBRUNN", 19.1, 2.46, 0.036, 14)
+	_hook_rail(ge, 25.3, 27.1, 1.75, rng, ["coat", "cap", ""], ["cloth_navy", "leather"])
+	# on the desk: the ink stand, two ledgers, a mug; on the plan table: the T-square, two weights, the dividers
+	B(Vector3(-5.3, 4.58, 25.68), Vector3(-5.1, 4.6, 25.82), "walnut")
+	_noshadow(CYL(Vector3(-5.25, 4.63, 25.75), 0.022, 0.06, "bottle_green"))
+	_noshadow(CYL(Vector3(-5.15, 4.63, 25.75), 0.022, 0.06, "bottle_amber"))
+	OB(Vector3(-5.22, 4.6, 26.2), Vector3(0.22, 0.04, 0.3), "cloth_red", Vector3(0, -8, 0))
+	OB(Vector3(-5.2, 4.64, 26.21), Vector3(0.2, 0.035, 0.28), "cloth_green", Vector3(0, 5, 0))
+	PropsStory.mug(dress, Vector3(-6.88, 4.58, 26.3))
+	_noshadow(OB(Vector3(-0.8, 4.715, 22.62), Vector3(0.9, 0.012, 0.05), "pine", Vector3(0, 6, 0)))
+	_noshadow(OB(Vector3(-0.34, 4.716, 22.57), Vector3(0.05, 0.014, 0.3), "pine", Vector3(0, 6, 0)))
+	for wt: Vector3 in [Vector3(-0.5, 4.72, 23.5), Vector3(-1.1, 4.72, 22.42)]:
+		_noshadow(CYL(wt, 0.035, 0.03, "lead"))
+	Props.strut(dress, Vector3(-0.7, 4.712, 23.1), Vector3(-0.55, 4.712, 23.3), 0.008, "brass")
+	Props.strut(dress, Vector3(-0.7, 4.712, 23.1), Vector3(-0.78, 4.712, 23.34), 0.008, "brass")
+
+
+# ---------------------------------------------------------------- the bunk room
+
+func _detail_barracks() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5695
+	var lin: float = 0.012   # the plank lining
+	var gn: Node3D = _wall(Vector3(0, 0, 32.15 + lin), 180.0, "DetailBarrN")
+	var gs: Node3D = _wall(Vector3(0, 0, 45.85 - lin), 0.0, "DetailBarrS")
+	var gw: Node3D = _wall(Vector3(-15.85 + lin, 0, 0), -90.0, "DetailBarrW")
+	var gp: Node3D = _wall(Vector3(7.85, 0, 0), 90.0, "DetailBarrPart")
+	# ---- on the lockers (their tops are solid): helmets, kit boxes, a rolled blanket, a mess tin
+	for lx: int in 6:
+		var x: float = 0.6 + lx * 1.0 + 0.47
+		match rng.randi() % 5:
+			0:
+				PropsStory.helmet(dress, Vector3(x, 1.9, 32.42), rng.randf_range(-40, 40))
+			1:
+				OB(Vector3(x, 2.02, 32.42), Vector3(0.5, 0.24, 0.34), "cardboard", Vector3(0, rng.randf_range(-6, 6), 0))
+			2:
+				CYL(Vector3(x, 2.0, 32.42), 0.1, 0.6, "feldgrau", Vector3(0, 0, 90))
+				for st: float in [-0.18, 0.18]:
+					_noshadow(CYL(Vector3(x + st, 2.0, 32.42), 0.103, 0.03, "leather", Vector3(0, 0, 90)))
+			3:
+				PropsStory.mess_tin(dress, Vector3(x - 0.12, 1.9, 32.42), rng.randf_range(-30, 30))
+				PropsStory.helmet(dress, Vector3(x + 0.25, 1.9, 32.4), rng.randf_range(-40, 40))
+			_:
+				OB(Vector3(x, 1.97, 32.42), Vector3(0.44, 0.14, 0.3), "leather", Vector3(0, rng.randf_range(-8, 8), 0))
+	# the shaving mirror and its shelf between the door and the chalk
+	Props.mirror(gn, _wp(gn, -5.75, 1.62, 0.0), 0.0, 0.34, 0.46, "frame_black")
+	_wall_shelf(gn, -6.1, -5.4, 1.22, 0.14, "furniture")
+	PropsStory.mug(gn, _wp(gn, -5.6, 1.22, 0.07))
+	_noshadow(Props.obox(gn, _wp(gn, -5.9, 1.235, 0.07), Vector3(0.08, 0.03, 0.05), "wax"))
+	# ---- the west wall, between the window and the stove: the hooks, the boot shelf under them
+	_hook_rail(gw, 40.8, 44.2, 1.8, rng, ["coat", "coat", "cap", "helmet", "towel", "satchel"], ["feldgrau", "cloth_navy", "leather", "cloth_cream"])
+	_wall_shelf(gw, 40.9, 44.1, 0.3, 0.26)
+	var bz: float = 41.05
+	while bz < 43.85:
+		if rng.randf() < 0.8:
+			for ft: float in [0.0, 0.13]:
+				_wb(gw, bz + ft, 0.3, bz + ft + 0.1, 0.56, 0.02, 0.12, "leather")
+				_wb(gw, bz + ft, 0.3, bz + ft + 0.1, 0.4, 0.12, 0.25, "leather")
+		bz += rng.randf_range(0.4, 0.6)
+	# ---- the south wall. By the stove: split logs stacked to the wall, the coffee shelf over them, the kettle on the
+	# stove; the room's rules on their board; kit on a shelf over the hooks; the tub and the broom
+	for row: int in 5:
+		for col: int in 11:
+			_noshadow(Props.cyl(gs, _wp(gs, -14.25 + col * 0.165 + (row % 2) * 0.08, 0.08 + row * 0.145, 0.15), rng.randf_range(0.062, 0.078), 0.3,
+				"pine" if rng.randf() < 0.7 else "beam", Vector3(90, 0, 0)))
+	_wall_shelf(gs, -14.2, -12.4, 1.6, 0.24)
+	Props.cyl(gs, _wp(gs, -13.85, 1.7, 0.12), 0.08, 0.2, "enamel_white")
+	Props.strut(gs, _wp(gs, -13.78, 1.72, 0.12), _wp(gs, -13.66, 1.8, 0.12), 0.025, "enamel_white", true)
+	for mk: float in [-13.4, -13.2, -12.72]:
+		PropsStory.mug(gs, _wp(gs, mk, 1.6, 0.12))
+	Props.cyl(gs, _wp(gs, -12.98, 1.69, 0.12), 0.07, 0.18, "tin")
+	CYL(Vector3(-14.8, 1.065, 44.8), 0.1, 0.13, "iron")
+	Props.strut(dress, Vector3(-14.72, 1.07, 44.74), Vector3(-14.6, 1.15, 44.66), 0.025, "iron", true)
+	Props.cable(dress, Vector3(-14.87, 1.13, 44.85), Vector3(-14.73, 1.13, 44.75), -0.09, 0.006, 5, "iron")
+	_notice_board(gs, -6.0, 1.6, 1.5, 0.9, 41)
+	_plate(gs, -6.0, 2.24, 0.72, 0.13, "STUBENORDNUNG", 16)
+	_wall_shelf(gs, 0.3, 3.5, 1.98, 0.26)
+	for k: int in 4:
+		var ck: String = ["leather", "cardboard", "leather", "cloth_cream"][k]
+		Props.obox(gs, _wp(gs, 0.75 + k * 0.78, 2.11, 0.13), Vector3(0.56, 0.26, 0.22), ck, Vector3(0, rng.randf_range(-5, 5), 0))
+	_hook_rail(gs, 0.4, 3.4, 1.62, rng, ["coat", "cap", "helmet", "towel", ""], ["feldgrau", "cloth_navy", "cloth_cream"])
+	Props.cyl(gs, _wp(gs, 6.6, 1.45, 0.1), 0.36, 0.2, "zinc", Vector3(90, 0, 0))
+	_noshadow(Props.cyl(gs, _wp(gs, 6.6, 1.45, 0.205), 0.33, 0.01, "tin", Vector3(90, 0, 0)))
+	_wb(gs, 6.58, 1.8, 6.62, 1.84, 0.0, 0.22, "iron")
+	Props.strut(gs, _wp(gs, 5.4, 0.2, 0.08), _wp(gs, 5.44, 1.6, 0.05), 0.028, "pine", true)
+	Props.obox(gs, _wp(gs, 5.4, 0.1, 0.09), Vector3(0.34, 0.16, 0.07), "straw_floor")
+	# ---- the partition: the wash stand's shelf with basin, jug and mirror north of the door, hooks south of it
+	_wall_shelf(gp, 34.5, 35.7, 0.86, 0.3, "furniture")
+	Props.cyl(gp, _wp(gp, 35.25, 0.9, 0.15), 0.17, 0.08, "enamel_white")
+	_noshadow(Props.cyl(gp, _wp(gp, 35.25, 0.935, 0.15), 0.15, 0.02, "enamel_plate"))
+	Props.cyl(gp, _wp(gp, 34.75, 0.97, 0.14), 0.07, 0.22, "enamel_white")
+	Props.mirror(gp, _wp(gp, 35.1, 1.62, 0.0), 0.0, 0.4, 0.5, "frame_black")
+	Props.obox(gp, _wp(gp, 35.95, 1.2, 0.05), Vector3(0.24, 0.5, 0.03), "linen")
+	_wb(gp, 35.93, 1.45, 35.97, 1.49, 0.0, 0.07, "iron")
+	_hook_rail(gp, 41.7, 45.4, 1.8, rng, ["coat", "cap", "helmet", "satchel", ""], ["feldgrau", "cloth_navy", "leather"])
+	# ---- a washing line under the roof between two beams, over every head: shirts, long johns, socks, a towel
+	var la: Vector3 = Vector3(-11.88, 3.8, 36.2)
+	var lb: Vector3 = Vector3(3.88, 3.8, 36.2)
+	Props.cable(dress, la, lb, 0.38, 0.006, 16, "rope")
+	var t: float = 0.1
+	while t < 0.92:
+		var lp: Vector3 = la.lerp(lb, t) - Vector3(0, 0.38 * 4.0 * t * (1.0 - t), 0)
+		match rng.randi() % 4:
+			0:   # a shirt
+				OB(lp + Vector3(0, -0.3, 0), Vector3(0.5, 0.58, 0.02), "linen" if rng.randf() < 0.6 else "cloth_cream", Vector3(0, 0, rng.randf_range(-3, 3)))
+				for sl: float in [-0.3, 0.3]:
+					OB(lp + Vector3(sl, -0.22, 0), Vector3(0.14, 0.4, 0.02), "linen", Vector3(0, 0, sl * 40.0))
+			1:   # long johns
+				OB(lp + Vector3(0, -0.12, 0), Vector3(0.36, 0.22, 0.02), "cloth_cream")
+				for lg: float in [-0.1, 0.1]:
+					OB(lp + Vector3(lg, -0.46, 0), Vector3(0.15, 0.5, 0.02), "cloth_cream", Vector3(0, 0, lg * 25.0))
+			2:   # a pair of socks
+				for sk: float in [-0.08, 0.08]:
+					OB(lp + Vector3(sk, -0.16, 0), Vector3(0.09, 0.3, 0.02), "feldgrau", Vector3(0, 0, sk * 60.0))
+			_:   # a towel
+				OB(lp + Vector3(0, -0.26, 0), Vector3(0.4, 0.5, 0.02), "linen")
+		t += rng.randf_range(0.065, 0.1)
+	# ---- on the foot lockers (solid tops) and the lower bunks (inside the bunks' colliders): tins, a folded blanket,
+	# a book and a mug, letters, a kit bag. The first bunk is left as it is (the bell frame's part lies on its top)
+	var bunks: Array = [-11.5, -6.0, -0.5, 4.0]
+	for bi: int in bunks.size():
+		var b0: float = float(bunks[bi])
+		PropsStory.mess_tin(dress, Vector3(b0 + 0.5, 0.48, 39.66), rng.randf_range(-40, 40))
+		if bi % 2 == 0:
+			OB(Vector3(b0 + 1.5, 0.53, 39.66), Vector3(0.5, 0.1, 0.36), "feldgrau", Vector3(0, rng.randf_range(-5, 5), 0))
+		else:
+			OB(Vector3(b0 + 1.45, 0.5, 39.66), Vector3(0.16, 0.035, 0.22), "cloth_red", Vector3(0, 20, 0))
+			PropsStory.mug(dress, Vector3(b0 + 1.75, 0.48, 39.6))
+		if bi > 0:
+			_noshadow(OB(Vector3(b0 + 0.9, 0.657, 42.2), Vector3(0.2, 0.006, 0.14), "paper", Vector3(0, rng.randf_range(-30, 30), 0)))
+			_noshadow(OB(Vector3(b0 + 1.15, 0.657, 42.35), Vector3(0.16, 0.006, 0.11), "paper_old", Vector3(0, rng.randf_range(-30, 30), 0)))
+			Props.ball(dress, Vector3(b0 + 1.4, 0.8, 43.3), Vector3(0.5, 0.3, 0.4), "cloth_cream")
+
+
+# ---------------------------------------------------------------- the mess
+
+func _detail_mess() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5696
+	var lin: float = 0.012
+	var gn: Node3D = _wall(Vector3(0, 0, 32.15 + lin), 180.0, "DetailMessN")
+	var gs: Node3D = _wall(Vector3(0, 0, 45.85 - lin), 0.0, "DetailMessS")
+	var ge: Node3D = _wall(Vector3(39.85 - lin, 0, 0), 90.0, "DetailMessE")
+	var gp: Node3D = _wall(Vector3(8.15, 0, 0), -90.0, "DetailMessPart")
+	# ---- the north wall: the clock over two fire buckets, the crockery shelves with the mugs on their hooks, the
+	# diners' hooks, the bill of fare between the two machines, an alpine view by the stage
+	_wall_clock(gn, 10.0, 2.55, 0.24)
+	for bk: float in [9.75, 10.25]:
+		_bucket(gn, bk, 1.6)
+	for sh: float in [1.3, 1.8]:
+		_wall_shelf(gn, 12.4, 16.6, sh, 0.26)
+		var px: float = 12.62
+		while px < 16.4:
+			match rng.randi() % 4:
+				0:   # a stack of plates
+					var n: int = rng.randi_range(3, 8)
+					Props.cyl(gn, _wp(gn, px, sh + n * 0.009, 0.13), 0.11, n * 0.018, "enamel_plate")
+				1:   # bowls
+					for bw: int in rng.randi_range(2, 4):
+						_noshadow(Props.cyl(gn, _wp(gn, px, sh + 0.03 + bw * 0.035, 0.13), 0.075, 0.06, "enamel_plate"))
+				2:   # a jug
+					Props.cyl(gn, _wp(gn, px, sh + 0.11, 0.13), 0.07, 0.22, "enamel_white")
+				_:   # a bread tin
+					Props.obox(gn, _wp(gn, px, sh + 0.09, 0.13), Vector3(0.26, 0.18, 0.2), "tin", Vector3(0, rng.randf_range(-6, 6), 0))
+			px += rng.randf_range(0.32, 0.46)
+	for mg: int in 9:
+		_noshadow(Props.cyl(gn, _wp(gn, 12.75 + mg * 0.42, 1.2, 0.2), 0.04, 0.09, "enamel_plate"))
+		_noshadow(_wb(gn, 12.745 + mg * 0.42, 1.24, 12.755 + mg * 0.42, 1.27, 0.19, 0.21, "iron", false))
+	_hook_rail(gn, 17.6, 21.8, 1.8, rng, ["coat", "coat", "cap", "cap", "satchel", ""], ["feldgrau", "cloth_navy", "leather", "cloth_cream"])
+	_wb(gn, 27.1, 1.25, 28.9, 2.35, 0.0, 0.02, "frame_walnut")
+	_noshadow(_wb(gn, 27.17, 1.32, 28.83, 2.28, 0.02, 0.026, "black_paint", false))
+	for row: int in 6:
+		var ry: float = 1.42 + row * 0.115
+		var cut: float = rng.randf_range(27.7, 28.2)
+		_noshadow(_wb(gn, 27.3, ry, cut, ry + 0.012, 0.026, 0.028, "enamel_plate", false))
+		_noshadow(_wb(gn, cut + 0.08, ry, 28.7 - rng.randf_range(0.0, 0.35), ry + 0.012, 0.026, 0.028, "enamel_plate", false))
+	_wl(gn, "SPEISEPLAN", 28.0, 2.17, 0.03, 22, DETAIL_CREAM)
+	Props.painting(gn, _wp(gn, 35.0, 2.1, 0.0), 0.0, 1.6, 1.0, "landscape", 2)
+	# ---- the partition: trays and cutlery on a shelf with the cooks' aprons under it; a hand basin, its pipe and the
+	# roller towel south of the door
+	_wall_shelf(gp, 33.2, 36.8, 1.5, 0.28)
+	for tr: int in 3:
+		var n2: int = rng.randi_range(3, 7)
+		Props.obox(gp, _wp(gp, 33.6 + tr * 0.62, 1.5 + n2 * 0.01, 0.14), Vector3(0.5, n2 * 0.02, 0.26), "tin")
+	_wb(gp, 35.6, 1.5, 35.95, 1.62, 0.03, 0.25, "furniture")
+	_wb(gp, 36.05, 1.5, 36.4, 1.62, 0.03, 0.25, "furniture")
+	Props.cyl(gp, _wp(gp, 36.6, 1.57, 0.14), 0.05, 0.14, "enamel_white")
+	for ap: float in [33.9, 35.0, 36.1]:
+		PropsStory.apron_on_hook(gp, _wp(gp, ap, 1.36, 0.0), 0.0)
+	_wb(gp, 42.9, 0.78, 43.5, 0.92, 0.0, 0.3, "zinc")
+	_noshadow(_wb(gp, 42.94, 0.9, 43.46, 0.925, 0.03, 0.27, "tin", false))
+	for br: float in [42.98, 43.42]:
+		Props.strut(gp, _wp(gp, br, 0.5, 0.02), _wp(gp, br, 0.78, 0.26), 0.025, "iron")
+	Props.pipe(gp, _wp(gp, 43.2, 1.15, 0.04), _wp(gp, 43.2, 3.6, 0.04), 0.018, "copper")
+	Props.strut(gp, _wp(gp, 43.2, 1.15, 0.04), _wp(gp, 43.2, 1.12, 0.16), 0.022, "brass", true)
+	Props.strut(gp, _wp(gp, 43.2, 1.12, 0.16), _wp(gp, 43.2, 1.05, 0.16), 0.022, "brass", true)
+	Props.pipe(gp, _wp(gp, 43.2, 0.78, 0.15), _wp(gp, 43.2, 0.1, 0.06), 0.025, "lead")
+	Props.cyl(gp, _wp(gp, 44.3, 1.5, 0.07), 0.045, 0.42, "pine", Vector3(0, 0, 90))
+	Props.obox(gp, _wp(gp, 44.3, 1.2, 0.08), Vector3(0.36, 0.6, 0.02), "linen")
+	for eb: float in [44.07, 44.53]:
+		_wb(gp, eb - 0.015, 1.44, eb + 0.015, 1.56, 0.0, 0.12, "furniture")
+	# ---- the south wall: the broom corner, the shift's photograph, the serving hours by the counter, pans and ladles
+	# on a rail over the counter (over the shelf's mugs)
+	Props.strut(gs, _wp(gs, 9.2, 0.2, 0.08), _wp(gs, 9.24, 1.6, 0.05), 0.028, "pine", true)
+	Props.obox(gs, _wp(gs, 9.2, 0.1, 0.09), Vector3(0.34, 0.16, 0.07), "straw_floor")
+	Props.strut(gs, _wp(gs, 9.7, 0.15, 0.08), _wp(gs, 9.72, 1.55, 0.05), 0.028, "pine", true)
+	Props.obox(gs, _wp(gs, 9.7, 0.08, 0.09), Vector3(0.3, 0.1, 0.06), "linen")
+	_bucket(gs, 10.5, 1.2, "zinc")
+	Props.painting(gs, _wp(gs, 19.5, 2.0, 0.0), 0.0, 1.5, 0.8, "photo", 1, "frame_black", 0.0, true)
+	_plate(gs, 28.2, 1.8, 0.72, 0.32, "ESSENSAUSGABE\n6  ·  12  ·  18 UHR", 14)
+	_wb(gs, 30.4, 2.75, 37.6, 2.78, 0.05, 0.08, "iron")
+	for rb: float in [30.5, 32.8, 35.2, 37.5]:
+		_wb(gs, rb - 0.015, 2.74, rb + 0.015, 2.79, 0.0, 0.08, "iron")
+	var pa: float = 30.8
+	var pk: int = 0
+	while pa < 37.4:
+		var hang: float = rng.randf_range(0.12, 0.2)
+		Props.strut(gs, _wp(gs, pa, 2.75, 0.065), _wp(gs, pa, 2.75 - hang, 0.065), 0.012, "iron")
+		if pk % 3 == 2:   # a ladle
+			Props.strut(gs, _wp(gs, pa, 2.75 - hang, 0.065), _wp(gs, pa, 2.4 - hang, 0.065), 0.014, "steel", true)
+			_noshadow(Props.ball(gs, _wp(gs, pa, 2.37 - hang, 0.075), Vector3(0.1, 0.06, 0.1), "steel"))
+		else:   # a pan by its handle
+			var pr: float = rng.randf_range(0.12, 0.17)
+			Props.strut(gs, _wp(gs, pa, 2.75 - hang, 0.065), _wp(gs, pa, 2.57 - hang, 0.065), 0.022, "iron")
+			Props.cyl(gs, _wp(gs, pa, 2.57 - hang - pr, 0.07), pr, 0.05, "iron" if pk % 2 == 0 else "copper", Vector3(90, 0, 0))
+		pa += rng.randf_range(0.55, 0.8)
+		pk += 1
+	# on the counter: bowls by the first pot, plates and a loaf by the last, a tray of mugs (clear of the wireless)
+	for st: int in 5:
+		_noshadow(CYL(Vector3(32.0, 1.03 + st * 0.035, 44.85), 0.075, 0.06, "enamel_plate"))
+	CYL(Vector3(35.85, 1.05, 44.85), 0.11, 0.1, "enamel_plate")
+	PropsStory.loaf(dress, Vector3(35.8, 1.0, 45.35), 15.0)
+	B(Vector3(30.1, 1.0, 44.7), Vector3(30.6, 1.015, 45.05), "tin")
+	for mg2: Vector2 in [Vector2(30.22, 44.8), Vector2(30.36, 44.94), Vector2(30.5, 44.8)]:
+		PropsStory.mug(dress, Vector3(mg2.x, 1.015, mg2.y))
+	# ---- the east wall: hooks north of the door, the store shelves south of it
+	_hook_rail(ge, 35.2, 38.0, 1.8, rng, ["coat", "cap", "coat", ""], ["feldgrau", "cloth_navy", "leather"])
+	Props.shelves(ge, _wp(ge, 43.6, 0.0, 0.0), 0.0, 3.2, 2.0, 0.3, 4, 571)
+	# ---- the tables: plates, bowls, a loaf and a jug on each, clear of the mugs and the two lanterns already there
+	var taken: Array = [Vector2(13.0, 37.56), Vector2(14.24, 37.24), Vector2(14.38, 37.58), Vector2(14.54, 37.58), Vector2(14.6, 37.75),
+		Vector2(15.65, 37.96), Vector2(16.16, 38.2), Vector2(22.55, 37.98), Vector2(23.37, 38.02), Vector2(23.39, 37.52), Vector2(23.56, 37.83),
+		Vector2(23.79, 37.71), Vector2(24.35, 37.78), Vector2(28.8, 37.29), Vector2(29.44, 37.52), Vector2(31.06, 38.14), Vector2(31.2, 37.6),
+		Vector2(31.24, 37.36), Vector2(31.78, 37.22), Vector2(32.26, 37.68)]
+	var loaves: Array = [Vector2(15.0, 38.1), Vector2(21.3, 37.75), Vector2(30.2, 37.8)]
+	var jugs: Array = [Vector2(12.5, 37.75), Vector2(22.0, 37.4), Vector2(32.6, 38.2)]
+	for i: int in 3:
+		var x0: float = 12.0 + i * 8.0
+		var lf: Vector2 = loaves[i]
+		var jg: Vector2 = jugs[i]
+		PropsStory.loaf(dress, Vector3(lf.x, 0.8, lf.y), rng.randf_range(-30, 30))
+		CYL(Vector3(jg.x, 0.9, jg.y), 0.06, 0.2, "enamel_white")
+		for k: int in 5:
+			var tp: Vector3 = Vector3(x0 + 0.5 + k * 1.0 + rng.randf_range(-0.2, 0.2), 0.8, 37.16 if k % 2 == 0 else 38.34)
+			var clear: bool = Vector2(tp.x - lf.x, tp.z - lf.y).length() > 0.42 and Vector2(tp.x - jg.x, tp.z - jg.y).length() > 0.3
+			for tk: Vector2 in taken:
+				if Vector2(tp.x - tk.x, tp.z - tk.y).length() < 0.3:
+					clear = false
+			if not clear:
+				continue
+			if rng.randf() < 0.6:
+				PropsStory.plate_meal(dress, tp, rng.randf_range(0, 360), rng.randf())
+			else:
+				PropsStory.soup_bowl(dress, tp, rng.randf_range(0, 360), rng.randf())
+
+
+# ---------------------------------------------------------------- the lift house and the arrival bay
+
+## A miner's lamp standing on a shelf (its foot at `y`).
+func _pit_lamp(g: Node3D, a: float, y: float, d: float) -> void:
+	Props.cyl(g, _wp(g, a, y + 0.07, d), 0.045, 0.14, "brass")
+	_noshadow(Props.cyl(g, _wp(g, a, y + 0.16, d), 0.03, 0.04, "brass"))
+	_noshadow(Props.cyl(g, _wp(g, a, y + 0.12, d + 0.06), 0.05, 0.012, "tin", Vector3(90, 0, 0)))
+	Props.cable(g, _wp(g, a - 0.04, y + 0.18, d), _wp(g, a + 0.04, y + 0.18, d), -0.07, 0.004, 4, "iron")
+
+
+func _detail_lift() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5697
+	var lin: float = 0.012   # the brick lining
+	var gn: Node3D = _wall(Vector3(0, 0, 46.15 + lin), 180.0, "DetailLiftN")
+	var gs: Node3D = _wall(Vector3(0, 0, 55.85 - lin), 0.0, "DetailLiftS")
+	var gw: Node3D = _wall(Vector3(20.15 + lin, 0, 0), -90.0, "DetailLiftW")
+	var ge: Node3D = _wall(Vector3(29.85 - lin, 0, 0), 90.0, "DetailLiftE")
+	# ---- the north wall, either side of the door: the shaft signals and their pull, the telephone and the fuses
+	_plate(gn, 28.05, 1.75, 1.3, 1.0, "SCHACHTSIGNALE\n1 x  HALT\n2 x  AUF\n3 x  HÄNGEN\n4 x  SEILFAHRT", 24)
+	Props.strut(gn, _wp(gn, 29.35, 1.15, 0.1), _wp(gn, 29.35, 5.5, 0.1), 0.012, "iron")
+	Props.cyl(gn, _wp(gn, 29.35, 1.12, 0.1), 0.02, 0.14, "pine", Vector3(0, 0, 90))
+	for cl: float in [2.4, 4.0]:
+		_wb(gn, 29.32, cl, 29.38, cl + 0.03, 0.0, 0.12, "iron")
+	_wall_phone(gn, 22.6, 1.5, 5.4)
+	Props.fuse_box(gn, _wp(gn, 21.2, 1.6, 0.0), 0.0, 0.6, 0.8)
+	Props.pipe(gn, _wp(gn, 21.3, 2.03, 0.05), _wp(gn, 21.3, 5.4, 0.05), 0.02, "iron")
+	# ---- the west wall: the lamp shelf with the helmets under it, three fire buckets on their band
+	_wall_shelf(gw, 47.0, 50.6, 1.62, 0.22)
+	var la: float = 47.25
+	while la < 50.5:
+		if rng.randf() < 0.85:
+			_pit_lamp(gw, la, 1.62, 0.11)
+		la += rng.randf_range(0.36, 0.5)
+	_hook_rail(gw, 47.1, 50.5, 1.3, rng, ["helmet", "helmet", "satchel", "helmet", ""], ["leather"])
+	_noshadow(_wb(gw, 51.0, 1.42, 52.7, 1.62, 0.0, 0.015, "red_paint", false))
+	for bk: float in [51.3, 51.85, 52.4]:
+		_bucket(gw, bk, 1.52)
+	# ---- the south wall: the stretcher on its hooks over the dressing box, the depth dial with its hand on the bank
+	for pl: float in [1.86, 2.0]:
+		Props.strut(gs, _wp(gs, 21.9, pl, 0.1), _wp(gs, 24.2, pl, 0.1), 0.035, "pine", true)
+	Props.cyl(gs, _wp(gs, 23.05, 1.93, 0.11), 0.075, 1.7, "cloth_cream", Vector3(0, 0, 90))
+	for hk: float in [22.2, 23.9]:
+		_wb(gs, hk - 0.02, 1.76, hk + 0.02, 1.8, 0.0, 0.2, "iron")
+		_wb(gs, hk - 0.02, 1.8, hk + 0.02, 1.9, 0.18, 0.2, "iron")
+	_wb(gs, 22.5, 1.15, 22.95, 1.6, 0.0, 0.14, "enamel_white")
+	_noshadow(_wb(gs, 22.5, 1.42, 22.95, 1.48, 0.14, 0.145, "enamel_green", false))
+	Props.cyl(gs, _wp(gs, 25.7, 2.4, 0.03), 0.38, 0.06, "black_paint", Vector3(90, 0, 0))
+	_noshadow(Props.cyl(gs, _wp(gs, 25.7, 2.4, 0.065), 0.34, 0.012, "gauge_face", Vector3(90, 0, 0)))
+	for tk: int in 9:
+		var ang: float = deg_to_rad(-120.0 + tk * 30.0)
+		_noshadow(Props.obox(gs, _wp(gs, 25.7, 2.4, 0.074) + Vector3(-sin(ang), cos(ang), 0) * 0.29, Vector3(0.016, 0.07 if tk % 4 == 0 else 0.04, 0.004),
+			"black_paint", Vector3(0, 0, rad_to_deg(ang))))
+	var ha: float = deg_to_rad(-120.0)
+	_noshadow(Props.obox(gs, _wp(gs, 25.7, 2.4, 0.08) + Vector3(-sin(ha), cos(ha), 0) * 0.13, Vector3(0.02, 0.28, 0.006), "red_paint", Vector3(0, 0, -120.0)))
+	_noshadow(Props.cyl(gs, _wp(gs, 25.7, 2.4, 0.085), 0.03, 0.014, "brass", Vector3(90, 0, 0)))
+	# ---- the east wall: the fitters' board north of the window, oil cans on a shelf south of it
+	_wb(ge, 46.6, 1.1, 48.6, 2.0, 0.0, 0.025, "board_wood")
+	for sp: Array in [[46.85, 0.5], [47.1, 0.62], [47.35, 0.42]]:
+		Props.strut(ge, _wp(ge, float(sp[0]), 1.85, 0.045), _wp(ge, float(sp[0]), 1.85 - float(sp[1]), 0.045), 0.03, "steel")
+		Props.obox(ge, _wp(ge, float(sp[0]), 1.81 - float(sp[1]), 0.045), Vector3(0.09, 0.08, 0.025), "steel")
+	Props.strut(ge, _wp(ge, 47.75, 1.9, 0.05), _wp(ge, 47.75, 1.4, 0.05), 0.03, "pine", true)
+	Props.obox(ge, _wp(ge, 47.75, 1.9, 0.05), Vector3(0.2, 0.07, 0.06), "iron")
+	_noshadow(Props.obox(ge, _wp(ge, 48.25, 1.58, 0.04), Vector3(0.12, 0.6, 0.006), "steel", Vector3(0, 0, 4)))
+	Props.obox(ge, _wp(ge, 48.25, 1.93, 0.05), Vector3(0.14, 0.12, 0.03), "pine")
+	_wall_shelf(ge, 52.2, 53.4, 1.25, 0.2)
+	for oc: Array in [[52.45, 0.06, 0.16, "olive_drab"], [52.75, 0.08, 0.22, "tin"], [53.1, 0.05, 0.12, "red_paint"]]:
+		Props.cyl(ge, _wp(ge, float(oc[0]), 1.25 + float(oc[2]) * 0.5, 0.1), float(oc[1]), float(oc[2]), str(oc[3]))
+		_noshadow(Props.cone(ge, _wp(ge, float(oc[0]), 1.25 + float(oc[2]) + 0.04, 0.1), float(oc[1]) * 0.6, 0.08, str(oc[3])))
+	# ---- the collar: hazard stripes on the floor round the shaft
+	for bd: Array in [[22.3, 48.6, 27.7, 49.0, true], [22.3, 53.0, 27.7, 53.4, true], [22.3, 49.0, 22.7, 53.0, false], [27.3, 49.0, 27.7, 53.0, false]]:
+		var along_x: bool = bool(bd[4])
+		var hi: float = float(bd[2]) if along_x else float(bd[3])
+		var p: float = float(bd[0]) if along_x else float(bd[1])
+		var k: int = 0
+		while p < hi - 0.01:
+			var q: float = minf(p + 0.45, hi)
+			var key: String = "yellow_paint" if k % 2 == 0 else "black_paint"
+			if along_x:
+				_noshadow(B(Vector3(p, 0.004, float(bd[1])), Vector3(q, 0.012, float(bd[3])), key, false))
+			else:
+				_noshadow(B(Vector3(float(bd[0]), 0.004, p), Vector3(float(bd[2]), 0.012, q), key, false))
+			p = q
+			k += 1
+	# ---- overhead: a chain block on the winding beam, its hand chain looped down (well over every head)
+	B(Vector3(21.45, 5.3, 49.85), Vector3(21.75, 5.5, 50.15), "iron")
+	Props.strut(dress, Vector3(21.6, 5.3, 50.0), Vector3(21.6, 3.5, 50.0), 0.016, "iron")
+	_noshadow(Props.ball(dress, Vector3(21.6, 3.42, 50.0), Vector3(0.16, 0.2, 0.16), "iron"))
+	Props.strut(dress, Vector3(21.6, 3.32, 50.0), Vector3(21.66, 3.2, 50.0), 0.02, "iron", true)
+	Props.cable(dress, Vector3(21.5, 5.3, 50.08), Vector3(21.7, 5.3, 50.08), 2.4, 0.008, 14, "iron")
+	# ---- the arrival bay on Sohle I: the cable tray under the roof, oilskins on their hooks, the call box; the air
+	# main with its drop and wheel, the filter tins on their shelf; the station's name; the plate at the shaft's lip
+	var by: float = DY
+	var bw: Node3D = _wall(Vector3(21.15 + 0.002, by, 0), -90.0, "DetailBayW")
+	var be: Node3D = _wall(Vector3(28.85 - 0.002, by, 0), 90.0, "DetailBayE")
+	var bn: Node3D = _wall(Vector3(0, by, 53.35 + 0.002), 180.0, "DetailBayN")
+	_wb(bw, 53.5, 3.1, 59.7, 3.13, 0.05, 0.37, "steel_grate")
+	for tz: float in [53.9, 55.4, 56.9, 58.4, 59.5]:
+		_wb(bw, tz - 0.02, 3.05, tz + 0.02, 3.1, 0.0, 0.38, "iron")
+		Props.strut(bw, _wp(bw, tz, 3.1, 0.37), _wp(bw, tz, 3.45, 0.37), 0.02, "iron")
+	for cb: Array in [[0.12, 0.03, "rubber"], [0.21, 0.022, "rubber"], [0.29, 0.03, "black_paint"]]:
+		Props.strut(bw, _wp(bw, 53.5, 3.13 + float(cb[1]), float(cb[0])), _wp(bw, 59.7, 3.13 + float(cb[1]), float(cb[0])), float(cb[1]) * 2.0, str(cb[2]), true)
+	_hook_rail(bw, 54.2, 56.2, 1.8, rng, ["coat", "helmet", "coat", ""], ["rubber", "tarp", "olive_drab"])
+	Props.fuse_box(bw, _wp(bw, 58.4, 1.5, 0.0), 0.0, 0.4, 0.5)
+	Props.pipe(bw, _wp(bw, 58.4, 1.78, 0.05), _wp(bw, 58.4, 3.1, 0.05), 0.016, "iron")
+	_wall_pipe(be, 53.5, 59.7, 3.2, 0.14, 0.07, "zinc", 1.5)
+	Props.pipe(be, _wp(be, 54.4, 3.2, 0.14), _wp(be, 54.4, 1.2, 0.14), 0.035, "zinc")
+	Props.valve_wheel(be, _wp(be, 54.4, 1.45, 0.2), 0.0, 0.08)
+	Props.cyl(be, _wp(be, 54.4, 1.17, 0.2), 0.04, 0.12, "brass", Vector3(90, 0, 0))
+	_wall_shelf(be, 57.4, 59.2, 1.45, 0.22)
+	for cn: int in 5:
+		Props.cyl(be, _wp(be, 57.65 + cn * 0.27, 1.57, 0.11), 0.06, 0.24, "olive_drab")
+		_noshadow(Props.cyl(be, _wp(be, 57.65 + cn * 0.27, 1.7, 0.11), 0.063, 0.02, "iron"))
+	Props.obox(be, _wp(be, 59.0, 1.5, 0.11), Vector3(0.28, 0.1, 0.2), "feldgrau")
+	_plate(bn, 27.95, 2.4, 1.3, 0.2, "FÜLLORT  ·  SOHLE I", 22)
+	_noshadow(B(Vector3(23.0, by + 0.003, 53.35), Vector3(27.0, by + 0.014, 54.1), "steel_grate", false))
+	_noshadow(B(Vector3(23.0, by + 0.014, 53.35), Vector3(27.0, by + 0.018, 53.47), "yellow_paint", false))
+	Props.puddle(dress, Vector3(27.9, by, 54.5), 0.9, 0.6, 20.0)
+	Props.puddle(dress, Vector3(22.1, by, 58.6), 0.7, 0.5, -30.0)
+
+
+# ---------------------------------------------------------------- the stair shaft
+
+func _detail_stairs() -> void:
+	var lin: float = 0.002   # bare concrete (the green dado is only at the foot of the shaft)
+	var gw: Node3D = _wall(Vector3(-15.85 + lin, 0, 0), -90.0, "DetailStairW")
+	var gn: Node3D = _wall(Vector3(0, 0, 46.15 + lin), 180.0, "DetailStairN")
+	var gs: Node3D = _wall(Vector3(0, 0, 59.85 - lin), 0.0, "DetailStairS")
+	# ---- a wall rail down flights A and C
+	for fl: Array in [[0.0, -4.0], [-8.0, DY]]:
+		var ya: float = float(fl[0]) + 0.95
+		var yb: float = float(fl[1]) + 0.95
+		Props.strut(dress, Vector3(-15.78, ya, 48.0), Vector3(-15.78, yb, 54.0), 0.04, "iron", true)
+		for bt: float in [0.08, 0.5, 0.92]:
+			var rp: Vector3 = Vector3(-15.78, lerpf(ya, yb, bt), lerpf(48.0, 54.0, bt))
+			B(rp + Vector3(-0.07, -0.07, -0.02), rp + Vector3(0.01, -0.02, 0.02), "iron")
+	# ---- the depth on a plate at each landing, the hose reel on the first
+	_plate(gw, 56.3, -2.3, 0.62, 0.2, "TEUFE  4 m", 22)
+	_plate(gn, -13.6, -6.3, 0.62, 0.2, "TEUFE  8 m", 22)
+	Props.cyl(gw, _wp(gw, 54.6, -2.6, 0.03), 0.32, 0.03, "red_paint", Vector3(90, 0, 0))
+	Props.cyl(gw, _wp(gw, 54.6, -2.6, 0.11), 0.27, 0.13, "sandbag", Vector3(90, 0, 0))
+	_noshadow(Props.cyl(gw, _wp(gw, 54.6, -2.6, 0.185), 0.32, 0.02, "red_paint", Vector3(90, 0, 0)))
+	_noshadow(Props.cyl(gw, _wp(gw, 54.6, -2.6, 0.2), 0.08, 0.02, "brass", Vector3(90, 0, 0)))
+	Props.pipe(gw, _wp(gw, 54.6, -2.28, 0.06), _wp(gw, 54.6, -0.6, 0.06), 0.03, "red_paint")
+	Props.cyl(gw, _wp(gw, 55.02, -3.0, 0.08), 0.03, 0.2, "brass")
+	_wb(gw, 54.98, -3.02, 55.06, -2.98, 0.0, 0.12, "iron")
+	# ---- the miners' patron in her niche on the second landing: Saint Barbara with her tower, a candle, a sprig of fir
+	var sa: float = -10.6
+	var sy: float = -6.8
+	_wb(gn, sa - 0.32, sy, sa + 0.32, sy + 0.04, 0.0, 0.22, "walnut")
+	for sd: float in [-0.3, 0.26]:
+		_wb(gn, sa + sd, sy + 0.04, sa + sd + 0.04, sy + 0.72, 0.0, 0.18, "walnut")
+	_noshadow(_wb(gn, sa - 0.26, sy + 0.04, sa + 0.26, sy + 0.72, 0.0, 0.015, "cloth_navy", false))
+	for rf: float in [-1.0, 1.0]:
+		Props.obox(gn, _wp(gn, sa, sy + 0.82, 0.1) + Vector3(rf * 0.17, 0, 0), Vector3(0.42, 0.03, 0.24), "walnut", Vector3(0, 0, rf * -28.0))
+	_noshadow(Props.cone(gn, _wp(gn, sa, sy + 0.23, 0.1), 0.085, 0.38, "cloth_cream"))
+	_noshadow(Props.obox(gn, _wp(gn, sa, sy + 0.25, 0.065), Vector3(0.15, 0.34, 0.03), "cloth_red"))
+	_noshadow(Props.ball(gn, _wp(gn, sa, sy + 0.46, 0.1), Vector3(0.075, 0.085, 0.075), "wax"))
+	_noshadow(Props.cyl(gn, _wp(gn, sa, sy + 0.515, 0.1), 0.03, 0.025, "gilt"))
+	Props.cyl(gn, _wp(gn, sa - 0.14, sy + 0.14, 0.1), 0.04, 0.2, "limewash")
+	_noshadow(Props.cone(gn, _wp(gn, sa - 0.14, sy + 0.275, 0.1), 0.05, 0.07, "roof"))
+	Props.cyl(gn, _wp(gn, sa + 0.17, sy + 0.09, 0.14), 0.014, 0.1, "wax")
+	_noshadow(Props.cyl(gn, _wp(gn, sa + 0.17, sy + 0.045, 0.14), 0.03, 0.01, "brass"))
+	_noshadow(Props.obox(gn, _wp(gn, sa + 0.02, sy + 0.05, 0.18), Vector3(0.18, 0.015, 0.05), "shutter_green", Vector3(0, 25, 0)))
+	_plate(gn, sa, sy - 0.12, 0.8, 0.12, "HL. BARBARA  ·  GLÜCK AUF", 12, "brass_plate")
+	# ---- the top landing: the lamp shelf by the door and its rule
+	_wall_shelf(gn, -7.9, -5.5, 1.45, 0.2)
+	for lk: int in 5:
+		_pit_lamp(gn, -7.65 + lk * 0.48, 1.45, 0.1)
+	_plate(gn, -6.7, 2.0, 0.84, 0.14, "NUR MIT GELEUCHT", 18)
+	# ---- the south wall over the foot of the stairs: the air duct up to the roof, a cable tray across, seep marks
+	_wb(gs, -5.95, DY + 3.3, -5.35, 3.95, 0.0, 0.28, "zinc")
+	var fy: float = DY + 3.3
+	while fy < 3.9:
+		_wb(gs, -5.98, fy, -5.32, fy + 0.05, 0.0, 0.31, "iron")
+		fy += 1.6
+	_noshadow(_wb(gs, -5.9, DY + 3.28, -5.4, DY + 3.3, 0.03, 0.25, "steel_grate", false))
+	_wb(gs, -15.6, -7.33, -6.1, -7.3, 0.04, 0.3, "steel_grate")
+	var tx: float = -15.2
+	while tx < -6.2:
+		_wb(gs, tx - 0.02, -7.5, tx + 0.02, -7.33, 0.0, 0.31, "iron")
+		tx += 2.2
+	for cb: Array in [[0.1, 0.03, "rubber"], [0.18, 0.022, "rubber"], [0.25, 0.03, "black_paint"]]:
+		Props.strut(gs, _wp(gs, -15.6, -7.3 + float(cb[1]), float(cb[0])), _wp(gs, -6.1, -7.3 + float(cb[1]), float(cb[0])), float(cb[1]) * 2.0, str(cb[2]), true)
+	for sm: Array in [[-15.2, -6.9, 0.6, 3.2], [-12.8, -3.0, 0.8, 2.6], [-7.6, -1.2, 0.5, 2.2]]:
+		_noshadow(B(Vector3(float(sm[0]), float(sm[1]) - float(sm[3]), 59.846), Vector3(float(sm[0]) + float(sm[2]), float(sm[1]), 59.849), "water_stain", false))
+	# ---- the depth scale painted on the east wall beside flight B: a tick a metre, a long one every four
+	for m: int in range(1, 12):
+		var off: float = 0.017 if -float(m) < DY + 1.4 else 0.002
+		_noshadow(B(Vector3(-4.15 - off - 0.002, -float(m) - 0.015, 54.25), Vector3(-4.15 - off, -float(m) + 0.015, 54.25 + (0.5 if m % 4 == 0 else 0.25)), "enamel_plate", false))
+	# ---- wet on the landings, webs under the roof
+	Props.puddle(dress, Vector3(-7.6, DY, 58.0), 1.1, 0.7, 15.0)
+	Props.puddle(dress, Vector3(-14.3, -8.0, 47.1), 0.8, 0.5, -20.0)
+	Props.cobweb(dress, Vector3(-15.85, 3.98, 59.85), 90.0, 1.0)
+	Props.cobweb(dress, Vector3(-4.15, 3.98, 59.85), 180.0, 1.0)
+	Props.cobweb(dress, Vector3(-4.15, 3.98, 46.15), -90.0, 0.8)
+
+
+# ---------------------------------------------------------------- the ramps
+
+func _detail_ramps() -> void:
+	# an air main on the east posts of each ramp and two cables on the west ones, both following the floor 2.75 m up:
+	# over every head and over the bulkhead lamps
+	for r: Array in [[17.5, 22.5, 90.0, 101.0], [41.5, 47.5, 82.0, 101.0], [71.5, 76.5, 98.0, 112.0]]:
+		var x0: float = float(r[0])
+		var x1: float = float(r[1])
+		var z0: float = float(r[2])
+		var z1: float = float(r[3])
+		var za: float = z0 + 0.3
+		var zb: float = z1 - 0.3
+		Props.pipe(dress, Vector3(x1 - 0.58, lerpf(DY, CY, (za - z0) / (z1 - z0)) + 2.75, za),
+			Vector3(x1 - 0.58, lerpf(DY, CY, (zb - z0) / (z1 - z0)) + 2.75, zb), 0.07, "zinc")
+		for ze: float in [za, zb]:
+			var ey: float = lerpf(DY, CY, (ze - z0) / (z1 - z0)) + 2.75
+			Props.pipe(dress, Vector3(x1 - 0.58, ey, ze), Vector3(x1 - 0.15, ey, ze), 0.07, "zinc")
+		var prev: Vector3 = Vector3(x0 + 0.5, lerpf(DY, CY, (za - z0) / (z1 - z0)) + 2.85, za)
+		var z: float = z0 + 1.2
+		while z < z1 - 0.8:
+			var fy: float = lerpf(DY, CY, (z - z0) / (z1 - z0))
+			B(Vector3(x1 - 0.67, fy + 2.66, z - 0.02), Vector3(x1 - 0.44, fy + 2.84, z + 0.02), "iron")
+			var cur: Vector3 = Vector3(x0 + 0.5, fy + 2.85, z)
+			B(Vector3(x0 + 0.44, fy + 2.83, z - 0.02), Vector3(x0 + 0.6, fy + 2.87, z + 0.02), "iron")
+			for off: float in [0.0, 0.07]:
+				Props.cable(dress, prev + Vector3(off, 0, 0), cur + Vector3(off, 0, 0), 0.1, 0.012, 6, "rubber")
+			prev = cur
+			z += 2.6
+
 
 ## T-393 (UPDATE 29): lamps for the places the capture audit found black (docs/u29/t393_kaltenbrunn.md has the list
 ## with its cameras). Every lamp has its fixture; none has a shadow or a collider; the lanterns stand against a wall

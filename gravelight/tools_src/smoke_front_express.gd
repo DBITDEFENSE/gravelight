@@ -94,6 +94,12 @@ func _run() -> void:
 		while train.state==&"ride" and patience>0.0:
 			await get_tree().physics_frame
 			patience -= 1.0/Engine.physics_ticks_per_second
+		# T-568: the far stop is a stop on the train's round: it waits there with its riders aboard, and a rider
+		# who wants this stop holds Use (the request goes through the stop's ticket line)
+		_check(train.state==&"dwell" and train.dock==1-side and p.carry==train,"the train waits at %s with its riders aboard (%s)" % [train.cfg.names[1-side],train.state])
+		await _wait(0.2)
+		_check(p.prompt_text.contains("get off at "+str(train.cfg.names[1-side])) and (bot==null or bot.carry==train),"the rider reads how to get off: "+p.prompt_text)
+		p.use_interactable(train.terminals[1-side])
 		_check(p.carry==train,"riders walk out of the coach")
 		await _wait(float(train.cfg.step_max_s)+0.3)
 		var deck: Vector3 = train.platforms[1-side]
@@ -105,9 +111,56 @@ func _run() -> void:
 		if i==0:
 			await _wait(float(train.link.cooldown))
 	_check(GameState.is_zone_open(&"GROUNDS") and map.get_node("Gameplay/Door_Front").is_open, "arrival opens return route")
+	if origin == 0 and train.platforms.size() > 2:
+		await _round(bot)
 	_check(BoundsGuard.rescues_total==before,"no rescue")
 	print("[express] RESULT ", "PASS" if fails==0 else "FAIL")
 	get_tree().quit(0 if fails==0 else 1)
+
+func _until(test: Callable, patience: float) -> bool:
+	while not test.call() and patience > 0.0:
+		await get_tree().physics_frame
+		patience -= 1.0 / Engine.physics_ticks_per_second
+	return test.call()
+
+
+## T-568: one ticket from the Inn, through the stop at Kaltenbrunn, to the quay halt at Totenhafen.
+func _round(bot: Player) -> void:
+	await _wait(float(train.link.cooldown) + 0.3)
+	p.global_position = train.platforms[0] + Vector3.UP * 0.08
+	p.velocity = Vector3.ZERO
+	if bot != null:
+		bot.global_position = p.global_position + Vector3(-1.4, 0.07, 0)
+		bot.velocity = Vector3.ZERO
+	await _wait(0.3)
+	var balance := Economy.get_scrip(p.player_id)
+	var offer: String = train.terminals[0].get_prompt(p)
+	_check(offer.contains("Kaltenbrunn") and offer.contains("then Totenhafen"), "the ticket names the round: " + offer)
+	p.use_interactable(train.terminals[0])
+	await _until(func() -> bool: return train.state == &"dwell", float(train.cfg.boarding_s) + float(train.link.duration) + 3.0)
+	_check(train.dock == 1 and p.carry == train, "the round stops at Kaltenbrunn (%s at %d)" % [train.state, train.dock])
+	await _until(func() -> bool: return train.state == &"ride", float(train.cfg.dwell_s) + 1.0)
+	_check(train.goal == 2 and p.carry == train and Economy.get_scrip(p.player_id) == balance - int(train.link.cost), "a rider who stays seated goes on to Totenhafen on the same ticket")
+	var notices: Array = [train.board_text(0), train.board_text(1), train.board_text(2)]
+	_check(notices[0] == "EN ROUTE" and notices[1] == "EN ROUTE" and str(notices[2]).begins_with("ARRIVES"), "only the next stop's notice counts the arrival down: %s" % [notices])
+	await _until(func() -> bool: return train.state == &"dwell", train.seconds() + 2.0)
+	_check(train.dock == 2 and p.carry == train and (bot == null or bot.carry == train), "arrives at the quay halt with everyone aboard")
+	await _wait(0.2)
+	_check(p.prompt_text.contains("get off at Totenhafen") and p.prompt_text.contains("Crossroads Inn"), "the halt's prompt names the stop and the next one: " + p.prompt_text)
+	p.use_interactable(train.terminals[2])
+	await _wait(float(train.cfg.step_max_s) + 0.5)
+	var deck: Vector3 = train.platforms[2]
+	_check(p.carry == null and p.is_on_floor() and absf(p.global_position.y - deck.y) < 0.2
+		and train.exit_spots[2].any(func(spot: Vector3) -> bool: return spot.distance_to(p.global_position) < 0.3), "on foot on the quay halt at %s" % p.global_position)
+	await _wait(1.5)
+	_check(bot == null or (bot.carry == null and absf(bot.global_position.y - deck.y) < 0.3), "the bot gets off with the player it follows")
+	_check(train.state == &"cooldown" and train.dock == 2 and train.aboard() == 0, "the trip ends where the last rider got off (%s)" % train.state)
+	# the halt's flight comes down onto the ropeway's platform, and that one's stair onto the quay
+	var quay: Vector3 = (map.districts["harbour"] as Node3D).global_position + Vector3(8, 0, 16)
+	var way := NavigationServer3D.map_get_path(map.get_world_3d().navigation_map, p.global_position, quay, true, map.director.nav_mask)
+	_check(way.size() > 2 and way[-1].distance_to(quay) < 1.0, "a walk from the halt down to the quay (%d corners)" % way.size())
+	await _wait(2.0)
+
 
 func _shot(tag: String, eye: Vector3, focus: Vector3) -> void:
 	var cam := Camera3D.new()

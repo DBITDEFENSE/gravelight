@@ -148,11 +148,17 @@ func net_callable() -> Array:
 func net_by_select(pid: int,at: Vector2,level: StringName = Chart.HOME) -> void:
 	if not Net.is_authority() or not at.is_finite() or not can_interact(map.players.get(pid)):
 		return
-	if not Chart.MAPS.has(level) or (level!=Chart.HOME and not Campaign.active):
-		return
-	var data := MapData.for_map(level)
-	if not Chart.on_chart(data, at) or not launch.direct(at,pid):
-		return
+	if map.one_front:
+		# T-568: one world. Every district and the ground between them is a live target, in world metres
+		if not Chart.on_front(map, at) or not launch.direct(at,pid):
+			return
+		level = Chart.HOME
+	else:
+		if not Chart.MAPS.has(level) or (level!=Chart.HOME and not Campaign.active):
+			return
+		var data := MapData.for_map(level)
+		if not Chart.on_chart(data, at) or not launch.direct(at,pid):
+			return
 	destination_map = level
 	_mark(at,level)
 	Net.mirror(self,&"_mark",[at,level])
@@ -165,6 +171,9 @@ func _mark(at: Vector2,level: StringName) -> void:
 		return
 	marker = Minimap.add_marker({"pos":Vector3(at.x,0,at.y),"kind":"danger","label":"Incoming","color":Color("ff8a62"),"owner":0,"target":"any"})
 	var warning := "INN COLLAPSE   /   GET OUTSIDE" if not destroyed and Chart.INN.has_point(at) else "INCOMING   /   CHECK YOUR MAP"
+	var where := Routes.place(map, Vector3(at.x,0,at.y))
+	if where.id != map.map_id:   # T-568: a strike on another district of the joined map names it
+		warning = "INCOMING   /   %s   /   CHECK YOUR MAP" % str(where.name).to_upper()
 	map.hud.show_banner(warning,5.0)
 
 
@@ -234,7 +243,7 @@ func _monitor(at: Vector3) -> void:
 	var card := VBoxContainer.new()
 	frame.add_child(card)
 	var caption := Label.new()
-	caption.text = "CROSSROADS     /     LIVE"
+	caption.text = "%s     /     LIVE" % str(Routes.place(map, at).name).to_upper()
 	caption.modulate = Color("ffce84")
 	card.add_child(caption)
 	var screen := TextureRect.new()
@@ -355,9 +364,15 @@ func _record_impact(at: Vector3, recent: bool, fresh := true) -> void:
 	history.append(at)
 	var geometry_time := BotProf.t()
 	Damage.break_surface(map, at)
+	var where := Routes.place(map, at)
+	if where.root != map:
+		# T-568: a mounted district's own loose things go with the blast. Its roofs stay whole: its shell hangs
+		# under the mount as "Geometry", not as the "Navigation/Geometry" the roof cut reads, and a far district's
+		# batches are streamed out for whoever stands at the desk, so a cut would not show the same to every crew.
+		Damage.break_surface(where.root, at)
 	var site := Routes.reveal(map, at)
 	if fresh:
-		map.hud.show_banner("SECRET PASSAGE OPEN   /   " + site if site != "" else "IMPACT   /   CROSSROADS", 3.0)
+		map.hud.show_banner("SECRET PASSAGE OPEN   /   " + site if site != "" else "IMPACT   /   " + str(where.name).to_upper(), 3.0)
 	BotProf.add(&"strike.geometry", geometry_time)
 	if recent:
 		var ground_time := BotProf.t()

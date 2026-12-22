@@ -8,6 +8,8 @@ The freight route has two stands in `front_road.json`. Register joined riding vo
 
 `front_express.json` describes a second rail service above the freight road. Keep its two ticket transforms, exit anchors and elevated track points in world coordinates. The shared train controller uses separate ticket and replication keys. Add new services to `GameState.front_passenger` so a reserved seat cannot double as a replacement bot or horde target. Empty recalls never unlock destinations. The ore line retains power, Salt Chapel and boarding attacks.
 
+Since T-568 the Express calls at three stops. `branch` in `front_express.json` lays a second track from knot `junction` of the main line to a halt on Totenhafen's quay (`points` in world metres, `harbour_points` in the harbour's own), `rounds` gives the order of calls from each stop and `legs` the ride and call times between two stops. One ticket covers a round. The train waits `dwell_s` at each stop on the way with its riders seated, a rider holds Use for `alight_hold_s` to get off there, bots follow their leader, and the trip ends where the last rider gets off or back where the ticket was bought. A train between the Inn and the quay runs `turn_m` past the junction and sets back after `reverse_s`, so the consist never turns round. `tree_lines` in `front_landscape.json` keeps the forest off the branch. The quay halt has no stair of its own: its open flight lands on the ropeway's quay platform. The ropeway and the ore line are two-stop services of the same controller and run as before.
+
 The local travel guide looks up service platforms and parked motorcycles. It draws a bearing to the next navigation corner and a straight-line distance to the current destination or locked door. Author the chart, fare and timings with the service. Selectors belong on the joined pause map only.
 
 ## Station plots and mine access
@@ -55,9 +57,13 @@ To add a fourth district: add a row with the next two region numbers, write an a
 - **Starts.** `front_harbour.tscn` starts the joined map at the harbour. It is locked until Totenhafen is earned, and a match started there counts for Totenhafen.
 - **Not in the joined map:** Totenhafen's own MapAmbience and ZoneAmbience (its storm, rain and room tones), Jakub's two Totenhafen lines, the Slender Man's visit.
 
+## Launch Control on the joined map (T-568)
+
+On the joined map the launch desk's chart opens on the whole sheet and has a tab for each district that stands in the world (`strike_chart.gd`, `front_places`). The whole sheet's named stops are `front.landmarks` in `strike_routes.json`, in world X,Z. A district's tab shows that district's own sheet in its own metres and adds the district's origin when the point is sent. A point is a target when it lies in a charted area or over something solid, so the districts, the roads and the railway count and open water, the forest and the sheet's margin do not (`on_front`; the host asks the same question). The rocket lands live: the blast, the scar where it met the ground or a roof, and that district's own passage, which hangs under the district's mount (`strike_routes.gd`, `place`). A strike on the country between the districts opens no passage. Roofs outside Crossroads are not cut open. The automatic round strikes still fall on Crossroads only.
+
 ## Regression checks
 
-Run Godot from the worktree with the same imported assets as the original checkout. Run `test_front_pressure`, `test_front_valley`, `test_front_train` and `test_front_harbour` under GUT. Launch scenes below with `--headless --audio-driver Dummy --path . res://gravelight/tools_src/<name>.tscn`. Use separate local ports for simultaneous peer tests.
+Run Godot from the worktree with the same imported assets as the original checkout. Run `test_front_pressure`, `test_front_valley`, `test_front_train`, `test_front_harbour` and `test_strike_front` under GUT. Launch scenes below with `--headless --audio-driver Dummy --path . res://gravelight/tools_src/<name>.tscn`. Use separate local ports for simultaneous peer tests.
 
 | Scene | Evidence to inspect |
 |---|---|
@@ -65,7 +71,8 @@ Run Godot from the worktree with the same imported assets as the original checko
 | smoke_front_bot | leader separation, real funds, gate crossings and return without recovery |
 | smoke_front_access | two real starts, six marker choices and navigation endpoints |
 | smoke_front_drive | mounted round trip with paid gates, garage armor and taproom access. Pass --valley to reverse the first leg |
-| smoke_front_express | use rays, fare, bot, passenger list and both dismounts. Also test --valley |
+| smoke_front_express | use rays, fare, bot, passenger list, the wait at a stop and getting off there, and a round by Kaltenbrunn to the quay halt. Also test --valley |
+| smoke_front_strike | the launch desk's tabs and stops, refused points, and a live strike in Kaltenbrunn, on the quay and on the freight road |
 | smoke_front_express_online | host and client board under one fare and arrive separately |
 | smoke_front_shortcuts | use --one-front --station to board from the practice menu. Optional --shots on a rendered run |
 | smoke_front_train | gates, price, voluntary boarding, gun use, ambushes, cooldown, both directions |

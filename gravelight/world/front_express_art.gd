@@ -6,18 +6,23 @@ const Track := preload("res://gravelight/world/front_train_art.gd")
 const Ride := preload("res://gravelight/world/ride_mesh.gd")
 const Lantern := preload("res://gravelight/world/front_coast_line_art.gd")
 
-static func bridge(parent: Node3D, path: Curve3D, cfg: Dictionary) -> void:
+## The trestle under `path` from `from` metres along it to its end: deck, rails, girders, sleepers and a pair of
+## piers every pier_spacing_m. `clear`: ground no pier stands on ([x0, z0, x1, z1], world). `foot`: the height a
+## pier at a place stands on (Callable(Vector3) -> float; the Inn's yard level without one). `dip`: [metres from
+## `from`, how far down]: the first stretch of a branch lies a hair under the line it leaves (T-568).
+static func bridge(parent: Node3D, path: Curve3D, cfg: Dictionary, from := 0.0, label := "Viaduct", clear: Array = [], foot := Callable(), dip: Array = []) -> Node3D:
 	var deck := StaticBody3D.new()
-	deck.name = "Viaduct"
+	deck.name = label
 	parent.add_child(deck)
 	var b := Batch.new()
-	var length := path.get_baked_length()
+	var length := path.get_baked_length() - from
 	var n := ceili(length / float(cfg.span_m))
 	var width := float(cfg.track_span_m)
 	for i in n:
-		var a := path.sample_baked(length * i / n)
-		var c := path.sample_baked(length * (i+1) / n)
-		var middle := Track.pose(path, length*(i+0.5)/n)
+		var sink := Vector3.UP * (float(dip[1]) if not dip.is_empty() and length * i / n < float(dip[0]) else 0.0)
+		var a := path.sample_baked(from + length * i / n) - sink
+		var c := path.sample_baked(from + length * (i+1) / n) - sink
+		var middle := Track.pose(path, from + length*(i+0.5)/n)
 		var z := middle.basis.z
 		b.span(a-Vector3.UP*0.31, c-Vector3.UP*0.31, 0.38, width, "beam")
 		for sign_z: float in [-1.0,1.0]:
@@ -29,25 +34,45 @@ static func bridge(parent: Node3D, path: Curve3D, cfg: Dictionary) -> void:
 		Track._collision(deck,middle.translated(Vector3.DOWN*0.49),Vector3(a.distance_to(c)+0.1,0.9,width))
 	var sleepers := ceili(length / float(cfg.sleeper_spacing_m))
 	for i in sleepers:
-		var pose := Track.pose(path, length*i/sleepers)
+		var pose := Track.pose(path, from + length*i/sleepers)
 		b.box(pose.origin-Vector3.UP*0.09,Vector3(0.24,0.15,width), "beam",pose.basis)
 	var piers := ceili(length / float(cfg.pier_spacing_m))
-	for i in piers+1:
-		var pose := Track.pose(path, length*i/piers)
+	for i in range(1 if from > 0.0 else 0, piers+1):   # a branch's first pier would stand in the main line's
+		var pose := Track.pose(path, from + length*i/piers)
 		var at := pose.origin
-		var clear := false
-		for span: Array in cfg.clear_spans_x:
-			if at.x >= span[0] and at.x <= span[1]:
-				clear = true
-		if clear:
+		var skip := false
+		for r: Array in clear:
+			if at.x >= float(r[0]) and at.x <= float(r[2]) and at.z >= float(r[1]) and at.z <= float(r[3]):
+				skip = true
+		if skip:
 			continue
+		var out := Vector3(pose.basis.z.x, 0, pose.basis.z.z).normalized()
+		var low := float(foot.call(at)) if foot.is_valid() else -0.4
 		for side: float in [-1.0,1.0]:
-			var top := at + pose.basis.z * side - Vector3.UP*0.5
-			var base := Vector3(top.x,-0.4,top.z)
+			var top := at + out * side - Vector3.UP*0.5
+			var base := Vector3(top.x,low,top.z)
 			b.span(base,top,0.31,0.31,"beam")
-			b.span(base+Vector3.UP*0.4,top-2.0*pose.basis.z*side,0.14,0.14,"iron")
-		Track._collision(deck,Transform3D(pose.basis,Vector3(at.x,at.y*0.5-0.5,at.z)),Vector3(0.32,at.y,2.32))
+			b.span(base+Vector3.UP*0.4,top-2.0*out*side,0.14,0.14,"iron")
+		Track._collision(deck,Transform3D(Basis(out.cross(Vector3.UP).normalized() * -1.0, Vector3.UP, out),Vector3(at.x,(low+at.y)*0.5-0.3,at.z)),Vector3(0.32,at.y-low-0.4,2.32))
 	b.emit(deck,float(cfg.bridge_draw_m))
+	return deck
+
+
+## T-568: the buffer stop at the end of a line: two posts, a beam across them at the couplings' height and a red lamp.
+static func buffer(parent: Node3D, pose: Transform3D, cfg: Dictionary) -> void:
+	var stop := Node3D.new()
+	stop.name = "Buffer"
+	stop.transform = pose
+	parent.add_child(stop)
+	var k := Batch.new()
+	for side: float in [-1.0, 1.0]:
+		k.box(Vector3(0, 0.55, side * 0.72), Vector3(0.22, 1.3, 0.22), "beam")
+		k.span(Vector3(-1.1, 0.0, side * 0.72), Vector3(-0.1, 1.0, side * 0.72), 0.16, 0.16, "beam")
+		k.pole(Vector3(0.11, 0.78, side * 0.72), Vector3(0.3, 0.78, side * 0.72), 0.34, "iron")
+	k.box(Vector3(0, 0.78, 0), Vector3(0.24, 0.3, 1.9), "red_paint")
+	k.box(Vector3(0, 1.32, 0), Vector3(0.16, 0.2, 0.16), "iron")
+	k.box(Vector3(0.09, 1.32, 0), Vector3(0.03, 0.13, 0.11), str((cfg.branch.buffer as Dictionary).lamp))
+	k.emit(stop, float(cfg.bridge_draw_m))
 
 
 static func locomotive(parent: Node3D, cfg: Dictionary = {}) -> Node3D:

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://gravelight/tools_src/smoke_front_strike.gd" id="1"]
+
+[node name="FrontStrikeSmoke" type="Node"]
+script = ExtResource("1")

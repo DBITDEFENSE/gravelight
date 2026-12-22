@@ -6,7 +6,9 @@ extends Node
 ## the game's own night for the views marked so.
 ## Rendered runs only through WSL + Xvfb, one at a time:
 ##   sh tools/wsl_godot.sh --res=1280x720 --path . res://gravelight/tools_src/shots_transit.tscn -- --out=morning/screenshots/u42
-##   [--only=express|ropeway] [--night] [--no-ride]
+##   [--only=express|ropeway|branch|halt|kaue|desk, several with commas] [--night] [--no-ride]
+## T-568 adds views without a ride: the Express's branch to the quay, its quay halt with the train standing at it, the
+## Waschkaue where a Kaltenbrunn match starts, and the launch desk's chart on the joined map.
 ## Headless it loads the map, visits every view, takes both rides and saves nothing.
 const SCENE := "res://gravelight/maps/front_inn.tscn"
 ## [service node, tag, views at the first platform, views at the far platform]; a view is [name, eye, target, night too].
@@ -42,6 +44,35 @@ const LINES := [
 			["quay_deck", [13.4, 5.95, 9.5], [15.4, 5.4, 2.5], true],
 			["quay_from_water", [24.5, 3.0, 12.0], [14.5, 5.4, 5.5], false],
 		]},
+]
+
+## T-568: places looked at without a ride. `frame`: the mounted district the views are measured in ("" the world);
+## `stand`: the stop the Express is stood at first.
+const PLACES := [
+	{"tag": "branch", "frame": "", "views": [
+		["junction", [166.0, 3.0, 84.0], [147.0, 6.5, 100.0], true],
+		["past_the_rocket_site", [112.0, 2.2, 40.0], [132.75, 8.4, 18.0], false],
+		["over_the_crossroads_road", [118.0, 1.7, -24.0], [132.75, 9.4, -8.0], false],
+		["stream_and_forest", [143.0, 13.5, -52.0], [124.0, 10.4, -92.0], false],
+		["ridge", [124.0, 13.2, -128.0], [106.0, 11.4, -143.0], false],
+	]},
+	{"tag": "halt", "frame": "Totenhafen", "stand": 2, "views": [
+		["from_the_quay", [20.0, 1.7, 15.0], [17.0, 6.8, -3.5], true],
+		["round_the_workshop", [36.0, 1.7, 14.0], [62.0, 7.2, -2.0], false],
+		["deck", [11.2, 8.35, -2.3], [22.0, 7.5, -3.4], false],
+		["flight_from_the_ropeway", [13.6, 5.9, 7.2], [13.55, 6.9, -2.0], false],
+		["from_the_line", [44.0, 9.0, -9.5], [20.0, 7.0, -4.0], false],
+	]},
+	{"tag": "kaue", "frame": "Kaltenbrunn", "views": [
+		["spawn", [10.0, 1.6, 29.8], [9.6, 1.5, 22.0], true],
+		["west_wall", [12.4, 1.6, 28.9], [4.2, 1.7, 28.4], false],
+		["east_wall", [7.6, 1.6, 28.7], [15.8, 1.6, 29.3], false],
+		["back_wall", [10.6, 1.6, 26.9], [10.9, 2.3, 31.8], false],
+		["pier", [12.6, 1.6, 29.6], [10.4, 1.6, 26.2], false],
+		["front", [10.0, 1.7, 19.6], [10.0, 2.1, 26.0], true],
+		["west_door", [5.2, 1.6, 22.6], [5.6, 1.5, 26.4], false],
+		["roof_and_wires", [20.5, 6.6, 22.0], [10.0, 3.6, 28.0], false],
+	]},
 ]
 
 var _out := "res://morning/screenshots/u42"
@@ -110,8 +141,9 @@ func _run() -> void:
 	cam.cull_mask &= ~WeaponHolder.VM_LAYER
 	map.add_child(cam)
 	day = get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	var only := _only.split(",", false)
 	for line: Dictionary in LINES:
-		if _only != "" and _only != str(line.tag):
+		if not only.is_empty() and not only.has(str(line.tag)):
 			continue
 		var service: Node3D = map.get_node(str(line.node))
 		var far_at: Vector3 = (map.get_node("Totenhafen") as Node3D).position if bool(line.harbour) else Vector3.ZERO
@@ -127,6 +159,21 @@ func _run() -> void:
 			service._doors(true)
 		for view: Array in line.far:
 			await _view(str(line.tag), view, far_at)
+	for place: Dictionary in PLACES:
+		if not only.is_empty() and not only.has(str(place.tag)):
+			continue
+		if place.has("stand"):
+			var express: Node3D = map.get_node("FrontExpress")
+			while express.state != &"idle":
+				await get_tree().physics_frame
+			express.dock = int(place.stand)
+			express._update_cars()
+			express._doors(true)
+		var shift: Vector3 = (map.get_node(str(place.frame)) as Node3D).position if str(place.frame) != "" else Vector3.ZERO
+		for view: Array in place.views:
+			await _view(str(place.tag), view, shift)
+	if only.is_empty() or only.has("desk"):
+		await _desk()
 	print("RESULT shots_transit %s (%d frames%s)" % ["PASS" if _saved > 0 else "FAIL", _saved, ", headless: nothing saved" if _headless else ""])
 	get_tree().quit(0 if _saved > 0 else 1)
 
@@ -213,6 +260,10 @@ func _go(service: Node3D, paid_look: bool, tag: String = "") -> void:
 		p.camera.current = true
 	while service.state in [&"ride", &"call"]:
 		await get_tree().physics_frame
+	if service.state == &"dwell":   # T-568: the express waits at a stop of its round; this rider gets off here
+		p.use_interactable(service.terminals[service.dock])
+		for i in 3:
+			await get_tree().physics_frame
 	if eyes:
 		var steps := 0
 		while service._step_out.has(p.player_id) and float(service._step_out[p.player_id].t) < float(service._step_out[p.player_id].s) * 0.5 and steps < 240:
@@ -226,6 +277,39 @@ func _go(service: Node3D, paid_look: bool, tag: String = "") -> void:
 			await get_tree().process_frame
 		await _shot(tag + "_ride_7_on_the_far_platform")
 	p.set_physics_process(false)
+
+
+## T-568: the launch desk's chart as the crew sees it on the joined map: the whole front with Kaltenbrunn chosen, then
+## Kaltenbrunn's own sheet with the rail yard chosen. Nothing is launched.
+func _desk() -> void:
+	var desk := map.get_node("LaunchDesk")
+	var p := map.player
+	(map.get_node("Gameplay/Door_Rocket") as BuyDoor).open()
+	p.set_physics_process(false)
+	p.global_position = Vector3(116.85, 0, 25.93)
+	p.velocity = Vector3.ZERO
+	p.camera.current = true
+	if day != null:
+		day.hold_hour(12.0)
+	for i in 6:
+		await get_tree().physics_frame
+	desk.interact(p)
+	for i in 4:
+		await get_tree().process_frame
+	if desk.chart == null:
+		print("[shots_transit] the launch desk's chart did not open")
+		return
+	var menu: CanvasLayer = desk.chart
+	menu.select((menu.tab(menu.target).stops as Dictionary)["KALTENBRUNN"])
+	await _settle()
+	await _shot("desk_whole_front")
+	menu.switch_map(&"map01_kaltenbrunn")
+	menu.select((menu.tab(menu.target).stops as Dictionary)["RAIL YARD"])
+	await _settle()
+	await _shot("desk_kaltenbrunn_tab")
+	menu.close()
+	for i in 4:
+		await get_tree().process_frame
 
 
 func _screen(on: bool) -> void:

@@ -9,7 +9,10 @@
   "shafts": [[-20,45,20,15],[20,45,10,15]],
   "_near": "Ground within near_m of a road between districts, a district or a ride's ground track is drawn with the Inn's own snow, not the far hills' flat tone: the seam between the two then lies out in the haze. near_lines: the tracks of rides that pass over open country (world [x, z] points): the coast ropeway.",
   "near_m": 95.0,
-  "near_lines": [[[54.6, -12.5], [53.5, -66.0], [47.0, -150.0], [42.0, -210.0], [40.0, -247.5]]],
+  "near_lines": [[[54.6, -12.5], [53.5, -66.0], [47.0, -150.0], [42.0, -210.0], [40.0, -247.5]], [[153.0, 105.0], [142.3, 95.15], [135.2, 82.1], [132.75, 67.4], [132.75, -15.0], [131.0, -45.0], [126.0, -80.0], [117.0, -112.0], [107.0, -140.0], [101.5, -160.0], [100.0, -178.0], [100.0, -200.0]]],
+  "_tree_lines": "T-568: tracks a train runs along at tree height (world [x, z] points): no forest tree stands within tree_line_m of one. The Express's branch to Totenhafen (front_express.json branch), from the junction to the harbour's own ground.",
+  "tree_line_m": 7.5,
+  "tree_lines": [[[153.0, 105.0], [142.3, 95.15], [135.2, 82.1], [132.75, 67.4], [132.75, -15.0], [131.0, -45.0], [126.0, -80.0], [117.0, -112.0], [107.0, -140.0], [101.5, -160.0], [100.0, -178.0], [100.0, -200.0]]],
   "_harbour": "T-565: the cove Totenhafen stands in (rects and z values in Totenhafen's own X,Z frame: [x0, z0, x1, z1]). hole: where the terrain is left out because the scene brings its own ground. pad: the level ground round it (pad_y is the cap; the terrain lies 0.05 under it) for pad_m, then bluffs at bank_slope. North of shore_z the ground falls at shore_slope to sea_bed_y, inside a funnel that is half_width_m wide at the shore and opens by `spread` metres per metre north. basin: the dock basin south of the pens. roof: the bunker's roof, which the flight ground query treats as ground. road_cut_m / road_props_m: the coast road's level strip and how far landscape props keep off it.",
   "harbour": {
     "district": "harbour",

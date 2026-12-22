@@ -40,6 +40,16 @@ var _step_in := {}
 var _step_out := {}
 var _board_t := 0.0
 var _called := false
+## T-568: a service may have more than two stops (the Express goes round three). `goal`: the stop the car is on
+## its way to; `home`: the stop the running trip's ticket was bought at. A paid car that `runs_on` at a stop waits
+## there (`dwell`) with its riders aboard, who may get off, and goes on to the next. Seats keep their riders: one
+## who gets off leaves a VACANT seat, so nobody is moved to another car.
+const VACANT := -1
+var goal := 1
+var home := 0
+var _seat_no := {}
+var _hold := 0.0
+var _use_released := false
 
 class Terminal extends Interactable:
 	var train
@@ -117,7 +127,7 @@ func install() -> void:
 ## file, in the frame `shift` (the world, or a mounted district); `holder` takes the stage's node. The ticket's
 ## line and the pad riders are guided to are the service's `stations` and `platforms` rows, as for a lever.
 func raise_stage(holder: Node3D, side: int, spec: Dictionary, shift: Vector3, label: String) -> Terminal:
-	var stage := Stage.build(holder, spec, shift, {"to": str(cfg.names[1 - side]).to_upper(),
+	var stage := Stage.build(holder, spec, shift, {"to": str(cfg.names[next_stop(side)]).to_upper(),
 		"from": str(cfg.names[side]).to_upper(), "cost": int(link.cost)})
 	stages.append(stage)
 	platforms.append(ClimbLink._v3(cfg.platforms[side]) + shift)
@@ -140,6 +150,37 @@ func raise_stage(holder: Node3D, side: int, spec: Dictionary, shift: Vector3, la
 	if lens != null:
 		art.signals.append(lens)
 	return t
+
+
+## The stop a paid car runs to from `from`: the other end (the Express: the next of its round).
+func next_stop(from: int) -> int:
+	return 1 - from
+
+
+## True when a paid trip does not end at `stop`: the car waits there `dwell_s` and runs on.
+func runs_on(_stop: int) -> bool:
+	return false
+
+
+func ride_s() -> float:
+	return float(link.duration)
+
+
+func call_s() -> float:
+	return float(cfg.call_s)
+
+
+## Riders aboard (a seat somebody left on the way is not one).
+func aboard() -> int:
+	return riders.size() - riders.count(VACANT)
+
+
+func _take_seat(pid: int) -> void:
+	var free := riders.find(VACANT)
+	if free >= 0:
+		riders[free] = pid
+	else:
+		riders.append(pid)
 
 
 ## The car seat `i` is in (the lead car takes the first two riders).
@@ -176,10 +217,10 @@ func reach(t: Terminal, p: Player) -> float:
 func board_text(i: int) -> String:
 	var left := ceili(maxf(0.0, seconds() - elapsed))
 	match state:
-		&"boarding":
+		&"boarding", &"dwell":
 			return ("DEPARTS  %02d s" if dock == i else "BOARDING  %02d s") % left
 		&"call", &"ride":
-			return "EN ROUTE" if dock == i else "ARRIVES  %02d s" % left
+			return "ARRIVES  %02d s" % left if goal == i else "EN ROUTE"
 		&"cooldown":
 			return "READY IN  %02d s" % left
 	return "BOARD NOW" if dock == i else "CALL FREE"
@@ -188,7 +229,7 @@ func board_text(i: int) -> String:
 ## The moving cars have no nav polygons. Host-assigned seats also cover remote
 ## proxies, whose local carry state belongs to their owning client.
 func play_space_has(p: Player) -> bool:
-	return (state in [&"boarding", &"ride"] and p.player_id in riders) or _step_out.has(p.player_id)
+	return (state in [&"boarding", &"ride", &"dwell"] and p.player_id in riders) or _step_out.has(p.player_id)
 
 
 func unlocked() -> bool:
@@ -202,18 +243,23 @@ func unlocked() -> bool:
 
 
 func can_use(t: Terminal, p: Player) -> bool:
-	if not is_instance_valid(p) or not p.is_alive() or p.downed or not p.can_be_caught() or not unlocked():
+	if not is_instance_valid(p) or not p.is_alive() or p.downed:
+		return false
+	if state == &"dwell" and p.player_id in riders:
+		return t.side == dock   # T-568: a rider gets off through the ticket line of the stop the car stands at
+	if not p.can_be_caught() or not unlocked():
 		return false
 	if reach(t, p) > 3.25 or p.player_id in riders:
 		return false
-	return state == &"idle" or (state == &"boarding" and t.side == dock and riders.size() < SEATS)
+	return state == &"idle" or (state in [&"boarding", &"dwell"] and t.side == dock and aboard() < SEATS)
 
 
 func seconds() -> float:
 	match state:
 		&"boarding": return float(cfg.boarding_s)
-		&"ride": return float(link.duration)
-		&"call": return float(cfg.call_s)
+		&"ride": return ride_s()
+		&"call": return call_s()
+		&"dwell": return float(cfg.get("dwell_s", 0.0))
 		&"cooldown": return float(link.cooldown)
 	return 0.0
 
@@ -223,42 +269,109 @@ func prompt(t: Terminal, p: Player) -> String:
 		return "Mine railway  /  Restore power and open Salt Chapel"
 	var key := Interactable.prompt_key(&"interact")
 	var left := maxi(0, ceili(seconds() - elapsed))
-	if state == &"boarding" and t.side == dock:
-		if p.player_id in riders or riders.size() == SEATS:
-			return "Train leaves in %d s   •   %d/%d aboard" % [left, riders.size(), SEATS]
+	if state in [&"boarding", &"dwell"] and t.side == dock:
+		if p.player_id in riders or aboard() == SEATS:
+			return "Train leaves in %d s   •   %d/%d aboard" % [left, aboard(), SEATS]
 		return "Hold [%s] to board   •   Paid   •   %d s" % [key, left]
 	if state != &"idle":
 		return "Mine train   •   %s in %d s" % ["Ready" if state == &"cooldown" else "Arrives", left]
 	if t.side != dock:
 		return "Hold [%s] to call the mine train   •   Free" % key
-	return "Hold [%s] to travel to %s   •   %s Scrip per train" % [key, cfg.names[1 - dock], t.price_str(p, int(link.cost))]
+	return "Hold [%s] to travel to %s   •   %s Scrip per train" % [key, cfg.names[next_stop(dock)], t.price_str(p, int(link.cost))]
 
 
 func request(t: Terminal, p: Player) -> void:
 	if not Net.is_authority() or not can_use(t, p):
 		return
+	if state == &"dwell" and p.player_id in riders:
+		alight(p.player_id)
+		return
 	if t.side != dock:
+		goal = t.side
 		_set_state(&"call")
 		return
 	if state == &"idle":
 		if not t.try_purchase(p, ticket_key, int(link.cost)):
 			return
 		_exits.clear()
+		home = dock
+		goal = next_stop(dock)
 		if not stages.is_empty():   # T-567: the payer's nearer car takes the first riders
 			lead = 0 if p.global_position.distance_squared_to(car_door(0)) <= p.global_position.distance_squared_to(car_door(1)) else 1
+		riders.clear()
 		riders.append(p.player_id)
 		_set_state(&"boarding")
 	else:
-		riders.append(p.player_id)
+		_take_seat(p.player_id)
 		_publish()
 	_seat_riders()
+
+
+## T-568: a rider gets off at the stop the car stands at on its way round. The seat stays empty; the rider walks
+## out of the car's door to a free place on the platform, as at the end of a trip.
+func alight(pid: int) -> void:
+	var seat := riders.find(pid)
+	if not Net.is_authority() or state != &"dwell" or seat < 0:
+		return
+	var p := map.players.get(pid) as Player
+	if is_instance_valid(p) and not p.spectating:
+		_exits[pid] = _exit_spot(p)
+	riders[seat] = VACANT
+	_release_gone()
+	_publish()
+
+
+## Riders of this peer whom the host no longer lists step out where they are.
+func _release_gone() -> void:
+	for pid: int in _aboard.keys():
+		if pid not in riders:
+			_release_one(pid)
+
+
+## T-568: at a stop on the way round, the rider this peer plays reads how to get off and holds Use to do it (a
+## carried player has no Use of its own; the request goes to the host through the stop's ticket line).
+func _alight_input(dt: float) -> void:
+	var p := map.player
+	if not is_instance_valid(p) or p.player_id not in riders or _aboard.get(p.player_id) != p or _step_in.has(p.player_id):
+		_hold = 0.0
+		return
+	p.prompt_text = "Hold [%s] to get off at %s   /   Leaves for %s in %d s" % [Interactable.prompt_key(&"interact"),
+		cfg.names[dock], cfg.names[next_stop(dock)], maxi(0, ceili(seconds() - elapsed))]
+	if GameState.phase != GameState.Phase.PLAYING or GameState.input_blocked or p.bot_driven:
+		return
+	if not Input.is_action_pressed(&"interact"):
+		_use_released = true
+		_hold = 0.0
+		p.interact_progress = 0.0
+	elif _use_released:
+		_hold += dt
+		var need := float(cfg.get("alight_hold_s", 0.4))
+		p.interact_progress = clampf(_hold / need, 0.0, 1.0)
+		if _hold >= need:
+			_use_released = false
+			_hold = 0.0
+			p.interact_progress = 0.0
+			p.use_interactable(terminals[dock])
+
+
+## A bot gets off with the player it follows.
+func _bots_follow() -> void:
+	if map.squad == null:
+		return
+	for b: BotBrain in map.squad.brains:
+		var bot := b.player
+		if not is_instance_valid(bot) or not bot.is_bot or bot.player_id not in riders or _step_in.has(bot.player_id):
+			continue
+		var leader := b.squad.leader_for(b)
+		if leader != null and leader != bot and leader.player_id not in riders:
+			alight(bot.player_id)
 
 
 ## T-567: the last `all_aboard_s` before the car leaves, a rider of this peer reads where it is going.
 func _last_call() -> void:
 	var due := cfg.has("all_aboard_s") and seconds() - elapsed <= float(cfg.all_aboard_s)
 	if due and not _called and is_instance_valid(map.player) and map.player.player_id in riders and map.hud != null:
-		map.hud.show_banner("ALL ABOARD   /   %s" % str(cfg.names[1 - dock]), float(cfg.all_aboard_s))
+		map.hud.show_banner("ALL ABOARD   /   %s" % str(cfg.names[next_stop(dock)]), float(cfg.all_aboard_s))
 	_called = due
 
 
@@ -272,7 +385,20 @@ func _set_state(next: StringName) -> void:
 func _present() -> void:
 	art.signal_state(dock, state)
 	_doors()
-	if state in [&"call", &"ride"]:
+	var mine := map.player if is_instance_valid(map.player) and map.player.player_id in riders else null
+	if mine != null and state != &"dwell" and _aboard.get(mine.player_id) == mine:
+		mine.prompt_text = ""
+		mine.interact_progress = 0.0
+	if state == &"dwell":   # T-568: a stop on the way round
+		_use_released = false
+		_hold = 0.0
+		if _rumble != null and _rumble.playing:
+			_rumble.stop()
+		AudioDirector.play_3d("cart_bell", platforms[dock] + Vector3.UP)
+		if mine != null and map.hud != null:
+			map.hud.show_banner("%s   /   Hold [%s] to get off   /   Next stop %s" % [str(cfg.names[dock]).to_upper(),
+				Interactable.prompt_key(&"interact"), cfg.names[next_stop(dock)]], float(cfg.get("arrive_banner_s", 4.0)))
+	elif state in [&"call", &"ride"]:
 		AudioDirector.play_3d("cart_bell", platforms[dock] + Vector3.UP)
 		if cfg.has("depart_sound") and AudioDirector.has_sound(str(cfg.depart_sound)):   # T-567: the engine's whistle
 			AudioDirector.play_3d(str(cfg.depart_sound), platforms[dock] + Vector3.UP * 2.0)
@@ -289,7 +415,7 @@ func _present() -> void:
 func _publish() -> void:
 	_serial += 1
 	_sync = float(cfg.sync_s)
-	GameState.flags[flag_key] = {"n":_serial, "d":dock, "s":state, "t":elapsed, "p":riders.duplicate(), "x":_exits.duplicate(), "f":lead}
+	GameState.flags[flag_key] = {"n":_serial, "d":dock, "s":state, "t":elapsed, "p":riders.duplicate(), "x":_exits.duplicate(), "f":lead, "g":goal, "h":home}
 
 
 func _read_host() -> void:
@@ -300,15 +426,18 @@ func _read_host() -> void:
 	var changed := state != StringName(data.s) or dock != int(data.d)
 	dock = int(data.d)
 	state = StringName(data.s)
+	goal = int(data.get("g", 1 - dock))
+	home = int(data.get("h", 0))
 	lead = int(data.get("f", 0))
 	elapsed = float(data.t)
 	riders.assign(data.p)
 	_exits = data.get("x", {})
 	if changed:
 		_present()
-		if state != &"ride" and state != &"boarding":
+		if state not in [&"ride", &"boarding", &"dwell"]:
 			_release()
 		_update_cars()
+	_release_gone()
 
 
 func _physics_process(dt: float) -> void:
@@ -326,6 +455,10 @@ func _physics_process(dt: float) -> void:
 	if state == &"boarding":
 		_seat_riders(dt)
 		_last_call()
+	elif state == &"dwell":
+		_seat_riders(dt)
+		_last_call()
+		_alight_input(dt)
 	elif state == &"ride" or state == &"call":
 		_update_cars()
 		if state == &"ride":
@@ -341,9 +474,19 @@ func _physics_process(dt: float) -> void:
 			elapsed = seconds() - float(cfg.all_aboard_s)
 			AudioDirector.play_3d("cart_bell", platforms[dock] + Vector3.UP)
 			_publish()
+	elif state == &"dwell":
+		_invite_bots()
+		_bots_follow()
+		if aboard() == 0:   # everybody got off: the trip ends here
+			riders.clear()
+			_set_state(&"cooldown")
+			return
 	if elapsed >= seconds():
 		match state:
-			&"boarding":
+			&"boarding", &"dwell":
+				if state == &"dwell":
+					_exits.clear()
+					goal = next_stop(dock)
 				raid.start()
 				_set_state(&"ride")
 				_update_cars()
@@ -351,7 +494,12 @@ func _physics_process(dt: float) -> void:
 			&"ride", &"call":
 				var paid := state == &"ride"
 				raid.finish()
-				dock = 1 - dock
+				dock = goal
+				_reached(paid)
+				if paid and runs_on(dock) and aboard() > 0:
+					_set_state(&"dwell")
+					_update_cars()
+					return
 				_plan_exits()
 				_release()
 				riders.clear()
@@ -363,12 +511,17 @@ func _physics_process(dt: float) -> void:
 		_publish()
 
 
+## The car has just come to rest at `dock` (`paid`: on a ticket, not on a free call).
+func _reached(_paid: bool) -> void:
+	pass
+
+
 func _invite_bots() -> void:
 	if map.squad == null:
 		return
 	for b: BotBrain in map.squad.brains:
 		var bot := b.player
-		if not is_instance_valid(bot) or bot.player_id in riders or riders.size() >= SEATS or not bot.is_bot:
+		if not is_instance_valid(bot) or bot.player_id in riders or aboard() >= SEATS or not bot.is_bot:
 			continue
 		var leader := b.squad.leader_for(b)
 		if leader == null or leader.player_id not in riders or not bot.can_be_caught() or bot.downed:
@@ -376,7 +529,7 @@ func _invite_bots() -> void:
 		var d := bot.global_position.distance_to(platforms[dock])
 		# T-567: with a raised platform a bot boards from the deck, not from the stair under it (bot_board_rise_m)
 		if d <= float(cfg.bot_board_m) and absf(bot.global_position.y - platforms[dock].y) < float(cfg.get("bot_board_rise_m", 1.4)):
-			riders.append(bot.player_id)
+			_take_seat(bot.player_id)
 			bot.remove_meta(&"front_board")
 			_seat_riders()
 			_publish()
@@ -418,12 +571,13 @@ func _seat_riders(dt: float = 0.0) -> void:
 			p.begin_carry(self)
 			p.carry_fire = true
 			_aboard[pid] = p
-			if step_s() > 0.0 and state == &"boarding":
+			_seat_no[pid] = i
+			if step_s() > 0.0 and state in [&"boarding", &"dwell"]:
 				_step_in[pid] = {"from": from, "t": 0.0, "s": _step_time([from, car_step(car_of(i)), car_door(car_of(i)), at])}
 				if p.is_bot:
-					p.rotation.y = atan2(-car.basis.x.x, -car.basis.x.z) + (PI if dock == 1 else 0.0)
+					p.rotation.y = atan2(-car.basis.x.x, -car.basis.x.z) + (PI if _faces_back() else 0.0)
 			else:
-				p.rotation.y = atan2(-car.basis.x.x, -car.basis.x.z) + (PI if dock == 1 else 0.0)
+				p.rotation.y = atan2(-car.basis.x.x, -car.basis.x.z) + (PI if _faces_back() else 0.0)
 				p.global_position = at
 				p.reset_physics_interpolation()
 		if _step_in.has(pid):
@@ -435,6 +589,16 @@ func _seat_riders(dt: float = 0.0) -> void:
 				_step_in.erase(pid)
 		else:
 			p.global_position = at
+
+
+## Whether a rider taking a seat looks toward the car's -X (the way it leaves this stop) or its +X.
+func _faces_back() -> bool:
+	return dock == 1
+
+
+## The dock whose side of the cars has its doors open.
+func _door_dock() -> int:
+	return dock
 
 
 ## How long a walk along `points` takes: `step_speed` metres a second, never under `step_s` nor over `step_max_s`.
@@ -484,7 +648,7 @@ func _step_off(dt: float) -> void:
 ## True once nobody is left to wait for: every living human of the match is aboard, and no bot is still on its
 ## way to the car.
 func _all_aboard() -> bool:
-	if riders.is_empty():
+	if aboard() == 0:
 		return false
 	for p: Player in map.players.values():
 		if not is_instance_valid(p) or p.spectating or p.player_id in riders:
@@ -502,10 +666,10 @@ func _doors(at_once := false) -> void:
 	if stages.is_empty():
 		return
 	var seconds_ := 0.0 if at_once else float(cfg.get("gate_s", 0.7))
-	var standing := state in [&"idle", &"boarding", &"cooldown"]
+	var standing := state in [&"idle", &"boarding", &"cooldown", &"dwell"]
 	for i in stages.size():
 		Stage.swing(stages[i], standing and i == dock, seconds_)
-	art.doors(dock, standing, seconds_)
+	art.doors(_door_dock(), standing, seconds_)
 
 
 func _write_boards() -> void:
@@ -527,20 +691,31 @@ func _plan_exits() -> void:
 
 
 func _release() -> void:
-	for pid: int in _aboard:
-		var p := _aboard[pid] as Player
-		if is_instance_valid(p) and (p.carry == self or (p.downed and p.carry == null)):
-			var to: Vector3 = _exits[pid] if _exits.has(pid) else _exit_spot(p)
-			if step_s() > 0.0 and p.carry == self and not p.downed:
-				var c := car_of(maxi(0, riders.find(pid)))
-				var way := [p.global_position, car_door(c), car_step(c), to]
-				_step_out[pid] = {"p": p, "path": way, "t": 0.0, "s": _step_time(way)}
-				continue
-			p.global_position = to
-			p.end_carry(self)
-			p.reset_physics_interpolation()
+	for pid: int in _aboard.keys():
+		_release_one(pid)
 	_aboard.clear()
 	_step_in.clear()
+	_seat_no.clear()
+
+
+func _release_one(pid: int) -> void:
+	var p := _aboard.get(pid) as Player
+	_aboard.erase(pid)
+	_step_in.erase(pid)
+	if not is_instance_valid(p) or not (p.carry == self or (p.downed and p.carry == null)):
+		return
+	if p == map.player:
+		p.prompt_text = ""
+		p.interact_progress = 0.0
+	var to: Vector3 = _exits[pid] if _exits.has(pid) else _exit_spot(p)
+	if step_s() > 0.0 and p.carry == self and not p.downed:
+		var c := car_of(int(_seat_no.get(pid, maxi(0, riders.find(pid)))))
+		var way := [p.global_position, car_door(c), car_step(c), to]
+		_step_out[pid] = {"p": p, "path": way, "t": 0.0, "s": _step_time(way)}
+		return
+	p.global_position = to
+	p.end_carry(self)
+	p.reset_physics_interpolation()
 
 
 func _exit_spot(p: Player) -> Vector3:
