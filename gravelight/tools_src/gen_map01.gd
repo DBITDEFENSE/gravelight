@@ -4136,7 +4136,7 @@ func _detail_yard_walls() -> void:
 	_noshadow(_wb(ga, 28.0, 1.95, 28.6, 2.02, 0.035, 0.037, "black_paint", false))
 	for row: int in 9:
 		_noshadow(_wb(ga, 28.0, 1.2 + row * 0.08, 28.6 - (row % 3) * 0.07, 1.212 + row * 0.08, 0.035, 0.037, "black_paint", false))
-	_wl(ga, "FAHRPLAN  ·  WERKSBAHN", 28.3, 2.22, 0.02, 14, DETAIL_STENCIL)
+	_wl(ga, "FAHRPLAN  ·  WERKSBAHN", 28.3, 2.22, 0.02, 14, DETAIL_INK)   # ink: the stencil cream was lost on the stucco
 	_wb(ga, 29.22, 1.2, 29.58, 1.62, 0.0, 0.14, "black_paint")
 	_wb(ga, 29.2, 1.62, 29.6, 1.65, 0.0, 0.17, "black_paint")
 	_noshadow(_wb(ga, 29.27, 1.5, 29.53, 1.53, 0.14, 0.145, "brass", false))
@@ -4173,7 +4173,7 @@ func _detail_yard_houses() -> void:
 	for hy: float in [0.62, 0.94]:
 		_noshadow(_wb(gw, 35.02, hy, 35.2, hy + 0.04, 0.08, 0.095, "black_paint", false))
 	_wb(gw, 35.5, 0.74, 35.56, 0.84, 0.08, 0.12, "iron")
-	_noshadow(Props.ball(dress, Vector3(35.35, 0.01, 10.55), Vector3(1.1, 0.03, 0.8), "coal"))
+	_noshadow(Props.ball(dress, Vector3(35.35, 0.02, 10.5), Vector3(0.85, 0.32, 0.55), "coal"))   # a heap, not a flat patch (it read as a hole in the snow)
 	for cl: int in 7:
 		_noshadow(Props.ball(dress, Vector3(35.35 + rng.randf_range(-0.5, 0.5), 0.04, 10.3 + rng.randf_range(0.0, 0.5)),
 			Vector3(0.12, 0.08, 0.1) * rng.randf_range(0.6, 1.2), "coal"))
