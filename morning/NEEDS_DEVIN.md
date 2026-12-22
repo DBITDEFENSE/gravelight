@@ -1,5 +1,15 @@
 # NEEDS DEVIN
 
+## The round line, the launch chart and the Waschkaue (T-568) | 22 December
+
+Nothing here stops the work. It is on branch `loop-line`, not on master.
+
+- [ ] **Say "push and merge"** when you want it on master.
+- [ ] **Say if I read you wrong.** I read "starting location of Kaltenbrunn" as the Waschkaue (the changing house you spawn in) and its front; "loop and stop at every map" as One Front's Express calling at the Inn, Kaltenbrunn and Totenhafen; "v2 control area" as the Launch Control desk in the Crossroads launch bunker.
+- [ ] **Getting off the train.** At the stop on the way you hold Use to get off; otherwise you ride on. Kaltenbrunn to Totenhafen goes by the Inn, about 77 seconds. Say if you want everyone put off at every stop, or a direct Kaltenbrunn to Totenhafen leg. The wait (8 s) and the hold (0.4 s) are `dwell_s` and `alight_hold_s` in `data/gravelight/front_express.json`.
+- [ ] **Strikes outside Crossroads.** They kill, scar the ground and open a passage, but roofs stay whole, and the automatic strikes from round eight still fall on Crossroads only. Say if you want either.
+- [ ] **Look on the real screen.** I only saw off-screen frames: `C:\Users\Devin\PROJECTS\gravelight\.wt\u41\morning\screenshots\u43`. Frames 11 to 18 are the Waschkaue, 19 and 20 the launch chart, 06 to 10 the quay halt.
+
 ## The stations and the ropeway stops (T-567) | 21 December
 
 Nothing here stops the work. It is merged to master (your "push and merge", 21 December).
