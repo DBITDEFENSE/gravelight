@@ -1,8 +1,12 @@
 extends CanvasLayer
 ## Click a position on the actual Crossroads minimap, or use named stops.
 ## The map is live in co-op. Selecting the inn requires a second, explicit press.
+## T-568: on the joined map the chart opens on the whole front and has a tab per district, and every point of them is
+## a live target: the rocket lands there this match (front_places(), on_front()).
+const World := preload("res://gravelight/world/front_world.gd")
 const HOME := &"map00_crossroads"
 const MAPS := [HOME,&"map01_kaltenbrunn",&"map02_totenhafen"]
+const FRONT := &"one_front"   # the joined map's whole sheet: a tab of the chart, never a level a rocket is sent to
 const INN := Rect2(0,0,24,16)
 const STOPS := {
 	"INN": Vector2(12,8), "CHURCH": Vector2(15,-46), "YARD": Vector2(12,41),
@@ -31,6 +35,8 @@ var instructions: Label
 var landmarks: HBoxContainer
 var target := HOME
 var tabs: HBoxContainer
+var origin := Vector2.ZERO   # where the shown sheet stands in the world (a district's own sheet is in its own metres)
+var places: Array[Dictionary] = []   # One Front: {id, label, data, origin, stops} per tab, the whole sheet first
 
 
 func _ready() -> void:
@@ -39,6 +45,8 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameState.input_blocked = true
 	md = MapData.for_map(HOME)
+	if console != null and console.map.one_front:
+		places = front_places(console.map)
 	root = ColorRect.new()
 	root.color = Color(0.012,0.019,0.024,0.82)
 	add_child(root)
@@ -59,7 +67,12 @@ func _ready() -> void:
 	frame.add_child(card)
 	var title := _label("CROSSROADS    /    LAUNCH CONTROL",24)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if Campaign.active:
+	if not places.is_empty():
+		tabs = HBoxContainer.new()
+		card.add_child(tabs)
+		for row: Dictionary in places:
+			_button(tabs,str(row.label),switch_map.bind(row.id))
+	elif Campaign.active:
 		tabs = HBoxContainer.new()
 		card.add_child(tabs)
 		for id: StringName in MAPS:
@@ -91,27 +104,40 @@ func _ready() -> void:
 	confirm = _button(commands,"LAUNCH",_confirm)
 	confirm.disabled = true
 	get_viewport().size_changed.connect(_layout)
-	switch_map(HOME)
+	switch_map(HOME if places.is_empty() else StringName(places[0].id))
 	(landmarks.get_child(0) as Button).grab_focus()
 
 
 func switch_map(id: StringName) -> void:
-	if not MAPS.has(id) or (id!=HOME and not Campaign.active):
-		return
-	var data := MapData.for_map(id)
-	if data==null:
-		return
-	md = data
-	target = id
-	if tabs!=null:
-		for i in MAPS.size():
-			tabs.get_child(i).disabled = MAPS[i]==target
-	instructions.text = "Select a point or a landmark. The match continues while you choose." if target==HOME else "Choose a point in "+Campaign.display_name(target)+". The last impact will be marked when you arrive."
+	var choices: Dictionary
+	if places.is_empty():
+		if not MAPS.has(id) or (id!=HOME and not Campaign.active):
+			return
+		var data := MapData.for_map(id)
+		if data==null:
+			return
+		md = data
+		target = id
+		choices = LANDMARKS[target]
+		if tabs!=null:
+			for i in MAPS.size():
+				tabs.get_child(i).disabled = MAPS[i]==target
+		instructions.text = "Select a point or a landmark. The match continues while you choose." if target==HOME else "Choose a point in "+Campaign.display_name(target)+". The last impact will be marked when you arrive."
+	else:
+		var row := tab(id)
+		if row.is_empty():
+			return
+		md = row.data
+		target = id
+		origin = row.origin
+		choices = row.stops
+		for i in places.size():
+			tabs.get_child(i).disabled = places[i].id==target
+		instructions.text = "Select a point or a landmark in any district. The rocket lands there this match, and the match continues while you choose."
 	sheet.texture = md.floor_texture(md.floor_at(Vector3(12,0,8)))
 	for old in landmarks.get_children():
 		landmarks.remove_child(old)
 		old.queue_free()
-	var choices: Dictionary = LANDMARKS[target]
 	for key: String in choices:
 		_button(landmarks,key,select.bind(choices[key]))
 	point = Vector2.INF
@@ -126,7 +152,7 @@ func switch_map(id: StringName) -> void:
 
 func _layout() -> void:
 	var viewport := get_viewport().get_visible_rect().size
-	var height := maxf(100,viewport.y-(320 if Campaign.active else 256))
+	var height := maxf(100,viewport.y-(320 if tabs!=null else 256))
 	var width := minf(1120,minf(viewport.x*0.91,height*md.world_rect.size.aspect()))
 	sheet.custom_minimum_size = Vector2(width,width/md.world_rect.size.aspect())
 	frame.reset_size()
@@ -172,29 +198,95 @@ static func on_chart(data: MapData, at: Vector2) -> bool:
 	return data != null and at.is_finite() and data.world_rect.has_point(at) and not data.zone_at(Vector3(at.x, 0.35, at.y)).is_empty()
 
 
+static func _routes() -> GDScript:
+	return load("res://gravelight/world/rocket/strike_routes.gd")   # (it preloads this chart: asked for when needed)
+
+
+## What stands over a point of the chart: the first solid thing a falling rocket meets, down to the slab level a
+## blast does not reach under. Empty over open water and outside the built world.
+static func column(root: Node3D, at: Vector2) -> Dictionary:
+	var cfg: Dictionary = _routes().config().front
+	var ground := Vector3(at.x, 0.0, at.y)
+	var ray := PhysicsRayQueryParameters3D.create(ground + Vector3.UP * float(cfg.probe_top_m),
+		ground + Vector3.UP * float(cfg.probe_floor_m), 1)
+	return root.get_world_3d().direct_space_state.intersect_ray(ray)
+
+
+## T-568: One Front. A point of the world (metres) is a target when it lies in a charted area of any district, or
+## over solid ground between them: a road, the railway, open country. Open water and the sheet's margin are not.
+## The chart and the host ask the same question.
+static func on_front(root: Node3D, at: Vector2) -> bool:
+	var state := MapState.current()
+	if state == null or not at.is_finite() or not state.data.world_rect.has_point(at):
+		return false
+	if not state.data.zone_at(Vector3(at.x, 0.35, at.y)).is_empty():
+		return true
+	return not column(root, at).is_empty()
+
+
+## T-568: the joined map's tabs. The whole sheet with its own named stops (strike_routes.json "front") comes first,
+## then the sheet of each district that stands in this world, moved to where it stands.
+static func front_places(map: Node) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var cfg: Dictionary = _routes().config().front
+	var state := MapState.current()
+	if state != null:
+		var stops := {}
+		for item: Array in cfg.landmarks:
+			stops[str(item[0])] = Vector2(item[1][0], item[1][1])
+		out.append({"id": FRONT, "label": str(cfg.label), "data": state.data, "origin": Vector2.ZERO, "stops": stops})
+	for row: Dictionary in World.rows(map.links):
+		var id := StringName(str(row.place))
+		var data := MapData.for_map(id)
+		if data == null or not LANDMARKS.has(id) or (int(row.region) != 0 and not map.districts.has(str(row.id))):
+			continue
+		var at: Vector3 = row.origin
+		out.append({"id": id, "label": str(row.get("name", id)).to_upper(), "data": data,
+			"origin": Vector2(at.x, at.z), "stops": LANDMARKS[id]})
+	return out
+
+
+func tab(id: StringName) -> Dictionary:
+	for row: Dictionary in places:
+		if row.id == id:
+			return row
+	return {}
+
+
+## The chosen point in world metres (a district's own sheet is in its own).
+func world_point() -> Vector2:
+	return point + origin
+
+
 func select(at: Vector2) -> void:
 	point = at
 	armed = false
 	_cursor()
-	var ruin: bool = target==HOME and INN.has_point(point) and not console.destroyed
+	var joined := not places.is_empty()
+	var ruin: bool = (target==HOME or joined) and INN.has_point(world_point()) and not console.destroyed
 	var label := md.zone_label_at(Vector3(at.x,0.35,at.y))
-	line.text = "INN    /    Permanent collapse this match. Opens bomber evacuation in Hangar 02." if ruin else "Selected    /    "+("Open ground" if label.is_empty() else label)
+	var named := "Open ground" if label.is_empty() else label
+	if joined:
+		var where: Dictionary = _routes().place(console.map, Vector3(world_point().x, 0, world_point().y))
+		named = str(where.name) + ("" if label.is_empty() and where.id == &"" else "    /    " + named)
+	line.text = "INN    /    Permanent collapse this match. Opens bomber evacuation in Hangar 02." if ruin else "Selected    /    "+named
 	line.modulate = RED if ruin else CREAM
 	confirm.text = "LAUNCH"
-	confirm.disabled = not on_chart(md, point)
+	confirm.disabled = not (on_front(console.map, world_point()) if joined else on_chart(md, point))
 	if confirm.disabled:
-		line.text = "Outside the playable area. Choose a marked area on the map."
+		line.text = "Nothing to hit there. Choose a district, a road or the railway." if joined else "Outside the playable area. Choose a marked area on the map."
 		line.modulate = RED
 
 
 func _confirm() -> void:
 	if confirm.disabled:
 		return
-	if target==HOME and INN.has_point(point) and not console.destroyed and not armed:
+	var joined := not places.is_empty()
+	if (target==HOME or joined) and INN.has_point(world_point()) and not console.destroyed and not armed:
 		armed = true
 		confirm.text = "CONFIRM   /   DESTROY INN"
 		return
-	console.submit(point,target)
+	console.submit(world_point(),HOME if joined else target)
 	close()
 
 

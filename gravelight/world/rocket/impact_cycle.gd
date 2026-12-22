@@ -125,10 +125,7 @@ static func pick(data: MapData, rng: RandomNumberGenerator, previous := Vector2.
 
 
 static func surface(root: Node3D, at: Vector2) -> Vector3:
-	var ground := Vector3(at.x, 0.0, at.y)
-	var ray := PhysicsRayQueryParameters3D.create(ground + Vector3.UP * 72.0, ground - Vector3.UP * 0.4, 1)
-	var hit := root.get_world_3d().direct_space_state.intersect_ray(ray)
-	return hit.get("position", ground)
+	return Chart.column(root, at).get("position", Vector3(at.x, 0.0, at.y))   # (T-568: the chart asks the same ray)
 
 
 func _ready() -> void:
