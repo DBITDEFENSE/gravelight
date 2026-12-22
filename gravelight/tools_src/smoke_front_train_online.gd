@@ -87,7 +87,11 @@ func _verify(map: MapRoot, train: Train) -> void:
 	for pid in [1, 2]:
 		var p: Player = map.players[pid]
 		_log("P%d at %s, expected %s" % [pid, p.global_position, exits[pid]])
-		if p.global_position.distance_to(exits[pid]) > 0.6 or p.global_position.distance_to(train.platforms[1]) > 3.0:
+		# T-567: on a raised platform a rider is set down by its own car's door, at one of that platform's marked places
+		var on_platform := p.global_position.distance_to(train.platforms[1]) <= 3.0
+		if not train.stages.is_empty():
+			on_platform = train.exit_spots[1].any(func(spot: Vector3) -> bool: return spot.distance_to(exits[pid]) < 0.3)
+		if p.global_position.distance_to(exits[pid]) > 0.6 or not on_platform:
 			_fail("wrong platform or dismount for P%d" % pid)
 	if exits[1].distance_to(exits[2]) < 0.9:
 		_fail("riders share a landing")

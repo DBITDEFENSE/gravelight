@@ -252,7 +252,7 @@ class Flight extends Train:
 		return play_space_has(p)
 
 
-	func _seat_riders() -> void:
+	func _seat_riders(_dt: float = 0.0) -> void:
 		for i in riders.size():
 			var pid := riders[i]
 			var p := map.players.get(pid) as Player

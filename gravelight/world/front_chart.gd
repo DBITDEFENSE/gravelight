@@ -152,8 +152,9 @@ func _surface_landmarks(sheet: MapData) -> void:
 		var parts: Array[PackedVector2Array] = [frame * outline]
 		# First match wins over the larger Grounds / Minehead polygons. Chart
 		# names are deliberately independent of gameplay and spawn volumes.
+		# T-567: the station's name reaches up over its raised platform (chart_top), not only the yard under it.
 		sheet.zones.push_front({"id":"FRONT_STATION_%d" % i, "name":site.name,
-			"polys":parts, "y_min":floor_band.y_min, "y_max":floor_band.y_max})
+			"polys":parts, "y_min":floor_band.y_min, "y_max":maxf(float(floor_band.y_max), float(site.get("chart_top", floor_band.y_max)))})
 		station_rects.append(frame * rect)
 	# The Deep and the valley lift already supply interactive chevrons. Give
 	# those public landings a printed surround, without exposing hidden links.

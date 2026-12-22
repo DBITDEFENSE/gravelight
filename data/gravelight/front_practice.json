@@ -6,7 +6,7 @@
   "altar_pitch": -0.15,
   "tank_positions": {"tiger": [-150, 0.05, 66], "is2": [292, 0.05, 181]},
   "flight_fares": 5,
-  "express_approach_m": 0.5,
+  "stair_pitch": 0.3,
   "bike_pitch": -0.45,
   "bomber_pitch": -0.23,
   "fighter_pitch": -0.12,

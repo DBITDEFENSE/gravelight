@@ -91,4 +91,5 @@ func test_road_bikes_cover_both_entrances() -> void:
 	assert_has(drive.zones,"A_MINEHEAD")
 	assert_eq(drive.stands.size(),2)
 	for i in 2:
-		assert_lt(ClimbLink._v3(drive.stands[i].pos).distance_to(ClimbLink._v3(cfg.platforms[i])),12.0)
+		# T-567: the platforms are up on the viaduct now, so a stand is measured to the foot of its platform's stair
+		assert_lt(ClimbLink._v3(drive.stands[i].pos).distance_to(ClimbLink._v3(cfg.stages[i].flights[0].foot)),12.0)

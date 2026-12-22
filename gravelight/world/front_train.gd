@@ -4,6 +4,7 @@ extends Node3D
 const FLAG := &"front_train"
 const Art := preload("res://gravelight/world/front_train_art.gd")
 const Raid := preload("res://gravelight/world/front_train_raid.gd")
+const Stage := preload("res://gravelight/world/transit_stage.gd")
 const SEATS := 4
 
 var map: MapRoot
@@ -27,10 +28,24 @@ var _sync := 0.0
 var _serial := 0
 var _rumble: AudioStreamPlayer3D
 var _last_distance := 0.0
+## T-567: the raised platforms of a surface service, one per dock (none for the mine train, which keeps its
+## levers). With stages a rider steps aboard through a gate and steps out on the far platform (`step_s`), the gates
+## and the car doors follow the car, and the train leaves early once everyone is aboard (`all_aboard_s`).
+var stages: Array[Node3D] = []
+## Where arriving riders may be set down on each stage (world), nearest their own car's door first.
+var exit_spots: Array = []
+## The car that fills first this trip: the one whose door the payer stood nearer (0 for a lever service).
+var lead := 0
+var _step_in := {}
+var _step_out := {}
+var _board_t := 0.0
+var _called := false
 
 class Terminal extends Interactable:
 	var train
 	var side: int
+	## Half the length of a platform's gate line (the ticket is sold anywhere along it); 0 for a lever.
+	var span := 0.0
 
 	func get_prompt(p: Player) -> String:
 		return train.prompt(self, p)
@@ -98,10 +113,82 @@ func install() -> void:
 		_read_host()
 
 
+## T-567: the platform at dock `side` and the ticket along its gates. `spec` is a `stages` row of the service's
+## file, in the frame `shift` (the world, or a mounted district); `holder` takes the stage's node. The ticket's
+## line and the pad riders are guided to are the service's `stations` and `platforms` rows, as for a lever.
+func raise_stage(holder: Node3D, side: int, spec: Dictionary, shift: Vector3, label: String) -> Terminal:
+	var stage := Stage.build(holder, spec, shift, {"to": str(cfg.names[1 - side]).to_upper(),
+		"from": str(cfg.names[side]).to_upper(), "cost": int(link.cost)})
+	stages.append(stage)
+	platforms.append(ClimbLink._v3(cfg.platforms[side]) + shift)
+	var spots: Array[Vector3] = []
+	for e: Array in spec.exits:
+		spots.append(ClimbLink._v3(e) + shift)
+	exit_spots.append(spots)
+	var t := Terminal.new()
+	t.name = label
+	t.side = side
+	t.train = self
+	t.position = ClimbLink._v3(cfg.stations[side]) + shift
+	t.rotation.y = deg_to_rad(float(spec.ticket.yaw))
+	t.span = float(spec.ticket.span)
+	t.interact_size = Vector3(t.span * 2.0 + 1.0, 2.2, 0.9)
+	t.interact_offset = Vector3(0, 1.1, -0.25)
+	add_child(t)
+	terminals.append(t)
+	var lens := stage.get_meta("signal") as MeshInstance3D
+	if lens != null:
+		art.signals.append(lens)
+	return t
+
+
+## The car seat `i` is in (the lead car takes the first two riders).
+func car_of(i: int) -> int:
+	return (i / 2 + lead) % 2
+
+
+## Where a rider crosses the sill of car `c` (its door, on the side of the platform it stands at).
+func car_door(c: int) -> Vector3:
+	return art.cars[c].global_position
+
+
+## The place on the platform a rider turns in at for car `c`: `gate_front_m` out from its door, squarely in front
+## of the gate, so the walk goes through the gate's opening and not across the fence beside it.
+func car_step(c: int) -> Vector3:
+	var door := car_door(c)
+	var out := door - (art.cars[c] as Node3D).global_position
+	out.y = 0.0
+	return door + out.normalized() * float(cfg.get("gate_front_m", 0.0))
+
+
+func step_s() -> float:
+	return float(cfg.get("step_s", 0.0)) if not stages.is_empty() else 0.0
+
+
+## How far `p` stands from a ticket: a lever is a point, a platform's gate line a stretch of fence.
+func reach(t: Terminal, p: Player) -> float:
+	var local := t.to_local(p.global_position)
+	local.x -= clampf(local.x, -t.span, t.span)
+	return local.length()
+
+
+## What a departure board at dock `i` says now (the Express's station boards and every platform's notice).
+func board_text(i: int) -> String:
+	var left := ceili(maxf(0.0, seconds() - elapsed))
+	match state:
+		&"boarding":
+			return ("DEPARTS  %02d s" if dock == i else "BOARDING  %02d s") % left
+		&"call", &"ride":
+			return "EN ROUTE" if dock == i else "ARRIVES  %02d s" % left
+		&"cooldown":
+			return "READY IN  %02d s" % left
+	return "BOARD NOW" if dock == i else "CALL FREE"
+
+
 ## The moving cars have no nav polygons. Host-assigned seats also cover remote
 ## proxies, whose local carry state belongs to their owning client.
 func play_space_has(p: Player) -> bool:
-	return state in [&"boarding", &"ride"] and p.player_id in riders
+	return (state in [&"boarding", &"ride"] and p.player_id in riders) or _step_out.has(p.player_id)
 
 
 func unlocked() -> bool:
@@ -117,7 +204,7 @@ func unlocked() -> bool:
 func can_use(t: Terminal, p: Player) -> bool:
 	if not is_instance_valid(p) or not p.is_alive() or p.downed or not p.can_be_caught() or not unlocked():
 		return false
-	if p.global_position.distance_to(t.global_position) > 3.25 or p.player_id in riders:
+	if reach(t, p) > 3.25 or p.player_id in riders:
 		return false
 	return state == &"idle" or (state == &"boarding" and t.side == dock and riders.size() < SEATS)
 
@@ -157,12 +244,22 @@ func request(t: Terminal, p: Player) -> void:
 		if not t.try_purchase(p, ticket_key, int(link.cost)):
 			return
 		_exits.clear()
+		if not stages.is_empty():   # T-567: the payer's nearer car takes the first riders
+			lead = 0 if p.global_position.distance_squared_to(car_door(0)) <= p.global_position.distance_squared_to(car_door(1)) else 1
 		riders.append(p.player_id)
 		_set_state(&"boarding")
 	else:
 		riders.append(p.player_id)
 		_publish()
 	_seat_riders()
+
+
+## T-567: the last `all_aboard_s` before the car leaves, a rider of this peer reads where it is going.
+func _last_call() -> void:
+	var due := cfg.has("all_aboard_s") and seconds() - elapsed <= float(cfg.all_aboard_s)
+	if due and not _called and is_instance_valid(map.player) and map.player.player_id in riders and map.hud != null:
+		map.hud.show_banner("ALL ABOARD   /   %s" % str(cfg.names[1 - dock]), float(cfg.all_aboard_s))
+	_called = due
 
 
 func _set_state(next: StringName) -> void:
@@ -174,8 +271,11 @@ func _set_state(next: StringName) -> void:
 
 func _present() -> void:
 	art.signal_state(dock, state)
+	_doors()
 	if state in [&"call", &"ride"]:
 		AudioDirector.play_3d("cart_bell", platforms[dock] + Vector3.UP)
+		if cfg.has("depart_sound") and AudioDirector.has_sound(str(cfg.depart_sound)):   # T-567: the engine's whistle
+			AudioDirector.play_3d(str(cfg.depart_sound), platforms[dock] + Vector3.UP * 2.0)
 		if _rumble != null:
 			_rumble.play()
 	elif state == &"cooldown" or state == &"idle":
@@ -189,7 +289,7 @@ func _present() -> void:
 func _publish() -> void:
 	_serial += 1
 	_sync = float(cfg.sync_s)
-	GameState.flags[flag_key] = {"n":_serial, "d":dock, "s":state, "t":elapsed, "p":riders.duplicate(), "x":_exits.duplicate()}
+	GameState.flags[flag_key] = {"n":_serial, "d":dock, "s":state, "t":elapsed, "p":riders.duplicate(), "x":_exits.duplicate(), "f":lead}
 
 
 func _read_host() -> void:
@@ -200,6 +300,7 @@ func _read_host() -> void:
 	var changed := state != StringName(data.s) or dock != int(data.d)
 	dock = int(data.d)
 	state = StringName(data.s)
+	lead = int(data.get("f", 0))
 	elapsed = float(data.t)
 	riders.assign(data.p)
 	_exits = data.get("x", {})
@@ -213,21 +314,33 @@ func _read_host() -> void:
 func _physics_process(dt: float) -> void:
 	if not Net.is_authority():
 		_read_host()
+	if not stages.is_empty():
+		_step_off(dt)
+		_board_t -= dt
+		if _board_t <= 0.0:
+			_board_t = float(cfg.get("board_refresh_s", 0.4))
+			_write_boards()
 	if state == &"idle":
 		return
 	elapsed = minf(seconds(), elapsed + dt)
 	if state == &"boarding":
-		_seat_riders()
+		_seat_riders(dt)
+		_last_call()
 	elif state == &"ride" or state == &"call":
 		_update_cars()
 		if state == &"ride":
-			_seat_riders()
+			_seat_riders(dt)
 			if Net.is_authority():
 				raid.tick(dt)
 	if not Net.is_authority():
 		return
 	if state == &"boarding":
 		_invite_bots()
+		# T-567: nobody left to wait for: the bell goes and the car leaves in `all_aboard_s`
+		if cfg.has("all_aboard_s") and elapsed < seconds() - float(cfg.all_aboard_s) and _all_aboard():
+			elapsed = seconds() - float(cfg.all_aboard_s)
+			AudioDirector.play_3d("cart_bell", platforms[dock] + Vector3.UP)
+			_publish()
 	if elapsed >= seconds():
 		match state:
 			&"boarding":
@@ -261,7 +374,8 @@ func _invite_bots() -> void:
 		if leader == null or leader.player_id not in riders or not bot.can_be_caught() or bot.downed:
 			continue
 		var d := bot.global_position.distance_to(platforms[dock])
-		if d <= float(cfg.bot_board_m) and absf(bot.global_position.y - platforms[dock].y) < 1.4:
+		# T-567: with a raised platform a bot boards from the deck, not from the stair under it (bot_board_rise_m)
+		if d <= float(cfg.bot_board_m) and absf(bot.global_position.y - platforms[dock].y) < float(cfg.get("bot_board_rise_m", 1.4)):
 			riders.append(bot.player_id)
 			bot.remove_meta(&"front_board")
 			_seat_riders()
@@ -284,26 +398,122 @@ func _update_cars() -> void:
 
 
 func seat_position(i: int) -> Vector3:
-	var car: Node3D = art.cars[i / 2]
+	var car: Node3D = art.cars[car_of(i)]
 	return car.to_global(Vector3(0.0, cfg.deck_m, 0.5 if i % 2 == 0 else -0.5))
 
 
-func _seat_riders() -> void:
+## Holds every rider this peer owns at its place in a car. `dt`: the time since the last call that moved them
+## (0 from a call that only seats a newcomer). With stages a newcomer walks from where it stood through its car's
+## door to its place instead of appearing there, and keeps the way it was looking.
+func _seat_riders(dt: float = 0.0) -> void:
 	for i in riders.size():
 		var pid := riders[i]
 		var p := map.players.get(pid) as Player
 		if not is_instance_valid(p) or p.spectating or (not p.is_local and not p.is_bot):
 			continue
-		var car: Node3D = art.cars[i / 2]
+		var car: Node3D = art.cars[car_of(i)]
 		var at := seat_position(i)
 		if _aboard.get(pid) != p:
+			var from := p.global_position
 			p.begin_carry(self)
 			p.carry_fire = true
-			p.rotation.y = atan2(-car.basis.x.x, -car.basis.x.z) + (PI if dock == 1 else 0.0)
-			p.global_position = at
-			p.reset_physics_interpolation()
 			_aboard[pid] = p
-		p.global_position = at
+			if step_s() > 0.0 and state == &"boarding":
+				_step_in[pid] = {"from": from, "t": 0.0, "s": _step_time([from, car_step(car_of(i)), car_door(car_of(i)), at])}
+				if p.is_bot:
+					p.rotation.y = atan2(-car.basis.x.x, -car.basis.x.z) + (PI if dock == 1 else 0.0)
+			else:
+				p.rotation.y = atan2(-car.basis.x.x, -car.basis.x.z) + (PI if dock == 1 else 0.0)
+				p.global_position = at
+				p.reset_physics_interpolation()
+		if _step_in.has(pid):
+			var step: Dictionary = _step_in[pid]
+			step.t = float(step.t) + dt
+			var u := clampf(float(step.t) / float(step.s), 0.0, 1.0)
+			p.global_position = _stride([step.from, car_step(car_of(i)), car_door(car_of(i)), at], u)
+			if u >= 1.0:
+				_step_in.erase(pid)
+		else:
+			p.global_position = at
+
+
+## How long a walk along `points` takes: `step_speed` metres a second, never under `step_s` nor over `step_max_s`.
+func _step_time(points: Array) -> float:
+	var length := 0.0
+	for k in points.size() - 1:
+		length += (points[k] as Vector3).distance_to(points[k + 1])
+	return clampf(length / float(cfg.step_speed), float(cfg.step_s), float(cfg.step_max_s))
+
+
+## The place `u` (0..1) of the way along `points`: eased, with the lift of a foot over the sill in the middle.
+func _stride(points: Array, u: float) -> Vector3:
+	var total := 0.0
+	for k in points.size() - 1:
+		total += (points[k] as Vector3).distance_to(points[k + 1])
+	var left := smoothstep(0.0, 1.0, u) * total
+	var at: Vector3 = points[points.size() - 1]
+	for k in points.size() - 1:
+		var a: Vector3 = points[k]
+		var c: Vector3 = points[k + 1]
+		var leg := a.distance_to(c)
+		if left <= leg or k == points.size() - 2:
+			at = a.lerp(c, clampf(left / maxf(leg, 0.001), 0.0, 1.0))
+			break
+		left -= leg
+	return at + Vector3.UP * sin(u * PI) * float(cfg.get("step_lift_m", 0.0))
+
+
+## T-567: riders this peer owns walk out of the car's door to the place the host reserved for them.
+func _step_off(dt: float) -> void:
+	for pid: int in _step_out.keys():
+		var step: Dictionary = _step_out[pid]
+		var p := step.p as Player
+		if not is_instance_valid(p) or p.carry != self:
+			_step_out.erase(pid)
+			continue
+		step.t = float(step.t) + dt
+		var u := clampf(float(step.t) / float(step.s), 0.0, 1.0)
+		p.global_position = _stride(step.path, u)
+		if u >= 1.0:
+			p.global_position = step.path[step.path.size() - 1]
+			p.end_carry(self)
+			p.reset_physics_interpolation()
+			_step_out.erase(pid)
+
+
+## True once nobody is left to wait for: every living human of the match is aboard, and no bot is still on its
+## way to the car.
+func _all_aboard() -> bool:
+	if riders.is_empty():
+		return false
+	for p: Player in map.players.values():
+		if not is_instance_valid(p) or p.spectating or p.player_id in riders:
+			continue
+		if p.is_bot:
+			if p.has_meta(&"front_board") and p.get_meta(&"front_board") == self:
+				return false
+		elif p.is_alive() and not p.downed and p.global_position.distance_to(platforms[dock]) < float(cfg.get("wait_for_m", 0.0)):
+			return false   # a squad mate close enough to be on the way; one elsewhere on the map is not waited for
+	return true
+
+
+## The gates of the platform a car stands at are open while it stands there, and so is the car's door on that side.
+func _doors(at_once := false) -> void:
+	if stages.is_empty():
+		return
+	var seconds_ := 0.0 if at_once else float(cfg.get("gate_s", 0.7))
+	var standing := state in [&"idle", &"boarding", &"cooldown"]
+	for i in stages.size():
+		Stage.swing(stages[i], standing and i == dock, seconds_)
+	art.doors(dock, standing, seconds_)
+
+
+func _write_boards() -> void:
+	for i in stages.size():
+		var notice := board_text(i)
+		for words: Label3D in stages[i].get_meta("boards"):
+			if words.text != notice:
+				words.text = notice
 
 
 ## Reserve all landing spots together on the host. Independently probing on
@@ -320,10 +530,17 @@ func _release() -> void:
 	for pid: int in _aboard:
 		var p := _aboard[pid] as Player
 		if is_instance_valid(p) and (p.carry == self or (p.downed and p.carry == null)):
-			p.global_position = _exits[pid] if _exits.has(pid) else _exit_spot(p)
+			var to: Vector3 = _exits[pid] if _exits.has(pid) else _exit_spot(p)
+			if step_s() > 0.0 and p.carry == self and not p.downed:
+				var c := car_of(maxi(0, riders.find(pid)))
+				var way := [p.global_position, car_door(c), car_step(c), to]
+				_step_out[pid] = {"p": p, "path": way, "t": 0.0, "s": _step_time(way)}
+				continue
+			p.global_position = to
 			p.end_carry(self)
 			p.reset_physics_interpolation()
 	_aboard.clear()
+	_step_in.clear()
 
 
 func _exit_spot(p: Player) -> Vector3:
@@ -335,21 +552,28 @@ func _exit_spot(p: Player) -> Vector3:
 	q.shape = body
 	q.collision_mask = 1 | 2 | 4 | (1 << 8)
 	q.exclude = [p.get_rid()]
-	for x: float in [0.0, -1.0, 1.0, -2.0]:
-		for z: float in [0.0, -1.15, 1.15, -2.1, 2.1]:
-			var at := platforms[dock] + Vector3(x if dock == 0 else -x, 0, z)
-			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP, at + Vector3.DOWN, 1))
-			if hit.is_empty():
-				continue
-			var foot: Vector3 = hit.position + Vector3.UP * 0.04
-			var occupied := false
-			for chosen: Vector3 in _exits.values():
-				if chosen.distance_squared_to(foot) < 0.95 * 0.95:
-					occupied = true
-					break
-			if occupied:
-				continue
-			q.transform = Transform3D(Basis.IDENTITY, foot + Vector3.UP * 0.9)
-			if space.intersect_shape(q, 1).is_empty():
-				return foot
+	var spots: Array[Vector3] = []
+	if stages.is_empty():
+		for x: float in [0.0, -1.0, 1.0, -2.0]:
+			for z: float in [0.0, -1.15, 1.15, -2.1, 2.1]:
+				spots.append(platforms[dock] + Vector3(x if dock == 0 else -x, 0, z))
+	else:   # T-567: the places marked on the platform, the ones by this rider's door first
+		var door := car_door(car_of(maxi(0, riders.find(p.player_id))))
+		spots.assign(exit_spots[dock])
+		spots.sort_custom(func(a: Vector3, c: Vector3) -> bool: return a.distance_squared_to(door) < c.distance_squared_to(door))
+	for at: Vector3 in spots:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP, at + Vector3.DOWN, 1))
+		if hit.is_empty():
+			continue
+		var foot: Vector3 = hit.position + Vector3.UP * 0.04
+		var occupied := false
+		for chosen: Vector3 in _exits.values():
+			if chosen.distance_squared_to(foot) < 0.95 * 0.95:
+				occupied = true
+				break
+		if occupied:
+			continue
+		q.transform = Transform3D(Basis.IDENTITY, foot + Vector3.UP * 0.9)
+		if space.intersect_shape(q, 1).is_empty():
+			return foot
 	return platforms[dock] + Vector3.UP * 0.1

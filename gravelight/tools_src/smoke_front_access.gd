@@ -66,7 +66,9 @@ func _run() -> void:
 				_check(guide.side==side and guide.mode==route and view._highlights.size()==1,"selected terminal for correct district")
 			var to: Vector3 = guide.targets[route][side]
 			if route == 1:
-				_check(to.distance_to(guide.targets[0][side]) < 12.0,"bike by the right station")
+				# T-567: the platform is up on the viaduct, so the bike is measured to the foot of its stair
+				var foot := ClimbLink._v3(map.get_node("FrontExpress").cfg.stages[side].flights[0].foot)
+				_check(to.distance_to(foot) < 12.0,"bike by the right station")
 			var path := NavigationServer3D.map_get_path(nav,anchor,to,true,map.director.nav_mask)
 			var good := not path.is_empty() and path[0].distance_to(anchor)<1.6 and path[-1].distance_to(to)<1.5
 			_check(good, "path from %s to %s ends %s" % [anchor,to,path[-1] if not path.is_empty() else Vector3.INF])

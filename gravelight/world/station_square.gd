@@ -1,6 +1,7 @@
 extends Node3D
-## Timber arrivals hall, raised waiting platform and staffed parcels office.
-## The express service owns tickets, travel time, docking and replication.
+## The Express's station plots: the paved forecourt, the KREUZWEG canopy, the timetable and the staffed parcels
+## office with its clock tower. The express service owns tickets, travel time, docking and replication, and since
+## T-567 the stairs and the raised platform too (front_express.json `stages`, built by transit_stage.gd).
 const Site := preload("res://gravelight/world/transit_site.gd")
 const Batch := preload("res://gravelight/world/detail_batch.gd")
 const Train := preload("res://gravelight/world/front_train.gd")
@@ -26,18 +27,8 @@ func _process(delta: float) -> void:
 	if next_tick > 0.0:
 		return
 	next_tick = cfg.board_refresh_s
-	var left := ceili(maxf(0.0,line.seconds()-line.elapsed))
 	for i in boards.size():
-		var notice: String
-		match line.state:
-			&"boarding":
-				notice = ("DEPARTS  %02d s" if line.dock == i else "BOARDING  %02d s") % left
-			&"call", &"ride":
-				notice = ("EN ROUTE" if line.dock == i else "ARRIVES  %02d s" % left)
-			&"cooldown":
-				notice = "READY IN  %02d s" % left
-			_:
-				notice = "BOARD NOW" if line.dock == i else "CALL FREE"
+		var notice: String = line.board_text(i)
 		if boards[i].text != notice:
 			boards[i].text = notice
 
@@ -57,34 +48,27 @@ func _stop(i: int, site: Dictionary) -> void:
 	b.box(square+Vector3.DOWN*0.032,Vector3(paving[2],0.139,paving[3]),"stone")
 	for j in int(paving[2]):
 		b.box(Vector3(paving[0]+j+0.5,0.016,paving[1]),Vector3(0.98,0.064,0.22),"concrete")
-	# Both existing ticket posts share a solid base with the lift cage.
-	Site.solid(host,Vector3(0,0.19,0.18),Vector3(3.62,0.38,0.54))
-	for side: float in [-1.0,1.0]:
-		b.box(Vector3(side*1.72,2.75,0.28),Vector3(0.245,5.5,0.26),"beam")
-		b.box(Vector3(side*1.72,2.65,-0.16),Vector3(0.14,0.33,0.18),"bulb_warm")
-		Site.solid(host,Vector3(side*1.72,2.75,0.28),Vector3(0.25,5.5,0.3),false)
-		for j in 5 if i == 0 else 2:
-			b.box(Vector3(side*1.37,0.044,-1.04-j*1.08),Vector3(0.105,0.011,0.74),"cream")
-	b.box(Vector3(0,5.56,1.64),Vector3(9.6,0.28,3.1),"beam")
-	Site.solid(host,Vector3(0,5.56,1.64),Vector3(9.6,0.28,3.1),false)
-	_canopy(host,b,site,i)
+	# (T-567: the lift cage, its two posts and the slab over them stood here; the stairs and the platform the
+	# express raises have taken their place)
+	if float(site.canopy_span) > 0.0:
+		_canopy(host,b,site,i)
 	_timetable(host,b,site,i)
 	_light(host, Vector3(0,2.95,-2.3))
 	if i == 0:
 		_office(host,ClimbLink._v3(site.office))
 		_forecourt(host,b)
-	else:
-		_clock(host,Vector3(0,4.11,-2.61),0.51)
 	b.emit(host,cfg.detail_range_m)
 
 
 func _canopy(host: Node3D,b: Batch,site: Dictionary,i: int) -> void:
 	var width := float(site.canopy_span)
-	var d := float(site.canopy_depth)
 	var paint: String = site.paint
-	var edge := -d
+	var edge := -float(site.canopy_depth)
+	# canopy_back: where the roof starts, in front of the stair that climbs behind it
+	var back := -float(site.get("canopy_back",0.0))
+	var d := back-edge
 	var rise := 0.72
-	var roof := Vector3(0,4.07+rise*0.5,edge*0.5)
+	var roof := Vector3(0,4.07+rise*0.5,(edge+back)*0.5)
 	var slope := atan2(rise,d)
 	var slant := sqrt(d*d+rise*rise)
 	var tilt := Basis(Vector3.RIGHT,-slope)
@@ -109,7 +93,7 @@ func _canopy(host: Node3D,b: Batch,site: Dictionary,i: int) -> void:
 		for h in [0.62,0.76,2.86,3.52]:
 			b.box(Vector3(x,h,post_z),Vector3(0.3,0.075,0.3),"brass")
 		b.span(Vector3(x,2.75,post_z),Vector3(x-side*0.96,3.83,post_z),0.15,0.16,"beam")
-		b.span(Vector3(x,2.73,post_z),Vector3(x,3.9,edge if i==1 else -1.42),0.15,0.16,"beam")
+		b.span(Vector3(x,2.73,post_z),Vector3(x,3.9,edge if i==1 else back-0.17),0.15,0.16,"beam")
 		Site.solid(host,Vector3(x,1.95,post_z),Vector3(0.36,3.9,0.36))
 		_pendant(b,Vector3(side*1.63,3.12,edge+0.47))
 	var long := 4.18 if i==0 else 4.06
@@ -117,7 +101,7 @@ func _canopy(host: Node3D,b: Batch,site: Dictionary,i: int) -> void:
 	for sign_y: float in [-1.0,1.0]:
 		b.box(Vector3(0,3.29+sign_y*0.319,edge-0.14),Vector3(long-0.07,0.041,0.05),"brass_plate")
 	_letter(host,site.title,Vector3(0,3.29,edge-0.15),78,0.0058 if i==0 else 0.0049)
-	Site.solid(host,Vector3(0,4.2,edge*0.5),Vector3(width*2.0,0.64,d),false)
+	Site.solid(host,Vector3(0,4.2,(edge+back)*0.5),Vector3(width*2.0,0.64,d),false)
 	Site.solid(host,Vector3(0,3.29,edge-0.05),Vector3(long,0.72,0.16),false)
 
 
@@ -142,17 +126,19 @@ func _light(host: Node3D, at: Vector3) -> void:
 
 
 func _timetable(host: Node3D, b: Batch, site: Dictionary, i: int) -> void:
-	var x := 3.2 if i==0 else -2.96
+	# T-567: the board stands against the side of the stair (site `timetable`: its middle); the Minehead's hangs
+	# from the stair's stringer
+	var center := ClimbLink._v3(site.timetable)
+	var x := center.x
 	var w := 2.31 if i==0 else 1.91
-	var center := Vector3(x,1.91 if i==0 else 2.26,-0.22)
 	b.box(center,Vector3(w,1.73,0.17),"beam")
 	b.box(center+Vector3.FORWARD*0.1,Vector3(w-0.13,1.61,0.055),"nameplate")
 	for y in [-0.31,0.36]:
 		b.box(center+Vector3(0,y,-0.133),Vector3(w-0.2,0.018,0.016),"brass_plate")
 	for side: float in [-1,1]:
-		b.box(center+Vector3(side*w*0.33,0.4,0.13),Vector3(0.11,3.7 if i==0 else 2.28,0.1),"beam")
+		b.box(center+Vector3(side*w*0.33,0.4,0.13),Vector3(0.11,3.7 if i==0 else 1.9,0.1),"beam")
 	if i==0:
-		Site.solid(host,Vector3(x,1.89,-0.112),Vector3(w,3.76,0.34))
+		Site.solid(host,Vector3(x,1.89,center.z+0.108),Vector3(w,3.76,0.34))
 	else:
 		Site.solid(host,center,Vector3(w,1.76,0.32),false)
 	var px := 0.0038 if i==0 else 0.0026
@@ -262,8 +248,8 @@ func _forecourt(host: Node3D,b: Batch) -> void:
 	_prop(host,"suitcase_set",Vector3(-8.8,0.02,-5.72),-8)
 	Site.solid(host,Vector3(-8.8,0.3,-5.72),Vector3(1.59,0.58,0.51))
 	for j in 3:
-		_prop(host,"crate_wood_a",Vector3(4.91,0.02+j*0.35,-1.54),90+j*4)
-	Site.solid(host,Vector3(4.91,0.54,-1.54),Vector3(0.55,1.05,0.89))
+		_prop(host,"crate_wood_a",Vector3(4.91,0.02+j*0.35,-1.9),90+j*4)
+	Site.solid(host,Vector3(4.91,0.54,-1.9),Vector3(0.55,1.05,0.89))
 	var post := Vector3(4.73,0,-6.26)
 	b.pole(post,post+Vector3.UP*3.12,0.15,"iron")
 	b.pole(post,post+Vector3.UP*0.46,0.33,"stone")

@@ -31,23 +31,15 @@ class Service extends Train:
 		raid.train = self
 		Stock.bridge(self, path, cfg)
 		for i in 2:
-			platforms.append(ClimbLink._v3(cfg.platforms[i]))
-			var t := Train.Terminal.new()
-			t.name = "Inn" if i == 0 else "Minehead"
-			t.side = i
-			t.train = self
-			t.position = ClimbLink._v3(cfg.stations[i])
-			t.rotation.y = 0.0 if i == 0 else PI
-			t.interact_offset = Vector3.UP * 1.2
-			t.interact_size = ClimbLink._v3(cfg.interaction_size)
-			art.station(t, cfg.names[1-i], "%d SCRIP / SQUAD" % int(cfg.cost))
-			add_child(t)
-			terminals.append(t)
-			art.cars.append(Stock.coach(self, i, cfg))
-		engine = Stock.locomotive(self)
+			# T-567: a platform at the coaches' floor with gates at their doors (the ticket lever stood on the ground
+			# under the viaduct and lifted the rider 6 m into a coach)
+			raise_stage(self, i, cfg.stages[i], Vector3.ZERO, "Inn" if i == 0 else "Minehead")
+			art.cars.append(Stock.coach(self, i, cfg, art))
+		engine = Stock.locomotive(self, cfg)
 		_rumble = AudioDirector.make_loop_3d("ore_cart_rumble", art.cars[0])
 		_update_cars()
 		art.signal_state(dock, state)
+		_doors(true)
 		if Net.is_authority():
 			_publish()
 		else:
@@ -72,4 +64,8 @@ class Service extends Train:
 		engine.transform = Art.pose(path, centre + float(cfg.engine_offset_m))
 
 	func seat_position(i: int) -> Vector3:
-		return art.cars[i / 2].to_global(Vector3(0.0, cfg.deck_m, (0.5 - i % 2)*float(cfg.seat_width_m)))
+		return art.cars[car_of(i)].to_global(Vector3(0.0, cfg.deck_m, (0.5 - i % 2)*float(cfg.seat_width_m)))
+
+	## The coach's door on the platform's side: north of the track at the Inn, south of it at the Minehead.
+	func car_door(c: int) -> Vector3:
+		return art.cars[c].to_global(Vector3(0.0, cfg.deck_m, float(cfg.sill_m) * (-1.0 if dock == 0 else 1.0)))

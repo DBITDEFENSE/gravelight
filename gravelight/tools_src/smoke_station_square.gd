@@ -86,8 +86,26 @@ func audit() -> void:
 	for i in 2:
 		var terminal: Node3D = line.terminals[i]
 		var at: Vector3 = line.platforms[i]
-		var anchor := ClimbLink._v3(cfg.sites[i].center)
-		check(anchor.distance_to(terminal.global_position)<0.01,"fare and station aligned")
+		# T-567: the fare is paid at the coach gates on the raised platform, which stands over the station's plot
+		var anchor := terminal.global_position
+		var stage: Node3D = line.stages[i]
+		var spec: Dictionary = line.cfg.stages[i]
+		var plot := Rect2(cfg.sites[i].bounds[0],cfg.sites[i].bounds[1],cfg.sites[i].bounds[2],cfg.sites[i].bounds[3])
+		var local := (anchor-ClimbLink._v3(cfg.sites[i].center)).rotated(Vector3.UP,-deg_to_rad(cfg.sites[i].yaw))
+		check(plot.has_point(Vector2(local.x,local.z)) and absf(anchor.y-at.y)<0.01,"fare and station aligned")
+		var leaves: Array = stage.get_meta("gates")
+		var open := 0
+		for leaf: Node3D in leaves:
+			open += int(leaf.position.distance_to(leaf.get_meta("shut"))>0.3)
+		check(leaves.size()==2 and open==(2 if i==line.dock else 0),"coach gates stand open only where the train is (%d of %d at dock %d)" % [open,leaves.size(),i])
+		var foot := ClimbLink._v3(spec.flights[0].foot)+stage.position
+		var climb := NavigationServer3D.map_get_path(map.get_world_3d().navigation_map,foot+Vector3(0,0.3,0),at,true,1<<(int(spec.layer)-1))
+		var steepest := 0.0
+		for k in climb.size()-1:
+			steepest = maxf(steepest,absf(climb[k+1].y-climb[k].y)/maxf(0.05,Vector2(climb[k+1].x-climb[k].x,climb[k+1].z-climb[k].z).length()))
+		check(not climb.is_empty() and climb[-1].distance_to(at)<0.3 and steepest<1.0,"walkable stair from %s to the platform (%d points, steepest %.2f)" % [foot,climb.size(),steepest])
+		var faces: Array = stage.get_meta("boards")
+		check(faces.size()==2 and (faces[0] as Label3D).text==line.board_text(i),"platform notice reads " + line.board_text(i))
 		check(chart.zone_label_at(at)==cfg.sites[i].name, "label over " + str(at) + " = " + chart.zone_label_at(at))
 		check(display.boards[i].text==("BOARD NOW" if i==0 else "CALL FREE"),"departure board " + str(i))
 		# A downward ray can still hit the lever through an overlapping cart.
@@ -140,7 +158,8 @@ func audit() -> void:
 	for node: CollisionShape3D in blockers:
 		var base := node.global_position - Vector3.UP*(node.shape as BoxShape3D).size.y*0.5
 		var closest := NavigationServer3D.map_get_closest_point(nav,base)
-		check(Vector2(base.x-closest.x,base.z-closest.z).length()>=0.42,"nav clears %s by %.2f m" % [base,closest.distance_to(base)])
+		# T-567: under a stair or a deck the nearest walk mesh can be the floor above, which is not the ground's
+		check(Vector2(base.x-closest.x,base.z-closest.z).length()>=0.42 or (node.has_meta("stage") and closest.y>base.y+0.6),"nav clears %s by %.2f m" % [base,closest.distance_to(base)])
 	for to: Vector3 in [Vector3(26,0,61),Vector3(15,0,60),Vector3(29,0,60.5),Vector3(45,0,48.35),Vector3(10,0,40.3),Vector3(35,0,58)]:
 		var path := NavigationServer3D.map_get_path(nav,Vector3(23,0,51.4),to,true,map.director.nav_mask)
 		check(not path.is_empty() and path[-1].distance_to(to)<1.1, "open plaza route to " + str(to))

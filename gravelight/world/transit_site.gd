@@ -29,7 +29,11 @@ static func finish(root: MapRoot) -> void:
 	var margin := float(settings.nav_margin_m)
 	var regions := root.get_children()
 	if root.one_front:
-		regions.append_array(root.valley.get_node("Navigation").get_children())
+		# (T-567: every mounted district's walk mesh, the harbour's included: the ropeway's platform stands on its quay)
+		for mounted: Node in root.districts.values():
+			var walk := mounted.get_node_or_null("Navigation")
+			if walk != null:
+				regions.append_array(walk.get_children())
 	for region in regions:
 		if not region is NavigationRegion3D or region.navigation_mesh == null:
 			continue
@@ -42,6 +46,7 @@ static func finish(root: MapRoot) -> void:
 			bounds = bounds.expand(v)
 		var polys := []
 		var changed := false
+		var blocks: Array[Rect2] = []
 		for shape: CollisionShape3D in obstacles:
 			if not root.is_ancestor_of(shape):
 				continue
@@ -67,6 +72,13 @@ static func finish(root: MapRoot) -> void:
 				verts = cut.verts
 				polys = cut.polys
 				changed = true
+				if shape.has_meta("stage"):
+					var world: AABB = shape.global_transform * AABB(-half,2.0*half)
+					blocks.append(Rect2(world.position.x,world.position.z,world.size.x,world.size.z).grow(margin))
+		if changed and not blocks.is_empty():
+			var tidy := weld(region.global_transform,verts,polys,blocks,float(settings.weld_cell_m),float(settings.weld_near_m))
+			verts = tidy.verts
+			polys = tidy.polys
 		if changed:
 			# Match-local copy. Never alter the classic baked resource.
 			var edited := mesh.duplicate() as NavigationMesh
@@ -75,3 +87,59 @@ static func finish(root: MapRoot) -> void:
 			for poly in polys:
 				edited.add_polygon(poly)
 			region.navigation_mesh = edited
+
+
+## T-567: a boarding stage's blocks have their sides on the navigation server's lattice, and a side that crosses a
+## fan of thin baked polygons leaves points a few centimetres apart along it: slivers the server cannot tell apart
+## ("more than 2 edges tried to occupy the same map rasterization space"). After the cuts, every point on a
+## block's side goes to the nearest lattice point (it moves along the side, so the cut keeps its line), points
+## nearer than `near` become one, and the polygons left without area are dropped.
+## `blocks`: the cut rectangles in the world; `xf`: the region's transform.
+static func weld(xf: Transform3D, verts: PackedVector3Array, polys: Array, blocks: Array[Rect2], cell: float, near: float) -> Dictionary:
+	var back := xf.affine_inverse()
+	var moved := verts.duplicate()
+	for i in verts.size():
+		var w := xf * verts[i]
+		for r: Rect2 in blocks:
+			var along_z := (absf(w.x-r.position.x) < 0.003 or absf(w.x-r.end.x) < 0.003) and w.z > r.position.y-0.003 and w.z < r.end.y+0.003
+			var along_x := (absf(w.z-r.position.y) < 0.003 or absf(w.z-r.end.y) < 0.003) and w.x > r.position.x-0.003 and w.x < r.end.x+0.003
+			if along_z or along_x:
+				moved[i] = back * Vector3(snappedf(w.x,cell),w.y,snappedf(w.z,cell))
+				break
+	var cells := {}
+	var kept := PackedVector3Array()
+	var remap := PackedInt32Array()
+	remap.resize(moved.size())
+	for i in moved.size():
+		var v := moved[i]
+		var home := Vector3i(floori(v.x/near),floori(v.y/0.2),floori(v.z/near))
+		var found := -1
+		for dx in [-1,0,1]:
+			for dz in [-1,0,1]:
+				for id: int in cells.get(home+Vector3i(dx,0,dz),[]):
+					if found < 0 and Vector2(kept[id].x-v.x,kept[id].z-v.z).length() < near and absf(kept[id].y-v.y) < 0.2:
+						found = id
+		if found < 0:
+			found = kept.size()
+			kept.append(v)
+			if not cells.has(home):
+				cells[home] = []
+			(cells[home] as Array).append(found)
+		remap[i] = found
+	var out := []
+	for poly: PackedInt32Array in polys:
+		var ring := PackedInt32Array()
+		for vi in poly:
+			var id := remap[vi]
+			if ring.is_empty() or ring[ring.size()-1] != id:
+				ring.append(id)
+		if ring.size() > 1 and ring[0] == ring[ring.size()-1]:
+			ring.remove_at(ring.size()-1)
+		if ring.size() < 3:
+			continue
+		var area := 0.0
+		for k in range(1,ring.size()-1):
+			area += (kept[ring[k]]-kept[ring[0]]).cross(kept[ring[k+1]]-kept[ring[0]]).length()*0.5
+		if area > 0.0005:
+			out.append(ring)
+	return {"verts": kept, "polys": out}

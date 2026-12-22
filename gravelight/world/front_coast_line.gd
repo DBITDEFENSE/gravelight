@@ -44,23 +44,13 @@ class Service extends Train:
 		add_child(scenery)
 		_ropeway(at)
 		for i in 2:
-			var shift := Vector3.ZERO if i == 0 else at
-			platforms.append(ClimbLink._v3(cfg.platforms[i]) + shift)
-			var t := Train.Terminal.new()
-			t.name = "Inn" if i == 0 else "Quay"
-			t.side = i
-			t.train = self
-			t.position = ClimbLink._v3(cfg.stations[i]) + shift
-			t.rotation.y = deg_to_rad(float(cfg.station_yaw[i]))
-			t.interact_offset = Vector3.UP * 1.2
-			t.interact_size = ClimbLink._v3(cfg.interaction_size)
-			art.station(t, cfg.names[1 - i], "%d SCRIP / SQUAD" % int(cfg.cost))
-			add_child(t)
-			terminals.append(t)
-			art.cars.append(Look.car(self, cfg, i))
+			# T-567: a platform beside the cabins with gates at their doors (the lever stood on the ground under them)
+			raise_stage(self, i, cfg.stages[i], Vector3.ZERO if i == 0 else at, "Inn" if i == 0 else "Quay")
+			art.cars.append(Look.car(self, cfg, i, art))
 		_rumble = AudioDirector.make_loop_3d("ore_cart_rumble", art.cars[0])
 		_update_cars()
 		art.signal_state(dock, state)
+		_doors(true)
 		if Net.is_authority():
 			_publish()
 		else:
@@ -92,7 +82,11 @@ class Service extends Train:
 	## squadmate's shoulder (`seats`: [along, across] metres from the cabin's middle).
 	func seat_position(i: int) -> Vector3:
 		var seat: Array = cfg.seats[i % 2]
-		return art.cars[i / 2].to_global(Vector3(seat[0], cfg.deck_m, seat[1]))
+		return art.cars[car_of(i)].to_global(Vector3(seat[0], cfg.deck_m, seat[1]))
+
+	## The cabin's door: on the side away from the towers' sheave arms, where both platforms stand.
+	func car_door(c: int) -> Vector3:
+		return art.cars[c].to_global(Vector3(0.0, cfg.deck_m, -float(cfg.sill_m)))
 
 	## How far along the path the cars pass over the ground point `p` (the rope climbs and drops steeply: the nearest
 	## point in space is not always the one overhead).

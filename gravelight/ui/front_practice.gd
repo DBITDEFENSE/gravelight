@@ -13,7 +13,7 @@ const LESSONS := {
 		["IS-2", "is2", "Kaltenbrunn runway. Clear the marked blast area before it fires."]
 	],
 	"Train & road test": [
-		["Board the express", "express", "Use the ticket lever. The squad shares one fare."],
+		["Board the express", "express", "Climb to the platform and hold Use at a coach gate. The squad shares one fare."],
 		["Drive to Kaltenbrunn", "drive", "Ride the motorcycle. Stop at the gates and hold Use to pay."]
 	],
 	"Air travel test": [
@@ -116,9 +116,11 @@ func _surface() -> void:
 	var gate_costs: Array = map.links.road.costs
 	Economy.grant_raw(p.player_id, int(gate_costs[0]) + int(gate_costs[1]) + 2 * int(line.link.cost))
 	if choice == "express":
-		_place(p, line.platforms[0] + Vector3.FORWARD * float(cfg.express_approach_m) + Vector3.UP * 0.05)
-		_face(line.terminals[0].global_position, float(cfg.altar_pitch))
-		map.hud.show_banner("PRACTICE   /   Hold Use at the ticket lever", float(cfg.banner_s))
+		# T-567: the lesson starts at the foot of the platform's stair, looking up it
+		var stage: Dictionary = line.cfg.stages[0]
+		_place(p, ClimbLink._v3(stage.seam[1]) + Vector3.UP * 0.05)
+		_face(ClimbLink._v3(stage.flights[0].head), float(cfg.stair_pitch))
+		map.hud.show_banner("PRACTICE   /   Hold Use at a coach gate", float(cfg.banner_s))
 	else:
 		var bike := map.get_node("Motorcycles/KradInnStation") as Motorcycle
 		_place(p, bike.global_position + Vector3.LEFT * 1.3)
