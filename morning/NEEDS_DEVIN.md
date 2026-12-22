@@ -1,10 +1,18 @@
 # NEEDS DEVIN
 
+## Kaltenbrunn, the detail pass (T-569) | 22 December
+
+Nothing here stops the work. It is merged to master together with the round line (your "push merge", 22 December).
+
+- [ ] **Say if I read you wrong.** I read "improve Kaltenbrunn, add more details" as more things to look at all over the mine (yard, rail yard, Administration upstairs, barracks, mess, lift house, stairs, ramps), with nothing that changes how it plays. If you meant new rooms, new routes or new things to do, say so.
+- [ ] **Look on the real screen.** I only saw off-screen frames: `C:\Users\Devin\PROJECTS\gravelight\.wt\u41\morning\screenshots\u29_kaltenbrunn\after44` (the same cameras before the pass: `survey44` beside it). Frames 81 to 97 are the yard and the rail yard, 101 to 107 the Administration upstairs, the barracks, the mess and the lift house, 153 to 162 the barracks, the mess, the lift bay and the stairs, 185 to 188 the ramps.
+- [ ] **Frame rate.** Not measured. The map draws 977 batches where it drew 852. If Kaltenbrunn feels slower, say so and I will thin the pass.
+- [ ] **Red paint.** The fire buckets, the hydrant and the fire point's board come out grey-red, because the game's colour rule keeps strong red for blood. Say if you want fire equipment let through.
+
 ## The round line, the launch chart and the Waschkaue (T-568) | 22 December
 
-Nothing here stops the work. It is on branch `loop-line`, not on master.
+Nothing here stops the work. It is merged to master (your "push merge", 22 December).
 
-- [ ] **Say "push and merge"** when you want it on master.
 - [ ] **Say if I read you wrong.** I read "starting location of Kaltenbrunn" as the Waschkaue (the changing house you spawn in) and its front; "loop and stop at every map" as One Front's Express calling at the Inn, Kaltenbrunn and Totenhafen; "v2 control area" as the Launch Control desk in the Crossroads launch bunker.
 - [ ] **Getting off the train.** At the stop on the way you hold Use to get off; otherwise you ride on. Kaltenbrunn to Totenhafen goes by the Inn, about 77 seconds. Say if you want everyone put off at every stop, or a direct Kaltenbrunn to Totenhafen leg. The wait (8 s) and the hold (0.4 s) are `dwell_s` and `alight_hold_s` in `data/gravelight/front_express.json`.
 - [ ] **Strikes outside Crossroads.** They kill, scar the ground and open a passage, but roofs stay whole, and the automatic strikes from round eight still fall on Crossroads only. Say if you want either.
