@@ -211,10 +211,14 @@ func _ride(train: Train, side: int, expect: int) -> void:
 	_check(train.state == &"boarding" and Economy.get_scrip(p.player_id) == balance - fare, "%s: one fare of %d" % [train.name, fare])
 	await _wait(float(train.cfg.boarding_s) + float(train.link.duration) * 0.5)
 	_check(train.state == &"ride" and p.carry == train and GameState.front_passenger(p.player_id), "%s: riding at %s" % [train.name, p.global_position])
-	await _wait(float(train.link.duration) * 0.5 + 0.6)
+	# (a train leaves as soon as everyone is aboard, so the arrival is waited for, not timed)
+	var patience := float(train.link.duration) + 1.0
+	while train.state == &"ride" and patience > 0.0:
+		await get_tree().physics_frame
+		patience -= 1.0 / Engine.physics_ticks_per_second
 	if train.state == &"dwell":   # T-568: the express waits at a stop of its round; whoever wants it gets off there
 		p.use_interactable(train.terminals[1 - side])
-		await _wait(float(train.cfg.step_max_s) + 0.6)
+	await _wait(float(train.cfg.get("step_max_s", 0.0)) + 0.6)
 	var space := map.get_world_3d().direct_space_state
 	var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p.global_position + Vector3.UP * 0.4, p.global_position - Vector3.UP * 0.6, 1))
 	# T-567: a rider gets off by its own car's door, at one of the places marked on that platform
