@@ -33,6 +33,15 @@ var shaft_tops: Array[Vector2] = []
 ## T-565: the sheets of the districts past Kaltenbrunn: {data, offset, floors, rect, node, road}.
 var more: Array[Dictionary] = []
 
+## T-568: a district's levels as whole numbers. A data file gives 1.0, and Array.find(1) does not match 1.0, so
+## `texture` never found the district's level and Totenhafen was missing from the drawn sheet.
+static func whole(levels: Array) -> Array[int]:
+	var out: Array[int] = []
+	for level: Variant in levels:
+		out.append(int(level))
+	return out
+
+
 static func compose(base: MapData, links: Dictionary) -> MapData:
 	var chart = new()
 	return chart._build(base,links)
@@ -54,7 +63,7 @@ func _build(base: MapData, links: Dictionary) -> MapData:
 			continue
 		var at: Vector3 = row.origin
 		var road: Dictionary = links.get(str(row.get("road", "")), {})
-		more.append({"data": plan, "offset": at, "floors": row.chart_floors, "node": str(row.node), "id": str(row.id),
+		more.append({"data": plan, "offset": at, "floors": whole(row.chart_floors), "node": str(row.node), "id": str(row.id),
 			"rect": Rect2(plan.world_rect.position + Vector2(at.x, at.z), plan.world_rect.size), "road": road})
 		bounds = bounds.merge(more[-1].rect)
 	ppm = float(cfg.chart.pixels_per_m)

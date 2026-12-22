@@ -3,6 +3,7 @@ extends GutTest
 ## of the chart lies where its name says. (The live strike is smoke_front_strike.)
 const Routes := preload("res://gravelight/world/rocket/strike_routes.gd")
 const Chart := preload("res://gravelight/world/rocket/strike_chart.gd")
+const Sheet := preload("res://gravelight/world/front_chart.gd")
 const World := preload("res://gravelight/world/front_world.gd")
 const LINKS := "res://data/gravelight/world_links.json"
 
@@ -55,3 +56,19 @@ func test_every_stop_of_the_chart_lies_where_its_name_says() -> void:
 	for row: Dictionary in World.rows(links):
 		assert_gt(int(seen.get(StringName(str(row.place)), 0)), 0, "%s has a stop on the whole sheet" % row.place)
 	assert_gt(int(seen.get(&"", 0)), 0, "so has the country between them")
+
+
+## The drawn sheet looks a district's level up by whole number. A data file's 1.0 never matched, and Totenhafen was
+## missing from the picture (headless draws nothing, so only this asks).
+func test_every_district_past_kaltenbrunn_has_a_level_on_the_surface_sheet() -> void:
+	var links: Dictionary = GLData.load_json(LINKS)
+	var surface: int = MapData.for_map(Chart.HOME).floor_at(Vector3(12, 0, 8))
+	var asked := 0
+	for row: Dictionary in World.rows(links):
+		if not row.has("chart_floors"):
+			continue
+		asked += 1
+		var levels: Array[int] = Sheet.whole(row.chart_floors)
+		assert_true(levels.find(surface) >= 0, "%s is drawn on the surface sheet" % row.id)
+		assert_eq(levels.size(), MapData.for_map(StringName(str(row.place))).floors.size(), "%s places each of its own levels" % row.id)
+	assert_gt(asked, 0, "a district past Kaltenbrunn is on the sheet")
