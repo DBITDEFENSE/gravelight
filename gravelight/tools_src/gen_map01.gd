@@ -1870,6 +1870,201 @@ func _dress_kaue() -> void:
 	for pxx: float in [7.0, 13.0]:
 		pendant("A_MINEHEAD", Vector3(pxx, KAUE_H - 0.95, 29.0), _kaue_roof_y(29.0) - 0.1, "enamel_green")
 		power("A_MINEHEAD", Vector3(pxx, KAUE_H - 1.05, 29.0), 8.0, 1.1, INCAND)
+	_dress_kaue_detail()
+
+
+## T-568 (the owner's "more detail to the starting location"): what a shift leaves behind in the Waschkaue and before
+## it. Inside: the men's coats, helmets and towels on hook rails over both benches, a shelf of helmets and lunch tins
+## over the west one, mugs, a newspaper and a flask on the benches, the hot-water tank over the tag board with its
+## pipe under the rafters down to the trough's taps, a clock, the "GLÜCK AUF" board over the lockers, the notice
+## board and the dressing box by the doors, grating mats, snow trodden in and wet prints to the benches. Outside:
+## icicles along the gutter, enamel plates on the corner pilasters, a shovel and a broom against them, boards laid
+## from each doorway into the yard, the eaves' drain with ice under the downpipes, a vent with steam on the roof, the
+## siren horn and the wires to the hoist house and the Administration. All of it is dressing: nothing here has a
+## collider, and it lies flat, hangs on a wall, sits on a solid bench or hangs overhead, so the yard's navigation and
+## the squad's way through the doors are as they were.
+func _dress_kaue_detail() -> void:
+	var x0: float = KAUE_X0 + 0.15
+	var x1: float = KAUE_X1 - 0.15
+	var z0: float = KAUE_Z0 + 0.15
+	var zf: float = KAUE_Z0 - 0.15
+	var wz: float = KAUE_ZW
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 2312
+	var cloths: Array = ["cloth_navy", "feldgrau", "leather", "cloth_cream", "cloth_navy", "feldgrau"]
+	# ---- the hook rails over the benches (clear of the gable windows): a coat, a helmet, a towel or a satchel a hook
+	for side: Array in [[x0, 1.0], [x1, -1.0]]:
+		var wx: float = float(side[0])
+		var o: float = float(side[1])
+		for run: Array in [[27.35, 28.25], [29.95, 31.35]]:
+			B(Vector3(minf(wx, wx + o * 0.03), 1.78, float(run[0])), Vector3(maxf(wx, wx + o * 0.03), 1.86, float(run[1])), "beam")
+			var hz: float = float(run[0]) + 0.12
+			while hz < float(run[1]) - 0.05:
+				Props.strut(dress, Vector3(wx + o * 0.03, 1.81, hz), Vector3(wx + o * 0.1, 1.83, hz), 0.014, "iron", true)
+				var pick: int = rng.randi_range(0, 5)
+				var hx: float = wx + o * 0.11
+				if pick <= 1:   # a work coat, its collar on the hook
+					OB(Vector3(hx, 1.42, hz), Vector3(0.11, 0.78, 0.34), str(cloths[rng.randi_range(0, 5)]), Vector3(0, rng.randf_range(-7, 7), o * -3.0))
+					OB(Vector3(hx, 1.78, hz), Vector3(0.12, 0.1, 0.2), "leather")
+				elif pick == 2:   # a helmet by its strap
+					_noshadow(Props.ball(dress, Vector3(hx + o * 0.04, 1.68, hz), Vector3(0.25, 0.17, 0.27), "helmet"))
+					Props.strut(dress, Vector3(hx, 1.82, hz), Vector3(hx + o * 0.04, 1.74, hz), 0.012, "leather")
+				elif pick == 3:   # a towel
+					OB(Vector3(hx - o * 0.03, 1.5, hz), Vector3(0.03, 0.6, 0.22), "linen", Vector3(0, 0, o * -2.0))
+				elif pick == 4:   # a satchel on its strap
+					Props.strut(dress, Vector3(hx - o * 0.03, 1.82, hz), Vector3(hx, 1.4, hz), 0.014, "leather")
+					OB(Vector3(hx, 1.27, hz), Vector3(0.1, 0.26, 0.3), "leather", Vector3(0, 0, o * -4.0))
+				hz += 0.26
+	# the west wall's shelf over the window (the east wall's baskets hang against it): helmets, lunch tins, a folded blanket
+	B(Vector3(x0, 2.72, 27.3), Vector3(x0 + 0.26, 2.75, 31.3), "planks")
+	for bz: float in [27.5, 28.2, 30.0, 31.1]:   # (clear of the window's frame)
+		Props.strut(dress, Vector3(x0 + 0.02, 2.5, bz), Vector3(x0 + 0.24, 2.72, bz), 0.02, "iron")
+	var sz: float = 27.5
+	while sz < 31.2:
+		var kind: int = rng.randi_range(0, 4)
+		if kind <= 1:
+			_noshadow(Props.ball(dress, Vector3(x0 + 0.13, 2.83, sz), Vector3(0.24, 0.17, 0.26), "helmet"))
+			B(Vector3(x0 + 0.02, 2.75, sz - 0.14), Vector3(x0 + 0.24, 2.765, sz + 0.14), "helmet")   # its brim
+		elif kind == 2:
+			OB(Vector3(x0 + 0.13, 2.81, sz), Vector3(0.14, 0.11, 0.22), "tin", Vector3(0, rng.randf_range(-12, 12), 0))
+			Props.cable(dress, Vector3(x0 + 0.13, 2.865, sz - 0.08), Vector3(x0 + 0.13, 2.865, sz + 0.08), -0.05, 0.005, 4, "iron")
+		elif kind == 3:
+			OB(Vector3(x0 + 0.13, 2.8, sz), Vector3(0.2, 0.09, 0.3), "cloth_cream" if rng.randf() < 0.5 else "feldgrau", Vector3(0, rng.randf_range(-6, 6), 0))
+		sz += rng.randf_range(0.38, 0.52)
+	# ---- on the benches (their tops are solid): a mug, soap on a folded towel and a newspaper on the west one; a flask,
+	# a lunch tin, a helmet and a pair of gloves on the east one
+	CYL(Vector3(x0 + 0.2, 0.5, 28.75), 0.045, 0.09, "enamel_white")
+	Props.strut(dress, Vector3(x0 + 0.245, 0.47, 28.75), Vector3(x0 + 0.275, 0.53, 28.75), 0.012, "enamel_white")
+	OB(Vector3(x0 + 0.24, 0.47, 29.15), Vector3(0.24, 0.04, 0.32), "linen", Vector3(0, 6, 0))
+	OB(Vector3(x0 + 0.24, 0.505, 29.12), Vector3(0.07, 0.03, 0.1), "wax", Vector3(0, 25, 0))
+	_noshadow(OB(Vector3(x0 + 0.23, 0.455, 30.35), Vector3(0.3, 0.008, 0.42), "paper_old", Vector3(0, -9, 0)))
+	_noshadow(OB(Vector3(x0 + 0.27, 0.462, 30.33), Vector3(0.28, 0.006, 0.2), "paper", Vector3(0, -3, 0)))
+	OB(Vector3(x0 + 0.2, 0.47, 31.2), Vector3(0.24, 0.04, 0.12), "leather", Vector3(0, 14, 0))
+	OB(Vector3(x0 + 0.26, 0.47, 31.34), Vector3(0.24, 0.04, 0.12), "leather", Vector3(0, -8, 0))
+	CYL(Vector3(x1 - 0.2, 0.58, 27.75), 0.045, 0.26, "chrome_worn")
+	CYL(Vector3(x1 - 0.2, 0.725, 27.75), 0.035, 0.03, "black_paint")
+	OB(Vector3(x1 - 0.24, 0.5, 28.1), Vector3(0.15, 0.1, 0.23), "tin", Vector3(0, -12, 0))
+	_noshadow(Props.ball(dress, Vector3(x1 - 0.23, 0.54, 29.35), Vector3(0.25, 0.17, 0.27), "helmet"))
+	B(Vector3(x1 - 0.36, 0.45, 29.2), Vector3(x1 - 0.1, 0.465, 29.5), "helmet")
+	OB(Vector3(x1 - 0.22, 0.49, 29.85), Vector3(0.3, 0.08, 0.36), "cloth_navy", Vector3(0, 4, 0))
+	# ---- the back wall: the hot-water tank over the tag board on its brackets, fed from the stove's stack; its pipe runs
+	# under the boards of the roof beside a rafter to the pier and drops to the taps, a stop valve at hand height
+	CYL(Vector3(11.85, 3.3, 31.55), 0.26, 1.5, "zinc", Vector3(0, 0, 90))
+	for tx: float in [11.25, 11.85, 12.45]:
+		CYL(Vector3(tx, 3.3, 31.55), 0.268, 0.04, "iron", Vector3(0, 0, 90))
+	for tx2: float in [11.35, 12.35]:
+		B(Vector3(tx2 - 0.03, 3.0, 31.3), Vector3(tx2 + 0.03, 3.05, wz), "iron")
+		Props.strut(dress, Vector3(tx2, 2.75, wz - 0.02), Vector3(tx2, 3.0, 31.36), 0.03, "iron")
+	Props.pipe(dress, Vector3(10.3, 3.36, 31.0), Vector3(10.3, 3.36, 31.55), 0.035, "copper")   # out of the stack's back
+	Props.pipe(dress, Vector3(10.3, 3.36, 31.55), Vector3(11.1, 3.36, 31.55), 0.035, "copper")
+	Props.gauge(dress, Vector3(12.25, 3.3, 31.28), 0.0, 0.07)
+	var px: float = 10.75
+	var py: float = _kaue_roof_y(z0 + 0.12) - 0.12
+	Props.pipe(dress, Vector3(11.1, 3.5, 31.55), Vector3(px, _kaue_roof_y(31.55) - 0.12, 31.55), 0.03, "copper")
+	Props.pipe(dress, Vector3(px, _kaue_roof_y(31.55) - 0.12, 31.55), Vector3(px, py, z0 + 0.12), 0.03, "copper")
+	Props.pipe(dress, Vector3(px, py, z0 + 0.12), Vector3(px, 1.22, z0 + 0.12), 0.03, "copper")
+	for cy: float in [1.75, 2.45]:   # its clips on the pier
+		B(Vector3(px - 0.05, cy, z0), Vector3(px + 0.05, cy + 0.03, z0 + 0.16), "iron")
+	Props.valve_wheel(dress, Vector3(px, 1.5, z0 + 0.19), 0.0, 0.07)
+	# the clock over the lamp rack (ten to eleven: the night shift is an hour in) and the greeting over the lockers
+	CYL(Vector3(14.45, 2.62, wz - 0.03), 0.23, 0.06, "brass", Vector3(90, 0, 0))
+	_noshadow(CYL(Vector3(14.45, 2.62, wz - 0.065), 0.2, 0.012, "gauge_face", Vector3(90, 0, 0)))
+	# (the dial faces north, so its left is the world's +X: the hour hand 35 degrees before twelve, the minute hand on ten)
+	_noshadow(OB(Vector3(14.45 + 0.034, 2.62 + 0.049, wz - 0.075), Vector3(0.014, 0.12, 0.006), "black_paint", Vector3(0, 0, -35)))
+	_noshadow(OB(Vector3(14.45 + 0.074, 2.62 + 0.043, wz - 0.078), Vector3(0.01, 0.17, 0.006), "black_paint", Vector3(0, 0, -60)))
+	_noshadow(CYL(Vector3(14.45, 2.62, wz - 0.08), 0.015, 0.012, "brass", Vector3(90, 0, 0)))
+	B(Vector3(5.5, 3.0, wz - 0.035), Vector3(8.5, 3.36, wz), "enamel_green")
+	B(Vector3(5.46, 2.96, wz - 0.03), Vector3(8.54, 3.4, wz - 0.005), "black_paint")
+	_label("GLÜCK  AUF", Vector3(7.0, 3.18, wz - 0.04), 180.0, 44, Color(0.93, 0.9, 0.8, 0.95))
+	# ---- by the doors: the notice board on the west wall (the roster, the safety rules, a hand-written note), the
+	# dressing box inside the east doorway
+	B(Vector3(x0, 1.22, 26.3), Vector3(x0 + 0.025, 2.08, 27.14), "board_wood")
+	B(Vector3(x0, 2.08, 26.27), Vector3(x0 + 0.045, 2.13, 27.17), "beam")
+	_label("AUSHANG", Vector3(x0 + 0.03, 2.2, 26.72), 90.0, 16, Color(0.85, 0.82, 0.72, 0.85))
+	for sheet: Array in [[26.35, 1.55, 0.3, 0.44, "paper", 2.0], [26.7, 1.62, 0.24, 0.34, "paper_old", -3.0],
+			[26.98, 1.52, 0.14, 0.2, "paper", 5.0], [26.7, 1.28, 0.38, 0.26, "paper_old", 1.0], [26.36, 1.27, 0.26, 0.2, "paper", -4.0]]:
+		_noshadow(OB(Vector3(x0 + 0.03, float(sheet[1]) + float(sheet[3]) * 0.5, float(sheet[0]) + float(sheet[2]) * 0.5),
+			Vector3(0.004, float(sheet[3]), float(sheet[2])), str(sheet[4]), Vector3(float(sheet[5]), 0, 0)))
+	B(Vector3(15.5, 1.58, z0), Vector3(15.8, 2.0, z0 + 0.13), "enamel_white")   # (over the broom's handle)
+	B(Vector3(15.49, 1.77, z0 + 0.13), Vector3(15.81, 1.8, z0 + 0.135), "iron")
+	B(Vector3(15.63, 1.68, z0 + 0.13), Vector3(15.67, 1.73, z0 + 0.15), "brass")
+	_label("VERBAND", Vector3(15.65, 1.91, z0 + 0.14), 0.0, 9, Color(0.12, 0.12, 0.14, 0.9))
+	# ---- the floor: a grating mat in each doorway, the snow trodden in over it, wet prints to both benches, the wet
+	# round the drain and under the trough
+	for d: Array in KAUE_DOORS:
+		var dc: float = (float(d[0]) + float(d[1])) * 0.5
+		_noshadow(B(Vector3(dc - 0.9, 0.012, zf - 0.05), Vector3(dc + 0.9, 0.028, z0 + 0.4), "steel_grate", false))
+		for edge: float in [dc - 0.93, dc + 0.9]:
+			_noshadow(B(Vector3(edge, 0.012, zf - 0.08), Vector3(edge + 0.03, 0.032, z0 + 0.43), "iron", false))
+		_noshadow(Props.ball(dress, Vector3(dc + 0.2, 0.03, z0 + 0.05), Vector3(1.3, 0.02, 0.7), "snow_trodden"))
+		_noshadow(Props.ball(dress, Vector3(dc - 0.5, 0.016, z0 + 0.75), Vector3(0.6, 0.012, 0.45), "snow_dust"))
+		var to_x: float = x0 + 1.5 if dc < 10.0 else x1 - 1.5   # (they stop at the duckboards)
+		for step: int in 7:
+			var t: float = float(step) / 6.0
+			var fp: Vector3 = Vector3(lerpf(dc, to_x, t), 0.014, lerpf(z0 + 0.7, 28.2, t))
+			var across: float = 0.11 if step % 2 == 0 else -0.11
+			_noshadow(OB(fp + Vector3(across, 0, 0), Vector3(0.1, 0.004, 0.26), "wet_concrete",
+				Vector3(0, rad_to_deg(atan2(to_x - dc, 28.2 - (z0 + 0.7))) + (6.0 if step % 2 == 0 else -6.0), 0)))
+	_noshadow(Props.ball(dress, Vector3(10.15, 0.0125, 29.2), Vector3(1.7, 0.005, 1.3), "wet_concrete"))   # (under the grate's top)
+	_noshadow(B(Vector3(9.0, 0.012, z0 + 0.02), Vector3(11.0, 0.016, z0 + 0.75), "wet_concrete", false))
+	# ---- outside. Icicles along the gutter and at the barge boards' ends, longest where the downpipes choke
+	var zr0: float = zf - 0.45
+	var gy: float = _kaue_roof_y(zr0) - 0.27
+	var ix: float = 3.75
+	while ix < 16.3:
+		var near_pipe: float = minf(absf(ix - 3.7), absf(ix - 16.3))
+		var len_i: float = rng.randf_range(0.1, 0.32) + (0.3 if near_pipe < 0.9 else 0.0)
+		if rng.randf() < 0.82 and absf(ix - 16.0) > 0.24:   # (none through the siren horn)
+			_noshadow(Props._mesh(dress, Props.unit_tip(), Vector3(ix, gy - len_i * 0.5, zr0 - 0.02 + rng.randf_range(-0.03, 0.03)),
+				Vector3(rng.randf_range(0.035, 0.07), len_i, rng.randf_range(0.035, 0.07)), "frosted", Vector3(180, 0, 0)))
+		ix += rng.randf_range(0.16, 0.42)
+	# enamel plates on the corner pilasters, under their lanterns
+	for plate: Array in [[4.0, "SCHICHTWECHSEL\n6  ·  14  ·  22"], [16.0, "ZUTRITT NUR\nFÜR BELEGSCHAFT"]]:
+		var cx: float = float(plate[0])
+		B(Vector3(cx - 0.22, 1.5, zf - 0.165), Vector3(cx + 0.22, 1.84, zf - 0.15), "black_paint")
+		B(Vector3(cx - 0.205, 1.515, zf - 0.172), Vector3(cx + 0.205, 1.825, zf - 0.163), "enamel_white")
+		_label(str(plate[1]), Vector3(cx, 1.67, zf - 0.176), 180.0, 11, Color(0.1, 0.1, 0.12, 0.95))
+	# a snow shovel against the west pilaster and a yard broom against the east one (flat to the wall, out of the doorways)
+	# (east and west of the downpipes' shoes)
+	Props.strut(dress, Vector3(4.1, 0.3, zf - 0.42), Vector3(4.14, 1.45, zf - 0.19), 0.03, "pine", true)
+	OB(Vector3(4.1, 0.18, zf - 0.45), Vector3(0.3, 0.36, 0.02), "zinc", Vector3(-11, 0, 0))
+	Props.strut(dress, Vector3(15.9, 0.1, zf - 0.4), Vector3(15.86, 1.45, zf - 0.19), 0.028, "pine", true)
+	OB(Vector3(15.9, 0.07, zf - 0.41), Vector3(0.34, 0.14, 0.07), "straw_floor", Vector3(-10, 0, 0))
+	# boards laid from each doorway out to the trodden lane, snow banked along them; the eaves' drain under the drip
+	# line, ice where the downpipes spill
+	for d2: Array in KAUE_DOORS:
+		var bc: float = (float(d2[0]) + float(d2[1])) * 0.5
+		for k: int in 5:
+			var bx: float = bc - 0.56 + k * 0.28
+			_noshadow(OB(Vector3(bx, 0.03, 24.35 + (k % 2) * 0.07), Vector3(0.25, 0.035, 2.5 - (k % 3) * 0.12), "planks", Vector3(0, (k % 2) * 1.2 - 0.6, 0)))
+		for cz: float in [23.5, 24.4, 25.2]:
+			_noshadow(B(Vector3(bc - 0.72, 0.0, cz - 0.05), Vector3(bc + 0.72, 0.016, cz + 0.05), "beam", false))
+		for bank: float in [bc - 0.95, bc + 0.95]:
+			Props.snow_drift(dress, Vector3(bank, 0, 24.3), Vector3(0.5, 0.16, 2.6))
+	_noshadow(B(Vector3(4.35, 0.012, zr0 - 0.12), Vector3(15.65, 0.02, zr0 + 0.1), "steel_grate", false))
+	for dx: float in [3.95, 16.05]:
+		_noshadow(Props.ball(dress, Vector3(dx, 0.014, zr0 + 0.1), Vector3(1.1, 0.014, 0.8), "puddle"))
+		_noshadow(Props.ball(dress, Vector3(dx, 0.02, zr0 + 0.1), Vector3(0.45, 0.07, 0.36), "frosted"))
+	decal(Vector3(10.0, 0.0, 24.95), Vector3(3.0, 0.6, 3.0), Color(0.05, 0.04, 0.035, 0.6))   # the brazier's soot on the snow
+	# ---- on the roof: the wash room's vent with its steam, west of the stove's stack
+	var vy: float = _kaue_roof_y(29.0)
+	CYL(Vector3(6.5, vy + 0.32, 29.0), 0.11, 0.7, "zinc")
+	_noshadow(Props.cone(dress, Vector3(6.5, vy + 0.74, 29.0), 0.2, 0.14, "zinc"))
+	Props.smoke(dress, Vector3(6.5, vy + 0.9, 29.0), 0.12, 0.5, 8)
+	# ---- the siren horn on the east corner and the wires: horn to the hoist house, the west corner to the Administration
+	# (the horn under the gutter, over the corner lantern's bracket; [insulator, where its bracket meets the wall])
+	B(Vector3(15.97, 2.7, zf - 0.42), Vector3(16.03, 2.75, zf - 0.15), "iron")
+	_noshadow(Props.cone(dress, Vector3(16.0, 2.78, zf - 0.5), 0.17, 0.34, "machine_grey", Vector3(90, 0, 0)))
+	CYL(Vector3(16.0, 2.78, zf - 0.3), 0.06, 0.12, "black_paint", Vector3(90, 0, 0))
+	Props.cable(dress, Vector3(16.0, 2.78, zf - 0.24), Vector3(16.2, 3.3, zf - 0.2), -0.04, 0.008, 4, "rubber")
+	for post: Array in [[Vector3(16.2, 3.3, zf - 0.2), Vector3(16.2, 3.25, zf - 0.15), Vector3(17.0, 5.3, 19.84), Vector3(17.0, 5.25, 20.0)],
+			[Vector3(3.8, 3.3, zf - 0.2), Vector3(3.8, 3.25, zf - 0.15), Vector3(0.3, 3.75, 22.6), Vector3(0.15, 3.7, 22.6)]]:
+		for k2: int in 2:
+			var ins: Vector3 = post[k2 * 2]
+			Props.strut(dress, post[k2 * 2 + 1], ins, 0.02, "iron")
+			CYL(ins + Vector3(0, 0.06, 0), 0.03, 0.1, "enamel_white")
+			CYL(ins + Vector3(0, 0.02, 0), 0.012, 0.16, "iron")
+		Props.cable(dress, (post[0] as Vector3) + Vector3(0, 0.09, 0), (post[2] as Vector3) + Vector3(0, 0.09, 0), 0.22, 0.008, 10, "rubber")
 
 
 ## The Kaue's lean-to roof line at z (the eaves at the front wall, KAUE_BACK at the yard wall).
