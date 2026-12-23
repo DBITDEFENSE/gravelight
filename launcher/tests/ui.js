@@ -38,7 +38,7 @@ async function test() {
   const ok = value => ({ ok: true, value });
   const settings = { autoCheck: false, installDir: 'somewhere' };
   let system = { platform: 'win32', drivers: ['vulkan', 'd3d12', 'opengl3'] };
-  let launch; let checks = 0; let engines = 0;
+  let launch; let checks = 0; let engines = 0; const first = [];
   const note = (title, text) => ({ date: '2026-12-20', title, text });
   const answers = {
     boot: () => ok({ config, feed: real, status, settings, version: 'test', ...system }),
@@ -54,6 +54,7 @@ async function test() {
     check: () => { checks++; status.remote = '7654321'; status.updateAvailable = true; return ok({ feed }); },
     feed: () => ok(feed),
     update: () => { status.head = status.remote; status.updateAvailable = false; return ok({}); },
+    win: async what => { if (what === 'ready') first.push(await run("[$('playText').textContent, !$('welcome').hidden, document.body.classList.contains('mac'), $('heroTitle').textContent]")); return ok(); },
   };
   for (const [name, answer] of Object.entries(answers)) ipcMain.handle(name, (_e, ...a) => answer(...a));
 
@@ -87,6 +88,7 @@ async function test() {
   assert.ok(await run("$('playtime').scrollWidth <= $('playtime').clientWidth && $('playtime').getBoundingClientRect().bottom <= innerHeight"),
     'five-digit playtime fits the smallest launcher');
   assert.equal(await run("$('heroTitle').textContent"), headline(previous));
+  assert.deepEqual(first, [['PLAY', false, false, headline(previous)]], 'the window appears once, with the real state');
   assert.equal(await run("$('heroPause').getBoundingClientRect().right < document.querySelector('.home-right').getBoundingClientRect().left"), true);
   await run("$('heroNext').click()");
   assert.equal(await run("$('heroCount').textContent.startsWith('02')"), true);
@@ -96,6 +98,11 @@ async function test() {
   await wait("!$('playBtn').disabled");
   assert.deepEqual(launch, { safe: false });
   assert.equal(engines, 1, 'an older install gets the fast engine once, by itself');
+  await run("toast('Launching', 'Good hunting.', 'ok')");
+  w.webContents.send('game', { state: 'failed', reason: 'crashed', seconds: 0.3, code: null, early: true, offerSafe: true, lines: ['the last line'] });
+  await wait("!$('gameErr').hidden");
+  assert.equal(await run("$('toasts').children.length"), 0, 'nothing beside the reason says that the game is about to open');
+  await run("$('gameErr').querySelector('.modal-x').click()");
 
   // ---------- updates ----------
   await run("Object.defineProperty(document, 'hidden', { configurable: true, value: false }); checkIfDue()");
@@ -178,6 +185,7 @@ async function test() {
   status.installed = false;
   await w.loadFile(path.join(__dirname, '../renderer/index.html'));
   await wait("document.querySelectorAll('#reqList li').length >= 4");
+  assert.deepEqual(first.slice(1), [['INSTALL', true, true, headline(previous)]]);
   assert.deepEqual(await run(drivers), ['auto', 'metal', 'vulkan', 'opengl3']);
   assert.doesNotMatch(await run(words), /windows|winget|taskbar|minimize|this pc|gravelight/i);
   assert.equal(await run("getComputedStyle(document.querySelector('.winctl')).display"), 'none', 'macOS draws its own window buttons');

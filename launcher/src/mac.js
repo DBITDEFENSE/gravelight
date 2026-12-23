@@ -10,6 +10,7 @@ const { run } = require('./proc');
 const GAME_APP = 'CLAUDE ZOMBIES.app';
 const GAME_BINARY = 'CLAUDE ZOMBIES'; // the name Activity Monitor and macOS's own crash window show
 const GAME_ICON = 'ClaudeZombies.icns';
+const GAME_ID = 'dev.gravelight.claudezombies';
 const BREW = ['/opt/homebrew/bin', '/usr/local/bin', '/opt/local/bin'];
 
 // ---------- Git ----------
@@ -40,7 +41,7 @@ const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 function gamePlist(version) {
   const text = {
     CFBundleDevelopmentRegion: 'en', CFBundleExecutable: GAME_BINARY, CFBundleIconFile: GAME_ICON,
-    CFBundleIdentifier: 'dev.gravelight.claudezombies', CFBundleInfoDictionaryVersion: '6.0',
+    CFBundleIdentifier: GAME_ID, CFBundleInfoDictionaryVersion: '6.0',
     CFBundleName: 'CLAUDE ZOMBIES', CFBundleDisplayName: 'CLAUDE ZOMBIES', CFBundlePackageType: 'APPL',
     CFBundleShortVersionString: version, CFBundleVersion: version,
     LSApplicationCategoryType: 'public.app-category.action-games', LSMinimumSystemVersion: '11.0',
@@ -79,6 +80,9 @@ async function buildGameApp({ gameDir, binary, version, icon, log }) {
     await fsp.rm(app, { recursive: true, force: true });
     await fsp.rename(tmp, app);
   } finally { await fsp.rm(tmp, { recursive: true, force: true }); }
+  // After a crash macOS asks at the next start whether to reopen the program's windows, and the game would wait for the
+  // answer without a window of its own.
+  if (process.platform === 'darwin') await run('/usr/bin/defaults', ['write', GAME_ID, 'ApplePersistenceIgnoreState', '-bool', 'YES']).catch(() => null);
 }
 
 /**

@@ -19,6 +19,7 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const shot = (name) => sh('/usr/sbin/screencapture', '-x', path.join(shots, `${name}.png`));
 const front = () => /"([^"]*)"/.exec(said('/usr/bin/lsappinfo', 'info', '-only', 'name', said('/usr/bin/lsappinfo', 'front')).replace(/^"?LSDisplayName"?=/, ''))?.[1];
 setTimeout(() => { try { shot('failed'); } catch (_) { /* no screen */ } console.log('PACKAGED FAIL: not done after 12 minutes'); process.exit(1); }, 12 * 60000).unref();
+const ui = (what) => said('/usr/bin/osascript', '-e', `tell application "System Events" to ${what}`); // what the screen says
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (_) { return false; } };
 async function until(what, fn, seconds = 40) {
   for (let i = 0; i < seconds * 4; i++) { const v = await fn(); if (v) return v; await pause(250); }
@@ -91,6 +92,7 @@ async function start(data) {
   assert.equal(await l.ask("document.body.classList.contains('mac')"), true);
   assert.doesNotMatch(await l.ask("['titlebar', 'welcome', 'bottombar', 'view-settings'].map((id) => document.getElementById(id).innerText).join(' ')"), /gravelight|windows|taskbar/i);
   assert.equal(front(), NAME);
+  await pause(9000); // GitHub's Mac has to prepare its graphics driver first
   shot('1_first_start');
   await l.ask("document.getElementById('welcome').hidden = true"); await pause(900); shot('2_home');
   await l.ask("go('settings')"); await pause(900); shot('3_settings');
@@ -150,7 +152,8 @@ async function start(data) {
   const asking = spawn('/usr/bin/open', [other], { stdio: 'ignore' }); // it waits until somebody answers
   await pause(9000); shot('8_first_opening_refused');
   assert.equal(running(), false, 'macOS lets only a signed or approved program start');
-  console.log(`  pressed Done: ${said('/usr/bin/osascript', '-e', 'tell application "System Events" to tell process "CoreServicesUIAgent" to click button "Done" of window 1')}`);
+  console.log(`  the question: ${ui('tell process "CoreServicesUIAgent" to get entire contents of window 1')}`);
+  console.log(`  pressed Done: ${ui('tell process "CoreServicesUIAgent" to click button "Done" of window 1')}`);
   await pause(1500); asking.kill(); trust(other);
   console.log(`  the Terminal line afterwards: ${said('/usr/bin/open', '--env', `CZ_LAUNCHER_DATA=${path.join(work, 'fresh data')}`, other) || 'no complaint'}`);
   await pause(6000); console.log(`  and it runs: ${running()}`); shot('9_after_the_terminal_line');

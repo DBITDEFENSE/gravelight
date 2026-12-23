@@ -60,8 +60,15 @@ function saveSettings() {
 
 let win = null;
 const send = (ch, payload) => { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); };
+/** The window stays hidden until the page says that it shows the real state, or for five seconds. Pictures: always. */
+let shown = false;
+function showWindow() {
+  if (shown || CAPTURE || !win || win.isDestroyed()) return;
+  shown = true;
+  win.show();
+}
 function bringBack() {
-  if (!win || win.isDestroyed()) return;
+  if (!shown || win.isDestroyed()) return;
   if (win.isMinimized()) win.restore();
   win.show();
   win.focus();
@@ -122,7 +129,7 @@ function createWindow() {
       app.exit(0);
     }, Number(process.env.CZ_CAPTURE_DELAY || 2500)));
   } else {
-    win.once('ready-to-show', () => win.show());
+    setTimeout(showWindow, 5000);
   }
 }
 
@@ -291,7 +298,8 @@ handle('openFolder', (which) => {
 handle('openExternal', (url) => openExternal(url));
 handle('win', (what) => {
   if (!win) return;
-  if (what === 'min') win.minimize();
+  if (what === 'ready') showWindow();
+  else if (what === 'min') win.minimize();
   else if (what === 'max') { if (win.isMaximized()) win.unmaximize(); else win.maximize(); }
   else if (what === 'close') win.close();
 });

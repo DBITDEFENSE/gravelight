@@ -551,7 +551,8 @@ async function play(opts) {
   syncPreview();
   const r = await api.play({ safe: !!opts?.safe }).catch((e) => ({ ok: false, error: e.message }));
   if (!r.ok) { S.game = null; renderAll(); showProblem({ code: r.code, message: r.error, action: r.action, pids: r.pids }); return; }
-  if (S.game && S.game.state === 'launching') S.game = { state: 'starting', pid: r.value.pid, safe: r.value.safeMode };
+  if (!S.game) return; // it has ended already: gameFailed() says why
+  if (S.game.state === 'launching') S.game = { state: 'starting', pid: r.value.pid, safe: r.value.safeMode };
   renderAll();
   toast('Launching', r.value.note ? r.value.note : r.value.safeMode ? 'Starting in safe mode. The window opens in a moment.' : 'The game window opens in a moment. Good hunting.', 'ok');
 }
@@ -592,6 +593,7 @@ function showProblem(p) {
 }
 /** The game ended within seconds of PLAY: the reason, the last lines of its log, and what to try. */
 function gameFailed(p) {
+  $('toasts').replaceChildren(); // "The game window opens in a moment"
   const code = p.code == null ? '' : (p.code >>> 0) >= 0xC0000000 ? '0x' + (p.code >>> 0).toString(16).toUpperCase() : String(p.code);
   const msg = `The game ${p.reason || 'closed'} ${p.seconds} s after starting${code ? ` (exit code ${code})` : ''}.`;
   const actions = [];
@@ -836,7 +838,7 @@ function applyDemo(kind) {
 (async function boot() {
   wire(); snow();
   const r = await api.boot();
-  if (!r.ok) { toast('Launcher error', r.error, 'err'); return; }
+  if (!r.ok) { toast('Launcher error', r.error, 'err'); api.win('ready'); return; }
   const b = r.value;
   Object.assign(S, { config: b.config, settings: b.settings, status: b.status, feed: b.feed, version: b.version, demo: b.demo, platform: b.platform });
   document.body.classList.toggle('mac', onMac());
@@ -848,6 +850,8 @@ function applyDemo(kind) {
   setPaused(reducedMotion.matches);
   syncPlaytime();
   renderAll(); renderNews(); requestAnimationFrame(heroTick);
+  if (!S.demo && !S.status.installed) showWelcome();
+  api.win('ready'); // the window appears now, not with a page that knows nothing yet
   if (S.demo) { applyDemo(S.demo); return; }
   window.addEventListener('focus', checkIfDue);
   window.addEventListener('focus', () => {
@@ -856,6 +860,6 @@ function applyDemo(kind) {
   });
   document.addEventListener('visibilitychange', checkIfDue);
   setInterval(checkIfDue, 60 * 1000);
-  if (!S.status.installed) { showWelcome(); renderNotes(); }
+  if (!S.status.installed) renderNotes();
   else { refreshNotes(); if (S.settings.autoCheck !== false) await checkUpdates(true); setupEngine(); }
 })();

@@ -63,6 +63,55 @@ jobs:
           CZ_E2E_ADDON: ${{ runner.temp }}/addon/webrtc
           CZ_E2E_DRIVER: ${{ matrix.driver }}
           CZ_E2E_SHOT: ${{ runner.temp }}/shots/0_game_window.png
+      - name: (for one run only) What macOS asks after a crash
+        if: always()
+        continue-on-error: true
+        run: |
+          cat > "$RUNNER_TEMP/probe.js" <<'EOF'
+          const { spawn, spawnSync } = require('child_process');
+          const fs = require('fs'); const path = require('path'); const os = require('os');
+          const mac = require(process.env.GITHUB_WORKSPACE + '/launcher/src/mac.js');
+          const [dir, shots, arch] = process.argv.slice(2);
+          const exe = path.join(dir, 'CLAUDE ZOMBIES.app/Contents/MacOS/CLAUDE ZOMBIES');
+          const ID = 'dev.gravelight.claudezombies';
+          const STATE = path.join(os.homedir(), 'Library/Saved Application State', ID + '.savedState');
+          const said = (c, ...a) => { const r = spawnSync(c, a, { encoding: 'utf8', timeout: 30000 }); return `${r.stdout}${r.stderr}`.trim(); };
+          const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+          const files = () => { try { return fs.readdirSync(STATE).join(' '); } catch (e) { return e.code; } };
+          const good = arch === 'x64' ? ['--rendering-driver', 'opengl3'] : [];
+          const bad = arch === 'x64' ? [] : ['--rendering-driver', 'metal'];
+          async function crash() {
+            const p = spawn(exe, [...bad, '--audio-driver', 'Dummy'], { cwd: dir, stdio: 'ignore' });
+            const ended = new Promise((r) => p.once('exit', (c, s) => r(s || c)));
+            if (arch !== 'x64') setTimeout(() => p.kill('SIGSEGV'), 350); // here it starts well: let it die while it does
+            return ended;
+          }
+          async function start(name) {
+            console.log(`${name}: crashed with ${await crash()}; saved state: ${files()}`);
+            await pause(2500);
+            const p = spawn(exe, [...good, '--audio-driver', 'Dummy'], { cwd: dir, stdio: 'ignore' });
+            const t = Date.now(); const seen = await mac.waitForWindow(p.pid, 15000);
+            console.log(`${name}: ${seen} after ${Date.now() - t} ms`);
+            if (seen !== 'window') {
+              const at = `tell application "System Events" to tell (first process whose unix id is ${p.pid}) to `;
+              console.log('  says: ' + said('/usr/bin/osascript', '-e', at + 'get value of static texts of windows'));
+              console.log('  buttons: ' + said('/usr/bin/osascript', '-e', at + 'get name of buttons of windows'));
+            }
+            said('/usr/sbin/screencapture', '-x', path.join(shots, `x_${name.replace(/\W+/g, '_')}.png`));
+            p.kill('SIGTERM'); await pause(1500); p.kill('SIGKILL'); await pause(500);
+          }
+          const clean = () => { said('/usr/bin/defaults', 'delete', ID); fs.rmSync(STATE, { recursive: true, force: true }); };
+          (async () => {
+            console.log('the launcher wrote: ' + said('/usr/bin/defaults', 'read', ID));
+            said('/usr/bin/defaults', 'delete', ID); await start('nothing done');
+            clean(); await start('nothing done, again');
+            said('/usr/bin/defaults', 'write', ID, 'NSQuitAlwaysKeepsWindows', '-bool', 'NO'); await start('NSQuitAlwaysKeepsWindows');
+            clean(); said('/usr/bin/defaults', 'write', ID, 'ApplePersistenceIgnoreState', '-bool', 'YES');
+            await start('ApplePersistenceIgnoreState'); await start('ApplePersistenceIgnoreState, a second time');
+            console.log('left: ' + said('/usr/bin/defaults', 'read', ID));
+          })();
+          EOF
+          node "$RUNNER_TEMP/probe.js" "$RUNNER_TEMP/e2e/My Games/Zömbies" "$RUNNER_TEMP/shots" ${{ matrix.arch }}
       - name: The built launcher, as a player gets it
         run: node tests/packaged.js "$RUNNER_TEMP/e2e" "$RUNNER_TEMP/shots"
       - name: Logs beside the screenshots
