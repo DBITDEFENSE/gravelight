@@ -43,7 +43,7 @@ async function start(data) {
     if (r.result?.exceptionDetails) throw new Error(`${expression}: ${JSON.stringify(r.result.exceptionDetails)}`);
     return r.result?.result?.value;
   };
-  await until('the page', () => ask("!!S.status.channel && document.readyState === 'complete'"));
+  await until('the page', () => ask("typeof S === 'object' && !!S.status.channel && document.readyState === 'complete'"));
   await until('nobody is checking', () => ask('!S.checking && !S.status.busy'), 90);
   await pause(1500); // the window fades in
   return { ask, text: (i) => ask(`document.getElementById('${i}').textContent.trim()`), gone: () => gone,
@@ -119,7 +119,7 @@ async function start(data) {
   assert.equal(await l.ask('S.status.fast.ready'), true);
   shot('5_ready_to_play');
   await l.ask("document.getElementById('playBtn').click()");
-  const pid = await until('the game', () => l.ask('S.status.game && S.status.game.windowSeen ? S.status.game.pid : 0'), 130);
+  const pid = await until('the game', () => l.ask("S.game && S.game.state === 'running' ? S.game.pid : 0"), 130);
   await pause(3000);
   shot('6_playing');
   assert.equal(front(), 'CLAUDE ZOMBIES', 'the game is in front');
@@ -135,7 +135,7 @@ async function start(data) {
   save({ afterLaunch: 'close' });
   l = await start(data);
   await l.ask("document.getElementById('playBtn').click()");
-  const pid2 = await until('the game', () => l.ask('S.status.game && S.status.game.windowSeen ? S.status.game.pid : 0'), 130);
+  const pid2 = await until('the game', () => l.ask("S.game && S.game.state === 'running' ? S.game.pid : 0"), 130);
   await until('the launcher closes itself', () => l.gone(), 40);
   await pause(2500);
   assert.ok(alive(pid2), 'the game outlives the launcher');

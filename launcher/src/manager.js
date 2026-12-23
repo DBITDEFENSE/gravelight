@@ -50,6 +50,7 @@ const DATA_FREE_GB = 1; // the launcher's own folder: the engine and Git, with t
 // The files an install leaves out are not on the disk. When something asks about them, git would fetch each one on its own
 // (3 seconds times 10,000 files). With this it says that they are missing.
 const LFS_ENV = { GIT_NO_LAZY_FETCH: '1' };
+const OFFLINE = 'Could not reach GitHub. Check your internet connection and try again.';
 const BIG_FILES = ':(top,attr:filter=lfs)'; // how Git LFS itself asks git for the files it looks after
 
 /** An error PLAY (or an operation) reports with a code the launcher turns into a dialog with the right buttons. */
@@ -329,7 +330,9 @@ class GameManager {
       await fsp.rename(tmp, dest);
     } catch (e) {
       if (this.tracker && this.tracker.cancelled) throw new Cancelled();
-      throw e;
+      if (!(e instanceof TypeError)) throw e;
+      this.log(`download: ${e.message} ${(e.cause && (e.cause.code || e.cause.message)) || ''}`); // fetch() has no words for a player
+      throw new Error(OFFLINE);
     } finally {
       clearInterval(onCancel);
     }
@@ -1353,7 +1356,7 @@ function explainGitError(stderr) {
     return 'GitHub refused access. Check that the repository is available and try again.';
   }
   if (/Could not resolve host|unable to access|timed out|Failed to connect|SSL/i.test(s)) {
-    return 'Could not reach GitHub. Check your internet connection and try again.';
+    return OFFLINE;
   }
   if (/No space left|not enough space|disk full/i.test(s)) return 'The disk is full. Free some space or pick another install folder.';
   if (/Filename too long/i.test(s)) return `A file path is too long. Pick a shorter install folder${process.platform === 'win32' ? ' (for example C:\\Games\\ClaudeZombies)' : ''}.`;

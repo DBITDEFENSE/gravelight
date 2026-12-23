@@ -95,7 +95,8 @@ func _ready() -> void:
   put('gravelight/ui/main_menu.tscn', '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://gravelight/ui/main_menu.gd" id="1"]\n\n[node name="Main" type="Node3D"]\nscript = ExtResource("1")\n');
   put('docs/picture.png', png(90)); put('docs/words.md', 'not for players'); put('tests/a.gd', 'extends Node\n');
   put('world/last.png', png(40)); // after the folders that are left out, where Git LFS once stopped looking
-  if (ADDON) fs.cpSync(ADDON, path.join(src, 'addons', path.basename(ADDON)), { recursive: true });
+  // not the "~" copies of its libraries: a Godot that runs with the same add-on leaves them there
+  if (ADDON) fs.cpSync(ADDON, path.join(src, 'addons', path.basename(ADDON)), { recursive: true, filter: (f) => !path.basename(f).startsWith('~') });
   const first = release(1);
 
   // ---------- the launcher ----------

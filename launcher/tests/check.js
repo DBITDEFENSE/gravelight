@@ -59,6 +59,10 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.match(explainGitError('error: unable to create file x: Filename too long'), /shorter install folder/);
     assert.doesNotMatch(explainGitError("error: pathspec 'x' did not match"), /refused/);
   });
+  await t('errors: a download without a connection says so', async () => {
+    const web = await require('./helpers').serve({}); await web.close();
+    await assert.rejects(m.download(`${web.url}/engine.zip`, path.join(tmp, 'engine.zip'), 'godot'), /Check your internet connection/);
+  });
   await t('errors: the used-up download allowance of the month is not "refused access"', () => {
     for (const s of ['batch response: This repository is over its data quota. Purchase more data packs to restore access.\nerror: failed to fetch some objects\nHTTP 403',
       'batch response: This repository exceeded its LFS budget. The account responsible for the budget should increase it to restore access.']) {
