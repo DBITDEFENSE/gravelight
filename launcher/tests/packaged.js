@@ -21,26 +21,35 @@ const shot = (name) => sh('/usr/sbin/screencapture', '-x', path.join(shots, `${n
 const front = () => /"([^"]*)"/.exec(said('/usr/bin/lsappinfo', 'info', '-only', 'name', said('/usr/bin/lsappinfo', 'front')).replace(/^"?LSDisplayName"?=/, ''))?.[1];
 setTimeout(() => { try { shot('failed'); } catch (_) { /* no screen */ } console.log('PACKAGED FAIL: not done after 12 minutes'); process.exit(1); }, 12 * 60000).unref();
 const ui = (what) => said('/usr/bin/osascript', '-e', `tell application "System Events" to ${what}`); // what the screen says
-/** Finds the window that has this button, whoever shows it, presses the button and returns who asked what. */
-const answer = (button) => said('/usr/bin/osascript', '-e', `set AppleScript's text item delimiters to " / "
+/** What the windows on the screen say. The first button called `press` is pressed: by its name, or with the mouse. */
+const screen = (press = '', mouse = false) => said('/usr/bin/osascript', '-e', `set AppleScript's text item delimiters to " / "
+set seen to ""
 tell application "System Events"
   repeat with p in (get processes)
     try
       repeat with w in (get windows of p)
-        if exists button "${button}" of w then
-          set question to (name of p) & ": " & ((value of every static text of w) as text) & " [" & ((name of every button of w) as text) & "]"
-          try
-            click button "${button}" of w
-          on error e
-            set question to question & " NOT PRESSED: " & e
-          end try
-          return question
+        set seen to seen & "[" & (name of p) & ": " & ((value of every static text of w) as text) & " (" & ((name of every button of w) as text) & ")] "
+        if "${press}" is not "" and (exists button "${press}" of w) then
+          set {x, y} to position of button "${press}" of w
+          set {ww, hh} to size of button "${press}" of w
+          ${mouse ? 'click at {x + ww / 2, y + hh / 2}' : `click button "${press}" of w`}
+          return seen & "pressed"
         end if
       end repeat
     end try
   end repeat
 end tell
-return "nobody asks"`);
+return seen`);
+/** Waits for macOS's question about the microphone, asked in the launcher's name, and answers it. */
+async function answer(button, picture) {
+  const asks = (t) => t.includes(`\u201c${NAME}\u201d would like to access the microphone`);
+  await until('the question', () => asks(screen()), 30); await pause(1000);
+  if (picture) shot(picture);
+  const words = screen(button); await pause(2500);
+  if (asks(screen())) console.log(`  still there, now with the mouse: ${screen(button, true)}`);
+  console.log(`  macOS asks: ${words}`);
+  assert.match(words, /access the microphone.*voice chat/);
+}
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (_) { return false; } };
 async function until(what, fn, seconds = 40) {
   for (let i = 0; i < seconds * 4; i++) { const v = await fn(); if (v) return v; await pause(250); }
@@ -80,16 +89,16 @@ async function playAndAnswer(l, yes, there) {
   sh('/usr/bin/tccutil', 'reset', 'Microphone', pkg.build.appId); // as if the player had never been asked
   await l.ask("document.getElementById('playBtn').click()");
   if (there) {
-    await until('the question', () => l.ask('!!S.game?.asked'), 20); await pause(2500);
-    shot(yes ? 'q_microphone_yes' : 'q_microphone_no');
-    const words = answer(yes ? 'Allow' : 'Don\u2019t Allow');
-    console.log(`  macOS asks: ${words}`);
-    assert.match(words, new RegExp(`${NAME}.*microphone.*voice chat`));
+    await until('the launcher says so', () => l.ask('!!S.game?.asked'), 20);
+    await answer(yes ? 'Allow' : 'Don\u2019t Allow', yes ? 'q_microphone_yes' : 'q_microphone_no');
   }
   const pid = await until('the game', () => l.ask("S.game && S.game.state === 'running' ? S.game.pid : 0"), 130);
-  const line = [...fs.readFileSync(path.join(work, 'Launcher dâta', 'logs', 'launcher_play.log'), 'utf8').matchAll(/^E2E .*$/gm)].at(-1)[0];
+  const lastLine = (re) => [...fs.readFileSync(path.join(work, 'Launcher dâta', 'logs', 'launcher_play.log'), 'utf8').matchAll(re)].at(-1)?.[0];
+  const line = lastLine(/^E2E .*$/gm);
   console.log(`  ${line}`);
   assert.ok(line.includes(`sound=CoreAudio microphone=${yes && there}`));
+  if (yes && there) console.log(`  voice chat: ${await until('the microphone', () => lastLine(/^MIC .*$/gm), 15)}`);
+  assert.doesNotMatch(screen(), /access the microphone/, 'the game itself does not ask again');
   return pid;
 }
 
@@ -152,7 +161,7 @@ async function playAndAnswer(l, yes, there) {
     save({});
     l = await start(data);
     await l.ask("document.getElementById('playBtn').click()");
-    if (there) { await until('the question', () => l.ask('!!S.game?.asked'), 20); await pause(2500); console.log(`  macOS asks: ${answer('Allow')}`); }
+    if (there) await answer('Allow');
     await until('the reason', () => l.ask("!document.getElementById('gameErr').hidden"), 60); await pause(1500);
     console.log(`failed start: ${await l.text('gameErrMsg')} / ${await l.text('gameErrActions')}`);
     assert.match(await l.text('gameErrActions'), /Start in safe mode/);
@@ -206,5 +215,6 @@ async function playAndAnswer(l, yes, there) {
 })().catch((e) => {
   console.error(e);
   try { shot('failed'); } catch (_) { /* no screen */ }
+  console.log(`on the screen: ${screen()}`);
   console.log('PACKAGED FAIL'); process.exit(1);
 });

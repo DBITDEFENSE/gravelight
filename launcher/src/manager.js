@@ -1028,9 +1028,9 @@ class GameManager {
   }
 
   /**
-   * For a game with voice chat the engine opens the microphone while it starts. On a Mac it would wait behind macOS's
-   * question then, before it has a window; and after a no, or without a microphone, it would play without any sound. So the
-   * launcher has the question asked first, and starts the game without the microphone where there is none to use.
+   * For a game with voice chat the engine opens the microphone while it starts. On a Mac it then waits behind macOS's
+   * question, before it has a window; and where there is no microphone it plays without any sound. So the launcher has the
+   * question asked first, and starts the game without the microphone where there is none to use.
    * Resolves true when the player was asked.
    */
   async microphone() {

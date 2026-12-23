@@ -15,25 +15,7 @@ concurrency:
 env:
   GIT_LFS_SKIP_SMUDGE: '1'
 jobs:
-  probe: # for one run only
-    name: The microphone, ${{ matrix.arch }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include: [{ runner: macos-15, arch: arm64 }, { runner: macos-15-intel, arch: x64 }]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with: { lfs: false, persist-credentials: false, filter: 'blob:none', sparse-checkout: launcher }
-      - uses: actions/setup-node@v4
-        with: { node-version: 24 }
-      - run: node launcher/tests/mic_probe.js "$RUNNER_TEMP/mic" ${{ matrix.arch }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'mic-${{ matrix.arch }}', path: '${{ runner.temp }}/mic/shots', retention-days: 3 }
   mac:
-    if: false # until the microphone is understood
     name: ${{ matrix.name }}
     strategy:
       fail-fast: false
@@ -81,76 +63,6 @@ jobs:
           CZ_E2E_ADDON: ${{ runner.temp }}/addon/webrtc
           CZ_E2E_DRIVER: ${{ matrix.driver }}
           CZ_E2E_SHOT: ${{ runner.temp }}/shots/0_game_window.png
-      - name: (for one run only) The engine alone, with and without the microphone
-        if: always()
-        continue-on-error: true
-        run: |
-          cat > "$RUNNER_TEMP/probe.js" <<'EOF'
-          const { spawnSync } = require('child_process');
-          const fs = require('fs'); const path = require('path');
-          const [game, shots, arch] = process.argv.slice(2);
-          const app = path.join(game, 'CLAUDE ZOMBIES.app');
-          const said = (c, ...a) => { const r = spawnSync(c, a, { encoding: 'utf8', timeout: 30000 }); return `${r.stdout}${r.stderr}`.trim(); };
-          const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-          const screen = (button) => said('/usr/bin/osascript', '-e', `set AppleScript's text item delimiters to " / "
-          set seen to ""
-          tell application "System Events"
-            repeat with p in (get processes)
-              try
-                repeat with w in (get windows of p)
-                  set seen to seen & "[" & (name of p) & ": " & ((value of every static text of w) as text) & " | " & ((name of every button of w) as text) & "] "
-                  if exists button "${button}" of w then
-                    try
-                      click button "${button}" of w
-                      set seen to seen & "(pressed) "
-                    on error e
-                      set seen to seen & "(NOT PRESSED: " & e & ") "
-                    end try
-                  end if
-                end repeat
-              end try
-            end repeat
-          end tell
-          return seen`);
-          const project = path.join(game, 'project.godot'); const original = fs.readFileSync(project, 'utf8');
-          const override = path.join(game, 'override.cfg');
-          (async () => {
-            console.log(said('/usr/sbin/system_profiler', 'SPAudioDataType', '-json').replace(/\s+/g, ' '));
-            console.log(said('/usr/bin/csrutil', 'status'));
-            fs.writeFileSync('/tmp/nomic.swift', `import AudioToolbox
-          import CoreAudio
-          var d = AudioComponentDescription(componentType: kAudioUnitType_Output, componentSubType: kAudioUnitSubType_HALOutput, componentManufacturer: kAudioUnitManufacturer_Apple, componentFlags: 0, componentFlagsMask: 0)
-          var u: AudioUnit? = nil
-          print("the unit:", AudioComponentInstanceNew(AudioComponentFindNext(nil, &d)!, &u))
-          var one: UInt32 = 1; var zero: UInt32 = 0; var none: AudioDeviceID = 0
-          print("input on:", AudioUnitSetProperty(u!, kAudioOutputUnitProperty_EnableIO, kAudioUnitScope_Input, 1, &one, 4), "output off:", AudioUnitSetProperty(u!, kAudioOutputUnitProperty_EnableIO, kAudioUnitScope_Output, 0, &zero, 4))
-          print("no device:", AudioUnitSetProperty(u!, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &none, 4))
-          var rate = 0.0; var size: UInt32 = 8
-          var a = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyNominalSampleRate, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
-          print("its sample rate:", AudioObjectGetPropertyData(none, &a, 0, nil, &size, &rate))
-          `);
-            console.log('as the engine does it without a microphone (0 is fine): ' + (spawnSync('/usr/bin/xcrun', ['swift', '/tmp/nomic.swift'], { encoding: 'utf8', timeout: 120000 }).stdout || 'no answer').trim().split('\n').map((x) => x.trim()).join('; '));
-            const cases = [['off in the game', false, 'Allow', false], ['on, then Allow', true, 'Allow', false], ['on, then a no', true, 'Don\u2019t Allow', false],
-              ['on, a no from before', true, null, false], ['on, a no from before, switched off by a file', true, null, true]];
-            for (const [name, on, button, off] of cases) {
-              if (button) said('/usr/bin/tccutil', 'reset', 'Microphone');
-              fs.writeFileSync(project, on ? original : original.replace('driver/enable_input=true', 'driver/enable_input=false'));
-              fs.rmSync(override, { force: true }); if (off) fs.writeFileSync(override, '[audio]\n\ndriver/enable_input=false\n');
-              const out = path.join(shots, `raw_${name.replace(/\W+/g, '_')}.log`); fs.writeFileSync(out, '');
-              const t = Date.now(); const line = () => /^E2E.*$/m.exec(fs.readFileSync(out, 'utf8'));
-              said('/usr/bin/open', '-n', '--stdout', out, '--stderr', out, app, '--args', ...(arch === 'x64' ? ['--rendering-driver', 'opengl3'] : []));
-              for (let i = 0; i < 48 && !line(); i++) await pause(250);
-              console.log(`== ${name}: ${line() ? 'runs' : 'WAITS'} after ${((Date.now() - t) / 1000).toFixed(1)} s`);
-              said('/usr/sbin/screencapture', '-x', path.join(shots, `raw_${name.replace(/\W+/g, '_')}.png`));
-              console.log(`  on the screen: ${screen(button || 'nothing to press')}`);
-              for (let i = 0; i < 48 && !line(); i++) await pause(250);
-              console.log(`  ${line() ? /sound=\S+ microphone=\S+/.exec(line()[0])[0] : 'never started'}; ${(fs.readFileSync(out, 'utf8').match(/^.*(audio|input).*$/gim) || []).join(' | ').slice(0, 600)}`);
-              said('/usr/bin/pkill', '-f', 'CLAUDE ZOMBIES.app/Contents/MacOS'); await pause(2000);
-            }
-            fs.writeFileSync(project, original); fs.rmSync(override, { force: true }); said('/usr/bin/tccutil', 'reset', 'Microphone');
-          })();
-          EOF
-          node "$RUNNER_TEMP/probe.js" "$RUNNER_TEMP/e2e/My Games/Zömbies" "$RUNNER_TEMP/shots" ${{ matrix.arch }}
       - name: The built launcher, as a player gets it
         run: node tests/packaged.js "$RUNNER_TEMP/e2e" "$RUNNER_TEMP/shots"
       - name: Logs beside the screenshots

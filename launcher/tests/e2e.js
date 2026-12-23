@@ -73,6 +73,10 @@ func _ready() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(-0.7, 0.5, 0)
 	add_child(sun)
+	if AudioServer.get_driver_name() == "CoreAudio" and ProjectSettings.get_setting("audio/driver/enable_input"):
+		var opened := AudioServer.set_input_device_active(true) == OK
+		await get_tree().create_timer(2.0).timeout
+		print("MIC opened=", opened, " frames=", AudioServer.get_input_frames_available())
 `);
   put('assets/lamp.png', png(60 + n));
   put('launcher/feed.json', JSON.stringify({ excludeFolders: ['docs/', 'tests/'], news: Array.from({ length: n }, (_, i) => ({ id: `n${i + 1}`, date: `2026-12-0${i + 1}`, title: `Version ${i + 1}` })) }));

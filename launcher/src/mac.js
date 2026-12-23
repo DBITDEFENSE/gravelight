@@ -101,7 +101,7 @@ async function makeRunnable(file, log) {
 const MIC_FILE = 'override.cfg'; // the engine reads it after project.godot
 const MIC_MARK = '; Written by the CLAUDE ZOMBIES Launcher';
 const NO_MIC = `${MIC_MARK}: there is no microphone, or macOS was told not to share it.
-; The engine would then play without any sound.
+; Without this the engine tries to open one while it starts, and may then play without any sound.
 [audio]
 
 driver/enable_input=false
