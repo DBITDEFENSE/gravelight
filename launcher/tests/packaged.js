@@ -1,0 +1,147 @@
+'use strict';
+// The built Mac launcher as a player gets it: out of the dmg into /Applications, started by macOS, driven through its
+// own page. It never presses INSTALL (that would download the real game); it plays the tiny game tests/e2e.js left behind.
+//   node tests/packaged.js <folder of e2e.js --keep> <folder for screenshots>       GitHub's Macs only: it uses /Applications
+const assert = require('node:assert/strict');
+const { execFileSync, spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const pkg = require('../package.json');
+
+if (process.platform !== 'darwin' || !process.env.CI) { console.log('Only for the build machine: it installs into /Applications.'); process.exit(1); }
+const [work, shots] = process.argv.slice(2).map((p) => path.resolve(p));
+const DIST = path.join(__dirname, '..', 'dist');
+const NAME = pkg.productName; const APP = `/Applications/${NAME}.app`; const PORT = 9333;
+fs.mkdirSync(shots, { recursive: true });
+const sh = (cmd, ...a) => execFileSync(cmd, a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const said = (cmd, ...a) => { const r = spawnSync(cmd, a, { encoding: 'utf8' }); return `${r.stdout}${r.stderr}`.trim(); };
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const shot = (name) => sh('/usr/sbin/screencapture', '-x', path.join(shots, `${name}.png`));
+const front = () => /"([^"]*)"/.exec(said('/usr/bin/lsappinfo', 'info', '-only', 'name', said('/usr/bin/lsappinfo', 'front')).replace(/^"?LSDisplayName"?=/, ''))?.[1];
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (_) { return false; } };
+async function until(what, fn, seconds = 40) {
+  for (let i = 0; i < seconds * 4; i++) { const v = await fn(); if (v) return v; await pause(250); }
+  shot('failed'); throw new Error(`waited ${seconds} s in vain: ${what}`);
+}
+
+/** Starts the app as the Finder does, and returns a way to ask its page. */
+async function start(data) {
+  sh('/usr/bin/open', '--env', `CZ_LAUNCHER_DATA=${data}`, APP, '--args', `--remote-debugging-port=${PORT}`);
+  const target = await until('the main window', async () => {
+    const list = await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) => r.json()).catch(() => []);
+    return list.find((t) => t.type === 'page' && t.url.includes('index.html'));
+  });
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+  const waiting = new Map(); let id = 0; let gone = false;
+  ws.onmessage = (m) => { const r = JSON.parse(m.data); if (waiting.has(r.id)) { waiting.get(r.id)(r); waiting.delete(r.id); } };
+  ws.onclose = () => { gone = true; for (const f of waiting.values()) f({ result: { result: {} } }); };
+  const ask = async (expression) => {
+    if (gone) return undefined;
+    const r = await new Promise((ok) => { waiting.set(++id, ok); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } })); });
+    if (r.result?.exceptionDetails) throw new Error(`${expression}: ${JSON.stringify(r.result.exceptionDetails)}`);
+    return r.result?.result?.value;
+  };
+  await until('the page', () => ask("!!S.status.channel && document.readyState === 'complete'"));
+  await until('nobody is checking', () => ask('!S.checking && !S.status.busy'), 90);
+  await pause(1500); // the window fades in
+  return { ask, text: (i) => ask(`document.getElementById('${i}').textContent.trim()`), gone: () => gone,
+    quit: async () => { await ask("void launcher.win('close')"); await until('the launcher closes', () => gone); await pause(700); } };
+}
+
+(async () => {
+  const arch = process.arch;
+  const file = (ext) => path.join(DIST, `ClaudeZombiesLauncher-${pkg.version}-mac-${arch}.${ext}`);
+  for (const ext of ['dmg', 'zip']) console.log(`${path.basename(file(ext))}: ${(fs.statSync(file(ext)).size / 1e6).toFixed(1)} MB`);
+
+  // ---------- the dmg, and the zip beside it ----------
+  const disk = path.join(work, 'disk'); fs.mkdirSync(disk);
+  sh('/usr/bin/hdiutil', 'attach', '-nobrowse', '-readonly', '-mountpoint', disk, file('dmg'));
+  assert.equal(fs.readlinkSync(path.join(disk, 'Applications')), '/Applications', 'the dmg shows where to drag it');
+  fs.rmSync(APP, { recursive: true, force: true });
+  sh('/usr/bin/ditto', path.join(disk, `${NAME}.app`), APP);
+  sh('/usr/bin/hdiutil', 'detach', disk);
+  const unzipped = path.join(work, 'unzipped');
+  sh('/usr/bin/ditto', '-xk', file('zip'), unzipped);
+  for (const app of [APP, path.join(unzipped, `${NAME}.app`)]) {
+    sh('/usr/bin/codesign', '--verify', '--deep', '--strict', app);
+    assert.match(said('/usr/bin/codesign', '-dv', app), /Signature=adhoc/);
+  }
+  const plist = JSON.parse(sh('/usr/bin/plutil', '-convert', 'json', '-o', '-', path.join(APP, 'Contents', 'Info.plist')));
+  assert.equal(plist.CFBundleShortVersionString, pkg.version);
+  assert.equal(plist.LSMinimumSystemVersion, '13.0');
+  assert.equal(plist.LSApplicationCategoryType, 'public.app-category.games');
+  assert.match(plist.NSMicrophoneUsageDescription, /voice chat/);
+  assert.equal(sh('/usr/bin/lipo', '-archs', path.join(APP, 'Contents', 'MacOS', NAME)), arch === 'x64' ? 'x86_64' : 'arm64');
+
+  // ---------- as downloaded with a browser: macOS asks first; the README's Terminal line answers ----------
+  console.log(`Gatekeeper: ${said('/usr/sbin/spctl', '--status')}; ${said('/usr/sbin/spctl', '-a', '-t', 'exec', '-vv', APP)}`);
+  sh('/usr/bin/xattr', '-r', '-w', 'com.apple.quarantine', `0081;${Math.floor(Date.now() / 1000).toString(16)};Safari;`, APP);
+  said('/usr/bin/open', APP); await pause(9000); shot('1_first_opening_blocked');
+  console.log(`  started while blocked: ${said('/usr/bin/pgrep', '-f', `${APP}/Contents/MacOS`) ? 'yes' : 'no'}`);
+  said('/usr/bin/pkill', '-f', `${APP}/Contents/MacOS`); said('/usr/bin/pkill', '-x', 'CoreServicesUIAgent'); await pause(1500);
+  sh('/usr/bin/xattr', '-dr', 'com.apple.quarantine', APP);
+
+  // ---------- the first start of a new player ----------
+  let l = await start(path.join(work, 'fresh data'));
+  assert.equal(await l.text('playText'), 'INSTALL');
+  assert.equal(await l.ask("document.getElementById('welcome').hidden"), false);
+  await until('the requirements', () => l.ask("document.querySelectorAll('#reqList li').length >= 4"));
+  console.log(`requirements: ${await l.ask("[...document.querySelectorAll('#reqList li')].map((x) => x.innerText.replace(/\\s+/g, ' ')).join(' | ')")}`);
+  assert.equal(await l.ask("document.body.classList.contains('mac')"), true);
+  assert.doesNotMatch(await l.ask("['titlebar', 'welcome', 'bottombar', 'view-settings'].map((id) => document.getElementById(id).innerText).join(' ')"), /gravelight|windows|taskbar/i);
+  assert.equal(front(), NAME);
+  shot('2_first_start');
+  await l.ask("document.getElementById('welcome').hidden = true"); await pause(900); shot('3_home');
+  await l.ask("go('settings')"); await pause(900); shot('4_settings');
+  console.log(`graphics APIs: ${await l.ask("[...document.getElementById('setDriver').options].map((o) => o.value).join(', ')")}`);
+  await l.quit();
+
+  // ---------- with the tiny game installed: PLAY ----------
+  const data = path.join(work, 'Launcher dâta');
+  const settings = { installDir: path.join(work, 'My Games', 'Zömbies'), renderingDriver: 'auto' };
+  const save = (more) => fs.writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ ...settings, ...more }));
+  if (arch === 'x64') { // this machine has no Metal: the engine gives up at once. The launcher has to come back and say so.
+    save({});
+    l = await start(data);
+    await l.ask("document.getElementById('playBtn').click()");
+    await until('the reason', () => l.ask("!document.getElementById('gameErr').hidden"), 60); await pause(1500);
+    console.log(`failed start: ${await l.text('gameErrMsg')} / ${await l.text('gameErrActions')}`);
+    assert.match(await l.text('gameErrActions'), /Start in safe mode/);
+    assert.equal(front(), NAME, 'the launcher is in front again');
+    shot('5_failed_start');
+    await l.quit();
+    settings.renderingDriver = 'opengl3';
+  }
+  save({});
+  l = await start(data);
+  assert.equal(await l.text('playText'), 'PLAY');
+  assert.equal(await l.ask('S.status.fast.ready'), true);
+  shot('6_ready_to_play');
+  await l.ask("document.getElementById('playBtn').click()");
+  const pid = await until('the game', () => l.ask('S.status.game && S.status.game.windowSeen ? S.status.game.pid : 0'), 60);
+  await pause(3000);
+  shot('7_playing');
+  assert.equal(front(), 'CLAUDE ZOMBIES', 'the game is in front');
+  assert.equal(await l.text('playText'), 'RUNNING');
+  console.log(`game: ${sh('/bin/ps', '-ww', '-o', 'comm=', '-p', String(pid))}`);
+  assert.equal(await l.ask(`launcher.gameAction('end', [${pid}]).then((r) => r.value)`), true);
+  await until('PLAY again', async () => await l.text('playText') === 'PLAY');
+  sh('/usr/bin/open', APP); await pause(1500); // the Dock icon of a hidden launcher
+  assert.equal(front(), NAME);
+  await l.quit();
+
+  // ---------- "close the launcher": the game has to stay ----------
+  save({ afterLaunch: 'close' });
+  l = await start(data);
+  await l.ask("document.getElementById('playBtn').click()");
+  const pid2 = await until('the game', () => l.ask('S.status.game && S.status.game.windowSeen ? S.status.game.pid : 0'), 60);
+  await until('the launcher closes itself', () => l.gone(), 40);
+  await pause(2500);
+  assert.ok(alive(pid2), 'the game outlives the launcher');
+  shot('8_launcher_closed_game_runs');
+  process.kill(pid2);
+  await until('the game ends', () => !alive(pid2), 10);
+  console.log('PACKAGED PASS');
+  process.exit(0);
+})().catch((e) => { console.error(e); try { shot('failed'); } catch (_) { /* no screen */ } console.log('PACKAGED FAIL'); process.exit(1); });

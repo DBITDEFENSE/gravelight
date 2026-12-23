@@ -352,6 +352,7 @@ async function refreshNotes() {
   const r = await api.patchNotes();
   if (r.ok) S.notes = r.value;
   renderNotes();
+  renderButton(); // UPDATE says how many changes wait
 }
 function noteRow(n) {
   const row = el('div', 'commit');
@@ -653,7 +654,7 @@ async function showWelcome() {
       row(q.git ? 'ok' : 'todo', q.git ? 'Git for Windows' : 'Install Git for Windows', q.git ? gitVersion : (q.winget ? 'via winget' : 'official installer')),
       row(q.git ? (q.lfs ? 'ok' : 'bad') : 'todo', 'Git LFS (game assets)', q.git ? (q.lfs ? 'found' : 'missing: reinstall Git') : 'comes with Git'),
     ]),
-    row(q.godot ? 'ok' : 'todo', `Godot ${q.godotVersion} engine`, q.godot ? 'found' : `download, ~${mac ? 300 : 110} MB`),
+    row(q.godot ? 'ok' : 'todo', `Godot ${q.godotVersion} engine`, q.godot ? 'found' : `download, ~${mac ? 300 : 120} MB`),
     row('todo', 'Claude Zombies', 'GitHub download'),
     row(q.freeGB == null ? 'todo' : q.freeGB >= q.needGB ? 'ok' : 'bad', `Disk space (needs ~${q.needGB} GB)`, q.freeGB == null ? 'unknown' : `${q.freeGB.toFixed(0)} GB free`),
   );
@@ -839,6 +840,7 @@ function applyDemo(kind) {
   const b = r.value;
   Object.assign(S, { config: b.config, settings: b.settings, status: b.status, feed: b.feed, version: b.version, demo: b.demo, platform: b.platform });
   document.body.classList.toggle('mac', onMac());
+  if (onMac()) $('setAfter').options[0].textContent = 'Hide the launcher';
   for (const o of [...$('setDriver').options]) if (o.value !== 'auto' && b.drivers && !b.drivers.includes(o.value)) o.remove();
   syncGame();
   $('tagline').textContent = b.config.tagline || '';

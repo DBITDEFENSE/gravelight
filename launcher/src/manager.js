@@ -25,7 +25,7 @@ const EARLY_EXIT_MS = 20000;
 const WINDOW_WAIT_MS = 30000;      // how long PLAY waits for the game window before minimizing the launcher anyway
 const IMPORT_IDLE_MS = 10 * 60000; // a headless import that prints nothing for this long is hung: killed, reported
 const PLAY_LOG_MAX = 2e6;          // logs/launcher_play.log rotates to .1, .2 past this size
-const GAME_LOGS_KEPT = 5;          // <game>/logs/game_last.log + the previous starts as game_<time>.log
+const GAME_LOGS_KEPT = 20;         // <game>/logs/game_last.log + the previous starts as game_<time>.log (a freeze is often reported days later)
 const STEP_NAMES = {
   deps: 'Checking requirements',
   git: 'Installing Git',

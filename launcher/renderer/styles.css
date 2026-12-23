@@ -286,6 +286,7 @@ button:focus-visible { outline: 2px solid var(--amber-2); outline-offset: -2px; 
 .lede { color: var(--ink-2); margin: 6px 0 16px; }
 .checklist { list-style: none; margin: 0 0 18px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); }
 .checklist li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.checklist li:only-child { display: block; } /* "Checking this PC" */
 .checklist li:last-child { border-bottom: 0; }
 .checklist .ok { color: var(--green); }
 .checklist .todo { color: var(--amber); }

@@ -30,7 +30,7 @@ const m = new GameManager({
   await m.update();
   console.log(`update (no-op) in ${((Date.now() - t1) / 1000).toFixed(0)} s`);
   const notes = await m.patchNotes(5);
-  console.log('recent commits:', notes.recent.map((c) => c.sha.slice(0, 7) + ' ' + c.subject.slice(0, 60)).join('\n  '));
+  console.log('patch notes:', notes.recent.map((c) => `${c.date} ${c.title}`).join('\n  '));
   console.log('feed source:', m.feed && m.feed._source, 'items:', m.feed && m.feed.news && m.feed.news.length);
   const exe = m.godotConsoleExe();
   const r = await run(exe, ['--headless', '--audio-driver', 'Dummy', '--path', settings.installDir, '--quit-after', '300', m.mainScene()]);

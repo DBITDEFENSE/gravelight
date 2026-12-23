@@ -1,7 +1,10 @@
 name: Launcher for macOS
+# Builds the launcher on real Macs and plays a tiny game with it: installed, updated, repaired, played, uninstalled.
+# It never fetches the game's own big files (Git LFS). GitHub counts those downloads, and when the month's allowance is
+# used up, players can no longer install.
 on:
   push:
-    branches: [claude/mac-launcher]
+    branches: [claude/mac-launcher, production-pass, master]
     paths: ['launcher/**', '.github/workflows/launcher-mac.yml']
   workflow_dispatch:
 permissions:
@@ -12,17 +15,81 @@ concurrency:
 env:
   GIT_LFS_SKIP_SMUDGE: '1'
 jobs:
-  probe:
+  mac:
+    name: ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-14, macos-26]
+        include:
+          - { name: Apple silicon, runner: macos-15, arch: arm64, driver: metal }
+          - { name: Intel, runner: macos-15-intel, arch: x64, driver: opengl3 } # GitHub's Intel Macs have no Metal
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: launcher
     steps:
       - uses: actions/checkout@v4
-        with: { lfs: false, sparse-checkout: "launcher\naddons/webrtc", filter: 'blob:none' }
-      - run: bash launcher/tests/mac_probe.sh
+        with:
+          lfs: false
+          persist-credentials: false
+          filter: 'blob:none'
+          sparse-checkout: |
+            launcher
+            addons/webrtc
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+      - run: npm ci
+      - name: Checks
+        run: npm run check
+      - name: The page, in a hidden window
+        run: npm run check:ui
+      - name: Build the dmg and the zip
+        run: npx electron-builder --mac --${{ matrix.arch }} --publish never
+      - name: The game's network add-on, from its official release
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots" "$RUNNER_TEMP/addon/webrtc" "$RUNNER_TEMP/unpacked"
+          curl -sSfL -o "$RUNNER_TEMP/webrtc.zip" https://github.com/godotengine/webrtc-native/releases/download/1.2.2-stable/godot-extension-webrtc_native.zip
+          unzip -q "$RUNNER_TEMP/webrtc.zip" -d "$RUNNER_TEMP/unpacked"
+          cp -R "$(dirname "$(find "$RUNNER_TEMP/unpacked" -type d -name 'libwebrtc_native.macos.template_release.universal.framework')")" "$RUNNER_TEMP/addon/webrtc/lib"
+          cp ../addons/webrtc/webrtc.gdextension "$RUNNER_TEMP/addon/webrtc/"
+          rm -rf "$RUNNER_TEMP/addon/webrtc/lib/"*{android,ios,linux,windows,web}*
+      - name: Install, play, update, repair and uninstall a tiny game
+        run: npm run check:e2e -- "$RUNNER_TEMP/e2e" --window --keep
+        env:
+          CZ_E2E_ADDON: ${{ runner.temp }}/addon/webrtc
+          CZ_E2E_DRIVER: ${{ matrix.driver }}
+          CZ_E2E_SHOT: ${{ runner.temp }}/shots/0_game_window.png
+      - name: 'Temporary: does a prepared add-on list avoid the crash after the first import?'
+        if: always() && matrix.arch == 'arm64'
+        continue-on-error: true
+        run: |
+          ED="$(ls -d "$RUNNER_TEMP"/e2e/Launcher*/godot/*/Godot.app/Contents/MacOS/Godot)"; mkdir -p "$RUNNER_TEMP/exp"
+          for i in 1 2 3 4 5 6 7 8; do
+            P="$RUNNER_TEMP/exp/$i"; cp -R "$RUNNER_TEMP/e2e/src" "$P"; rm -rf "$P/.git" "$P/.godot"; L=no
+            if [ $((i % 2)) = 0 ]; then L=yes; mkdir "$P/.godot"; echo 'res://addons/webrtc/webrtc.gdextension' > "$P/.godot/extension_list.cfg"; fi
+            code=0; "$ED" --headless --audio-driver Dummy --path "$P" --import > "$P.log" 2>&1 || code=$?
+            echo "import $i: list written before: $L, exit $code"
+          done
+      - name: The built launcher, as a player gets it
+        run: node tests/packaged.js "$RUNNER_TEMP/e2e" "$RUNNER_TEMP/shots"
+      - name: Logs beside the screenshots
+        if: always()
+        run: cp -R "$RUNNER_TEMP"/e2e/Launcher*/logs "$RUNNER_TEMP/shots/logs" || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'probe-${{ matrix.runner }}', path: '${{ runner.temp }}/probe_out', retention-days: 5 }
+        with:
+          name: screenshots-${{ matrix.arch }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-mac-${{ matrix.arch }}
+          path: |
+            launcher/dist/*.dmg
+            launcher/dist/*.zip
+          if-no-files-found: error
+          compression-level: 0

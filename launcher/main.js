@@ -4,6 +4,10 @@ const { app, BrowserWindow, Menu, ipcMain, dialog, shell, protocol, net, powerSa
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
+const argv = process.argv.slice(1);
+const CAPTURE = (argv.find((a) => a.startsWith('--capture=')) || '').slice(10);
+// Screenshots are taken without a window: an error must not open Electron's box on the screen and wait for a click.
+if (CAPTURE) process.on('uncaughtException', (e) => { console.error(e); process.exit(1); });
 const { Readable } = require('stream');
 const { GameManager } = require('./src/manager');
 const graphics = require('./src/graphics');
@@ -21,8 +25,6 @@ const bundledVideo = fs.statSync(featureFile, { throwIfNoEntry: false })?.size >
 const LOCAL = process.env.LOCALAPPDATA || app.getPath('appData');
 const DATA_DIR = process.env.CZ_LAUNCHER_DATA || path.join(LOCAL, 'ClaudeZombies', 'launcher');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
-const argv = process.argv.slice(1);
-const CAPTURE = (argv.find((a) => a.startsWith('--capture=')) || '').slice(10);
 const DEMO = (argv.find((a) => a.startsWith('--demo=')) || '').slice(7);
 const GRAPHICS_FILE = CAPTURE || DEMO ? path.join(DATA_DIR, 'capture-profile', 'gravelight_settings.cfg')
   : graphics.settingsFile(app.getPath('appData'));
