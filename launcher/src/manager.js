@@ -25,6 +25,7 @@ const EARLY_EXIT_MS = 20000;
 // How long PLAY waits for the game's window before the launcher steps aside anyway. On a Mac the first start prepares
 // every shader before the window shows (26 s for a single cube on GitHub's machine).
 const WINDOW_WAIT_MS = process.platform === 'darwin' ? 120000 : 30000;
+const MIC_WAIT_MS = 120000; // how long PLAY waits for the player's answer to macOS's question about the microphone
 const IMPORT_IDLE_MS = 10 * 60000; // a headless import that prints nothing for this long is hung: killed, reported
 const PLAY_LOG_MAX = 2e6;          // logs/launcher_play.log rotates to .1, .2 past this size
 const GAME_LOGS_KEPT = 20;         // <game>/logs/game_last.log + the previous starts as game_<time>.log (a freeze is often reported days later)
@@ -70,7 +71,8 @@ class GameManager {
    * @param {function} o.emit      (event, payload) => void   events: progress, log, state, game
    * Test seams (defaults are the real thing): o.spawn (child_process.spawn for the game), o.run (proc.run for the
    * import), o.findGame (() => pids of a running game), o.platform, o.earlyExitMs, o.gameLogDir.
-   * o.icon: the .icns the game's own app gets on a Mac.
+   * For a Mac: o.icon, the .icns the game's own app gets; o.askMicrophone(asking), true when the launcher may use the
+   * microphone (it calls asking() when macOS has to ask the player first).
    */
   constructor(o) {
     this.dataDir = o.dataDir;
@@ -87,6 +89,7 @@ class GameManager {
     this.git = null;
     this.gitEnv = {};
     this.icon = o.icon || null;
+    this.askMicrophone = o.askMicrophone || (async () => true);
     this.fastNote = null; // one line for the player: why the fast engine is not in use
     this.busy = null;
     this.tracker = null;
@@ -1010,7 +1013,8 @@ class GameManager {
    * engine starts at once, and the result's `note` says so.
    */
   async play(opts = {}) {
-    const problem = await this.playProblem();
+    let problem = await this.playProblem();
+    if (!problem && await this.microphone()) problem = await this.playProblem(); // the answer may have taken a while
     if (problem) throw codedError(problem.code, problem.message, { action: problem.action, pids: problem.pids });
     const plan = this.playArgs(opts);
     try { return await this.start(plan); } catch (e) {
@@ -1021,6 +1025,27 @@ class GameManager {
         throw codedError('spawn', spawnErrorWords(e2, again.exe, this.platform), { action: 'repair' });
       }
     }
+  }
+
+  /**
+   * For a game with voice chat the engine opens the microphone while it starts. On a Mac it would wait behind macOS's
+   * question then, before it has a window; and after a no, or without a microphone, it would play without any sound. So the
+   * launcher has the question asked first, and starts the game without the microphone where there is none to use.
+   * Resolves true when the player was asked.
+   */
+  async microphone() {
+    if (this.platform !== 'darwin') return false;
+    let asked = false;
+    try {
+      const wanted = mac.wantsMicrophone(this.gameDir);
+      const late = new Promise((r) => { setTimeout(r, MIC_WAIT_MS, false).unref(); });
+      const use = wanted && await mac.hasMicrophone()
+        && await Promise.race([this.askMicrophone(() => { asked = true; this.emit('game', { state: 'asking' }); }), late]);
+      this.excludeFromGit([`/${mac.MIC_FILE}`]);
+      await mac.setMicrophone(this.gameDir, use || !wanted);
+      if (wanted) this.log(`microphone for voice chat: ${use ? 'yes' : 'no'}${asked ? ' (macOS has just asked)' : ''}`);
+    } catch (e) { this.log(`microphone: ${e.message}`); }
+    return asked;
   }
 
   /** An Intel launcher on Apple silicon would hand its translation on to the engine: ask for the real processor's half. */

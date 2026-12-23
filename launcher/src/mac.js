@@ -96,6 +96,33 @@ async function makeRunnable(file, log) {
   return true;
 }
 
+// ---------- the microphone ----------
+const MIC_FILE = 'override.cfg'; // the engine reads it after project.godot
+const MIC_MARK = '; Written by the CLAUDE ZOMBIES Launcher';
+const NO_MIC = `${MIC_MARK}: there is no microphone, or macOS was told not to share it.
+; The engine would then play without any sound.
+[audio]
+
+driver/enable_input=false
+`;
+/** Does the game have voice chat? Then the engine opens the microphone while it starts. */
+function wantsMicrophone(gameDir) {
+  try { return /^driver\/enable_input\s*=\s*true/m.test(fs.readFileSync(path.join(gameDir, 'project.godot'), 'utf8')); } catch (_) { return false; }
+}
+/** Is a microphone there? Looking for one asks the player nothing. */
+async function hasMicrophone() {
+  return await script(`ObjC.import('AVFoundation');
+function run() { return $.AVCaptureDevice.defaultDeviceWithMediaType('soun').isNil() ? 'none' : 'yes'; }`) !== 'none';
+}
+/** `on`: the engine does what the game says. Else it leaves the microphone alone. A file somebody else wrote stays as it is. */
+async function setMicrophone(gameDir, on) {
+  const file = path.join(gameDir, MIC_FILE);
+  const now = await fsp.readFile(file, 'utf8').catch(() => null);
+  if (now != null && !now.startsWith(MIC_MARK)) return;
+  if (on) await fsp.rm(file, { force: true });
+  else await fsp.writeFile(file, NO_MIC);
+}
+
 // ---------- the running game ----------
 /** The running programs whose file `match` accepts, as { pid, file }. ps prints a program's full path as "comm". */
 async function findPrograms(match) {
@@ -165,6 +192,6 @@ async function isTranslated() {
 }
 
 module.exports = {
-  GAME_APP, GAME_BINARY, GAME_ICON, ownGit, gitEnv, gitCandidates, gamePlist, buildGameApp, makeRunnable, findPrograms,
-  waitForWindow, focus, end, freeBytes, isTranslated,
+  GAME_APP, GAME_BINARY, GAME_ICON, MIC_FILE, ownGit, gitEnv, gitCandidates, gamePlist, buildGameApp, makeRunnable,
+  wantsMicrophone, hasMicrophone, setMicrophone, findPrograms, waitForWindow, focus, end, freeBytes, isTranslated,
 };

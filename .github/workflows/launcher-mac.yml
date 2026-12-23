@@ -52,7 +52,7 @@ jobs:
       - name: The game's network add-on, from its official release
         run: |
           mkdir -p "$RUNNER_TEMP/shots" "$RUNNER_TEMP/addon/webrtc/lib" "$RUNNER_TEMP/unpacked"
-          curl -sSfL -o "$RUNNER_TEMP/webrtc.zip" https://github.com/godotengine/webrtc-native/releases/download/1.2.2-stable/godot-extension-webrtc_native.zip
+          curl -sSfL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/webrtc.zip" https://github.com/godotengine/webrtc-native/releases/download/1.2.2-stable/godot-extension-webrtc_native.zip
           unzip -q "$RUNNER_TEMP/webrtc.zip" -d "$RUNNER_TEMP/unpacked"
           find "$RUNNER_TEMP/unpacked" -type d -name 'libwebrtc_native.macos.*.framework' -exec cp -R {} "$RUNNER_TEMP/addon/webrtc/lib/" ';'
           cp ../addons/webrtc/webrtc.gdextension "$RUNNER_TEMP/addon/webrtc/"
@@ -63,61 +63,56 @@ jobs:
           CZ_E2E_ADDON: ${{ runner.temp }}/addon/webrtc
           CZ_E2E_DRIVER: ${{ matrix.driver }}
           CZ_E2E_SHOT: ${{ runner.temp }}/shots/0_game_window.png
-      - name: (for one run only) What macOS asks when the launcher starts the game
+      - name: (for one run only) The engine alone, with and without the microphone
         if: always()
         continue-on-error: true
         run: |
           cat > "$RUNNER_TEMP/probe.js" <<'EOF'
           const { spawnSync } = require('child_process');
           const fs = require('fs'); const path = require('path');
-          const [work, shots, app, arch] = process.argv.slice(2);
-          const BID = 'dev.gravelight.claudezombies.launcher'; const PORT = 9444;
+          const [game, shots, arch] = process.argv.slice(2);
+          const app = path.join(game, 'CLAUDE ZOMBIES.app');
           const said = (c, ...a) => { const r = spawnSync(c, a, { encoding: 'utf8', timeout: 30000 }); return `${r.stdout}${r.stderr}`.trim(); };
-          const ui = (what) => said('/usr/bin/osascript', '-e', `tell application "System Events" to ${what}`);
           const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-          const data = path.join(work, 'Launcher dâta'); const game = path.join(work, 'My Games', 'Zömbies');
+          const screen = (button) => said('/usr/bin/osascript', '-e', `set AppleScript's text item delimiters to " / "
+          tell application "System Events"
+            set all to ""
+            repeat with p in (get every process whose (count of windows) > 0)
+              repeat with w in (get windows of p)
+                try
+                  set all to all & "[" & (name of p) & ": " & ((value of every static text of w) as text) & " | " & ((name of every button of w) as text) & "] "
+                  if exists button "${button}" of w then click button "${button}" of w
+                end try
+              end repeat
+            end repeat
+            return all
+          end tell`);
           const project = path.join(game, 'project.godot'); const original = fs.readFileSync(project, 'utf8');
-          const mics = () => said('/usr/bin/sqlite3', path.join(process.env.HOME, 'Library/Application Support/com.apple.TCC/TCC.db'), "select client, auth_value from access where service='kTCCServiceMicrophone'").replace(/\n/g, ' ; ');
-          async function launcher(fn) {
-            said('/usr/bin/open', '--env', `CZ_LAUNCHER_DATA=${data}`, app, '--args', `--remote-debugging-port=${PORT}`);
-            let t; for (let i = 0; i < 160 && !t; i++) { t = (await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) => r.json()).catch(() => [])).find((x) => x.url.includes('index.html')); await pause(250); }
-            const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => { ws.onopen = r; });
-            const w = new Map(); let id = 0; let gone = false;
-            ws.onmessage = (m) => { const r = JSON.parse(m.data); if (w.has(r.id)) w.get(r.id)(r.result); }; ws.onclose = () => { gone = true; for (const f of w.values()) f({}); };
-            const ask = (e) => (gone ? undefined : new Promise((r) => { w.set(++id, r); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true } })); }).then((r) => r?.result?.value));
-            for (let i = 0; i < 200 && !(await ask("typeof S === 'object' && !!S.status.channel && !S.checking && !S.status.busy")); i++) await pause(250);
-            await pause(1500); await fn(ask);
-            await ask("void launcher.win('close')"); for (let i = 0; i < 40 && !gone; i++) await pause(250); await pause(1200);
-          }
+          const override = path.join(game, 'override.cfg');
           (async () => {
-            fs.writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ installDir: game, renderingDriver: arch === 'x64' ? 'opengl3' : 'auto' }));
             console.log(said('/usr/sbin/system_profiler', 'SPAudioDataType'));
-            console.log('microphone rows: ' + mics());
-            for (const [name, input, answer] of [['input off', false, 'Allow'], ['input on, allowed', true, 'Allow'], ['input on, refused', true, 'Don’t Allow'], ['input on, refused before', true, null]]) {
-              if (answer) console.log(said('/usr/bin/tccutil', 'reset', 'Microphone', BID));
-              fs.writeFileSync(project, original + (input ? '\n[audio]\n\ndriver/enable_input=true\n' : ''));
-              await launcher(async (ask) => {
-                const t = Date.now(); const at = () => `${((Date.now() - t) / 1000).toFixed(1)} s`;
-                const state = () => ask("S.game ? S.game.state : 'none'");
-                await ask("document.getElementById('playBtn').click()");
-                for (let i = 0; i < 60 && (await state()) !== 'running'; i++) await pause(250);
-                console.log(`== ${name}: ${await state()} after ${at()}`);
-                console.log('  programs with windows: ' + ui('get name of every process whose (count of windows) > 0'));
-                console.log('  the question: ' + ui('tell process "UserNotificationCenter" to get {value of static texts, name of buttons} of windows'));
-                said('/usr/sbin/screencapture', '-x', path.join(shots, `x_${name.replace(/\W+/g, '_')}.png`));
-                if ((await state()) !== 'running' && answer) {
-                  console.log('  answered: ' + ui(`tell process "UserNotificationCenter" to click button "${answer}" of window 1`));
-                  for (let i = 0; i < 60 && (await state()) !== 'running'; i++) await pause(250);
-                  console.log(`  then: ${await state()} after ${at()}`);
-                }
-                console.log('  microphone rows: ' + mics());
-                await ask("launcher.gameAction('end', [S.game ? S.game.pid : 0])"); await pause(1500);
-              });
+            console.log('AVFoundation: ' + said('/usr/bin/osascript', '-l', 'JavaScript', '-e', "ObjC.import('AVFoundation'); const d = $.AVCaptureDevice.defaultDeviceWithMediaType('soun'); d.isNil() ? 'none' : ObjC.unwrap(d.localizedName)"));
+            const cases = [['off in the game', false, 'Allow', false], ['on, then Allow', true, 'Allow', false], ['on, then a no', true, 'Don\u2019t Allow', false],
+              ['on, a no from before', true, null, false], ['on, a no from before, switched off by a file', true, null, true]];
+            for (const [name, on, button, off] of cases) {
+              if (button) said('/usr/bin/tccutil', 'reset', 'Microphone');
+              fs.writeFileSync(project, on ? original : original.replace('driver/enable_input=true', 'driver/enable_input=false'));
+              fs.rmSync(override, { force: true }); if (off) fs.writeFileSync(override, '[audio]\n\ndriver/enable_input=false\n');
+              const out = path.join(shots, `raw_${name.replace(/\W+/g, '_')}.log`); fs.writeFileSync(out, '');
+              const t = Date.now(); const line = () => /^E2E.*$/m.exec(fs.readFileSync(out, 'utf8'));
+              said('/usr/bin/open', '-n', '--stdout', out, '--stderr', out, app, '--args', ...(arch === 'x64' ? ['--rendering-driver', 'opengl3'] : []));
+              for (let i = 0; i < 48 && !line(); i++) await pause(250);
+              console.log(`== ${name}: ${line() ? 'runs' : 'WAITS'} after ${((Date.now() - t) / 1000).toFixed(1)} s`);
+              said('/usr/sbin/screencapture', '-x', path.join(shots, `raw_${name.replace(/\W+/g, '_')}.png`));
+              console.log(`  on the screen: ${screen(button || 'nothing to press')}`);
+              for (let i = 0; i < 48 && !line(); i++) await pause(250);
+              console.log(`  ${line() ? /sound=\S+ microphone=\S+/.exec(line()[0])[0] : 'never started'}; ${(fs.readFileSync(out, 'utf8').match(/^.*(audio|input).*$/gim) || []).join(' | ').slice(0, 600)}`);
+              said('/usr/bin/pkill', '-f', 'CLAUDE ZOMBIES.app/Contents/MacOS'); await pause(2000);
             }
-            fs.writeFileSync(project, original); said('/usr/bin/tccutil', 'reset', 'Microphone', BID); process.exit(0);
+            fs.writeFileSync(project, original); fs.rmSync(override, { force: true }); said('/usr/bin/tccutil', 'reset', 'Microphone');
           })();
           EOF
-          node "$RUNNER_TEMP/probe.js" "$RUNNER_TEMP/e2e" "$RUNNER_TEMP/shots" "$(ls -d "$PWD"/dist/mac*/*.app | head -1)" ${{ matrix.arch }}
+          node "$RUNNER_TEMP/probe.js" "$RUNNER_TEMP/e2e/My Games/Zömbies" "$RUNNER_TEMP/shots" ${{ matrix.arch }}
       - name: The built launcher, as a player gets it
         run: node tests/packaged.js "$RUNNER_TEMP/e2e" "$RUNNER_TEMP/shots"
       - name: Logs beside the screenshots

@@ -59,7 +59,7 @@ func _ready() -> void:
 	print("E2E build=", BUILD, " engine=", "standard" if OS.has_feature("editor") else "fast", " picture=", picture.get_width() if picture else 0, " last=", last.get_width() if last else 0,
 		" addon=", ClassDB.class_exists("WebRTCLibPeerConnection"), " few_workers=", OS.has_feature("gl_safe_workers"),
 		" args=", OS.get_cmdline_user_args(), " arch=", Engine.get_architecture_name(), " driver=", RenderingServer.get_current_rendering_driver_name(),
-		" gpu=", RenderingServer.get_video_adapter_name(), " user=", OS.get_user_data_dir())
+		" gpu=", RenderingServer.get_video_adapter_name(), " sound=", AudioServer.get_driver_name(), " microphone=", ProjectSettings.get_setting("audio/driver/enable_input"), " user=", OS.get_user_data_dir())
 	var camera := Camera3D.new()
 	camera.position = Vector3(0, 0, 3)
 	add_child(camera)
@@ -91,7 +91,7 @@ func _ready() -> void:
   git(src, 'remote', 'add', 'origin', pathToFileURL(origin).href);
   put('.gitattributes', '*.png filter=lfs diff=lfs merge=lfs -text\n*.dll filter=lfs diff=lfs merge=lfs -text\n*.dylib filter=lfs diff=lfs merge=lfs -text\n* -text\n');
   put('.gitignore', '.godot/\n*.import\n*.uid\nlogs/\n');
-  put('project.godot', `config_version=5\n\n[application]\n\nconfig/name="CZ E2E"\nrun/main_scene="${real.mainScene}"\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="CZ E2E"\nrun/flush_stdout_on_print=true\n\n[rendering]\n\nrenderer/rendering_method="forward_plus"\ntextures/vram_compression/import_etc2_astc=true\n`);
+  put('project.godot', `config_version=5\n\n[application]\n\nconfig/name="CZ E2E"\nrun/main_scene="${real.mainScene}"\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="CZ E2E"\nrun/flush_stdout_on_print=true\n\n[audio]\n\ndriver/enable_input=true\n\n[rendering]\n\nrenderer/rendering_method="forward_plus"\ntextures/vram_compression/import_etc2_astc=true\n`);
   put('gravelight/ui/main_menu.tscn', '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://gravelight/ui/main_menu.gd" id="1"]\n\n[node name="Main" type="Node3D"]\nscript = ExtResource("1")\n');
   put('docs/picture.png', png(90)); put('docs/words.md', 'not for players'); put('tests/a.gd', 'extends Node\n');
   put('world/last.png', png(40)); // after the folders that are left out, where Git LFS once stopped looking

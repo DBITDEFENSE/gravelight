@@ -7,6 +7,7 @@ const { execFileSync, spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const pkg = require('../package.json');
+const mac = require('../src/mac');
 
 if (process.platform !== 'darwin' || !process.env.CI) { console.log('Only for the build machine: it installs into /Applications.'); process.exit(1); }
 const [work, shots] = process.argv.slice(2).map((p) => path.resolve(p));
@@ -20,6 +21,20 @@ const shot = (name) => sh('/usr/sbin/screencapture', '-x', path.join(shots, `${n
 const front = () => /"([^"]*)"/.exec(said('/usr/bin/lsappinfo', 'info', '-only', 'name', said('/usr/bin/lsappinfo', 'front')).replace(/^"?LSDisplayName"?=/, ''))?.[1];
 setTimeout(() => { try { shot('failed'); } catch (_) { /* no screen */ } console.log('PACKAGED FAIL: not done after 12 minutes'); process.exit(1); }, 12 * 60000).unref();
 const ui = (what) => said('/usr/bin/osascript', '-e', `tell application "System Events" to ${what}`); // what the screen says
+/** Finds the window that has this button, whoever shows it, presses the button and returns who asked what. */
+const answer = (button) => said('/usr/bin/osascript', '-e', `set AppleScript's text item delimiters to " / "
+tell application "System Events"
+  repeat with p in (get every process whose (count of windows) > 0)
+    repeat with w in (get windows of p)
+      if exists button "${button}" of w then
+        set words to (name of p) & ": " & ((value of every static text of w) as text) & " [" & ((name of every button of w) as text) & "]"
+        click button "${button}" of w
+        return words
+      end if
+    end repeat
+  end repeat
+end tell
+return "nobody asks"`);
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (_) { return false; } };
 async function until(what, fn, seconds = 40) {
   for (let i = 0; i < seconds * 4; i++) { const v = await fn(); if (v) return v; await pause(250); }
@@ -49,6 +64,27 @@ async function start(data) {
   await pause(1500); // the window fades in
   return { ask, text: (i) => ask(`document.getElementById('${i}').textContent.trim()`), gone: () => gone,
     quit: async () => { await ask("void launcher.win('close')"); await until('the launcher closes', () => gone); await pause(700); } };
+}
+
+/**
+ * Presses PLAY. If macOS asks about the microphone, the player says `yes` or no, and the game has to start either way, with
+ * its sound. Returns the game's process id.
+ */
+async function playAndAnswer(l, yes, there) {
+  sh('/usr/bin/tccutil', 'reset', 'Microphone', pkg.build.appId); // as if the player had never been asked
+  await l.ask("document.getElementById('playBtn').click()");
+  if (there) {
+    await until('the question', () => l.ask('!!S.game?.asked'), 20); await pause(2500);
+    shot(yes ? 'q_microphone_yes' : 'q_microphone_no');
+    const words = answer(yes ? 'Allow' : 'Don\u2019t Allow');
+    console.log(`  macOS asks: ${words}`);
+    assert.match(words, new RegExp(`${NAME}.*microphone.*voice chat`));
+  }
+  const pid = await until('the game', () => l.ask("S.game && S.game.state === 'running' ? S.game.pid : 0"), 130);
+  const line = [...fs.readFileSync(path.join(work, 'Launcher dâta', 'logs', 'launcher_play.log'), 'utf8').matchAll(/^E2E .*$/gm)].at(-1)[0];
+  console.log(`  ${line}`);
+  assert.ok(line.includes(`sound=CoreAudio microphone=${yes && there}`));
+  return pid;
 }
 
 (async () => {
@@ -103,10 +139,13 @@ async function start(data) {
   const data = path.join(work, 'Launcher dâta');
   const settings = { installDir: path.join(work, 'My Games', 'Zömbies'), renderingDriver: 'auto' };
   const save = (more) => fs.writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ ...settings, ...more }));
+  const there = await mac.hasMicrophone();
+  console.log(`a microphone: ${there}`);
   if (arch === 'x64') { // this machine has no Metal: the engine gives up at once. The launcher has to come back and say so.
     save({});
     l = await start(data);
     await l.ask("document.getElementById('playBtn').click()");
+    if (there) { await until('the question', () => l.ask('!!S.game?.asked'), 20); await pause(2500); console.log(`  macOS asks: ${answer('Allow')}`); }
     await until('the reason', () => l.ask("!document.getElementById('gameErr').hidden"), 60); await pause(1500);
     console.log(`failed start: ${await l.text('gameErrMsg')} / ${await l.text('gameErrActions')}`);
     assert.match(await l.text('gameErrActions'), /Start in safe mode/);
@@ -120,8 +159,7 @@ async function start(data) {
   assert.equal(await l.text('playText'), 'PLAY');
   assert.equal(await l.ask('S.status.fast.ready'), true);
   shot('5_ready_to_play');
-  await l.ask("document.getElementById('playBtn').click()");
-  const pid = await until('the game', () => l.ask("S.game && S.game.state === 'running' ? S.game.pid : 0"), 130);
+  const pid = await playAndAnswer(l, false, there);
   await pause(3000);
   shot('6_playing');
   assert.equal(front(), 'CLAUDE ZOMBIES', 'the game is in front');
@@ -136,8 +174,7 @@ async function start(data) {
   // ---------- "close the launcher": the game has to stay ----------
   save({ afterLaunch: 'close' });
   l = await start(data);
-  await l.ask("document.getElementById('playBtn').click()");
-  const pid2 = await until('the game', () => l.ask("S.game && S.game.state === 'running' ? S.game.pid : 0"), 130);
+  const pid2 = await playAndAnswer(l, true, there);
   await until('the launcher closes itself', () => l.gone(), 40);
   await pause(2500);
   assert.ok(alive(pid2), 'the game outlives the launcher');
@@ -161,7 +198,7 @@ async function start(data) {
   process.exit(0);
 })().catch((e) => {
   console.error(e);
-  console.log(`macOS asks: ${ui('tell process "UserNotificationCenter" to get {value of static texts, name of buttons} of windows')}`);
+  console.log(`windows of: ${ui('get name of every process whose (count of windows) > 0')}`);
   try { shot('failed'); } catch (_) { /* no screen */ }
   console.log('PACKAGED FAIL'); process.exit(1);
 });

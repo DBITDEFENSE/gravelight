@@ -32,7 +32,8 @@ Installs the game, keeps it up to date and starts it, on Windows and on the Mac.
    ```
 4. Press **INSTALL**. Nothing is installed on the system: everything goes into your own Library folder.
 
-The first time you use voice chat, macOS asks for the microphone. The question may name the launcher, which started the game.
+At your first **PLAY**, macOS asks whether the launcher may use the microphone. It is only for voice chat with your squad, and the
+game plays without it too. To change your answer: System Settings > Privacy & Security > Microphone.
 
 ## Playing
 

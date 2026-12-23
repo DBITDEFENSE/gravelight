@@ -93,6 +93,32 @@ test('the ends of a game in words for a Mac', () => {
   assert.doesNotMatch(refused, /Windows|antivirus/i);
 });
 
+test('voice chat: macOS is asked before the game starts, and without a microphone the engine is told to leave it alone', async () => {
+  const gameDir = path.join(tmp, 'voice'); const file = path.join(gameDir, mac.MIC_FILE);
+  const project = (more) => fs.writeFileSync(path.join(gameDir, 'project.godot'), `[audio]\n\ngeneral/text_to_speech=true\n; the microphone\n${more}\n`);
+  fs.mkdirSync(path.join(gameDir, '.git', 'info'), { recursive: true }); project('driver/enable_input=true');
+  const m = manager({ installDir: gameDir }); const said = []; m.emit = (e, p) => { if (e === 'game') said.push(p.state); };
+  let there = true; let known = null; let answer = true; const look = mac.hasMicrophone; mac.hasMicrophone = async () => there;
+  m.askMicrophone = async (asking) => { if (known == null) { asking(); known = answer; } return known; };
+  try {
+    assert.equal(await m.microphone(), true, 'the first time the player is asked');
+    assert.deepEqual([said, fs.existsSync(file)], [['asking'], false], 'yes: the game does what it wants');
+    assert.equal(await m.microphone(), false, 'and never again');
+    known = null; answer = false; await m.microphone();
+    assert.match(fs.readFileSync(file, 'utf8'), /^\[audio\]\n\ndriver\/enable_input=false$/m, 'no: the engine must not try, or it has no sound');
+    known = true; await m.microphone(); assert.ok(!fs.existsSync(file), 'the player changed the answer in System Settings');
+    there = false; known = null; said.length = 0;
+    assert.deepEqual([await m.microphone(), said, fs.existsSync(file)], [false, [], true], 'a Mac without a microphone: no question');
+    project('; no voice chat'); await m.microphone(); assert.ok(!fs.existsSync(file), 'a game that does not want one is left alone');
+    project('driver/enable_input=true'); fs.writeFileSync(file, '; the player\'s own\n'); await m.microphone();
+    assert.equal(fs.readFileSync(file, 'utf8'), '; the player\'s own\n');
+    assert.match(fs.readFileSync(path.join(gameDir, '.git', 'info', 'exclude'), 'utf8'), /^\/override\.cfg$/m);
+    m.platform = 'win32'; fs.rmSync(file); await m.microphone(); assert.ok(!fs.existsSync(file), 'Windows opens it only when somebody talks');
+  } finally { mac.hasMicrophone = look; }
+});
+
+test('on a Mac: looking for a microphone has an answer', onMac, async () => { assert.equal(typeof await mac.hasMicrophone(), 'boolean'); });
+
 test('on a Mac: the game\'s app around a real program: started, found, ended', onMac, async () => {
   const gameDir = path.join(tmp, 'Spiel für alle'); fs.mkdirSync(gameDir);
   fs.writeFileSync(path.join(gameDir, 'project.godot'), 'here');

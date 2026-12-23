@@ -1,6 +1,6 @@
 'use strict';
 // Electron main process: the window, settings, IPC to the renderer, and the GameManager that does the work.
-const { app, BrowserWindow, Menu, ipcMain, dialog, shell, protocol, net, powerSaveBlocker } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, protocol, net, powerSaveBlocker, systemPreferences } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -86,9 +86,16 @@ function keepAwake(on) {
   if (on && awake == null) awake = powerSaveBlocker.start('prevent-app-suspension');
   else if (!on && awake != null) { powerSaveBlocker.stop(awake); awake = null; }
 }
+/** May the game use the microphone? A Mac asks the player once, in the name of the launcher that starts the game. */
+async function askMicrophone(asking) {
+  const known = systemPreferences.getMediaAccessStatus('microphone');
+  if (known !== 'not-determined') return known === 'granted';
+  asking();
+  return systemPreferences.askForMediaAccess('microphone');
+}
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const icon = app.isPackaged ? path.join(process.resourcesPath, 'icon.icns') : path.join(ROOT, 'build', 'icon.icns');
-const mgr = new GameManager({ dataDir: DATA_DIR, config: CONFIG, getSettings: () => settings, emit, icon });
+const mgr = new GameManager({ dataDir: DATA_DIR, config: CONFIG, getSettings: () => settings, emit, icon, askMicrophone });
 
 // One launcher at a time: a second start focuses the first.
 if (!CAPTURE && !app.requestSingleInstanceLock()) { app.quit(); }

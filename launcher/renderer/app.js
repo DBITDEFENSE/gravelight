@@ -402,7 +402,7 @@ function primaryAction() {
     return { text: words[st.busy] || 'WORKING', sub: st.busy === 'check' ? 'one moment' : 'keep the launcher open', cls: 'busy', disabled: true };
   }
   if (S.game) {
-    if (S.game.state === 'launching') return { text: 'STARTING', sub: 'one moment', cls: 'busy', disabled: true };
+    if (S.game.state === 'launching') return { text: 'STARTING', sub: S.game.asked ? 'waits for your answer' : 'one moment', cls: 'busy', disabled: true };
     if (S.game.state === 'starting') return { text: 'STARTING', sub: S.game.safe ? 'safe mode · the window is opening' : 'the window is opening', cls: 'busy', disabled: true };
     return { text: 'RUNNING', sub: 'close the game to update', cls: 'busy', disabled: true };
   }
@@ -735,7 +735,10 @@ function wire() {
   api.on('go', (view) => { modals.forEach(hideModal); go(view); }); // the Mac's menu bar
   api.on('game', (g) => {
     if (!g) return;
-    if (g.state === 'starting') S.game = { state: 'starting', pid: g.pid, safe: g.safeMode };
+    if (g.state === 'asking') {
+      S.game = { state: 'launching', asked: true };
+      toast('One question first', 'macOS asks about the microphone. It is only for voice chat with your squad. The game starts after your answer, whatever it is.');
+    } else if (g.state === 'starting') S.game = { state: 'starting', pid: g.pid, safe: g.safeMode };
     else if (g.state === 'running') S.game = { ...(S.game || {}), state: 'running', pid: g.pid };
     else if (g.state === 'failed') { S.game = null; gameFailed(g); }
     else if (g.state === 'exited') { S.game = null; checkIfDue(); }

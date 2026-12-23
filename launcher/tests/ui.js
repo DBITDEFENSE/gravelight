@@ -103,6 +103,11 @@ async function test() {
   await wait("!$('gameErr').hidden");
   assert.equal(await run("$('toasts').children.length"), 0, 'nothing beside the reason says that the game is about to open');
   await run("$('gameErr').querySelector('.modal-x').click()");
+  w.webContents.send('game', { state: 'asking' });
+  await wait("$('playSub').textContent === 'waits for your answer' && $('toasts').textContent.includes('microphone')");
+  await run("$('toasts').replaceChildren()");
+  w.webContents.send('game', { state: 'exited' });
+  await wait('!S.game');
 
   // ---------- updates ----------
   await run("Object.defineProperty(document, 'hidden', { configurable: true, value: false }); checkIfDue()");
