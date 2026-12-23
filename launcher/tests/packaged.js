@@ -75,14 +75,12 @@ async function start(data) {
   assert.match(plist.NSMicrophoneUsageDescription, /voice chat/);
   assert.equal(sh('/usr/bin/lipo', '-archs', path.join(APP, 'Contents', 'MacOS', NAME)), arch === 'x64' ? 'x86_64' : 'arm64');
 
-  // ---------- as downloaded with a browser: macOS asks first; the README's Terminal line answers ----------
+  // ---------- as a browser downloads it, and the README's Terminal line before the first start ----------
+  const downloaded = (app) => sh('/usr/bin/xattr', '-r', '-w', 'com.apple.quarantine', `0081;${Math.floor(Date.now() / 1000).toString(16)};Safari;`, app);
+  const trust = (app) => sh('/usr/bin/xattr', '-dr', 'com.apple.quarantine', app);
+  downloaded(APP);
   console.log(`Gatekeeper: ${said('/usr/sbin/spctl', '--status')}; ${said('/usr/sbin/spctl', '-a', '-t', 'exec', '-vv', APP)}`);
-  sh('/usr/bin/xattr', '-r', '-w', 'com.apple.quarantine', `0081;${Math.floor(Date.now() / 1000).toString(16)};Safari;`, APP);
-  const asking = spawn('/usr/bin/open', [APP], { stdio: 'ignore' }); // it waits until somebody answers
-  await pause(9000); shot('1_first_opening_blocked');
-  console.log(`  started while blocked: ${said('/usr/bin/pgrep', '-f', `${APP}/Contents/MacOS`) ? 'yes' : 'no'}`);
-  asking.kill(); said('/usr/bin/pkill', '-f', `${APP}/Contents/MacOS`); said('/usr/bin/pkill', '-x', 'CoreServicesUIAgent'); await pause(1500);
-  sh('/usr/bin/xattr', '-dr', 'com.apple.quarantine', APP);
+  trust(APP);
 
   // ---------- the first start of a new player ----------
   let l = await start(path.join(work, 'fresh data'));
@@ -93,9 +91,9 @@ async function start(data) {
   assert.equal(await l.ask("document.body.classList.contains('mac')"), true);
   assert.doesNotMatch(await l.ask("['titlebar', 'welcome', 'bottombar', 'view-settings'].map((id) => document.getElementById(id).innerText).join(' ')"), /gravelight|windows|taskbar/i);
   assert.equal(front(), NAME);
-  shot('2_first_start');
-  await l.ask("document.getElementById('welcome').hidden = true"); await pause(900); shot('3_home');
-  await l.ask("go('settings')"); await pause(900); shot('4_settings');
+  shot('1_first_start');
+  await l.ask("document.getElementById('welcome').hidden = true"); await pause(900); shot('2_home');
+  await l.ask("go('settings')"); await pause(900); shot('3_settings');
   console.log(`graphics APIs: ${await l.ask("[...document.getElementById('setDriver').options].map((o) => o.value).join(', ')")}`);
   await l.quit();
 
@@ -111,7 +109,7 @@ async function start(data) {
     console.log(`failed start: ${await l.text('gameErrMsg')} / ${await l.text('gameErrActions')}`);
     assert.match(await l.text('gameErrActions'), /Start in safe mode/);
     assert.equal(front(), NAME, 'the launcher is in front again');
-    shot('5_failed_start');
+    shot('4_failed_start');
     await l.quit();
     settings.renderingDriver = 'opengl3';
   }
@@ -119,11 +117,11 @@ async function start(data) {
   l = await start(data);
   assert.equal(await l.text('playText'), 'PLAY');
   assert.equal(await l.ask('S.status.fast.ready'), true);
-  shot('6_ready_to_play');
+  shot('5_ready_to_play');
   await l.ask("document.getElementById('playBtn').click()");
   const pid = await until('the game', () => l.ask('S.status.game && S.status.game.windowSeen ? S.status.game.pid : 0'), 130);
   await pause(3000);
-  shot('7_playing');
+  shot('6_playing');
   assert.equal(front(), 'CLAUDE ZOMBIES', 'the game is in front');
   assert.equal(await l.text('playText'), 'RUNNING');
   console.log(`game: ${sh('/bin/ps', '-ww', '-o', 'comm=', '-p', String(pid))}`);
@@ -141,9 +139,21 @@ async function start(data) {
   await until('the launcher closes itself', () => l.gone(), 40);
   await pause(2500);
   assert.ok(alive(pid2), 'the game outlives the launcher');
-  shot('8_launcher_closed_game_runs');
+  shot('7_launcher_closed_game_runs');
   process.kill(pid2);
   await until('the game ends', () => !alive(pid2), 10);
+
+  // ---------- without that line macOS refuses, and this is what the player sees (a second copy, for the picture) ----------
+  const other = path.join(unzipped, `${NAME}.app`);
+  const running = () => !!said('/usr/bin/pgrep', '-f', `${other}/Contents/MacOS`);
+  downloaded(other);
+  const asking = spawn('/usr/bin/open', [other], { stdio: 'ignore' }); // it waits until somebody answers
+  await pause(9000); shot('8_first_opening_refused');
+  assert.equal(running(), false, 'macOS lets only a signed or approved program start');
+  console.log(`  pressed Done: ${said('/usr/bin/osascript', '-e', 'tell application "System Events" to tell process "CoreServicesUIAgent" to click button "Done" of window 1')}`);
+  await pause(1500); asking.kill(); trust(other);
+  console.log(`  the Terminal line afterwards: ${said('/usr/bin/open', '--env', `CZ_LAUNCHER_DATA=${path.join(work, 'fresh data')}`, other) || 'no complaint'}`);
+  await pause(6000); console.log(`  and it runs: ${running()}`); shot('9_after_the_terminal_line');
   console.log('PACKAGED PASS');
   process.exit(0);
 })().catch((e) => { console.error(e); try { shot('failed'); } catch (_) { /* no screen */ } console.log('PACKAGED FAIL'); process.exit(1); });

@@ -22,9 +22,9 @@ Installs the game, keeps it up to date and starts it, on Windows and on the Mac.
 1. Take the file for your Mac. Apple menu > About This Mac: "Chip: Apple M..." needs
    `ClaudeZombiesLauncher-<version>-mac-arm64.dmg`, "Processor: Intel" needs `...-mac-x64.dmg`.
 2. Open it and drag the launcher onto the Applications folder.
-3. Open the launcher. The first time, macOS says it could not check it: the launcher is not registered with Apple.
-   Press **Done**, then open **System Settings > Privacy & Security**, scroll down and press **Open Anyway**. You do
-   this once. (On macOS 13 and 14 you can also hold Control, click the launcher and choose **Open**.)
+3. Open the launcher. The first time, macOS says "Not Opened", because the launcher is not registered with Apple.
+   Press **Done** (not "Move to Trash"), then open **System Settings > Privacy & Security**, scroll down and press
+   **Open Anyway**. You do this once. (On macOS 13 and 14 you can also hold Control, click the launcher and choose **Open**.)
 
    One line in Terminal, before the first start, does the same:
    ```
@@ -98,7 +98,8 @@ update check, before the game downloads, and without a new launcher.
 
 ### Other keys in feed.json
 - `channels`: `id`, `name`, `branch`, `description`. Stable follows `master`, so every merge is an update for every player.
-  A `release` branch that moves only on purpose needs one changed word here.
+  To have players follow a branch that moves only on purpose (say `release`), name it here, and keep this list the same on
+  both branches: the launcher reads the feed of the branch it follows.
 - `excludeFolders`: folders of the repository that players never download. Keep `exclude` in `config.json` the same. Do not
   use the old key `exclude` in the feed: launchers before 1.4.0 would fetch every file it leaves out, one by one.
 - `godot`: `{ "version": "4.8", "templates": { "4.8": { "windows_release_x86_64.exe": "<sha256>", "macos.zip": "<sha256>" } } }`

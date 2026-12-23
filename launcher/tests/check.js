@@ -324,8 +324,8 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.ok(fs.existsSync(path.join(dst, 'tests', 'unit', 't.gd')), 'a Git before 2.45 gets the whole game');
     settings.installDir = path.join(tmp, 'game');
   });
-  await t('excludes: every big file that stays arrives, also those after a left-out folder; a pull that skips some is a failure', async () => {
-    const work = path.join(tmp, 'lfs'); const src = path.join(work, 'src'); const origin = path.join(work, 'origin.git'); const dst = path.join(work, 'install');
+  await t('excludes: every big file that stays arrives, also those after a left-out folder; an old install loses only what goes', async () => {
+    const work = path.join(tmp, 'lfs'); const src = path.join(work, 'src'); const origin = path.join(work, 'origin.git');
     fs.mkdirSync(work); g(work, 'init', '-q', '--bare', origin); g(work, 'init', '-q', '-b', 'master', src);
     for (const k of ['uploadpack.allowFilter', 'uploadpack.allowAnySHA1InWant']) g(origin, 'config', k, 'true');
     g(src, 'lfs', 'install', '--local'); g(src, 'remote', 'add', 'origin', pathToFileURL(origin).href);
@@ -333,28 +333,42 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     for (const f of files) { fs.mkdirSync(path.dirname(path.join(src, f)), { recursive: true }); fs.writeFileSync(path.join(src, f), f.repeat(300)); }
     fs.writeFileSync(path.join(src, '.gitattributes'), '*.png filter=lfs diff=lfs merge=lfs -text\n'); fs.writeFileSync(path.join(src, 'project.godot'), '');
     g(src, 'add', '-A'); g(src, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'x'); g(src, 'push', '-q', 'origin', 'master');
-    g(work, 'clone', '-q', '--filter=blob:none', '--no-checkout', '--branch', 'master', pathToFileURL(origin).href, dst);
-    g(dst, 'lfs', 'install', '--local', '--skip-smudge');
-    settings.installDir = dst;
-    m.feed = { excludeFolders: ['docs/', 'my tests/'] };
-    await m.applyExcludes(dst);
-    const checkout = () => m.gitRun(['checkout', '-q', '-f', '-B', 'x', 'origin/master'], { cwd: dst, env: { GIT_LFS_SKIP_SMUDGE: '1' }, check: true });
+    let dst;
+    /** What an install or an update does with the files, for a version that leaves these folders out. */
+    const sync = async (...excludeFolders) => {
+      m.feed = { excludeFolders };
+      const shrunk = await m.applyExcludes(dst);
+      await m.gitRun(['checkout', '-q', '-f', '-B', 'x', 'origin/master'], { cwd: dst, env: { GIT_LFS_SKIP_SMUDGE: '1' }, check: true });
+      await m.lfsPull(dst);
+      if (shrunk) await m.pruneLfs(dst);
+      assert.strictEqual(g(dst, 'status', '--porcelain'), '');
+    };
+    const clone = (name) => {
+      dst = settings.installDir = path.join(work, name);
+      g(work, 'clone', '-q', '--filter=blob:none', '--no-checkout', '--branch', 'master', pathToFileURL(origin).href, dst);
+      g(dst, 'lfs', 'install', '--local', '--skip-smudge');
+    };
     const here = () => files.filter((f) => fs.existsSync(path.join(dst, f)) && fs.readFileSync(path.join(dst, f), 'utf8') === f.repeat(300));
-    const never = () => g(dst, 'rev-list', '--objects', '--all', '--missing=print').match(/^\?/gm).length;
-    await checkout();
-    assert.deepStrictEqual(await m.bigFiles(dst), { all: 2, missing: ['assets/a.png', 'world/d.png'] });
-    await m.lfsPull(dst);
-    assert.deepStrictEqual(here(), ['assets/a.png', 'world/d.png']);
-    assert.strictEqual(never(), 2, 'nothing of the left-out folders was fetched');
-    assert.strictEqual(g(dst, 'status', '--porcelain'), '');
+    const store = () => path.join(dst, '.git', 'lfs', 'objects');
+    const stored = () => fs.readdirSync(store(), { recursive: true }).filter((f) => /[0-9a-f]{64}$/.test(f)).length;
+    clone('new install');
+    await sync('docs/', 'my tests/');
+    assert.deepStrictEqual([here(), stored()], [['assets/a.png', 'world/d.png'], 2]);
+    assert.strictEqual(g(dst, 'rev-list', '--objects', '--all', '--missing=print').match(/^\?/gm).length, 2, 'nothing of the left-out folders was fetched');
     // without the note in .git/info/attributes Git LFS stops at docs/b.png and says that all went well
     fs.writeFileSync(path.join(dst, '.git', 'info', 'attributes'), '');
-    fs.unlinkSync(path.join(dst, 'world', 'd.png')); await checkout();
-    fs.rmSync(path.join(dst, '.git', 'lfs', 'objects'), { recursive: true });
+    fs.unlinkSync(path.join(dst, 'world', 'd.png')); g(dst, '-c', 'filter.lfs.process=', '-c', 'filter.lfs.smudge=cat', '-c', 'filter.lfs.required=false', 'checkout', '-q', '-f');
+    fs.rmSync(store(), { recursive: true });
     await assert.rejects(m.lfsPull(dst), /1 of 4 files did not arrive/);
-    await m.applyExcludes(dst); // the next try writes it again
-    await m.lfsPull(dst);
+    await sync('docs/', 'my tests/'); // the next try writes it again
     assert.deepStrictEqual(here(), ['assets/a.png', 'world/d.png']);
+    clone('old install'); // from a launcher before 1.4.0: everything is there
+    await sync();
+    assert.deepStrictEqual([here(), stored()], [files, 4]);
+    await sync('docs/', 'my tests/');
+    assert.deepStrictEqual([here(), stored()], [['assets/a.png', 'world/d.png'], 2]);
+    await sync('my tests/'); // a later version needs docs/ after all
+    assert.deepStrictEqual([here(), stored()], [['assets/a.png', 'docs/b.png', 'world/d.png'], 3]);
     m.feed = null; settings.installDir = path.join(tmp, 'game');
   });
   await t('free space is checked before anything is downloaded', async () => {
