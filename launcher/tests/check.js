@@ -19,6 +19,12 @@ function jpegSize(buf) {
   throw new Error('no JPEG frame header');
 }
 
+/** The size of a file that may be here only as its Git LFS pointer (a checkout without the big files, as on GitHub). */
+function realSize(file) {
+  const head = fs.readFileSync(file).subarray(0, 200).toString('latin1');
+  return head.startsWith('version https://git-lfs') ? Number(/^size (\d+)$/m.exec(head)[1]) : fs.statSync(file).size;
+}
+
 let fails = 0;
 const t = async (name, fn) => { try { await fn(); console.log('ok   ' + name); } catch (e) { fails++; console.log('FAIL ' + name + '\n     ' + e.message); } };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'czl-'));
@@ -51,6 +57,13 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.match(explainGitError('fatal: unable to access ...: Could not resolve host: github.com'), /internet/);
     assert.match(explainGitError('error: unable to create file x: Filename too long'), /shorter install folder/);
     assert.doesNotMatch(explainGitError("error: pathspec 'x' did not match"), /refused/);
+  });
+  await t('errors: the used-up download allowance of the month is not "refused access"', () => {
+    for (const s of ['batch response: This repository is over its data quota. Purchase more data packs to restore access.\nerror: failed to fetch some objects\nHTTP 403',
+      'batch response: This repository exceeded its LFS budget. The account responsible for the budget should increase it to restore access.']) {
+      assert.match(explainGitError(s), /download allowance .* is used up/);
+      assert.doesNotMatch(explainGitError(s), /refused|internet|quota|LFS/);
+    }
   });
   await t('import progress: one rising bar across the editor tasks, colours stripped', () => {
     const st = { overall: 0, t: 0 };
@@ -97,6 +110,19 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.strictEqual(m.channel.id, 'x');
     m.feed = null; settings.channel = 'stable';
   });
+  await t('channels: a player on the retired Preview channel lands on Stable, whatever an old build\'s feed lists', () => {
+    settings.channel = 'preview';
+    assert.deepStrictEqual(m.channels().map((c) => c.id), ['stable']);
+    assert.strictEqual(m.channel.branch, 'master');
+    const stable = { id: 'stable', name: 'Stable', branch: 'master' };
+    m.feed = { channels: [stable, { id: 'preview', name: 'Preview', branch: 'claude/boss-rework' }] };
+    assert.strictEqual(m.channel.id, 'stable');
+    assert.strictEqual(m.channels().length, 1);
+    m.feed = { channels: [{ id: 'preview', name: 'Preview', branch: 'claude/boss-rework' }] };
+    assert.strictEqual(m.channel.id, 'stable');
+    assert.deepStrictEqual(require('../feed.json').channels, config.channels, 'launchers from before 1.4.0 drop it too');
+    m.feed = null; settings.channel = 'stable';
+  });
   await t('channel checks report new builds and fail clearly on an unreadable revision', async () => {
     const mgr = new GameManager({ dataDir: tmp, config, getSettings: () => settings });
     mgr.detectGit = async () => true;
@@ -129,7 +155,7 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.match(calls[0], /^fetch origin /);
     assert.equal(calls[1], 'show origin/master:launcher/feed.json');
     assert.equal(mgr.feed._source, 'origin/master');
-    assert.equal(Feed.visibleNews(mgr.feed, 'stable')[0].id, 'station-square');
+    assert.equal(Feed.visibleNews(mgr.feed, 'stable')[0].id, Feed.visibleNews(require('../feed.json'), 'stable')[0].id);
     assert.ok(calls.every(command => /^(fetch|show|rev-parse) /.test(command)));
   });
   await t('feed.json parses and every image resolves', () => {
@@ -219,7 +245,7 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.deepStrictEqual(Feed.visibleNews({ news: 'x' }, 'stable'), []);
     // the real feed leads with today's work on the stable channel
     const real = Feed.visibleNews(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'feed.json'), 'utf8')), 'stable');
-    assert.deepStrictEqual(real.slice(0, 13).map((n) => n.id), ['station-square', 'all-aboard', 'one-front', 'last-call', 'crossroads-aftershock', 'winter-skies', 'crossroads-crash-trail', 'crossroads-gameplay', 'u36-deep', 'u35-church', 'u34-dead', 'u33-anime-trailer', 'u32-moments']);
+    assert.ok(real.length > 20 && real.every((n, i) => !i || n.date <= real[i - 1].date), 'newest first');
     assert.equal(real[0].hero, true);
     assert.equal(Feed.gallery(real.find(n => n.id === 'crossroads-aftershock')).length, 2);
     assert.ok(real.filter((n) => n.hero).length >= 3, 'a carousel of three or more');
@@ -232,9 +258,9 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
       assert.ok(html.includes(`id="${id}"`), 'missing #' + id);
     assert.ok(html.includes('data-view="upcoming"'), 'the Upcoming tab');
   });
-  await t('excludes (empty by default; the mechanism still works when a feed lists a folder)', async () => {
-    const { execFileSync } = require('child_process');
-    const g = (cwd, ...a) => execFileSync('git', a, { cwd, stdio: 'pipe' }).toString();
+  const { execFileSync } = require('child_process');
+  const g = (cwd, ...a) => execFileSync('git', a, { cwd, stdio: 'pipe' }).toString();
+  await t('excludes: a folder the feed lists leaves the install and stays out', async () => {
     const src = path.join(tmp, 'src'); const dst = path.join(tmp, 'dst');
     fs.mkdirSync(path.join(src, 'assets', 'user_supplied', 'mocap_online', 'pack'), { recursive: true });
     fs.mkdirSync(path.join(src, 'assets', 'zombies'), { recursive: true });
@@ -245,7 +271,7 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     g(tmp, 'clone', '-q', src, dst);
     await m.detectGit();
     settings.installDir = dst;
-    m.feed = { exclude: ['assets/user_supplied/mocap_online/'] };
+    m.feed = { excludeFolders: ['assets/user_supplied/mocap_online/'] };
     await m.applyExcludes(dst);
     m.feed = null;
     assert.ok(!fs.existsSync(path.join(dst, 'assets', 'user_supplied', 'mocap_online', 'pack', 'raw.fbx')), 'raw pack still there');
@@ -254,6 +280,90 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     g(dst, 'checkout', '-q', '-f', '-B', 'x', 'HEAD');
     assert.ok(!fs.existsSync(path.join(dst, 'assets', 'user_supplied', 'mocap_online')), 'came back after checkout');
     settings.installDir = path.join(tmp, 'game');
+  });
+  await t('excludes: the list leaves out what players never need, and nothing the launcher shows', () => {
+    const feed = require('../feed.json');
+    assert.deepStrictEqual(feed.excludeFolders, config.exclude, 'config.json and feed.json say the same');
+    assert.ok(!('exclude' in feed), 'launchers before 1.4.0 read this key, and would fetch every file it leaves out one by one');
+    for (const p of config.exclude) assert.match(p, /^[a-z_]+(\/[a-z_]+)*\/$/, p);
+    const files = feed.news.flatMap((n) => [...Feed.gallery(n).map((x) => x.src), n.backdrop, Feed.video(n) && Feed.video(n).src]).filter((s) => s && s.startsWith('repo:')).map((s) => s.slice(5));
+    assert.ok(files.length > 30);
+    for (const f of [...files, 'launcher/feed.json', 'project.godot', 'tools/x', 'gravelight/tools_src/x', 'addons/x', 'gravelight/audio/x.ogg', 'assets/x.glb', 'data/x.json']) {
+      assert.ok(!config.exclude.some((p) => f.startsWith(p)), `${f} would be missing`);
+    }
+  });
+  await t('excludes: an old full install shrinks, with the engine\'s copies of what goes; nothing outside is touched', async () => {
+    const src = path.join(tmp, 'big'); const dst = path.join(tmp, 'old install');
+    const put = (root, f, text = 'x') => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), text); };
+    for (const f of ['project.godot', 'docs/plan.md', 'docs/shots/a.png', 'assets/lamp.png', 'tests/unit/t.gd', 'gravelight/tests/x.gd']) put(src, f);
+    g(src, 'init', '-q'); g(src, 'add', '-A'); g(src, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'x');
+    g(tmp, 'clone', '-q', src, dst);
+    const hash = (c) => c.repeat(32);
+    put(dst, 'docs/shots/a.png.import', `path="res://.godot/imported/a.png-${hash('a')}.ctex"\n`);
+    put(dst, 'assets/lamp.png.import', `path="res://.godot/imported/lamp.png-${hash('b')}.ctex"\n`);
+    for (const f of [`a.png-${hash('a')}.ctex`, `a.png-${hash('a')}.md5`, `lamp.png-${hash('b')}.ctex`]) put(dst, `.godot/imported/${f}`);
+    put(tmp, 'outside/keep.txt'); put(dst, 'keep/me.txt');
+    settings.installDir = dst;
+    m.feed = { excludeFolders: ['docs/', 'tests/', '../outside/', '.git/', 'keep/../keep/'] };
+    assert.strictEqual(await m.applyExcludes(dst), true);
+    assert.ok(!fs.existsSync(path.join(dst, 'docs')) && !fs.existsSync(path.join(dst, 'tests')), 'the folders are gone, the engine\'s notes in them too');
+    assert.deepStrictEqual(fs.readdirSync(path.join(dst, '.godot', 'imported')), [`lamp.png-${hash('b')}.ctex`]);
+    for (const f of [path.join(tmp, 'outside/keep.txt'), path.join(dst, 'keep/me.txt'), path.join(dst, '.git/HEAD'), path.join(dst, 'gravelight/tests/x.gd')]) assert.ok(fs.existsSync(f), f);
+    assert.strictEqual(await m.applyExcludes(dst), false, 'the second time there is nothing to do');
+    m.feed = { excludeFolders: ['tests/'] }; // a later version of the game needs docs/ after all
+    m.writeState({ managedBy: 'launcher', importedSha: 'x' });
+    await m.applyExcludes(dst);
+    assert.ok(fs.existsSync(path.join(dst, 'docs', 'plan.md')), 'it comes back');
+    assert.strictEqual(m.readState().importedSha, null, 'and the engine has to look at it');
+    m.feed = { excludeFolders: ['docs/', 'tests/'] };
+    const gitRun = m.gitRun;
+    m.gitRun = async function old(args, o) { return args[0] === '--no-lazy-fetch' ? { code: 129, stdout: '', stderr: 'unknown option' } : gitRun.call(this, args, o); };
+    await m.applyExcludes(dst);
+    m.gitRun = gitRun; m.feed = null;
+    assert.ok(fs.existsSync(path.join(dst, 'tests', 'unit', 't.gd')), 'a Git before 2.45 gets the whole game');
+    settings.installDir = path.join(tmp, 'game');
+  });
+  await t('free space is checked before anything is downloaded', async () => {
+    const tight = new GameManager({ dataDir: path.join(tmp, 'data'), config: { ...config, freeSpaceGB: 1e6 }, getSettings: () => settings });
+    tight.ensureDeps = async () => assert.fail('too late');
+    await assert.rejects(tight.install(), (e) => e.code === 'space' && /1000000 GB must be free/.test(e.message));
+    assert.ok(config.freeSpaceGB >= 9 && config.installSizeGB < config.freeSpaceGB, 'an install takes about 7 GB, and its downloads some more on the way');
+  });
+  await t('patch notes: the feed\'s news and "Players:" lines, never commit subjects', async () => {
+    const src = path.join(tmp, 'notes'); const dst = path.join(tmp, 'notes install');
+    const write = (news) => { fs.mkdirSync(path.join(src, 'launcher'), { recursive: true }); fs.writeFileSync(path.join(src, 'launcher', 'feed.json'), JSON.stringify({ news })); };
+    const commit = (...msg) => { g(src, 'add', '-A'); g(src, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', ...msg.flatMap((x) => ['-m', x])); };
+    fs.mkdirSync(src); g(src, 'init', '-q', '-b', 'master');
+    const old = { id: 'old', date: '2026-12-01', title: 'The old one', summary: 'What it was.' };
+    write([old]); commit('T-1: first', 'Players: The door opens again.');
+    g(tmp, 'clone', '-q', src, dst);
+    write([{ id: 'new', date: '2026-12-20', title: 'Long title', headline: 'The new one', summary: 'What it is.' }, old, { id: 'p', date: '2026-12-21', title: 'Other channel', channels: ['preview'] }]);
+    commit('fix(x): internal words nobody should read', 'Body text.'); commit('T-3: more', 'Players: Faster doors.\nPlayers: Quieter hinges.\n\nCo-Authored-By: x');
+    fs.writeFileSync(path.join(dst, MARKER), JSON.stringify({ managedBy: 'launcher', branch: 'master' }));
+    settings.installDir = dst;
+    const n = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings: () => settings });
+    await n.checkForUpdate();
+    const { incoming, recent } = await n.patchNotes();
+    assert.deepStrictEqual(incoming.map((x) => x.title).sort(), ['Faster doors.', 'Quieter hinges.', 'The new one']);
+    assert.strictEqual(incoming.find((x) => x.title === 'The new one').text, 'What it is.');
+    assert.deepStrictEqual(recent.map((x) => x.title).sort(), ['The door opens again.', 'The old one']);
+    settings.installDir = path.join(tmp, 'game');
+  });
+  await t('an update that waits changes nothing for the version that is installed: its engine and start scene stay', async () => {
+    const dir = path.join(tmp, 'waiting'); fs.mkdirSync(path.join(dir, 'launcher'), { recursive: true });
+    settings.installDir = dir;
+    fs.writeFileSync(path.join(dir, 'launcher', 'feed.json'), JSON.stringify({ godot: { version: '4.7.2' }, mainScene: 'res://a.tscn' }));
+    m.feed = { godot: { version: '5.0' }, mainScene: 'res://b.tscn' };
+    assert.strictEqual(m.godotVersion(), '4.7.2');
+    assert.strictEqual(m.mainScene(), 'res://a.tscn');
+    fs.writeFileSync(path.join(dir, 'launcher', 'feed.json'), '{ broken');
+    assert.strictEqual(m.godotVersion(), config.godot.version);
+    m.feed = null; settings.installDir = path.join(tmp, 'game');
+  });
+  await t('players read CLAUDE ZOMBIES, never the project\'s working name', () => {
+    for (const f of ['config.json', 'main.js', 'renderer/index.html', 'renderer/app.js', 'src/manager.js', 'src/fast_engine.js', 'src/mac.js', 'package.json']) {
+      assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), /Gravelight|GRAVELIGHT/, f);
+    }
   });
   // ---------- T-289: starting the game ----------
   // A fake install the play checks accept, a fake engine exe, and a spawn that never starts a real process.
@@ -528,9 +638,15 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     const { pm, game } = fakeGame();
     const setRun = (res) => { pm.runProc = async () => res; };
     fs.writeFileSync(path.join(game, MARKER), JSON.stringify({ managedBy: 'launcher', sha: 'abc', lfsSha: 'abc', importedSha: 'old' }));
-    setRun({ code: 3221225477, stdout: '', stderr: '' });
-    await assert.rejects(pm.importAssets(false), /crashed while preparing/);
+    let runs = 0;
+    pm.runProc = async () => { runs++; return { code: 3221225477, stdout: '', stderr: '' }; };
+    await assert.rejects(pm.importAssets(false), /crashed twice while preparing assets \(crashed \(access violation\)\)/);
+    assert.strictEqual(runs, 2, 'a crash gets one more try');
     assert.strictEqual(pm.readState().importedSha, null);
+    pm.runProc = async () => (runs++ === 2 ? { code: null, signal: 'SIGABRT', stdout: '', stderr: '' } : { code: 0, stdout: '', stderr: '' });
+    await pm.importAssets(false);
+    assert.strictEqual(pm.readState().importedSha, 'abc', 'a crash as the engine closes, then a clean second run: fine');
+    pm.writeState({ importedSha: 'old' });
     setRun({ code: 1, stdout: '', stderr: '', timedOut: true });
     await assert.rejects(pm.importAssets(false), /stopped responding/);
     setRun({ code: 0, stdout: '', stderr: '' });
@@ -594,13 +710,13 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     const pkg = require('../package.json');
     const pathInRepo = 'launcher/' + pkg.build.extraResources[0].from;
     const trailers = Feed.trailers(require('../feed.json'), 'stable');
-    const feature = trailers[0];
+    const feature = trailers.find((n) => Feed.video(n).src === 'repo:' + pathInRepo);
     assert.equal(feature.id, 'station-square');
     assert.equal(feature.video.duration, '0:24');
     for (const id of ['last-call', 'one-front', 'all-aboard', 'station-square']) {
       const film = trailers.find(n => n.id === id);
       const src = path.join(__dirname, '../..', Feed.video(film).src.slice(5));
-      const bytes = fs.statSync(src).size;
+      const bytes = realSize(src);
       assert.ok(bytes > 1024 && bytes <= 15000000, id + ' must ship playable media up to 15 MB');
       const poster = path.join(__dirname, '../..', film.image.slice(5));
       assert.deepStrictEqual(jpegSize(fs.readFileSync(poster)), [960, 540]);

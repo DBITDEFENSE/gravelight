@@ -8,8 +8,8 @@ class Cancelled extends Error {
 
 /**
  * run(cmd, args, { cwd, env, onLine, onStdout, input, tracker, idleTimeoutMs })
- * Resolves { code, stdout, stderr, timedOut }. Rejects only on spawn failure or cancel; a non-zero exit is returned, not
- * thrown, unless opts.check is true. idleTimeoutMs: kill the process (tree) when it prints nothing for that long and
+ * Resolves { code, signal, stdout, stderr, timedOut } (code is null when a signal ended it: macOS). Rejects only on spawn
+ * failure or cancel; a non-zero exit is returned, not thrown, unless opts.check is true. idleTimeoutMs: kill the process (tree) when it prints nothing for that long and
  * resolve with timedOut: true (a hung headless import must not leave the launcher on "Preparing" forever).
  */
 function run(cmd, args, opts = {}) {
@@ -21,6 +21,7 @@ function run(cmd, args, opts = {}) {
         env: { ...process.env, ...(opts.env || {}) },
         windowsHide: true,
         stdio: ['pipe', 'pipe', 'pipe'],
+        detached: process.platform !== 'win32', // its own process group, so Cancel reaches the helpers it starts too
       });
     } catch (e) { reject(e); return; }
     if (opts.tracker) opts.tracker.add(child);
@@ -50,7 +51,7 @@ function run(cmd, args, opts = {}) {
     child.stdout.on('data', (b) => feed(b, 'out'));
     child.stderr.on('data', (b) => feed(b, 'err'));
     child.on('error', (e) => { if (idle) clearInterval(idle); if (opts.tracker) opts.tracker.remove(child); reject(e); });
-    child.on('close', (code) => {
+    child.on('close', (code, signal) => {
       if (idle) clearInterval(idle);
       if (opts.tracker) opts.tracker.remove(child);
       if (opts.onLine) {
@@ -58,9 +59,9 @@ function run(cmd, args, opts = {}) {
         if (feed._e && feed._e.trim()) opts.onLine(feed._e, 'err');
       }
       if (opts.tracker && opts.tracker.cancelled) { reject(new Cancelled()); return; }
-      const res = { code, stdout, stderr, timedOut };
+      const res = { code, signal, stdout, stderr, timedOut };
       if (opts.check && code !== 0) {
-        const err = new Error(`${cmd.split(/[\\/]/).pop()} ${args.slice(0, 3).join(' ')} failed (exit ${code}): ${lastLines(stderr || stdout)}`);
+        const err = new Error(`${cmd.split(/[\\/]/).pop()} ${args.slice(0, 3).join(' ')} failed (${signal || 'exit ' + code}): ${lastLines(stderr || stdout)}`);
         err.result = res;
         reject(err);
         return;
@@ -75,24 +76,28 @@ function lastLines(s, n = 4) {
   return String(s || '').split(/\r?\n|\r/).map((l) => l.trim()).filter(Boolean).slice(-n).join(' | ');
 }
 
-/** Tracks the running children of one operation so Cancel can kill them (the whole tree on Windows). */
+/** Tracks the running children of one operation so Cancel can end them with everything they started; downloads watch `signal`. */
 class Tracker {
-  constructor() { this.children = new Set(); this.cancelled = false; }
+  constructor() { this.children = new Set(); this.cancelled = false; this.ctrl = new AbortController(); }
+  get signal() { return this.ctrl.signal; }
   add(c) { this.children.add(c); if (this.cancelled) killTree(c); }
   remove(c) { this.children.delete(c); }
   cancel() {
     this.cancelled = true;
+    this.ctrl.abort();
     for (const c of this.children) killTree(c);
   }
   check() { if (this.cancelled) throw new Cancelled(); }
 }
 
 function killTree(child) {
-  if (!child || child.exitCode != null) return;
+  if (!child || child.exitCode != null || child.signalCode != null) return;
   if (process.platform === 'win32') {
     try { spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }); } catch (_) { /* ignore */ }
   } else {
-    try { child.kill('SIGTERM'); } catch (_) { /* ignore */ }
+    const hit = (sig) => { try { process.kill(-child.pid, sig); } catch (_) { try { child.kill(sig); } catch (_e) { /* gone */ } } };
+    hit('SIGTERM');
+    setTimeout(() => { if (child.exitCode == null && child.signalCode == null) hit('SIGKILL'); }, 4000).unref();
   }
 }
 

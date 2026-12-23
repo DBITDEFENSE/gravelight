@@ -631,6 +631,13 @@
       }
     ]
   },
+  "channels": [
+    { "id": "stable", "name": "Stable", "branch": "master", "description": "The build that always launches." }
+  ],
+  "excludeFolders": [
+    "docs/", "tools_src/", "audio/", "morning/", "voice_scripts/", "voice_inbox/", "tests/", "gravelight/tests/",
+    "gravelight/audio/vo_tts/", "supabase/", "web/", "assets/user_supplied/"
+  ],
   "links": [
     { "label": "GitHub", "url": "https://github.com/DBITDEFENSE/gravelight" },
     { "label": "Report a bug", "url": "https://github.com/DBITDEFENSE/gravelight/issues/new" }

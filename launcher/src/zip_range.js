@@ -8,6 +8,7 @@ const fs = require('fs');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const { pipeline } = require('stream/promises');
+const { removeFile } = require('./files');
 
 const EOCD = 0x06054b50;          // end of central directory
 const EOCD64_LOCATOR = 0x07064b50;
@@ -188,7 +189,7 @@ async function extractEntry(url, name, dest, opts = {}) {
     fs.renameSync(tmp, dest);
     return { size, sha256: digest };
   } catch (err) {
-    fs.rmSync(tmp, { force: true });
+    removeFile(tmp);
     if (/^Z_/.test(err.code || '')) throw zipError('corrupt', `${name} arrived damaged (it does not unpack).`);
     throw err;
   }

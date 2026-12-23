@@ -30,10 +30,19 @@ test('preserves bindings, other sections, existing choices and CRLF', () => {
   assert.match(changed, /gfx_ao="off"\r\nvol_music=0\.35/);
   assert.match(changed, /graphics_apply=true/);
   changed = gfx.update(changed, { fps: 60 });
-  assert.deepEqual(gfx.parse(changed), { preset: 'custom', fps: 60 });
+  assert.deepEqual(gfx.parse(changed), { preset: 'performance', fps: 60 }, 'a frame cap is no reason to call the preset custom');
   changed = gfx.update(changed, { preset: 'high' });
   assert.equal((changed.match(/graphics_preset=/g) || []).length, 1);
   assert.deepEqual(gfx.parse(changed), { preset: 'high', fps: 60 });
+});
+
+test('"Automatic" hands the choice back to the game, and nothing here ever picks a preset', () => {
+  const before = '[settings]\r\n\r\ngraphics_preset="ultra"\r\ngraphics_custom=true\r\ngraphics_apply=true\r\ngfx_fps=60\r\nvol_music=0.35\r\n[bindings]\r\nx=1\r\n';
+  const changed = gfx.update(before, { preset: 'auto' });
+  assert.equal(changed, '[settings]\r\n\r\ngfx_fps=60\r\nvol_music=0.35\r\n[bindings]\r\nx=1\r\n');
+  assert.deepEqual(gfx.parse(changed), { preset: 'auto', fps: 60 });
+  assert.doesNotMatch(gfx.update('', { preset: 'auto' }), /graphics_/);
+  assert.doesNotMatch(gfx.update('', { fps: 60 }), /graphics_/, 'a cap set before the first launch leaves the game its first choice');
 });
 
 test('rejects malformed renderer requests', () => {
