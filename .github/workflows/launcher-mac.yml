@@ -1,0 +1,28 @@
+name: Launcher for macOS
+on:
+  push:
+    branches: [claude/mac-launcher]
+    paths: ['launcher/**', '.github/workflows/launcher-mac.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: launcher-mac-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GIT_LFS_SKIP_SMUDGE: '1'
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false, sparse-checkout: launcher, filter: 'blob:none' }
+      - run: bash launcher/tests/mac_probe.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'probe-${{ matrix.runner }}', path: '${{ runner.temp }}/probe_out', retention-days: 5 }
