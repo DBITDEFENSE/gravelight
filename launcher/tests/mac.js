@@ -48,10 +48,10 @@ test('Git: both processors have a pinned download from the official releases', (
   }
 });
 
-test('the game\'s app says what it is: name, icon, a game, why it wants the microphone', () => {
+test('the game\'s app says what it is: name, icon, a game, why it wants the microphone and the network', () => {
   const p = mac.gamePlist('4.7.2');
   for (const want of ['<key>CFBundleName</key><string>CLAUDE ZOMBIES</string>', `<key>CFBundleExecutable</key><string>${mac.GAME_BINARY}</string>`,
-    '<key>LSApplicationCategoryType</key><string>public.app-category.action-games</string>', '<key>NSMicrophoneUsageDescription</key>',
+    '<key>LSApplicationCategoryType</key><string>public.app-category.action-games</string>', '<key>NSMicrophoneUsageDescription</key>', '<key>NSLocalNetworkUsageDescription</key>',
     '<key>NSHighResolutionCapable</key><true/>', '<key>LSSupportsGameMode</key><true/>']) assert.ok(p.includes(want), want);
   assert.doesNotMatch(p, /gravelight(?!\.claudezombies)/i);
 });
@@ -117,7 +117,10 @@ test('voice chat: macOS is asked before the game starts, and without a microphon
   } finally { mac.hasMicrophone = look; }
 });
 
-test('on a Mac: looking for a microphone has an answer', onMac, async () => { assert.equal(typeof await mac.hasMicrophone(), 'boolean'); });
+test('on a Mac: a microphone is found when macOS lists one', onMac, async () => {
+  const listed = (await run('/usr/sbin/system_profiler', ['SPAudioDataType'])).stdout;
+  assert.equal(await mac.hasMicrophone(), /Default Input Device: Yes/.test(listed), listed);
+});
 
 test('on a Mac: the game\'s app around a real program: started, found, ended', onMac, async () => {
   const gameDir = path.join(tmp, 'Spiel für alle'); fs.mkdirSync(gameDir);

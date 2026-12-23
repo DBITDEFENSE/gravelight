@@ -75,23 +75,43 @@ jobs:
           const said = (c, ...a) => { const r = spawnSync(c, a, { encoding: 'utf8', timeout: 30000 }); return `${r.stdout}${r.stderr}`.trim(); };
           const pause = (ms) => new Promise((r) => setTimeout(r, ms));
           const screen = (button) => said('/usr/bin/osascript', '-e', `set AppleScript's text item delimiters to " / "
+          set seen to ""
           tell application "System Events"
-            set all to ""
-            repeat with p in (get every process whose (count of windows) > 0)
-              repeat with w in (get windows of p)
-                try
-                  set all to all & "[" & (name of p) & ": " & ((value of every static text of w) as text) & " | " & ((name of every button of w) as text) & "] "
-                  if exists button "${button}" of w then click button "${button}" of w
-                end try
-              end repeat
+            repeat with p in (get processes)
+              try
+                repeat with w in (get windows of p)
+                  set seen to seen & "[" & (name of p) & ": " & ((value of every static text of w) as text) & " | " & ((name of every button of w) as text) & "] "
+                  if exists button "${button}" of w then
+                    try
+                      click button "${button}" of w
+                      set seen to seen & "(pressed) "
+                    on error e
+                      set seen to seen & "(NOT PRESSED: " & e & ") "
+                    end try
+                  end if
+                end repeat
+              end try
             end repeat
-            return all
-          end tell`);
+          end tell
+          return seen`);
           const project = path.join(game, 'project.godot'); const original = fs.readFileSync(project, 'utf8');
           const override = path.join(game, 'override.cfg');
           (async () => {
-            console.log(said('/usr/sbin/system_profiler', 'SPAudioDataType'));
-            console.log('AVFoundation: ' + said('/usr/bin/osascript', '-l', 'JavaScript', '-e', "ObjC.import('AVFoundation'); const d = $.AVCaptureDevice.defaultDeviceWithMediaType('soun'); d.isNil() ? 'none' : ObjC.unwrap(d.localizedName)"));
+            console.log(said('/usr/sbin/system_profiler', 'SPAudioDataType', '-json').replace(/\s+/g, ' '));
+            console.log(said('/usr/bin/csrutil', 'status'));
+            fs.writeFileSync('/tmp/nomic.swift', `import AudioToolbox
+          import CoreAudio
+          var d = AudioComponentDescription(componentType: kAudioUnitType_Output, componentSubType: kAudioUnitSubType_HALOutput, componentManufacturer: kAudioUnitManufacturer_Apple, componentFlags: 0, componentFlagsMask: 0)
+          var u: AudioUnit? = nil
+          print("the unit:", AudioComponentInstanceNew(AudioComponentFindNext(nil, &d)!, &u))
+          var one: UInt32 = 1; var zero: UInt32 = 0; var none: AudioDeviceID = 0
+          print("input on:", AudioUnitSetProperty(u!, kAudioOutputUnitProperty_EnableIO, kAudioUnitScope_Input, 1, &one, 4), "output off:", AudioUnitSetProperty(u!, kAudioOutputUnitProperty_EnableIO, kAudioUnitScope_Output, 0, &zero, 4))
+          print("no device:", AudioUnitSetProperty(u!, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &none, 4))
+          var rate = 0.0; var size: UInt32 = 8
+          var a = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyNominalSampleRate, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+          print("its sample rate:", AudioObjectGetPropertyData(none, &a, 0, nil, &size, &rate))
+          `);
+            console.log('as the engine does it without a microphone (0 is fine): ' + (spawnSync('/usr/bin/xcrun', ['swift', '/tmp/nomic.swift'], { encoding: 'utf8', timeout: 120000 }).stdout || 'no answer').trim().split('\n').map((x) => x.trim()).join('; '));
             const cases = [['off in the game', false, 'Allow', false], ['on, then Allow', true, 'Allow', false], ['on, then a no', true, 'Don\u2019t Allow', false],
               ['on, a no from before', true, null, false], ['on, a no from before, switched off by a file', true, null, true]];
             for (const [name, on, button, off] of cases) {

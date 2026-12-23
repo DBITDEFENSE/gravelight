@@ -24,14 +24,20 @@ const ui = (what) => said('/usr/bin/osascript', '-e', `tell application "System 
 /** Finds the window that has this button, whoever shows it, presses the button and returns who asked what. */
 const answer = (button) => said('/usr/bin/osascript', '-e', `set AppleScript's text item delimiters to " / "
 tell application "System Events"
-  repeat with p in (get every process whose (count of windows) > 0)
-    repeat with w in (get windows of p)
-      if exists button "${button}" of w then
-        set words to (name of p) & ": " & ((value of every static text of w) as text) & " [" & ((name of every button of w) as text) & "]"
-        click button "${button}" of w
-        return words
-      end if
-    end repeat
+  repeat with p in (get processes)
+    try
+      repeat with w in (get windows of p)
+        if exists button "${button}" of w then
+          set question to (name of p) & ": " & ((value of every static text of w) as text) & " [" & ((name of every button of w) as text) & "]"
+          try
+            click button "${button}" of w
+          on error e
+            set question to question & " NOT PRESSED: " & e
+          end try
+          return question
+        end if
+      end repeat
+    end try
   end repeat
 end tell
 return "nobody asks"`);
@@ -110,6 +116,7 @@ async function playAndAnswer(l, yes, there) {
   assert.equal(plist.LSMinimumSystemVersion, '13.0');
   assert.equal(plist.LSApplicationCategoryType, 'public.app-category.games');
   assert.match(plist.NSMicrophoneUsageDescription, /voice chat/);
+  assert.match(plist.NSLocalNetworkUsageDescription, /co-op/);
   assert.equal(sh('/usr/bin/lipo', '-archs', path.join(APP, 'Contents', 'MacOS', NAME)), arch === 'x64' ? 'x86_64' : 'arm64');
 
   // ---------- as a browser downloads it, and the README's Terminal line before the first start ----------
@@ -198,7 +205,6 @@ async function playAndAnswer(l, yes, there) {
   process.exit(0);
 })().catch((e) => {
   console.error(e);
-  console.log(`windows of: ${ui('get name of every process whose (count of windows) > 0')}`);
   try { shot('failed'); } catch (_) { /* no screen */ }
   console.log('PACKAGED FAIL'); process.exit(1);
 });

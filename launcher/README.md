@@ -33,7 +33,8 @@ Installs the game, keeps it up to date and starts it, on Windows and on the Mac.
 4. Press **INSTALL**. Nothing is installed on the system: everything goes into your own Library folder.
 
 At your first **PLAY**, macOS asks whether the launcher may use the microphone. It is only for voice chat with your squad, and the
-game plays without it too. To change your answer: System Settings > Privacy & Security > Microphone.
+game plays without it too. When you play co-op it may also ask about your local network: that is for friends on the same
+network. To change an answer: System Settings > Privacy & Security.
 
 ## Playing
 

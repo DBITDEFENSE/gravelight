@@ -48,7 +48,10 @@
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
-      "extendInfo": { "NSMicrophoneUsageDescription": "The game uses the microphone for voice chat with your squad." }
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "The game uses the microphone for voice chat with your squad.",
+        "NSLocalNetworkUsageDescription": "The game uses your network to play co-op with friends on it."
+      }
     },
     "dmg": { "title": "CLAUDE ZOMBIES Launcher ${version}" }
   }

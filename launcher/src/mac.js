@@ -45,6 +45,7 @@ function gamePlist(version) {
     CFBundleShortVersionString: version, CFBundleVersion: version,
     LSApplicationCategoryType: 'public.app-category.action-games', LSMinimumSystemVersion: '11.0',
     NSMicrophoneUsageDescription: 'Voice chat: your squad hears you while you hold the talk key.',
+    NSLocalNetworkUsageDescription: 'Co-op: playing with friends on the same network.',
     NSPrincipalClass: 'NSApplication',
   };
   const yes = ['NSHighResolutionCapable', 'LSSupportsGameMode', 'GCSupportsGameMode'];
@@ -111,8 +112,8 @@ function wantsMicrophone(gameDir) {
 }
 /** Is a microphone there? Looking for one asks the player nothing. */
 async function hasMicrophone() {
-  return await script(`ObjC.import('AVFoundation');
-function run() { return $.AVCaptureDevice.defaultDeviceWithMediaType('soun').isNil() ? 'none' : 'yes'; }`) !== 'none';
+  const r = await run('/usr/sbin/system_profiler', ['SPAudioDataType', '-json']);
+  return JSON.parse(r.stdout).SPAudioDataType.flatMap((x) => x._items || []).some((d) => d.coreaudio_default_audio_input_device === 'spaudio_yes');
 }
 /** `on`: the engine does what the game says. Else it leaves the microphone alone. A file somebody else wrote stays as it is. */
 async function setMicrophone(gameDir, on) {
