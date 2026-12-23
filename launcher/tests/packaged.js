@@ -23,7 +23,7 @@ const ui = (what) => said('/usr/bin/osascript', '-e', `tell application "System 
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (_) { return false; } };
 async function until(what, fn, seconds = 40) {
   for (let i = 0; i < seconds * 4; i++) { const v = await fn(); if (v) return v; await pause(250); }
-  shot('failed'); throw new Error(`waited ${seconds} s in vain: ${what}`);
+  throw new Error(`waited ${seconds} s in vain: ${what}`);
 }
 
 /** Starts the app as the Finder does, and returns a way to ask its page. */
@@ -159,4 +159,9 @@ async function start(data) {
   await pause(6000); console.log(`  and it runs: ${running()}`); shot('9_after_the_terminal_line');
   console.log('PACKAGED PASS');
   process.exit(0);
-})().catch((e) => { console.error(e); try { shot('failed'); } catch (_) { /* no screen */ } console.log('PACKAGED FAIL'); process.exit(1); });
+})().catch((e) => {
+  console.error(e);
+  console.log(`macOS asks: ${ui('tell process "UserNotificationCenter" to get {value of static texts, name of buttons} of windows')}`);
+  try { shot('failed'); } catch (_) { /* no screen */ }
+  console.log('PACKAGED FAIL'); process.exit(1);
+});
