@@ -1,136 +1,143 @@
 # CLAUDE ZOMBIES Launcher
 
-A Windows launcher in the style of the big game launchers: news carousel, patch notes, release channels, one big
-button. It installs everything a new player needs and keeps them on the newest build from GitHub.
+Installs the game, keeps it up to date and starts it, on Windows and on the Mac.
 
-## For players
-1. Run `ClaudeZombiesLauncher-Setup-<version>.exe` (installs per user, no admin) or the `-portable.exe`.
-2. Press **Install**. The game downloads from the public Gravelight repository on GitHub.
+## What you need
 
-Launcher 1.3.2 refreshes the selected game channel on startup and again when the launcher is visible and idle after five minutes. You can disable automatic checks in Settings. The progress panel shows the installed and incoming build IDs when a new build is available.
-
-**Hours played** below the build number shows the time your local profile has saved in matches. It refreshes when the game saves, when you return to the launcher and when the game exits. A profile without a recorded total starts at zero.
-
-The launcher includes the Station Square trailer. Select **Watch trailer** during setup or open **Trailers** to browse all films. The rest play from the installed game. Use **Settings** to opt into muted previews on Home. Pause the slideshow to stop moving backgrounds.
-
-**Check for updates** works even when startup checks are disabled. **Builds** shows the recent changes on Home. Older launcher-managed installs automatically switch from the original GitHub URL to Gravelight on the next check or update. Custom remotes stay unchanged.
-
-What INSTALL does, in order:
-| Step | What | Where |
+| | Windows | Mac |
 |---|---|---|
-| Requirements | Git for Windows (brings Git LFS and the GitHub sign-in helper, Git Credential Manager). Installed with `winget`, or the official installer if winget is missing. Windows asks for admin approval once. | Program Files |
-| GitHub | `git ls-remote` checks access to the selected channel | — |
-| Game data | `git clone --filter=blob:none --no-checkout` of the channel's branch, then checkout (files from the current version only, full commit history for the patch notes) | `%LOCALAPPDATA%\ClaudeZombies\game` |
-| Game assets | `git lfs pull` (about 1.5 GB of models, textures, sound) | same |
-| Engine | Godot 4.7.2 win64 from the official GitHub release, checked against its `SHA512-SUMS.txt` | `%LOCALAPPDATA%\ClaudeZombies\launcher\godot\4.7.2` |
-| Prepare | `godot --headless --import` builds the `.godot` import cache (not in git). Slow the first time, quick after updates | game folder |
+| System | Windows 10 or 11, 64-bit | macOS 13 (Ventura) or later |
+| Processor and graphics | a graphics card with Vulkan or Direct3D 12 | Apple silicon (M1 or later). Intel Macs can try it; expect low settings |
+| Memory | 8 GB, better 16 GB | the same |
+| Disk | 9 GB free for the install; it takes about 7 GB | the same |
 
-PLAY runs `godot --path <game> res://gravelight/ui/main_menu.tscn` (the same as Play.bat)
-and writes `<game>\logs\game_last.log` (the previous four starts are kept as `game_<time>.log`). Windows builds use the normal render thread and two workers from the first launch, including Play.bat. Other platforms keep their default worker count.
+## Install on Windows
 
-On Windows, **Safe mode** additionally ignores custom render thread options and requests two workers even on older compatible builds.
-This reduces simultaneous shader compilation and may slow loading and gameplay. The launcher appends
-`gl_safe_workers` to the child process's `GODOT_EDITOR_CUSTOM_FEATURES`. The bundled Godot editor binary
-reads this project override before starting the game. A one-time retry leaves Settings unchanged.
+1. Run `ClaudeZombiesLauncher-Setup-<version>.exe`. The `-portable.exe` runs without installing.
+2. Windows may warn, because the program is not signed: **More info**, then **Run anyway**.
+3. Press **INSTALL**. Windows asks once for permission if Git has to be installed.
 
-- The engine's own output and its exit code go to `logs\launcher_play.log` in the launcher's folder (rotates at 2 MB).
-- The launcher stays in front until the game window is up, then minimizes (or closes, once the game has run 20 s).
-- The launcher reports early failures and Windows native crashes throughout the session while it stays open. It shows the reason and the last log lines, and offers recovery actions.
-  **Start in safe mode** (after a native crash or a failed launch with the experimental render thread), **Repair files**, **Open the game log**.
-- PLAY waits while an update, repair or setup runs, and says so when the game is already running (**Switch to it** /
-  **End it and start again**). The update check when the launcher opens no longer blocks PLAY.
-- A version whose LFS files or asset import did not finish shows **PREPARE** (downloads the missing files and runs the
-  headless import with a progress bar) instead of starting a game that would import silently or fail.
+## Install on a Mac
 
-UPDATE fetches the channel's branch, checks it out, pulls only the new LFS files and re-imports. **Repair** resets
-the tracked files, pulls every LFS file again and re-imports. UPDATE, Repair and PREPARE refuse to run while the game
-is open. **Settings** has the install folder, channel, graphics API (Vulkan / D3D12 / OpenGL for older GPUs),
-fullscreen, **Safe mode**, extra arguments (engine options; anything after
-`--` goes to the game after the scene), what the launcher does when the game starts, "Show the start log",
-"Switch GitHub account" and Uninstall. The channel and the install folder cannot change while files are being written.
+1. Take the file for your Mac. Apple menu > About This Mac: "Chip: Apple M..." needs
+   `ClaudeZombiesLauncher-<version>-mac-arm64.dmg`, "Processor: Intel" needs `...-mac-x64.dmg`.
+2. Open it and drag the launcher onto the Applications folder.
+3. Open the launcher. The first time, macOS says it could not check it: the launcher is not registered with Apple.
+   Press **Done**, then open **System Settings > Privacy & Security**, scroll down and press **Open Anyway**. You do
+   this once. (On macOS 13 and 14 you can also hold Control, click the launcher and choose **Open**.)
 
-## For the owner: posting news
-News, the hero carousel and the channel list come from **`launcher/feed.json` on the branch of the channel the
-player is on** (read with `git show origin/<branch>:launcher/feed.json` after each fetch). Stable follows
-`master`. Include the post in the game pull request. Commits on a separate branch do not reach Stable.
-After the merge, **Check for updates** refreshes **Latest News** before the game downloads. **Builds**
-lists commits automatically. **Latest News** shows only the posts in the feed.
+   One line in Terminal, before the first start, does the same:
+   ```
+   xattr -dr com.apple.quarantine "/Applications/CLAUDE ZOMBIES Launcher.app"
+   ```
+4. Press **INSTALL**. Nothing is installed on the system: everything goes into your own Library folder.
 
-Posts work in launcher 1.3.2. New pictures may show the default art until the player updates the game and
-reopens the launcher. Changes to the Electron interface itself require a new launcher build.
+The first time you use voice chat, macOS asks for the microphone. The question may name the launcher, which started the game.
 
-- `news[]`: `id`, `date` (YYYY-MM-DD), `tag`, `title`, `summary`, optional `body` (paragraphs split by a blank line),
-  `image`, `hero: true` for the big carousel, `channels: ["preview"]` to show an item on one channel only. Newest
-  first; items of one day keep their order in the file.
-- `image`: `art/<file>` is bundled with the launcher (`launcher/assets/art`); `repo:<path>` is any image in the game
-  repo (shown once the game is installed). **New pictures go in `launcher/assets/news/` and are written
-  `repo:launcher/assets/news/<file>`**: a launcher built after the picture shows its bundled copy at once, an older
-  launcher finds it in the game folder after UPDATE. A picture that cannot be loaded falls back to the key art.
-- `images` (launcher 1.1.0 and newer): a gallery for the article and the strip under the carousel text, a list of
-  `{ "src": ..., "caption": ... }` or plain paths. `image` leads; repeat it in `images` to give it a caption. At most
-  12. Pictures are 16:9 (960x540 JPEG): add a row to `tools/news_images.py` and run it from the repo root; it cuts,
-  resizes and compresses from `docs/captures/`.
-- `upcoming` (launcher 1.1.0 and newer; the **Upcoming** tab and the line under the patch notes):
-  `{ "title", "note", "items": [{ "id", "area", "title", "summary" }] }`. Proposals, not promises: no dates. The tab
-  hides itself when the list is empty. `channels` works on an item as it does on news.
-- A launcher older than 1.1.0 ignores `images` and `upcoming` and shows the rest.
-- **Trailers** (launcher 1.2.0 and newer): a news item with `"type": "video"` and
-  `"video": { "src": "repo:launcher/media/<file>.mp4", "label": "Watch the teaser", "duration": "1:07" }`. Its `image`
-  is the poster. The video files live in **`launcher/media/`** (Git LFS: `.gitattributes` sends `launcher/media/**/*.mp4`
-  and `*.webm` there), 720p H.264 + AAC, under 80 MB each (`tests/check.js` checks). They reach players with the game
-  files, so a trailer plays once the game is installed (before that the poster shows and the button reads "Trailer:
-  after install"). When enabled, muted previews play behind the text for 25 seconds. **Watch trailer**
-  (on the slide, in the article, and under the tagline for the newest trailer) opens a player with sound and controls.
-  `media/<file>` instead of `repo:` plays a clip bundled in the launcher (`launcher/assets/media`, short clips only).
-  Example:
-  ```json
-  { "id": "trailer-teaser", "type": "video", "date": "2026-11-27", "tag": "TRAILER", "hero": true,
-    "title": "The first trailer", "summary": "...", "image": "repo:launcher/assets/news/trailer_teaser.jpg",
-    "video": { "src": "repo:launcher/media/teaser_720p.mp4", "label": "Watch the teaser", "duration": "1:07" } }
-  ```
-  Older launchers show a video item as an ordinary news item with its poster.
-- Optional overrides: `channels` (id, name, branch, description), `godot.version`, `mainScene`, `exclude` (repo
-  folders players never download).
-- Patch notes need nothing: they are the branch's first-parent commit subjects.
+## Playing
 
-Channels by default (`config.json`): **Stable** = `master`, **Preview** = `claude/boss-rework`. When Preview's branch
-changes, put a `channels` list in master's `feed.json`.
+- **PLAY** starts the game. **UPDATE** fetches a new version; **Play the installed version** beside it plays without waiting.
+- If an update does not finish, the version you had is put back.
+- **The fast engine.** The game runs on the Godot engine. The standard engine can also build games and checks a lot on
+  every frame. The fast engine is Godot's own release build of the same version: the same game with more frames per
+  second. The launcher downloads it from Godot's official release (38 MB on Windows, 124 MB on a Mac), checks it and
+  puts it into the game folder. If that fails, the game plays with the standard engine and the launcher says why. You can
+  switch it off in Settings. Windows may ask once whether the new program may use the network.
+- **Safe mode** (Settings) starts the standard engine with fewer threads. It is slower, and meant for a game that does not start.
+
+| Problem | What to do |
+|---|---|
+| The game closes right after starting | **Start in safe mode**. If that helps, keep playing that way or try another Graphics API in Settings |
+| Something is missing or looks broken | Settings > **Verify & repair files** |
+| "The game's download allowance at GitHub is used up" | Wait. GitHub renews it every month; the installed version still plays |
+| You want to report a fault | Settings > **Open game logs** and **Open launcher logs** |
+
+| Folder | Windows | Mac |
+|---|---|---|
+| The game | `%LOCALAPPDATA%\ClaudeZombies\game` | `~/Library/Application Support/ClaudeZombies/game` |
+| The launcher's data and logs | `%LOCALAPPDATA%\ClaudeZombies\launcher` | `~/Library/Application Support/ClaudeZombies/launcher` |
+| Your saves and game settings (Uninstall leaves them) | `%APPDATA%\Godot\app_userdata` | `~/Library/Application Support/Godot/app_userdata` |
+
+## For the owner
+
+### A new launcher for players
+The launcher does not update itself. A new one reaches players as new files:
+- Windows: `npm run dist` makes `dist/ClaudeZombiesLauncher-Setup-<version>.exe` and `...-portable.exe`.
+- Mac: GitHub > Actions > **Launcher for macOS** > the newest green run > Artifacts: `launcher-mac-arm64` and
+  `launcher-mac-x64`, each with a dmg and a zip. GitHub deletes them after 90 days.
+
+Raise `version` in `package.json` first. On a Mac, `npm run dist:mac` builds both files too.
+
+### A Mac launcher without the warning
+This needs an Apple Developer Program membership (paid, per year).
+1. In the Apple account, create a **Developer ID Application** certificate and export it as a `.p12` file with a password.
+2. In App Store Connect > Users and Access > Integrations, create an API key and download its `.p8` file.
+3. Add them as secrets of the GitHub repository (never as files in it): `CSC_LINK` (the `.p12`, base64),
+   `CSC_KEY_PASSWORD`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` and the `.p8` file's text.
+4. In `package.json` under `build.mac`, delete `"identity": "-"` and set `"notarize": true`. In
+   `.github/workflows/launcher-mac.yml`, write the `.p8` text to a file, set `APPLE_API_KEY` to its path, and pass the
+   secrets to the build step. `electron-builder` then signs the app and has Apple check it.
+
+### News
+News, the big carousel and the trailers come from **`launcher/feed.json` on `master`**. Players see a new post at their next
+update check, before the game downloads, and without a new launcher.
+
+- `news[]`: `id`, `date` (YYYY-MM-DD), `tag`, `title`, `summary`, optional `headline` (short, for the lists), `body`
+  (paragraphs split by a blank line), `image`, `hero: true` for the carousel. Newest first.
+- `image`: `art/<file>` is bundled with the launcher. New pictures go in `launcher/assets/news/` and are written
+  `repo:launcher/assets/news/<file>`. An older launcher shows the key art until the game is updated.
+- `images`: a gallery of up to 12, `{ "src": ..., "caption": ... }` or plain paths. Pictures are 16:9 (960x540 JPEG);
+  `tools/news_images.py` cuts them from `docs/captures/`.
+- A trailer is an item with `"type": "video"` and
+  `"video": { "src": "repo:launcher/media/<file>.mp4", "label": "Watch the teaser", "duration": "1:07" }`; its `image` is the
+  poster. The film goes in `launcher/media/` (Git LFS), 720p H.264 and AAC, under 80 MB. It plays once the game is installed.
+- `upcoming`: `{ "title", "note", "items": [{ "id", "area", "title", "summary" }] }` fills the **Upcoming** tab. Proposals, no dates.
+
+**Patch notes** show the news of a version, and one line for every commit whose message has a line that starts with
+`Players:`, for example `Players: The cellar door opens again.` Other commit messages are never shown.
+
+### Other keys in feed.json
+- `channels`: `id`, `name`, `branch`, `description`. Stable follows `master`, so every merge is an update for every player.
+  A `release` branch that moves only on purpose needs one changed word here.
+- `excludeFolders`: folders of the repository that players never download. Keep `exclude` in `config.json` the same. Do not
+  use the old key `exclude` in the feed: launchers before 1.4.0 would fetch every file it leaves out, one by one.
+- `godot`: `{ "version": "4.8", "templates": { "4.8": { "windows_release_x86_64.exe": "<sha256>", "macos.zip": "<sha256>" } } }`
+  moves players to another engine version. The checksums are those of the two files in
+  `%APPDATA%\Godot\export_templates\<version>.stable\` (`sha256sum <file>`).
+- `mainScene`: must be the same scene as `run/main_scene` in `project.godot`; the fast engine starts only that one.
 
 ## For developers
+
 ```
 cd launcher
 npm install
-npm start                       # run it
-npm run check:ui                # hidden-window interaction tests with simulated game operations
-npm run check                   # offline unit checks (progress parsing, errors, install-folder safety, feed)
-npm run shots -- <out dir>      # screenshots of every state, no window shown
-npm run shots -- <out dir> upcoming article:u19:2 hero:u18   # chosen states: an article at a picture, a carousel slide
-                                # CZ_CAPTURE_SIZE=1080x660 for another window size, CZ_CAPTURE_DELAY=4000 to wait longer
-node tests/live.js <dir> [channel]   # real end-to-end install from GitHub into <dir> (downloads ~2 GB), then a headless boot
-node tests/play_headless.js <dir> [game dir] [engine exe]   # the real PLAY code (spawn, start log, exit watch) with the
-                                # real engine, headless (--quit-after 300; CZ_SAFE=1 for safe mode); default: the launcher's install
-npm run shots -- <out dir> gamefail running trailer trailer:play   # the T-289 states (capture runs are muted)
-npm run dist                    # dist/ClaudeZombiesLauncher-Setup-<v>.exe and -portable.exe
+npm start                        # run it
+npm run check                    # the launcher's own checks, about half a minute, nothing on the screen
+npm run check:ui                 # the page in a hidden window
+npm run check:e2e -- <new dir>   # a tiny game, really installed, updated, repaired and played (headless), a few minutes
+npm run shots -- <dir> [state]   # pictures of the page, no window: play update settings fresh notes gamefail article:<id>
+npm run dist                     # Windows files; dist:mac on a Mac
+node tests/live.js <dir>         # installs the real game from GitHub (2 GB of the month's allowance)
+node tests/play_headless.js <dir> [game dir] [engine exe]
 ```
-- `main.js` window + IPC, `preload.js` the renderer's fixed API, `src/manager.js` everything that touches the machine
-  (plain Node, no Electron, so tests drive it directly), `src/proc.js` child processes with cancel, `renderer/` the UI.
-- `launcher/.gdignore` keeps Godot from importing this folder.
-- The window is frameless (`-webkit-app-region: drag` on the title bar), sandboxed, context-isolated; the renderer
-  cannot reach Node. `game://` serves images from the install folder only.
-- Safety: the launcher only installs into an empty folder and only resets/deletes a folder holding its
-  `.launcher-managed` marker, so pointing it at a developer checkout cannot destroy work.
-- Settings live in `%LOCALAPPDATA%\ClaudeZombies\launcher\settings.json`, logs in `...\launcher\logs\`
-  (`launcher.log`, `import_last.log`, `launcher_play.log`). `CZ_LAUNCHER_DATA` overrides the folder (tests use it).
-- The launcher does not update itself: a fixed launcher reaches players as a new Setup / portable exe (`npm run dist`).
-  Only `feed.json` (news, channels) changes without a rebuild.
+`tests/packaged.js` checks the built Mac app; only the workflow runs it. The workflow never downloads the game's own big files.
+
+- `main.js` window and IPC, `preload.js` the page's fixed API, `renderer/` the page, `src/manager.js` everything that touches
+  the computer (plain Node, so the tests drive it), `src/fast_engine.js` the fast engine, `src/zip_range.js` one file out of a
+  zip on a web server, `src/mac.js` what is different on a Mac, `src/proc.js` child processes.
+- Installing: a clone without file contents, a sparse checkout, `git lfs pull`, the engine (checked against Godot's
+  `SHA512-SUMS.txt`), `godot --headless --import`, the fast engine (checked against `config.json`).
+- The fast engine refuses `--path` and scene arguments. It plays the `project.godot` beside it: `ClaudeZombies.exe` in the game
+  folder, or `CLAUDE ZOMBIES.app`, whose Resources folder is a link to the game folder. Extra arguments that only the
+  standard engine knows (a scene, `--script`, `--debug-collisions`) start the standard engine.
+- Safe mode sets `GODOT_EDITOR_CUSTOM_FEATURES=gl_safe_workers`; only the standard engine reads it.
+- The launcher installs only into an empty folder, and resets or deletes only a folder with its `.launcher-managed`
+  file. `CZ_LAUNCHER_DATA` moves its data folder (the tests use it).
 
 ## Known limits
-- The exe is not code-signed, so Windows SmartScreen warns on first run ("More info" > "Run anyway"). An antivirus
-  that blocks or quarantines the engine now shows as "Windows refused to start the game engine" with Repair.
-- Players download the selected branch of the public game repository.
-- Disk: 3.6 GB after the first import (measured 2026-11-12: game files, the LFS cache in `.git\lfs`, the import
-  cache). The launcher asks for 5 GB free. A full install took 5.6 minutes on the owner's PC and connection.
-- Windows only (Godot win64, winget, the Git for Windows installer).
+- The Mac launcher is tested on GitHub's Macs with a tiny game. The full game has not been played on a Mac yet: tell us how it runs.
+- Neither file is signed by a known publisher, so Windows and macOS warn once.
+- An install updated from before 1.4.0 keeps about 1 GB of old documents inside `.git`. A fresh install does not have it.
+- A Mac launcher built by GitHub has no trailer inside, so its films play after the install.
 
-Fonts: Stardos Stencil, Special Elite and IBM Plex Sans (licences in `assets/fonts/`). Art: our own map renders and
-wordmark.
+Fonts: Stardos Stencil, Special Elite and IBM Plex Sans (licences in `assets/fonts/`). Art: our own map renders and wordmark.
