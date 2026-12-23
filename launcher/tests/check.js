@@ -4,6 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { GameManager, explainGitError, importProgress, MARKER } = require('../src/manager');
 const Feed = require('../renderer/feed'); // the renderer's feed logic (plain functions, shared with the page)
 
@@ -322,6 +323,39 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     m.gitRun = gitRun; m.feed = null;
     assert.ok(fs.existsSync(path.join(dst, 'tests', 'unit', 't.gd')), 'a Git before 2.45 gets the whole game');
     settings.installDir = path.join(tmp, 'game');
+  });
+  await t('excludes: every big file that stays arrives, also those after a left-out folder; a pull that skips some is a failure', async () => {
+    const work = path.join(tmp, 'lfs'); const src = path.join(work, 'src'); const origin = path.join(work, 'origin.git'); const dst = path.join(work, 'install');
+    fs.mkdirSync(work); g(work, 'init', '-q', '--bare', origin); g(work, 'init', '-q', '-b', 'master', src);
+    for (const k of ['uploadpack.allowFilter', 'uploadpack.allowAnySHA1InWant']) g(origin, 'config', k, 'true');
+    g(src, 'lfs', 'install', '--local'); g(src, 'remote', 'add', 'origin', pathToFileURL(origin).href);
+    const files = ['assets/a.png', 'docs/b.png', 'my tests/c.png', 'world/d.png'];
+    for (const f of files) { fs.mkdirSync(path.dirname(path.join(src, f)), { recursive: true }); fs.writeFileSync(path.join(src, f), f.repeat(300)); }
+    fs.writeFileSync(path.join(src, '.gitattributes'), '*.png filter=lfs diff=lfs merge=lfs -text\n'); fs.writeFileSync(path.join(src, 'project.godot'), '');
+    g(src, 'add', '-A'); g(src, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'x'); g(src, 'push', '-q', 'origin', 'master');
+    g(work, 'clone', '-q', '--filter=blob:none', '--no-checkout', '--branch', 'master', pathToFileURL(origin).href, dst);
+    g(dst, 'lfs', 'install', '--local', '--skip-smudge');
+    settings.installDir = dst;
+    m.feed = { excludeFolders: ['docs/', 'my tests/'] };
+    await m.applyExcludes(dst);
+    const checkout = () => m.gitRun(['checkout', '-q', '-f', '-B', 'x', 'origin/master'], { cwd: dst, env: { GIT_LFS_SKIP_SMUDGE: '1' }, check: true });
+    const here = () => files.filter((f) => fs.existsSync(path.join(dst, f)) && fs.readFileSync(path.join(dst, f), 'utf8') === f.repeat(300));
+    const never = () => g(dst, 'rev-list', '--objects', '--all', '--missing=print').match(/^\?/gm).length;
+    await checkout();
+    assert.deepStrictEqual(await m.bigFiles(dst), { all: 2, missing: ['assets/a.png', 'world/d.png'] });
+    await m.lfsPull(dst);
+    assert.deepStrictEqual(here(), ['assets/a.png', 'world/d.png']);
+    assert.strictEqual(never(), 2, 'nothing of the left-out folders was fetched');
+    assert.strictEqual(g(dst, 'status', '--porcelain'), '');
+    // without the note in .git/info/attributes Git LFS stops at docs/b.png and says that all went well
+    fs.writeFileSync(path.join(dst, '.git', 'info', 'attributes'), '');
+    fs.unlinkSync(path.join(dst, 'world', 'd.png')); await checkout();
+    fs.rmSync(path.join(dst, '.git', 'lfs', 'objects'), { recursive: true });
+    await assert.rejects(m.lfsPull(dst), /1 of 4 files did not arrive/);
+    await m.applyExcludes(dst); // the next try writes it again
+    await m.lfsPull(dst);
+    assert.deepStrictEqual(here(), ['assets/a.png', 'world/d.png']);
+    m.feed = null; settings.installDir = path.join(tmp, 'game');
   });
   await t('free space is checked before anything is downloaded', async () => {
     const tight = new GameManager({ dataDir: path.join(tmp, 'data'), config: { ...config, freeSpaceGB: 1e6 }, getSettings: () => settings });

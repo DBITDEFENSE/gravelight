@@ -55,7 +55,8 @@ function release(n) {
 const BUILD := ${n}
 func _ready() -> void:
 	var picture: Texture2D = load("res://assets/lamp.png")
-	print("E2E build=", BUILD, " engine=", "standard" if OS.has_feature("editor") else "fast", " picture=", picture.get_width() if picture else 0,
+	var last: Texture2D = load("res://world/last.png")
+	print("E2E build=", BUILD, " engine=", "standard" if OS.has_feature("editor") else "fast", " picture=", picture.get_width() if picture else 0, " last=", last.get_width() if last else 0,
 		" addon=", ClassDB.class_exists("WebRTCLibPeerConnection"), " few_workers=", OS.has_feature("gl_safe_workers"),
 		" args=", OS.get_cmdline_user_args(), " arch=", Engine.get_architecture_name(), " driver=", RenderingServer.get_current_rendering_driver_name(),
 		" gpu=", RenderingServer.get_video_adapter_name(), " user=", OS.get_user_data_dir())
@@ -93,6 +94,7 @@ func _ready() -> void:
   put('project.godot', `config_version=5\n\n[application]\n\nconfig/name="CZ E2E"\nrun/main_scene="${real.mainScene}"\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="CZ E2E"\nrun/flush_stdout_on_print=true\n\n[rendering]\n\nrenderer/rendering_method="forward_plus"\ntextures/vram_compression/import_etc2_astc=true\n`);
   put('gravelight/ui/main_menu.tscn', '[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://gravelight/ui/main_menu.gd" id="1"]\n\n[node name="Main" type="Node3D"]\nscript = ExtResource("1")\n');
   put('docs/picture.png', png(90)); put('docs/words.md', 'not for players'); put('tests/a.gd', 'extends Node\n');
+  put('world/last.png', png(40)); // after the folders that are left out, where Git LFS once stopped looking
   if (ADDON) fs.cpSync(ADDON, path.join(src, 'addons', path.basename(ADDON)), { recursive: true });
   const first = release(1);
 
@@ -137,7 +139,7 @@ func _ready() -> void:
     assert.ok(line, `the game did not reach its main scene: ${fs.readFileSync(m.playLogPath(), 'utf8').slice(-1500)}`);
     say(`  ${line[0]}`);
     assert.equal(g.code, 0);
-    assert.match(line[0], /args=\["--hello"\]/);
+    assert.match(line[0], / last=40 .* args=\["--hello"\]/);
     if (ADDON) assert.match(line[0], /addon=true/);
     assert.equal(r.note, undefined);
     return line[0];
@@ -160,13 +162,14 @@ func _ready() -> void:
   const stored = () => fs.readdirSync(file('.git', 'lfs', 'objects'), { recursive: true }).filter((f) => /[0-9a-f]{64}$/.test(f)).map((f) => path.basename(f));
   const wanted = (await m.gitRun(['lfs', 'ls-files', '--long'], { cwd: src })).stdout.split('\n').filter((l) => l && !/ docs\//.test(l)).map((l) => l.split(' ')[0]);
   assert.deepEqual(stored().sort(), [...new Set(wanted)].sort(), 'only the big files this install needs were downloaded');
+  assert.equal((await m.gitRun(['rev-list', '--objects', '--all', '--missing=print'], { cwd: gameDir })).stdout.match(/^\?/gm)?.length, 3, 'nothing of the left-out folders was fetched');
   assert.match(await play(), /build=1 engine=fast picture=61 /);
 
   say('a game that runs is found, protects its files and can be ended');
   settings.extraArgs = '--headless --audio-driver Dummy';
   const running = await m.play();
   for (let i = 0; !/^E2E /m.test(fs.readFileSync(m.game.gameLog, { encoding: 'utf8', flag: 'a+' })); i++) {
-    if (i > 300) { m.game.child.kill(); assert.fail('the game did not write its first line within a minute'); } // the release build writes it at once only with run/flush_stdout_on_print
+    if (i > 300) { process.kill(m.game.pid); assert.fail('the game did not write its first line within a minute'); } // the release build writes it at once only with run/flush_stdout_on_print
     await pause(200);
   }
   assert.deepEqual(await m.findGame(), [running.pid]);

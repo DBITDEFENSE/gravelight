@@ -45,9 +45,10 @@ const OP_WORDS = { install: 'install', update: 'update', repair: 'repair', prepa
 const QUIET = ['check', 'engine']; // operations that leave every file PLAY needs alone: the game can start meanwhile
 const DRIVERS = { win32: ['vulkan', 'd3d12', 'opengl3'], darwin: ['metal', 'vulkan', 'opengl3'] };
 const DATA_FREE_GB = 1; // the launcher's own folder: the engine and Git, with their archives while they unpack
-// Git LFS asks for the size of every file in the repository. The files an install leaves out are not on the disk, and
-// git would fetch each of them on its own to answer that (3 seconds times 10,000 files). With this it says "unknown".
+// The files an install leaves out are not on the disk. When something asks about them, git would fetch each one on its own
+// (3 seconds times 10,000 files). With this it says that they are missing.
 const LFS_ENV = { GIT_NO_LAZY_FETCH: '1' };
+const BIG_FILES = ':(top,attr:filter=lfs)'; // how Git LFS itself asks git for the files it looks after
 
 /** An error PLAY (or an operation) reports with a code the launcher turns into a dialog with the right buttons. */
 function codedError(code, message, extra = {}) {
@@ -594,7 +595,7 @@ class GameManager {
     this.clearLock();
     const a = await this.gitRun(['checkout', '-f', '-B', localBranch(state.branch), sha], { ...own, env: { GIT_LFS_SKIP_SMUDGE: '1' } });
     const b = a.code === 0 ? await this.gitRun(['lfs', 'checkout'], own) : a;
-    if (b.code !== 0 || /not local|Skipped checkout/i.test(b.stdout + b.stderr)) {
+    if (b.code !== 0 || (await this.bigFiles(this.gameDir)).missing.length) {
       this.log(`could not go back to ${sha}: ${lastLines(b.stderr || b.stdout)}`);
       return false;
     }
@@ -610,8 +611,10 @@ class GameManager {
 
   /**
    * Leaves the excluded folders out of the install: a no-cone sparse checkout (their blobs are never fetched in the
-   * partial clone) plus lfs.fetchexclude. Re-applied when the list changes: an old install loses the folders it does not
-   * need. Resolves true when it did (their big files can go too, see pruneLfs).
+   * partial clone) plus lfs.fetchexclude, and they lose the attribute that marks big files: Git LFS stops looking at the
+   * first big file that git does not have, leaves out all that come after it, and still ends with 0.
+   * Re-applied when the list changes: an old install loses the folders it does not need. Resolves true when it did (their
+   * big files can go too, see pruneLfs).
    */
   async applyExcludes(dir) {
     let ex = this.excludes().map((p) => p.replace(/\\/g, '/').replace(/^\/+/, ''));
@@ -621,9 +624,10 @@ class GameManager {
     }
     const want = ['/*', ...ex.map((p) => '!/' + p)].join('\n') + '\n';
     const file = path.join(dir, '.git', 'info', 'sparse-checkout');
+    const unmark = () => fs.writeFileSync(path.join(dir, '.git', 'info', 'attributes'), ex.map((p) => `${JSON.stringify(`/${p.replace(/\/$/, '')}/**`)} -filter\n`).join(''));
     let have = null;
     try { have = fs.readFileSync(file, 'utf8'); } catch (_) { /* none yet */ }
-    if (have === want) return false;
+    if (have === want) { unmark(); return false; }
     const installed = !!(await this.headSha()) && fs.existsSync(path.join(dir, 'project.godot'));
     if (installed) this.progress('checkout', null, 'Removing folders the game does not need');
     // folders the game needs again have to be prepared by the engine; one that only leaves changes nothing for playing
@@ -638,8 +642,9 @@ class GameManager {
     if (ex.length) await this.gitRun(['config', 'lfs.fetchexclude', ex.map((p) => p.replace(/\/$/, '') + '/**').join(',')], { cwd: dir, check: true });
     else await this.gitRun(['config', '--unset', 'lfs.fetchexclude'], { cwd: dir });
     this.log(`excludes: ${ex.join(', ') || '(none)'}`);
-    if (!installed) return false;
+    if (!installed) { unmark(); return false; }
     const r = await this.gitRun(['sparse-checkout', 'reapply'], { cwd: dir, env: { GIT_LFS_SKIP_SMUDGE: '1' } });
+    unmark(); // not before: git compares the files it takes away by the attributes they came with
     if (r.code !== 0) { this.log('sparse-checkout reapply: ' + lastLines(r.stderr)); return false; }
     // what git does not know in those folders (the engine's notes beside pictures), and the prepared copies of their files
     for (const p of ex) if (insideFolder(p)) await fsp.rm(path.join(dir, p), { recursive: true, force: true, maxRetries: 3 }).catch((e) => this.log(`${p}: ${e.message}`));
@@ -689,6 +694,20 @@ class GameManager {
       const r = await this.gitRun(['lfs', 'pull'], { cwd: dir, env: { ...LFS_ENV, GIT_LFS_PROGRESS: progFile }, onLine: (l) => this.log('lfs: ' + l) });
       if (r.code !== 0) throw new Error('Downloading game assets failed: ' + explainGitError(r.stderr));
     } finally { clearInterval(timer); }
+    const { all, missing } = await this.bigFiles(dir);
+    this.log(`lfs: ${all} big files, ${missing.length} of them missing ${missing.slice(0, 3).join(', ')}`);
+    if (missing.length) throw new Error(`Downloading game assets failed: ${missing.length.toLocaleString()} of ${all.toLocaleString()} files did not arrive. Try again: what is here stays.`);
+  }
+
+  /** How many big files this version has, and those that are still the small text Git LFS puts in their place. */
+  async bigFiles(dir) {
+    const r = await this.gitRun(['ls-files', '-z', BIG_FILES], { cwd: dir, env: LFS_ENV, tracker: null, check: true });
+    const files = r.stdout.split('\0').filter(Boolean);
+    const missing = files.filter((f) => {
+      const p = path.join(dir, f);
+      try { return fs.statSync(p).size < 1024 && /^version https:\/\/git-lfs/.test(readFrom(p, 0)); } catch (_) { return false; } // gone: Repair brings it back
+    });
+    return { all: files.length, missing };
   }
 
   async importAssets(force) {
@@ -1333,7 +1352,7 @@ function explainGitError(stderr) {
     return 'Could not reach GitHub. Check your internet connection and try again.';
   }
   if (/No space left|not enough space|disk full/i.test(s)) return 'The disk is full. Free some space or pick another install folder.';
-  if (/Filename too long/i.test(s)) return 'A file path is too long for Windows. Pick a shorter install folder (for example C:\\Games\\ClaudeZombies).';
+  if (/Filename too long/i.test(s)) return `A file path is too long. Pick a shorter install folder${process.platform === 'win32' ? ' (for example C:\\Games\\ClaudeZombies)' : ''}.`;
   return lastLines(s) || 'Git failed with no message.';
 }
 

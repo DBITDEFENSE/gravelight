@@ -51,12 +51,12 @@ jobs:
         run: npx electron-builder --mac --${{ matrix.arch }} --publish never
       - name: The game's network add-on, from its official release
         run: |
-          mkdir -p "$RUNNER_TEMP/shots" "$RUNNER_TEMP/addon/webrtc" "$RUNNER_TEMP/unpacked"
+          mkdir -p "$RUNNER_TEMP/shots" "$RUNNER_TEMP/addon/webrtc/lib" "$RUNNER_TEMP/unpacked"
           curl -sSfL -o "$RUNNER_TEMP/webrtc.zip" https://github.com/godotengine/webrtc-native/releases/download/1.2.2-stable/godot-extension-webrtc_native.zip
           unzip -q "$RUNNER_TEMP/webrtc.zip" -d "$RUNNER_TEMP/unpacked"
-          cp -R "$(dirname "$(find "$RUNNER_TEMP/unpacked" -type d -name 'libwebrtc_native.macos.template_release.universal.framework')")" "$RUNNER_TEMP/addon/webrtc/lib"
+          find "$RUNNER_TEMP/unpacked" -type d -name 'libwebrtc_native.macos.*.framework' -exec cp -R {} "$RUNNER_TEMP/addon/webrtc/lib/" ';'
           cp ../addons/webrtc/webrtc.gdextension "$RUNNER_TEMP/addon/webrtc/"
-          rm -rf "$RUNNER_TEMP/addon/webrtc/lib/"*{android,ios,linux,windows,web}*
+          ls "$RUNNER_TEMP/addon/webrtc/lib/"*/*.dylib
       - name: Install, play, update, repair and uninstall a tiny game
         run: npm run check:e2e -- "$RUNNER_TEMP/e2e" --window --keep
         env:
