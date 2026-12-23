@@ -16,12 +16,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-15-intel]
+        runner: [macos-15, macos-14, macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with: { lfs: false, sparse-checkout: launcher, filter: 'blob:none' }
+        with: { lfs: false, sparse-checkout: "launcher\naddons/webrtc", filter: 'blob:none' }
       - run: bash launcher/tests/mac_probe.sh
       - uses: actions/upload-artifact@v4
         if: always()
