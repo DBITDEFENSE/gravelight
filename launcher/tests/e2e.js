@@ -231,6 +231,7 @@ func _ready() -> void:
     assert.equal(await m.gameAction('focus', [r.pid]), true);
     await pause(3000);
     if (SHOT) execFileSync('/usr/sbin/screencapture', ['-x', SHOT]);
+    if (process.platform === 'darwin') say(`  in front: ${execFileSync('/bin/sh', ['-c', '/usr/bin/lsappinfo info -only name "$(/usr/bin/lsappinfo front)"'], { encoding: 'utf8' }).trim()}`);
     say(`  ${/^E2E .*$/m.exec(fs.readFileSync(m.game.gameLog, 'utf8'))[0]}`);
     const g = m.game;
     assert.equal(await m.gameAction('end', [r.pid]), true);

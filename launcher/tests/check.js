@@ -562,6 +562,14 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.strictEqual(failure.early, false);
     assert.strictEqual(failure.offerSafe, true);
   });
+  await t('play: a game that ends while its window is still awaited has not started, however long that took', async () => {
+    const { pm, ev } = fakeGame();
+    await pm.play();
+    pm.game.started -= 49900;
+    pm.game.waiting = true;
+    pm.onGameExit(pm.game, 1, null);
+    assert.strictEqual(ev.find(([name, g]) => name === 'game' && g.state === 'failed')?.[1].early, true);
+  });
   await t('play: a game that keeps running past the start window, then quits, is a normal exit (no error)', async () => {
     const { pm, ev, setBehave } = fakeGame();
     setBehave((child) => setImmediate(() => { child.emit('spawn'); setTimeout(() => child.emit('exit', 0, null), 600); }));

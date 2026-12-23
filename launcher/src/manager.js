@@ -22,7 +22,9 @@ const MARKER = '.launcher-managed';
 // T-289: a game that ends within this long after PLAY failed to start (the main menu needs ~7 s to build on the
 // owner's PC); the launcher shows why instead of leaving the player to press PLAY again.
 const EARLY_EXIT_MS = 20000;
-const WINDOW_WAIT_MS = 30000;      // how long PLAY waits for the game window before minimizing the launcher anyway
+// How long PLAY waits for the game's window before the launcher steps aside anyway. On a Mac the first start prepares
+// every shader before the window shows (26 s for a single cube on GitHub's machine).
+const WINDOW_WAIT_MS = process.platform === 'darwin' ? 120000 : 30000;
 const IMPORT_IDLE_MS = 10 * 60000; // a headless import that prints nothing for this long is hung: killed, reported
 const PLAY_LOG_MAX = 2e6;          // logs/launcher_play.log rotates to .1, .2 past this size
 const GAME_LOGS_KEPT = 20;         // <game>/logs/game_last.log + the previous starts as game_<time>.log (a freeze is often reported days later)
@@ -752,8 +754,8 @@ class GameManager {
 
   /**
    * On a first import the engine meets the game's native add-ons (.gdextension) half way, loads them on the spot and, on
-   * Apple silicon, crashes as it closes: macOS then tells the player "Godot quit unexpectedly". Listed beforehand, they
-   * are loaded at the start, like on every later run.
+   * Apple silicon, crashes as it closes (4 of 4 times on GitHub's Mac): macOS then tells the player "Godot quit
+   * unexpectedly". Listed beforehand (no crash in 4), they are loaded at the start, like on every later run.
    */
   async listAddons() {
     const list = path.join(this.gameDir, '.godot', 'extension_list.cfg');
@@ -1064,7 +1066,7 @@ class GameManager {
       try { fs.closeSync(fd); } catch (_) { /* the child keeps its own handle */ }
     }
     child.on('error', (e) => this.log('game process error: ' + e.message)); // never an unhandled 'error' event
-    const g = { pid: child.pid, started: Date.now(), args, renderThread, safeMode, fast: plan.fast, playLog, gameLog, startOffset, exited: false, windowSeen: false };
+    const g = { pid: child.pid, started: Date.now(), args, renderThread, safeMode, fast: plan.fast, playLog, gameLog, startOffset, exited: false, windowSeen: false, waiting: false };
     g.exitPromise = new Promise((resolve) => child.once('exit', (code, signal) => { this.onGameExit(g, code, signal); resolve(g); }));
     this.game = g;
     child.unref();
@@ -1080,7 +1082,7 @@ class GameManager {
     try { fs.appendFileSync(g.playLog, `===== exit ${code == null ? 'signal ' + signal : code}${code !== 0 ? ' (' + exitWords(code, signal) + ')' : ''} after ${secs.toFixed(1)} s\n`); } catch (_) { /* ignore */ }
     this.log(`game pid ${g.pid} exit ${code == null ? signal : code} after ${secs.toFixed(1)} s`);
     if (this.game === g) this.game = null;
-    const early = secs * 1000 < this.earlyExitMs;
+    const early = secs * 1000 < this.earlyExitMs || g.waiting;
     // Loading into a match can outlast the startup watch. Keep surfacing
     // native crashes while the launcher is open, even after a window appeared.
     const crashed = CRASH_SIGNALS.has(signal) || (code != null && (code >>> 0) >= 0xC0000000 && (code >>> 0) !== 0xC000013A);
@@ -1114,7 +1116,9 @@ class GameManager {
     const ps = `$t=[DateTime]::Now.AddMilliseconds(${Math.round(timeoutMs)}); while([DateTime]::Now -lt $t){ $p=Get-Process -Id ${Number(pid)} -ErrorAction SilentlyContinue; if(-not $p){'exited'; exit}; if($p.MainWindowHandle -ne 0){'window'; exit}; Start-Sleep -Milliseconds 400 }; 'timeout'`;
     const probe = (this.platform === 'darwin' ? mac.waitForWindow(pid, timeoutMs) : run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps]).then((r) => r.stdout))
       .then((out) => out.trim().split(/\s+/).pop() || 'timeout').catch(() => 'timeout');
+    g.waiting = true; // a game that ends now has not started, however long it took
     const r = await Promise.race([probe, g.exitPromise.then(() => 'exited')]);
+    g.waiting = false;
     if (r === 'window') { g.windowSeen = true; this.emit('game', { state: 'running', pid }); }
     this.log(`game pid ${pid}: ${r === 'window' ? 'window shown' : r} after ${((Date.now() - g.started) / 1000).toFixed(1)} s`);
     return r;

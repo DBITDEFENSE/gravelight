@@ -63,17 +63,6 @@ jobs:
           CZ_E2E_ADDON: ${{ runner.temp }}/addon/webrtc
           CZ_E2E_DRIVER: ${{ matrix.driver }}
           CZ_E2E_SHOT: ${{ runner.temp }}/shots/0_game_window.png
-      - name: 'Temporary: does a prepared add-on list avoid the crash after the first import?'
-        if: always() && matrix.arch == 'arm64'
-        continue-on-error: true
-        run: |
-          ED="$(ls -d "$RUNNER_TEMP"/e2e/Launcher*/godot/*/Godot.app/Contents/MacOS/Godot)"; mkdir -p "$RUNNER_TEMP/exp"
-          for i in 1 2 3 4 5 6 7 8; do
-            P="$RUNNER_TEMP/exp/$i"; cp -R "$RUNNER_TEMP/e2e/src" "$P"; rm -rf "$P/.git" "$P/.godot"; L=no
-            if [ $((i % 2)) = 0 ]; then L=yes; mkdir "$P/.godot"; echo 'res://addons/webrtc/webrtc.gdextension' > "$P/.godot/extension_list.cfg"; fi
-            code=0; "$ED" --headless --audio-driver Dummy --path "$P" --import > "$P.log" 2>&1 || code=$?
-            echo "import $i: list written before: $L, exit $code"
-          done
       - name: The built launcher, as a player gets it
         run: node tests/packaged.js "$RUNNER_TEMP/e2e" "$RUNNER_TEMP/shots"
       - name: Logs beside the screenshots

@@ -3,7 +3,7 @@
 // own page. It never presses INSTALL (that would download the real game); it plays the tiny game tests/e2e.js left behind.
 //   node tests/packaged.js <folder of e2e.js --keep> <folder for screenshots>       GitHub's Macs only: it uses /Applications
 const assert = require('node:assert/strict');
-const { execFileSync, spawnSync } = require('node:child_process');
+const { execFileSync, spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const pkg = require('../package.json');
@@ -13,11 +13,12 @@ const [work, shots] = process.argv.slice(2).map((p) => path.resolve(p));
 const DIST = path.join(__dirname, '..', 'dist');
 const NAME = pkg.productName; const APP = `/Applications/${NAME}.app`; const PORT = 9333;
 fs.mkdirSync(shots, { recursive: true });
-const sh = (cmd, ...a) => execFileSync(cmd, a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-const said = (cmd, ...a) => { const r = spawnSync(cmd, a, { encoding: 'utf8' }); return `${r.stdout}${r.stderr}`.trim(); };
+const sh = (cmd, ...a) => execFileSync(cmd, a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 90000 }).trim();
+const said = (cmd, ...a) => { const r = spawnSync(cmd, a, { encoding: 'utf8', timeout: 90000 }); return `${r.stdout}${r.stderr}`.trim(); };
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const shot = (name) => sh('/usr/sbin/screencapture', '-x', path.join(shots, `${name}.png`));
 const front = () => /"([^"]*)"/.exec(said('/usr/bin/lsappinfo', 'info', '-only', 'name', said('/usr/bin/lsappinfo', 'front')).replace(/^"?LSDisplayName"?=/, ''))?.[1];
+setTimeout(() => { try { shot('failed'); } catch (_) { /* no screen */ } console.log('PACKAGED FAIL: not done after 12 minutes'); process.exit(1); }, 12 * 60000).unref();
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (_) { return false; } };
 async function until(what, fn, seconds = 40) {
   for (let i = 0; i < seconds * 4; i++) { const v = await fn(); if (v) return v; await pause(250); }
@@ -77,9 +78,10 @@ async function start(data) {
   // ---------- as downloaded with a browser: macOS asks first; the README's Terminal line answers ----------
   console.log(`Gatekeeper: ${said('/usr/sbin/spctl', '--status')}; ${said('/usr/sbin/spctl', '-a', '-t', 'exec', '-vv', APP)}`);
   sh('/usr/bin/xattr', '-r', '-w', 'com.apple.quarantine', `0081;${Math.floor(Date.now() / 1000).toString(16)};Safari;`, APP);
-  said('/usr/bin/open', APP); await pause(9000); shot('1_first_opening_blocked');
+  const asking = spawn('/usr/bin/open', [APP], { stdio: 'ignore' }); // it waits until somebody answers
+  await pause(9000); shot('1_first_opening_blocked');
   console.log(`  started while blocked: ${said('/usr/bin/pgrep', '-f', `${APP}/Contents/MacOS`) ? 'yes' : 'no'}`);
-  said('/usr/bin/pkill', '-f', `${APP}/Contents/MacOS`); said('/usr/bin/pkill', '-x', 'CoreServicesUIAgent'); await pause(1500);
+  asking.kill(); said('/usr/bin/pkill', '-f', `${APP}/Contents/MacOS`); said('/usr/bin/pkill', '-x', 'CoreServicesUIAgent'); await pause(1500);
   sh('/usr/bin/xattr', '-dr', 'com.apple.quarantine', APP);
 
   // ---------- the first start of a new player ----------
@@ -119,7 +121,7 @@ async function start(data) {
   assert.equal(await l.ask('S.status.fast.ready'), true);
   shot('6_ready_to_play');
   await l.ask("document.getElementById('playBtn').click()");
-  const pid = await until('the game', () => l.ask('S.status.game && S.status.game.windowSeen ? S.status.game.pid : 0'), 60);
+  const pid = await until('the game', () => l.ask('S.status.game && S.status.game.windowSeen ? S.status.game.pid : 0'), 130);
   await pause(3000);
   shot('7_playing');
   assert.equal(front(), 'CLAUDE ZOMBIES', 'the game is in front');
@@ -135,7 +137,7 @@ async function start(data) {
   save({ afterLaunch: 'close' });
   l = await start(data);
   await l.ask("document.getElementById('playBtn').click()");
-  const pid2 = await until('the game', () => l.ask('S.status.game && S.status.game.windowSeen ? S.status.game.pid : 0'), 60);
+  const pid2 = await until('the game', () => l.ask('S.status.game && S.status.game.windowSeen ? S.status.game.pid : 0'), 130);
   await until('the launcher closes itself', () => l.gone(), 40);
   await pause(2500);
   assert.ok(alive(pid2), 'the game outlives the launcher');
