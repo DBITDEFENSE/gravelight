@@ -15,7 +15,25 @@ concurrency:
 env:
   GIT_LFS_SKIP_SMUDGE: '1'
 jobs:
+  probe: # for one run only
+    name: The microphone, ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{ runner: macos-15, arch: arm64 }, { runner: macos-15-intel, arch: x64 }]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false, persist-credentials: false, filter: 'blob:none', sparse-checkout: launcher }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node launcher/tests/mic_probe.js "$RUNNER_TEMP/mic" ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'mic-${{ matrix.arch }}', path: '${{ runner.temp }}/mic/shots', retention-days: 3 }
   mac:
+    if: false # until the microphone is understood
     name: ${{ matrix.name }}
     strategy:
       fail-fast: false
