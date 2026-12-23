@@ -5,6 +5,8 @@ const $ = (id) => document.getElementById(id);
 const api = window.launcher;
 const S = { config: {}, settings: {}, status: {}, feed: null, progress: null, notes: { incoming: [], recent: [] }, hero: [], heroIdx: 0, demo: null, game: null };
 
+const onMac = () => S.platform === 'darwin';
+
 // ---------- helpers ----------
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function fmtDate(d) {
@@ -53,14 +55,6 @@ async function call(name, ...args) {
   const r = await api[name](...args);
   if (!r.ok) { if (!r.cancelled) toast('Something went wrong', r.error, 'err'); else toast('Cancelled', 'Nothing was broken; press the button again to resume.'); return undefined; }
   return r.value;
-}
-function shortSubject(s) {
-  // commit subjects here run long: lead with the first sentence (a colon is not a sentence end)
-  const m = /^(.{20,200}?[.;])\s/.exec(s);
-  if (m) return { head: m[1].replace(/;$/, ''), rest: s.slice(m[1].length).trim() };
-  if (s.length <= 200) return { head: s, rest: '' };
-  const cut = s.lastIndexOf(' ', 190);
-  return { head: s.slice(0, cut > 80 ? cut : 190) + '…', rest: s.slice(cut > 80 ? cut : 190).trim() };
 }
 
 // ---------- channels ----------
@@ -359,57 +353,51 @@ async function refreshNotes() {
   if (r.ok) S.notes = r.value;
   renderNotes();
 }
-function commitRow(c) {
+function noteRow(n) {
   const row = el('div', 'commit');
-  const d = el('div', 'c-date', fmtDate(c.date)); d.append(el('code', null, c.sha.slice(0, 7)));
-  const t = el('div', 'c-text');
-  const { head, rest } = shortSubject(c.subject);
-  t.append(el('span', null, head));
-  if (rest) {
-    const more = el('button', 'more', 'MORE');
-    const restEl = el('span', 'c-rest', ' ' + rest); restEl.hidden = true;
-    more.onclick = () => { restEl.hidden = !restEl.hidden; more.textContent = restEl.hidden ? 'MORE' : 'LESS'; };
-    t.append(restEl, more);
-  }
-  row.append(d, t);
+  const t = el('div', 'c-text', n.title);
+  if (n.text) t.append(el('p', null, n.text));
+  row.append(el('div', 'c-date', fmtDate(n.date)), t);
   return row;
 }
 function renderNotes() {
   const { incoming, recent } = S.notes;
   const box = $('notesScroll'); box.replaceChildren();
   const ch = S.status.channel || {};
-  $('notesSub').textContent = S.status.installed ? `${ch.name} channel · branch ${ch.branch} · straight from the commit history` : 'Install the game to see what changed in each build.';
-  if (incoming.length) {
-    const g = el('div', 'notes-group'); g.append(el('h3', null, `In the next update (${incoming.length})`));
-    incoming.forEach((c) => g.append(commitRow(c))); box.append(g);
+  $('notesSub').textContent = S.status.installed ? `${ch.name} channel` : 'Install the game to see what changed.';
+  if (S.status.updateAvailable) {
+    const g = el('div', 'notes-group'); g.append(el('h3', null, 'In the next update'));
+    if (incoming.length) g.append(...incoming.map(noteRow)); else g.append(el('div', 'empty-state', 'No notes came with this update.'));
+    box.append(g);
   }
   if (recent.length) {
     const g = el('div', 'notes-group recent'); g.append(el('h3', null, 'Installed'));
-    recent.forEach((c) => g.append(commitRow(c))); box.append(g);
+    g.append(...recent.map(noteRow)); box.append(g);
   }
-  if (!incoming.length && !recent.length) box.append(el('div', 'empty-state', S.status.installed ? 'No history found.' : 'Nothing here until the game is installed.'));
+  if (!incoming.length && !recent.length) box.append(el('div', 'empty-state', S.status.installed ? 'No notes yet.' : 'Nothing here until the game is installed.'));
   // the mini list on the home page
   const mini = $('miniNotes'); mini.replaceChildren();
   $('miniNotesTitle').textContent = incoming.length ? 'Coming in this update' : 'Patch notes';
   const top = (incoming.length ? incoming.map((c) => [c, true]) : recent.map((c) => [c, false])).slice(0, 6);
   for (const [c, isNew] of top) {
     const li = el('li', isNew ? 'new' : '');
-    li.append(el('span', null, shortSubject(c.subject).head), el('span', 'when', ago(c.date)));
+    li.append(el('span', null, c.title), el('span', 'when', ago(c.date)));
     mini.append(li);
   }
-  if (!top.length) mini.append(el('li', 'empty', S.status.installed ? 'No build history available.' : 'Install to see the latest changes.'));
+  if (!top.length) mini.append(el('li', 'empty', S.status.installed ? 'No notes yet.' : 'Install to see the latest changes.'));
 }
 
 // ---------- status, progress, the big button ----------
-function readyToPlay(st) {
-  return st.installed && st.onChannel && !st.updateAvailable && !st.needsImport && !st.needsFiles && st.engineReady;
-}
+/** The installed version is whole, whether or not a newer one waits. */
+function complete(st) { return st.installed && !st.needsImport && !st.needsFiles && st.engineReady; }
+function readyToPlay(st) { return complete(st) && st.onChannel && !st.updateAvailable; }
+// The update check only reads from GitHub, and the fast engine is set up beside the game: PLAY works during both.
+const quiet = (busy) => busy === 'check' || busy === 'engine';
 function primaryAction() {
   const st = S.status;
-  // T-289: the update check that runs when the launcher opens no longer blocks PLAY (it only reads from GitHub)
-  const working = (st.busy && st.busy !== 'check') || (S.progress && !st.busy);
+  const working = (st.busy && !quiet(st.busy)) || (S.progress && !st.busy);
   if (working || (st.busy === 'check' && !readyToPlay(st))) {
-    const words = { check: 'CHECKING', install: 'INSTALLING', update: 'UPDATING', repair: 'REPAIRING', prepare: 'PREPARING' };
+    const words = { check: 'CHECKING', install: 'INSTALLING', update: 'UPDATING', repair: 'REPAIRING', prepare: 'PREPARING', uninstall: 'REMOVING' };
     return { text: words[st.busy] || 'WORKING', sub: st.busy === 'check' ? 'one moment' : 'keep the launcher open', cls: 'busy', disabled: true };
   }
   if (S.game) {
@@ -417,7 +405,7 @@ function primaryAction() {
     if (S.game.state === 'starting') return { text: 'STARTING', sub: S.game.safe ? 'safe mode · the window is opening' : 'the window is opening', cls: 'busy', disabled: true };
     return { text: 'RUNNING', sub: 'close the game to update', cls: 'busy', disabled: true };
   }
-  if (!st.installed) return { text: 'INSTALL', sub: `about ${S.config.installSizeGB || 5} GB`, cls: 'violet', run: startInstall };
+  if (!st.installed) return { text: 'INSTALL', sub: `about ${S.config.installSizeGB} GB`, cls: 'violet', run: startInstall };
   if (!st.onChannel) return { text: 'UPDATE', sub: `switch to ${st.channel.name}`, cls: 'violet', run: () => runOp('update') };
   if (st.updateAvailable) {
     const n = S.notes.incoming.length;
@@ -439,7 +427,9 @@ function renderButton() {
   check.hidden = !S.status.installed || !!S.game || (!!S.status.busy && S.status.busy !== 'check');
   check.disabled = !!S.status.busy || S.checking;
   check.querySelector('span').textContent = check.disabled ? 'Checking…' : 'Check for updates';
-  $('cancelBtn').hidden = !(S.status.busy && S.status.busy !== 'check');
+  // an update that waits is no reason not to play what is here
+  $('playInstalled').hidden = !(a.text === 'UPDATE' && complete(S.status));
+  $('cancelBtn').hidden = !S.status.busy || ['check', 'uninstall'].includes(S.status.busy);
 }
 let playtimeRevision = 0;
 async function syncPlaytime() {
@@ -476,7 +466,7 @@ function renderProgress() {
       : 'Press UPDATE to download the newest build.'; }
     else if (st.needsFiles || st.needsImport || !st.engineReady) { bar.classList.add('idle'); $('progLabel').textContent = 'Setup not finished'; $('progDetail').textContent = st.needsFiles ? 'Some game files did not finish downloading. Press PREPARE.' : 'The assets for this version are not prepared yet. Press PREPARE (a progress bar, a minute or two).'; }
     else if (S.game) { bar.classList.add('full'); $('barFill').style.width = '100%'; $('progLabel').textContent = S.game.state === 'running' ? 'The game is running' : 'Starting the game'; $('progDetail').textContent = S.game.state === 'running' ? 'Close it to update or repair.' : 'Waiting for the game window.'; }
-    else { bar.classList.add('full'); $('barFill').style.width = '100%'; $('progLabel').textContent = 'Ready to play'; $('progDetail').textContent = st.remote && st.head === st.remote ? 'Up to date' : 'Installed locally'; }
+    else { bar.classList.add('full'); $('barFill').style.width = '100%'; $('progLabel').textContent = 'Ready to play'; $('progDetail').textContent = st.fast?.note || (st.remote && st.head === st.remote ? 'Up to date' : 'Installed locally'); }
     $('progDetail').title = $('progDetail').textContent;
     $('progPct').textContent = ''; $('progSpeed').textContent = '';
     if (!bar.classList.contains('full')) $('barFill').style.width = '0';
@@ -510,13 +500,17 @@ async function syncGraphics(patch) {
 function renderSettings() {
   const s = S.settings;
   $('setDir').title = $('setDir').value = s.installDir || ''; $('welcomeDir').value = s.installDir || '';
-  $('setDirNote').textContent = S.status.installed ? 'To move the game, uninstall first.' : 'Needs about ' + (S.config.installSizeGB || 5) + ' GB free.';
+  $('setDirNote').textContent = S.status.installed ? 'To move the game, uninstall first.' : `Takes about ${S.config.installSizeGB} GB. ${S.config.freeSpaceGB} GB must be free for the install.`;
   $('setDirPick').disabled = !!S.status.installed;
   $('setDriver').value = s.renderingDriver || 'auto';
   $('setFull').checked = !!s.fullscreen;
   $('setAfter').value = s.afterLaunch || 'minimize';
   $('setArgs').value = s.extraArgs || '';
   $('setSafe').checked = !!s.safeMode;
+  const fast = S.status.fast;
+  $('setFast').checked = s.fastEngine !== false;
+  $('setFastNote').textContent = s.fastEngine === false ? 'Off: the game plays with the standard engine.' : fast?.note ||
+    (fast?.ready ? 'Ready. More frames per second than with the standard engine.' : 'More frames per second. It is set up with the game.');
   $('setAuto').checked = s.autoCheck !== false;
   $('setPreviews').checked = !!s.livePreviews;
   const inst = !!S.status.installed;
@@ -540,6 +534,15 @@ async function startInstall() {
   $('welcome').hidden = true;
   await runOp('install');
 }
+/** A game installed by an older launcher has no fast engine yet: once per start, and when the setting is switched on. */
+let engineTried = false;
+async function setupEngine() {
+  const st = S.status;
+  if (S.demo || engineTried || !st.fast?.wanted || st.fast.ready || st.busy || S.game || !readyToPlay(st)) return;
+  engineTried = true;
+  await api.engine();
+  await refreshStatus();
+}
 // ---------- play (T-289) ----------
 async function play(opts) {
   if (S.game) return;
@@ -549,7 +552,7 @@ async function play(opts) {
   if (!r.ok) { S.game = null; renderAll(); showProblem({ code: r.code, message: r.error, action: r.action, pids: r.pids }); return; }
   if (S.game && S.game.state === 'launching') S.game = { state: 'starting', pid: r.value.pid, safe: r.value.safeMode };
   renderAll();
-  toast('Launching', r.value.safeMode ? 'Starting in safe mode. The window opens in a moment.' : 'The game window opens in a moment. Good hunting.', 'ok');
+  toast('Launching', r.value.note ? r.value.note : r.value.safeMode ? 'Starting in safe mode. The window opens in a moment.' : 'The game window opens in a moment. Good hunting.', 'ok');
 }
 function errDialog(title, msg, lines, note, actions) {
   $('gameErrTitle').textContent = title;
@@ -573,7 +576,7 @@ function showProblem(p) {
   if (p.code === 'running') {
     return errDialog('The game is already running', p.message, null, 'If you cannot find its window, end it and start again.', [
       { label: 'End it and start again', run: async () => { await api.gameAction('end', p.pids); setTimeout(() => { refreshStatus(); play(); }, 1500); } },
-      { label: 'Switch to it', primary: true, run: async () => { const r = await api.gameAction('focus', p.pids); if (!r.ok || !r.value) toast('Not found', 'Look for the game on the taskbar.'); } },
+      { label: 'Switch to it', primary: true, run: async () => { const r = await api.gameAction('focus', p.pids); if (!r.ok || !r.value) toast('Not found', `Look for the game ${onMac() ? 'in the Dock' : 'on the taskbar'}.`); } },
       closeAction,
     ]);
   }
@@ -596,7 +599,7 @@ function gameFailed(p) {
   actions.push({ label: 'Open the game log', run: () => api.openFolder('gameLogs') });
   actions.push(closeAction);
   const note = p.offerSafe
-    ? 'Windows starts with two workers for shader compilation. Safe mode also ignores custom render thread options. If startup still fails, try Direct3D 12 in Settings. Your saved graphics options stay intact.'
+    ? `Safe mode starts the standard engine with fewer threads and without extra render options. If that does not help, try ${onMac() ? 'another Graphics API' : 'Direct3D 12'} in Settings. Your saved graphics options stay as they are.`
     : 'Repair re-downloads and re-checks every file and prepares the assets again.';
   errDialog(p.early === false ? 'The game stopped unexpectedly' : 'The game closed right after starting', msg, p.lines, note, actions);
 }
@@ -638,14 +641,19 @@ async function checkUpdates(quiet) {
 }
 async function showWelcome() {
   $('welcome').hidden = false;
-  const list = $('reqList'); list.replaceChildren(el('li', null, 'Checking this PC…'));
+  const mac = onMac();
+  if (mac) $('welcomeNote').textContent = 'The game downloads from GitHub. Nothing is installed outside this folder and the launcher’s own.';
+  const list = $('reqList'); list.replaceChildren(el('li', null, `Checking this ${mac ? 'Mac' : 'PC'}…`));
   const r = await api.requirements(); if (!r.ok) return;
   const q = r.value;
   const row = (state, text, note) => { const li = el('li'); li.append(el('span', state, state === 'ok' ? '✔' : state === 'bad' ? '✖' : '➜'), el('span', null, text), el('small', null, note)); return li; };
+  const gitVersion = (q.gitVersion || '').replace('git version ', '');
   list.replaceChildren(
-    row(q.git ? 'ok' : 'todo', q.git ? 'Git for Windows' : 'Install Git for Windows', q.git ? (q.gitVersion || '').replace('git version ', '') : (q.winget ? 'via winget' : 'official installer')),
-    row(q.git ? (q.lfs ? 'ok' : 'bad') : 'todo', 'Git LFS (game assets)', q.git ? (q.lfs ? 'found' : 'missing: reinstall Git') : 'comes with Git'),
-    row(q.godot ? 'ok' : 'todo', `Godot ${q.godotVersion} engine`, q.godot ? 'found' : 'download, ~70 MB'),
+    ...(mac ? [row(q.git ? 'ok' : 'todo', 'Git and Git LFS', q.git ? gitVersion : 'download, ~65 MB, for the launcher only')] : [
+      row(q.git ? 'ok' : 'todo', q.git ? 'Git for Windows' : 'Install Git for Windows', q.git ? gitVersion : (q.winget ? 'via winget' : 'official installer')),
+      row(q.git ? (q.lfs ? 'ok' : 'bad') : 'todo', 'Git LFS (game assets)', q.git ? (q.lfs ? 'found' : 'missing: reinstall Git') : 'comes with Git'),
+    ]),
+    row(q.godot ? 'ok' : 'todo', `Godot ${q.godotVersion} engine`, q.godot ? 'found' : `download, ~${mac ? 300 : 110} MB`),
     row('todo', 'Claude Zombies', 'GitHub download'),
     row(q.freeGB == null ? 'todo' : q.freeGB >= q.needGB ? 'ok' : 'bad', `Disk space (needs ~${q.needGB} GB)`, q.freeGB == null ? 'unknown' : `${q.freeGB.toFixed(0)} GB free`),
   );
@@ -695,6 +703,7 @@ function wire() {
   $('heroPrev').onclick = () => showHero(S.heroIdx - 1, true);
   $('heroNext').onclick = () => showHero(S.heroIdx + 1, true);
   $('cancelBtn').onclick = () => api.cancel();
+  $('playInstalled').onclick = () => play();
   $('welcomeInstall').onclick = startInstall;
   const pick = async () => { const d = await call('pickDir'); if (d) { const r = await call('setSettings', { installDir: d }); if (r) { S.settings = r.settings; S.status = r.status; renderAll(); showWelcomeIfOpen(); } } };
   $('setDirPick').onclick = pick; $('welcomeDirPick').onclick = pick;
@@ -707,6 +716,7 @@ function wire() {
   $('setPreviews').onchange = async (e) => { await save({ livePreviews: e.target.checked }); syncPreview(); };
   $('setAuto').onchange = (e) => save({ autoCheck: e.target.checked });
   $('setSafe').onchange = (e) => save({ safeMode: e.target.checked });
+  $('setFast').onchange = async (e) => { await save({ fastEngine: e.target.checked }); engineTried = false; setupEngine(); };
   $('setGraphics').onchange = (e) => syncGraphics({ preset: e.target.value });
   $('setFrameCap').onchange = (e) => syncGraphics({ fps: Number(e.target.value) });
   $('actPlayLog').onclick = () => api.openFolder('playLog');
@@ -714,12 +724,12 @@ function wire() {
   $('actFolder').onclick = () => api.openFolder('game');
   $('actGameLogs').onclick = () => api.openFolder('gameLogs');
   $('actLogs').onclick = () => api.openFolder('logs');
-  $('actSignOut').onclick = async () => { const r = await api.signOut(); toast(r.ok ? 'Signed out of GitHub' : 'Could not sign out', r.ok ? 'The next download asks you to sign in again.' : r.error, r.ok ? 'ok' : 'err'); };
   $('actUninstall').onclick = async () => { const r = await call('uninstall'); if (r) { toast('Uninstalled', 'The game files are gone.', 'ok'); S.notes = { incoming: [], recent: [] }; await refreshStatus(); renderNotes(); renderNews(); } };
 
   api.on('progress', (p) => { S.progress = p; renderProgress(); renderButton(); });
   api.on('state', (st) => { if (st && st.channel) { S.status = st; syncGame(); renderAll(); } });
   api.on('playtimeChanged', syncPlaytime);
+  api.on('go', (view) => { modals.forEach(hideModal); go(view); }); // the Mac's menu bar
   api.on('game', (g) => {
     if (!g) return;
     if (g.state === 'starting') S.game = { state: 'starting', pid: g.pid, safe: g.safeMode };
@@ -780,21 +790,12 @@ function snow() {
 // ---------- demo states (screenshots: electron . --capture=out.png --demo=download) ----------
 function applyDemo(kind) {
   const ch = (S.status.channels || [])[0] || { id: 'stable', name: 'Stable', branch: 'master' };
-  const now = Date.now();
-  const fake = (i, s) => ({ sha: (Math.random().toString(16).slice(2) + '0000000000').slice(0, 40), date: new Date(now - i * 7.2e6).toISOString(), subject: s });
-  const subjects = [
-    'Update 15: a rideable horse in the Carters\' Yard, das Totenross on round 20 and der Fuhrmann on 30. The Inn and Kaltenbrunn passes.',
-    'fix(zombies): retain planted contacts through brief stops',
-    'Movement: step assist, coyote time and a jump buffer.',
-    'Bots: fewer hitches when the whole squad is busy.',
-    'assets(zombies): the purchased mocap pack and its 30 converted clips',
-    'A Screamer that falls out of the world is put down below y -30.',
-  ];
-  S.notes = { incoming: kind === 'update' ? subjects.slice(0, 4).map((s, i) => fake(i, s)) : [], recent: subjects.map((s, i) => fake(i + 4, s)) };
+  const notes = visibleNews().map((n) => ({ date: n.date, title: n.headline || n.title, text: n.summary || '' }));
+  S.notes = kind === 'update' || kind === 'notes' ? { incoming: notes.slice(0, 3), recent: notes.slice(3, 20) } : { incoming: [], recent: notes.slice(0, 20) };
   if (kind === 'fresh') S.status = { ...S.status, installed: false, busy: null, lastError: null, channel: ch };
-  if (['play','update','download','films','crossroads','builds'].includes(kind)) S.status = { ...S.status, installed: true, onChannel: true, engineReady: true, needsImport: false, updateAvailable: kind === 'update', busy: kind === 'download' ? 'update' : null, head: 'a83f7441c0ffee', updated: new Date().toISOString(), lastError: null, channel: ch };
+  if (['play','update','download','films','crossroads','builds'].includes(kind)) S.status = { ...S.status, installed: true, onChannel: true, engineReady: true, needsImport: false, needsFiles: false, updateAvailable: kind === 'update', busy: kind === 'download' ? 'update' : null, head: 'a83f7441c0ffee', updated: new Date().toISOString(), lastError: null, channel: ch };
   if (kind === 'download') S.progress = { step: 'lfs', label: 'Downloading game assets', pct: 63.4, detail: '5,041 / 7,952 files · 942.7 MB', speed: 14.2 * 1048576, eta: 214 };
-  if (kind === 'notes') { S.status = { ...S.status, installed: true, onChannel: true, engineReady: true, head: 'a83f7441c0ffee', channel: ch, updateAvailable: true }; S.notes.incoming = subjects.slice(0, 3).map((s, i) => fake(i, s)); }
+  if (kind === 'notes') { S.status = { ...S.status, installed: true, onChannel: true, engineReady: true, head: 'a83f7441c0ffee', channel: ch, updateAvailable: true }; }
   renderAll(); renderNotes(); renderNews(); // the news too: trailer buttons depend on "installed"
   if (kind === 'notes') go('notes');
   if (kind === 'films') go('trailers');
@@ -836,7 +837,9 @@ function applyDemo(kind) {
   const r = await api.boot();
   if (!r.ok) { toast('Launcher error', r.error, 'err'); return; }
   const b = r.value;
-  Object.assign(S, { config: b.config, settings: b.settings, status: b.status, feed: b.feed, version: b.version, demo: b.demo });
+  Object.assign(S, { config: b.config, settings: b.settings, status: b.status, feed: b.feed, version: b.version, demo: b.demo, platform: b.platform });
+  document.body.classList.toggle('mac', onMac());
+  for (const o of [...$('setDriver').options]) if (o.value !== 'auto' && b.drivers && !b.drivers.includes(o.value)) o.remove();
   syncGame();
   $('tagline').textContent = b.config.tagline || '';
   S.bundledVideo = b.bundledVideo;
@@ -852,5 +855,5 @@ function applyDemo(kind) {
   document.addEventListener('visibilitychange', checkIfDue);
   setInterval(checkIfDue, 60 * 1000);
   if (!S.status.installed) { showWelcome(); renderNotes(); }
-  else { refreshNotes(); if (S.settings.autoCheck !== false) checkUpdates(true); }
+  else { refreshNotes(); if (S.settings.autoCheck !== false) await checkUpdates(true); setupEngine(); }
 })();

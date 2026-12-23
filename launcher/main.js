@@ -1,6 +1,6 @@
 'use strict';
 // Electron main process: the window, settings, IPC to the renderer, and the GameManager that does the work.
-const { app, BrowserWindow, ipcMain, dialog, shell, protocol, net } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, protocol, net, powerSaveBlocker } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -10,13 +10,15 @@ const graphics = require('./src/graphics');
 const playtime = require('./src/playtime');
 
 const ROOT = __dirname;
+const MAC = process.platform === 'darwin';
 const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
 const BUNDLED_FEED = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'feed.json'), 'utf8')); } catch (_) { return null; } })();
 // One feature is available even on a fresh machine. An LFS pointer is not playable.
 const FEATURE = 'launcher/media/merge/T-552.mp4';
 const featureFile = path.join(app.isPackaged ? process.resourcesPath : ROOT, FEATURE.slice('launcher/'.length));
 const bundledVideo = fs.statSync(featureFile, { throwIfNoEntry: false })?.size > 1024 ? FEATURE : null;
-const LOCAL = process.env.LOCALAPPDATA || app.getPath('userData');
+// Windows: %LOCALAPPDATA%. A Mac: ~/Library/Application Support. The game goes there too: no password, no permission question.
+const LOCAL = process.env.LOCALAPPDATA || app.getPath('appData');
 const DATA_DIR = process.env.CZ_LAUNCHER_DATA || path.join(LOCAL, 'ClaudeZombies', 'launcher');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const argv = process.argv.slice(1);
@@ -40,7 +42,8 @@ const DEFAULT_SETTINGS = {
   afterLaunch: 'minimize', // minimize | close | keep
   autoCheck: true,
   livePreviews: false,
-  safeMode: false, // Ignore custom render-thread arguments and limit the Windows game's worker pool.
+  safeMode: false, // The standard engine, without custom render-thread arguments and with a limited worker pool.
+  fastEngine: true, // Play with the engine's release build where it can be used (src/fast_engine.js).
 };
 let settings = loadSettings();
 // Demo captures use the bundled news, never the player's own installation.
@@ -55,15 +58,33 @@ function saveSettings() {
 
 let win = null;
 const send = (ch, payload) => { if (win && !win.isDestroyed()) win.webContents.send(ch, payload); };
-function bringBack() { if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } }
+function bringBack() {
+  if (!win || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+  if (MAC) app.focus({ steal: true });
+}
 // a game that failed to start brings the launcher back with the reason (it may have minimized itself)
-const emit = (ch, payload) => { if (ch === 'game' && payload && payload.state === 'failed') bringBack(); send(ch, payload); };
+const emit = (ch, payload) => {
+  if (ch === 'game' && payload && payload.state === 'failed') bringBack();
+  if (ch === 'state') keepAwake(!!payload.busy && payload.busy !== 'check');
+  send(ch, payload);
+};
+// An install takes a while: a computer left alone must not fall asleep in the middle of it (the screen may).
+let awake = null;
+function keepAwake(on) {
+  if (on && awake == null) awake = powerSaveBlocker.start('prevent-app-suspension');
+  else if (!on && awake != null) { powerSaveBlocker.stop(awake); awake = null; }
+}
 fs.mkdirSync(DATA_DIR, { recursive: true });
-const mgr = new GameManager({ dataDir: DATA_DIR, config: CONFIG, getSettings: () => settings, emit });
+const icon = app.isPackaged ? path.join(process.resourcesPath, 'icon.icns') : path.join(ROOT, 'build', 'icon.icns');
+const mgr = new GameManager({ dataDir: DATA_DIR, config: CONFIG, getSettings: () => settings, emit, icon });
 
 // One launcher at a time: a second start focuses the first.
 if (!CAPTURE && !app.requestSingleInstanceLock()) { app.quit(); }
-app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+app.on('second-instance', bringBack);
+app.on('activate', bringBack); // a Mac: a click on the Dock icon
 
 // game://img/<repo path> serves images from the installed game (news art that lives in the repo). Images only.
 // game://media/<repo path> streams trailers from launcher/media/ (mp4 / webm) with byte ranges, so <video> can seek.
@@ -74,11 +95,12 @@ function createWindow() {
   const size = /^(\d{3,4})x(\d{3,4})$/.exec((CAPTURE && process.env.CZ_CAPTURE_SIZE) || '');
   win = new BrowserWindow({
     width: size ? Number(size[1]) : 1280, height: size ? Number(size[2]) : 760, minWidth: 1080, minHeight: 660,
-    frame: false, backgroundColor: '#08070c', show: false, title: CONFIG.productName,
+    ...(MAC ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 19, y: 20 } } : { frame: false }), // styles.css: body.mac
+    backgroundColor: '#08070c', show: false, title: CONFIG.productName,
     icon: path.join(ROOT, 'build', 'icon.png'),
     webPreferences: { preload: path.join(ROOT, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   });
-  win.removeMenu();
+  if (MAC) Menu.setApplicationMenu(macMenu()); else win.removeMenu();
   win.webContents.setWindowOpenHandler(({ url }) => { openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.on('maximize', () => send('window', { maximized: true }));
@@ -100,6 +122,30 @@ function createWindow() {
   } else {
     win.once('ready-to-show', () => win.show());
   }
+}
+
+/** The menu bar of a Mac. The first menu carries the app's own name. */
+function macMenu() {
+  const view = (name) => () => { bringBack(); send('go', name); };
+  return Menu.buildFromTemplate([
+    { label: app.name, submenu: [
+      { role: 'about', label: `About ${CONFIG.productName}` }, { type: 'separator' },
+      { label: 'Settings…', accelerator: 'Cmd+,', click: view('settings') }, { type: 'separator' },
+      { role: 'services' }, { type: 'separator' },
+      { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }, { role: 'quit', label: 'Quit Launcher' },
+    ] },
+    { role: 'editMenu' },
+    { label: 'View', submenu: [
+      { label: 'Home', accelerator: 'Cmd+1', click: view('home') },
+      { label: 'Trailers', accelerator: 'Cmd+2', click: view('trailers') },
+      { label: 'Patch Notes', accelerator: 'Cmd+3', click: view('notes') }, { type: 'separator' }, { role: 'togglefullscreen' },
+    ] },
+    { role: 'windowMenu' },
+    { role: 'help', submenu: [
+      { label: 'Report a Bug', click: () => openExternal(`${CONFIG.repoWeb}/issues/new`) },
+      { label: 'Show the Launcher\u2019s Logs', click: () => shell.openPath(path.join(DATA_DIR, 'logs')) },
+    ] },
+  ]);
 }
 
 /** A video file as a (ranged) response: 206 for "Range: bytes=a-b", else the whole file. */
@@ -142,9 +188,11 @@ app.whenReady().then(async () => {
   // Local build information and notes should work with auto-check disabled.
   if (!CAPTURE && mgr.isInstalled()) await mgr.detectGit().catch(() => null);
   await mgr.loadFeed(BUNDLED_FEED).catch(() => {});
+  if (MAC && !app.isPackaged) app.dock.setIcon(path.join(ROOT, 'build', 'icon.png'));
   createWindow();
 });
-app.on('window-all-closed', () => { mgr.cancel(); app.quit(); });
+app.on('window-all-closed', () => app.quit());
+app.on('will-quit', () => mgr.cancel());
 
 // ---------- IPC ----------
 const handle = (ch, fn) => ipcMain.handle(ch, async (_e, ...a) => {
@@ -154,7 +202,9 @@ const handle = (ch, fn) => ipcMain.handle(ch, async (_e, ...a) => {
 });
 
 handle('boot', async () => ({
-  config: { productName: CONFIG.productName, subtitle: CONFIG.subtitle, tagline: CONFIG.tagline, repoWeb: CONFIG.repoWeb, installSizeGB: CONFIG.installSizeGB },
+  config: { productName: CONFIG.productName, tagline: CONFIG.tagline, repoWeb: CONFIG.repoWeb, installSizeGB: CONFIG.installSizeGB, freeSpaceGB: CONFIG.freeSpaceGB },
+  platform: process.platform,
+  drivers: await mgr.drivers(),
   version: app.getVersion(),
   bundledVideo,
   settings,
@@ -171,6 +221,7 @@ handle('install', () => mgr.install());
 handle('update', () => mgr.update());
 handle('repair', () => mgr.repair());
 handle('prepare', () => mgr.prepare());
+handle('engine', () => mgr.setupFastEngine());
 handle('gameAction', (what, pids) => mgr.gameAction(what, pids));
 handle('cancel', () => mgr.cancel());
 handle('play', async (opts) => {
@@ -184,11 +235,13 @@ handle('play', async (opts) => {
 async function afterStart(pid) {
   const seen = await mgr.waitForWindow(pid);
   if (seen === 'exited') return;
-  if (settings.afterLaunch === 'minimize' && win && !win.isDestroyed()) win.minimize();
-  else if (settings.afterLaunch === 'close') {
-    if (win && !win.isDestroyed()) win.minimize();
-    if (await mgr.survivesStart(pid)) app.quit();
+  if (settings.afterLaunch !== 'keep') {
+    // A Mac hands the front to the next program only when this one hides; a minimized launcher would stay the active one.
+    if (MAC) app.hide();
+    else if (win && !win.isDestroyed()) win.minimize();
   }
+  if (MAC) await mgr.gameAction('focus', [pid]);
+  if (settings.afterLaunch === 'close' && await mgr.survivesStart(pid)) app.quit();
 }
 handle('uninstall', async () => {
   const r = await dialog.showMessageBox(win, {
@@ -199,7 +252,6 @@ handle('uninstall', async () => {
   await mgr.uninstall();
   return true;
 });
-handle('signOut', () => mgr.signOut());
 handle('getSettings', () => settings);
 handle('getPlaytime', () => playtime.load(PROFILE_FILE));
 handle('getGraphics', () => graphics.load(GRAPHICS_FILE));
@@ -211,7 +263,7 @@ handle('setSettings', async (patch) => {
   const allowed = Object.keys(DEFAULT_SETTINGS);
   mgr.assertSettingsChange(patch, settings);
   if (patch && 'installDir' in patch && patch.installDir !== settings.installDir && mgr.isInstalled()) {
-    throw new Error('Uninstall first, or move the folder yourself and point the launcher at it.');
+    throw new Error('Uninstall the game first, then pick another folder.');
   }
   for (const k of allowed) if (patch && k in patch) settings[k] = patch[k];
   saveSettings();
@@ -226,7 +278,7 @@ handle('pickDir', async () => {
   if (r.canceled || !r.filePaths[0]) return null;
   let dir = r.filePaths[0];
   // a non-empty folder gets a subfolder, so the launcher never mixes its files with others
-  try { if (fs.readdirSync(dir).length && !fs.existsSync(path.join(dir, '.launcher-managed'))) dir = path.join(dir, 'ClaudeZombies'); } catch (_) { /* ignore */ }
+  try { if (fs.readdirSync(dir).some((f) => f !== '.DS_Store') && !fs.existsSync(path.join(dir, '.launcher-managed'))) dir = path.join(dir, 'ClaudeZombies'); } catch (_) { /* ignore */ }
   return dir;
 });
 handle('openFolder', (which) => {

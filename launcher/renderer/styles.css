@@ -52,6 +52,9 @@ input, select { font: inherit; color: var(--ink); }
 #titlebar { position: relative; z-index: 5; display: flex; align-items: stretch; gap: 8px; padding-left: 25px; -webkit-app-region: drag;
   background: linear-gradient(180deg, rgba(8, 7, 12, 0.9), rgba(8, 7, 12, 0.4)); border-bottom: 1px solid var(--line); }
 #titlebar button, #titlebar .channel { -webkit-app-region: no-drag; }
+/* a Mac draws its own three window buttons over the left end of the bar (main.js: trafficLightPosition) */
+.mac #titlebar { padding-left: 94px; padding-right: 22px; }
+.mac .winctl { display: none; }
 .brand { display: flex; align-items: center; gap: 9px; padding-right: 18px; font-family: 'Stencil'; letter-spacing: 0.18em; font-size: 16px; color: var(--ink); }
 .brand img { width: 28px; height: 28px; filter: drop-shadow(0 0 6px rgba(168, 121, 255, 0.6)); }
 #tabs { display: flex; }
@@ -181,6 +184,9 @@ button:focus-visible { outline: 2px solid var(--amber-2); outline-offset: -2px; 
 .check-btn svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
 .check-btn:hover { background: var(--glass-2); color: var(--amber-2); }
 .check-btn:disabled svg { animation: spin 1.1s linear infinite; }
+.side .check-btn { width: 100%; }
+.side .check-btn:not([hidden]) + .check-btn { padding-top: 6px; }
+#playInstalled { padding-bottom: 6px; color: var(--amber-2); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* sheets (patch notes, settings) */
@@ -193,10 +199,8 @@ button:focus-visible { outline: 2px solid var(--amber-2); outline-offset: -2px; 
 .notes-group.recent h3 { color: var(--violet); }
 .commit { display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(196, 170, 255, 0.07); }
 .commit .c-date { font-family: 'Typewriter'; font-size: 12px; color: var(--ink-3); }
-.commit .c-date code { display: block; font-size: 11px; color: var(--violet-2); font-family: 'Typewriter'; }
-.commit .c-text { color: var(--ink); font-size: 13.5px; }
-.commit .c-text .more { color: var(--violet); font-size: 12px; margin-left: 6px; font-family: 'Stencil'; letter-spacing: 0.1em; }
-.commit .c-rest { color: var(--ink-2); }
+.commit .c-text { color: var(--ink); font-size: 14px; font-weight: 600; }
+.commit .c-text p { margin: 3px 0 0; color: var(--ink-2); font-size: 13.5px; font-weight: 400; }
 .empty-state { padding: 40px 0; text-align: center; color: var(--ink-3); font-family: 'Typewriter'; }
 
 .settings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 20px 26px; overflow-y: auto; }
@@ -210,7 +214,8 @@ button:focus-visible { outline: 2px solid var(--amber-2); outline-offset: -2px; 
 .row { display: flex; gap: 8px; }
 .row input { flex: 1; min-width: 0; font-size: 12px; color: var(--ink-2); }
 .check { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
-.check input { width: 16px; height: 16px; accent-color: var(--violet); }
+.check input { flex: none; width: 16px; height: 16px; accent-color: var(--violet); }
+.check small { display: block; margin-top: 2px; color: var(--ink-3); font-size: 11.5px; }
 .btn-col { display: flex; flex-direction: column; gap: 8px; }
 .btn-col .ghost { text-align: left; }
 .about { white-space: pre-line; margin-top: 18px; font-size: 12px; color: var(--ink-3); font-family: 'Typewriter'; line-height: 1.6; user-select: text; }

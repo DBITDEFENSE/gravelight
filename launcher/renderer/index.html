@@ -20,7 +20,7 @@
   <header id="titlebar">
     <div class="brand">
       <img src="../assets/art/claude_zombies_icon.png" alt="">
-      <span>GRAVELIGHT</span>
+      <span>CLAUDE ZOMBIES</span>
     </div>
     <nav id="tabs">
       <button class="tab active" data-view="home">Home</button>
@@ -142,7 +142,7 @@
             <label class="field">
               <span>Graphics preset</span>
               <select id="setGraphics" disabled>
-                <option value="auto" disabled>Automatic on first launch</option>
+                <option value="auto">Automatic (the game chooses at its next start)</option>
                 <option value="performance">Performance</option>
                 <option value="low">Low</option>
                 <option value="handheld">Handheld</option>
@@ -167,12 +167,14 @@
               <span>Graphics API</span>
               <select id="setDriver">
                 <option value="auto">Automatic (recommended)</option>
+                <option value="metal">Metal</option>
                 <option value="vulkan">Vulkan</option>
                 <option value="d3d12">Direct3D 12</option>
                 <option value="opengl3">OpenGL (compatibility, older GPUs)</option>
               </select>
             </label>
             <label class="check"><input type="checkbox" id="setFull"><span>Start in fullscreen</span></label>
+            <label class="check"><input type="checkbox" id="setFast"><span>Use the fast engine<small id="setFastNote"></small></span></label>
             <label class="field">
               <span>When the game starts</span>
               <select id="setAfter">
@@ -181,7 +183,7 @@
                 <option value="keep">Keep the launcher open</option>
               </select>
             </label>
-            <label class="check"><input type="checkbox" id="setSafe"><span>Safe mode (default render thread, two worker threads)</span></label>
+            <label class="check"><input type="checkbox" id="setSafe"><span>Safe mode<small>The standard engine with fewer threads: slower, for when the game does not start.</small></span></label>
             <label class="field">
               <span>Extra launch arguments</span>
               <input id="setArgs" placeholder="for example --windowed --resolution 1920x1080" spellcheck="false">
@@ -195,7 +197,6 @@
               <button class="ghost" id="actGameLogs">Open game logs</button>
               <button class="ghost" id="actLogs">Open launcher logs</button>
               <button class="ghost" id="actPlayLog">Show the start log</button>
-              <button class="ghost" id="actSignOut">Switch GitHub account</button>
               <button class="ghost danger" id="actUninstall">Uninstall game</button>
             </div>
             <div class="about" id="about"></div>
@@ -220,7 +221,10 @@
       <div class="prog-bottom"><span id="progDetail"></span><span id="progSpeed"></span></div>
     </div>
     <div class="actions">
+      <div class="side">
+      <button id="playInstalled" class="check-btn" title="Play now and update later" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg><span>Play the installed version</span></button>
       <button id="checkBtn" class="check-btn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v6h-6M4 18v-6h6M5 8a8 8 0 0 1 14-1l1 5M4 12l1 5a8 8 0 0 0 14-1"/></svg><span>Check for updates</span></button>
+      </div>
       <button class="cancel" id="cancelBtn" hidden>Cancel</button>
       <button class="play" id="playBtn"><span id="playText">PLAY</span><small id="playSub"></small></button>
     </div>
@@ -248,13 +252,13 @@
   <div class="modal" id="welcome" hidden>
     <div class="modal-card welcome-card">
       <h1>Install Claude Zombies</h1>
-      <p class="lede">Choose a folder. Gravelight will download the game and prepare it for play.</p>
+      <p class="lede">Choose a folder. The launcher downloads the game and prepares it for play.</p>
       <ul class="checklist" id="reqList"></ul>
       <label class="field">
         <span>Install folder</span>
         <div class="row"><input id="welcomeDir" readonly><button class="ghost" id="welcomeDirPick">Change</button></div>
       </label>
-      <p class="fineprint">The game downloads from the public Gravelight repository on GitHub. Windows may ask for permission to install Git.</p>
+      <p class="fineprint" id="welcomeNote">The game downloads from GitHub. Windows may ask for permission to install Git.</p>
       <div class="welcome-actions">
         <button class="ghost watch" id="welcomeTrailer" hidden>Watch trailer</button>
         <button class="ghost" data-close>Later</button>
