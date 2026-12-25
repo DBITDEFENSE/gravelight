@@ -568,7 +568,21 @@
     0
    ],
    "length": 1.0,
-   "no_bore": true
+   "no_bore": true,
+   "part_offset": {
+    "Hammer": [
+     0,
+     -0.009,
+     0
+    ]
+   },
+   "empty": {
+    "Mag": [
+     0,
+     -0.015,
+     -0.03
+    ]
+   }
   },
   "bar": {
    "sight_rear": [

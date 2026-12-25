@@ -7,6 +7,10 @@ const OUT := "res://morning/screenshots/u48_guns/"
 func _ready() -> void:
 	var before := OS.get_cmdline_user_args().has("--before")
 	var target := CACHE if before else OUT
+	var only := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):
+			only = arg.trim_prefix("--only=")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target))
 	var environment := WorldEnvironment.new()
 	var env := Environment.new()
@@ -35,6 +39,8 @@ func _ready() -> void:
 	var measures := {}
 	GLSettings.values.greybox_guns = false
 	for id: String in GLData.table("weapons").weapons:
+		if only != "" and only != id:
+			continue
 		var gun := WeaponModels.build(StringName(id))
 		add_child(gun)
 		var row := {}
@@ -71,7 +77,7 @@ func _ready() -> void:
 			pair.blit_rect(pic,rect,Vector2i(pic.get_width(),0))
 			pair.save_png(target+id+".png")
 		gun.free()
-	var f := FileAccess.open(CACHE+("old.json" if before else "new.json"), FileAccess.WRITE)
+	var f := FileAccess.open(CACHE+only+("old.json" if before else "new.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(measures,"  "))
 	f.close()
 	print("U48 gallery ",measures.size())

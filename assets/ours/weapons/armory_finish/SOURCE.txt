@@ -1,1 +1,2 @@
+License: Ours (original in-house work)
 Procedurally painted by tools_src/blender/guns/stock_atlas.py. No external images.

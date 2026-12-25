@@ -97,7 +97,7 @@ class SheetModel(W.Model):
         self.sheet_uri = '../armory_finish/'
         tex_dir.mkdir(exist_ok=True)
         (tex_dir/"LICENSE.txt").write_text("Original GRAVELIGHT artwork. All rights reserved.\n")
-        (tex_dir/"SOURCE.txt").write_text("Procedurally painted by tools_src/blender/guns/stock_atlas.py. No external images.\n")
+        (tex_dir/"SOURCE.txt").write_text("License: Ours (original in-house work)\nProcedurally painted by tools_src/blender/guns/stock_atlas.py. No external images.\n")
         paths = {}
         for k in ('albedo','normal','orm'):
             path = tex_dir/(k+'.png')

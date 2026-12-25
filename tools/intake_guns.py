@@ -585,6 +585,8 @@ def armory_models():
             world_tris=report['world_tris'],notes='In-house model and world mesh with shared 2048px atlas.')
         row = fit['weapons'].setdefault(wid,{})
         for field in adjustments:
+            if wid == 'trench_gun' and field in ('part_offset','empty'):
+                continue  # preserve the audited hammer clearance and reload anchor
             row.pop(field,None)
         row.update(anchors[wid],grip_native=[0,0,0],length=report['length'],no_bore=True)
         row['shader'] = {k:v for k,v in row.get('shader',{}).items() if k in ('wear','grime','scratches','palette_remap','grain_scale','bluing')}

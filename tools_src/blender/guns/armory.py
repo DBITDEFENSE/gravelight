@@ -190,7 +190,7 @@ def build(wid, row):
     (Path(W.REPORTS)/(wid+'.json')).write_text(json.dumps(report,indent=1)+'\n')
     for sub in ([folder] if model is SheetModel else [folder,folder/'textures']):
         (sub/'LICENSE.txt').write_text("Original GRAVELIGHT artwork. All rights reserved.\n")
-        (sub/'SOURCE.txt').write_text(f"{wid} | Original Blender meshes and procedural material bakes.\nGenerated with tools_src/blender/guns/armory.py and wonder/wonder_lib.py. No third party meshes or images.\n")
+        (sub/'SOURCE.txt').write_text(f"License: Ours (original in-house work)\n{wid} | Original Blender meshes and procedural material bakes.\nGenerated with tools_src/blender/guns/armory.py and wonder/wonder_lib.py. No third party meshes or images.\n")
     if wid in LENGTH_REFERENCES:
         with (folder/'SOURCE.txt').open('a') as source:
             source.write("Overall length reference: "+LENGTH_REFERENCES[wid]+"\n")
