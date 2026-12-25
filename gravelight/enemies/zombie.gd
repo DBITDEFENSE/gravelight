@@ -307,6 +307,9 @@ static func kind_config(kind: StringName) -> Dictionary:
 	return c
 
 
+## Owned only while this pooled life is attached to a surface service.
+var boarding: Dictionary = {}
+
 func activate(spec: Dictionary, spawn: ZombieSpawn, at_target: Player) -> void:
 	_clear_round_effects()
 	_life += 1   # T-283: a death effect queued for this body's last life is dropped
@@ -316,6 +319,7 @@ func activate(spec: Dictionary, spawn: ZombieSpawn, at_target: Player) -> void:
 	_toe_ray_from = [Vector3.INF, Vector3.INF]
 	var tiers: Dictionary = GLData.table("enemies")["tiers"]
 	var jitter: float = float(GLData.table("enemies")["speed_jitter"])
+	boarding = {}
 	net_died = false
 	hunt_by_sound = false
 	heard_at = Vector3.INF
@@ -391,6 +395,7 @@ func activate(spec: Dictionary, spawn: ZombieSpawn, at_target: Player) -> void:
 
 
 func deactivate() -> void:
+	boarding = {}
 	_clear_round_effects()
 	_release_grab()
 	AudioDirector.end_creature_voice(self)
@@ -553,7 +558,7 @@ func _pay_marke_bonus(by_player: int) -> void:
 	var bonus: int = marke_bonus_for(by_player)
 	if bonus <= 0:
 		return
-	Economy.award(by_player, bonus)
+	_combat_award(by_player, bonus)
 	GLBus.bonus_awarded.emit(by_player, &"wound" if wound else &"marke", bonus * Economy.multiplier, "THE WOUND" if wound else "THE MARK")
 
 
@@ -2556,6 +2561,8 @@ func shove(by: Player, dir: Vector3, dist: float, stagger_s: float, damage: floa
 			Net.session.send_zombie_effect(self, &"dive" if cause == &"dive" else &"shove", atan2(-dir.x, -dir.z), 0.0)
 			_play_flinch(&"torso", "")
 		return true
+	if boarding.get("grip", false):
+		return take_damage(hp + 1.0, &"arms", &"shove", by.player_id, &"shove")
 	var flag: String = CloseQuarters.shove_flag(self)
 	if flag == CloseQuarters.IMMUNE:
 		AudioDirector.play_3d(str(S.get("sound_immune", "boss_hit_iron")), global_position + Vector3.UP * float(S.get("fx_h_m", 1.2)), float(S.get("sound_immune_db", -4.0)))
@@ -3588,6 +3595,8 @@ func take_damage(amount: float, limb: StringName, weapon_id: StringName, by_play
 	if has_meta(&"limb_mults"):
 		amount *= float((get_meta(&"limb_mults") as Dictionary).get(String(limb), 1.0))   # T-153: a tagged kind's own table (the diver's helmet)
 	amount *= vulnerability()
+	if boarding.get("grip", false) and limb == &"arms" and (kind == &"shove" or (kind == &"bullet" and (struck.is_empty() or struck.ends_with("Hand")))):
+		amount = maxf(amount, hp)
 	if GameState.has_flag(&"deaths_door") and kind != &"world" and not has_meta(&"bell_stage"):
 		amount = hp + 1.0
 	hp -= amount
@@ -3616,7 +3625,7 @@ func take_damage(amount: float, limb: StringName, weapon_id: StringName, by_play
 		BotProf.add(&"z.die", pt)
 		return true
 	if by_player > 0 and kind != &"fire" and kind != &"shove" and kind != &"fall" and kind != &"bleed":   # T-355: a shove pays no Scrip per hit (call 14); T-412 nor a bleed's tick
-		Economy.award(by_player, int(GLData.table("economy")["hit_nonlethal"]))
+		_combat_award(by_player, int(GLData.table("economy")["hit_nonlethal"]))
 	if kind != &"fire" and kind != &"bleed":
 		_react_to_hit(limb, side, by_player)
 	# Crawlers: a leg damage pool, or a chance from explosions.
@@ -3770,6 +3779,17 @@ func become_crawler() -> void:
 		_tree_locomotion(true)
 
 
+func _combat_award(pid: int, value: int) -> void:
+	if boarding.is_empty():
+		Economy.award(pid, value)
+	elif Net.is_authority():
+		var ledger: Dictionary = boarding.budget
+		var amount := mini(ledger.remaining, Economy.boosted(value * Economy.multiplier, Economy.earn_mult(pid)))
+		if amount > 0:
+			ledger.remaining -= amount
+			Economy.grant_raw(pid, amount)
+
+
 func _die(limb: StringName, weapon_id: StringName, by_player: int, kind: StringName) -> void:
 	_clear_round_effects()
 	# Capture before kill callbacks switch targets or the attacker runs past.
@@ -3808,7 +3828,7 @@ func _die(limb: StringName, weapon_id: StringName, by_player: int, kind: StringN
 			value = Economy.kill_value(limb, kind == &"melee", {"kill": sc}) if sc is Dictionary else int(sc)
 		if limb == &"head" and kind != &"melee" and GameState.player_has_trait(by_player, &"wren"):
 			value += int(GLData.table("player")["traits"]["wren_headshot_scrip_bonus"])
-		Economy.award(by_player, value)
+		_combat_award(by_player, value)
 		if _marke_hit:
 			_pay_marke_bonus(by_player)   # T-137: a kill from a Marke hit, right after the normal reward
 	BotProf.add(&"z.die.pay", pt)
@@ -3822,13 +3842,22 @@ func _die(limb: StringName, weapon_id: StringName, by_player: int, kind: StringN
 	BotProf.add(&"z.die.sound", pt)
 	pt = BotProf.t()
 	ProfileSave.last_kill_crawler = is_crawler   # T-299: the crawler weapon challenge (read once by ProfileSave)
+	# A nested kill (e.g. a chain reaction) restores the previous scope.
+	var previous_purse := Economy.bonuses.ride_purse
+	Economy.bonuses.ride_purse = boarding.get("budget", {})
 	GLBus.enemy_killed.emit(enemy_id, limb, weapon_id, by_player)
 	BotProf.add(&"z.die.bus_killed", pt)
 	pt = BotProf.t()
 	GLBus.enemy_killed_at.emit(enemy_id, global_position, by_player)
+	Economy.bonuses.ride_purse = previous_purse
 	BotProf.add(&"z.die.bus_killed_at", pt)
 	pt = BotProf.t()
-	RoundManager.on_zombie_died()
+	if boarding.is_empty():
+		RoundManager.on_zombie_died()
+	else:
+		_fall_ragdoll = true
+		_fall_launch = boarding.launch
+		set_physics_process(true)
 	BotProf.add(&"z.die.round", pt)
 	pt = BotProf.t()
 	_death_kind = _pick_death(limb, kind, source)

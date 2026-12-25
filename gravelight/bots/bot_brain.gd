@@ -535,9 +535,16 @@ func _ride_train(delta: float) -> void:
 		var near := INF
 		for row: Dictionary in player.carry.raid.slots:
 			var z := row.actor as Zombie
-			if BotPerception.targetable(z) and player.global_position.distance_to(z.global_position) < near:
+			if not BotPerception.targetable(z):
+				continue
+			var priority := player.global_position.distance_to(z.global_position)
+			if not player.carry.raid.rules.is_empty():
+				var car: Node3D = player.carry.art.cars[row.car]
+				if car.to_local(player.global_position).z * row.side < 0:
+					priority += float(player.carry.raid.rules.side_penalty_m)
+			if priority < near:
 				aim.focus_target = z
-				near = player.global_position.distance_to(z.global_position)
+				near = priority
 		aim._pick_target(squad.time())
 		aim._weapon_logic()
 		aim.focus_target = null

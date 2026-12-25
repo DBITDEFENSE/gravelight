@@ -20,6 +20,10 @@ var _tags: Array[Node] = []
 var _said: Dictionary = {}      # "what" / "pid:what" -> true: the first-of-match lines
 
 
+## Scoped to the synchronous kill signals. A surface raid cannot mint
+## salvage on moving track or bypass its ticket limit through streaks.
+var ride_purse: Dictionary = {}
+
 func _ready() -> void:
 	rng.randomize()
 	GLBus.round_started.connect(_on_round_started)
@@ -115,7 +119,15 @@ func reset() -> void:
 func pay(pid: int, kind: StringName, amount: int, label: String) -> void:
 	if amount <= 0 or not Net.is_authority():
 		return
-	var paid: int = Economy.grant(pid, amount)   # T-141: Ledger Lager's boost is in what the slip shows
+	var paid: int
+	if not ride_purse.is_empty() and kind == &"headshot_streak":
+		paid = mini(ride_purse.remaining, Economy.boosted(amount, Economy.earn_mult(pid)))
+		if paid <= 0:
+			return
+		ride_purse.remaining -= paid
+		Economy.grant_raw(pid, paid)
+	else:
+		paid = Economy.grant(pid, amount)   # T-141: Ledger Lager's boost is in what the slip shows
 	GLBus.bonus_awarded.emit(pid, kind, paid, label)
 	_first_lines(pid, kind)
 
@@ -199,6 +211,8 @@ func _on_enemy_killed(_enemy_id: StringName, limb: StringName, _weapon_id: Strin
 
 
 func _on_enemy_killed_at(_enemy_id: StringName, position: Vector3, by_player: int) -> void:
+	if not ride_purse.is_empty():
+		return
 	if by_player <= 0 or not Net.is_authority() or GameState.phase != GameState.Phase.PLAYING:
 		return
 	var live: Array[Node] = []

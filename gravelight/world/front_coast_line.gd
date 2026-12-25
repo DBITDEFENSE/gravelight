@@ -38,7 +38,9 @@ class Service extends Train:
 		for p: Array in cfg.harbour_points:
 			pts.append([p[0] + at.x, p[1] + at.y, p[2] + at.z])
 		path = Train.curve(pts)
+		raid = preload("res://gravelight/world/surface_raid.gd").new()
 		raid.train = self
+		raid.configure()
 		scenery = Node3D.new()
 		scenery.name = "Art"
 		add_child(scenery)
