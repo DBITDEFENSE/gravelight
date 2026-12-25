@@ -14,7 +14,7 @@
     "shots": "node tests/shots.js",
     "dist": "electron-builder --win nsis portable",
     "dist:portable": "electron-builder --win portable",
-    "dist:mac": "electron-builder --mac --arm64 --x64 --publish never"
+    "dist:mac": "electron-builder --mac --arm64 --publish never"
   },
   "devDependencies": {
     "electron": "45.3.1",

@@ -8,7 +8,7 @@ Gravelight is the Godot project for **CLAUDE ZOMBIES**. [Project history](https:
 
 On this Windows setup, run `Play.bat`. Choose **Play / Solo** or **Play / Co-op** and select **Crossroads Inn**.
 
-On an Apple silicon Mac, run `Play.command` (double-click it in Finder, or `./Play.command` in a terminal). It finds the engine, checks the Git LFS assets are real files and imports them once on a fresh checkout before opening the same menu. Intel Macs are not set up for.
+Mac (Apple silicon only), run `Play.command` (double-click it in Finder, or `./Play.command` in a terminal). It finds the engine, checks the Git LFS assets are real files and imports them once on a fresh checkout before opening the same menu.
 
 For a new checkout, install Git LFS, run `git lfs pull`, import `project.godot` in Godot 4.7.2 and press F5. The Windows launcher expects the engine in `tools/dl_godot`; on macOS the launcher and `tools/env.sh` look for `Godot 4.7.2.app` in `/Applications` (then `~/Applications`, a plain `Godot.app`, and `tools/dl_godot`), and `tools/local_paths.env` overrides all of them.
 

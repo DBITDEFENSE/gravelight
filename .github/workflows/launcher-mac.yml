@@ -22,7 +22,6 @@ jobs:
       matrix:
         include:
           - { name: Apple silicon, runner: macos-15, arch: arm64, driver: metal }
-          - { name: Intel, runner: macos-15-intel, arch: x64, driver: opengl3 } # GitHub's Intel Macs have no Metal
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     defaults:

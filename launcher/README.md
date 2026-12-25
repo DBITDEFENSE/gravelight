@@ -7,7 +7,7 @@ Installs the game, keeps it up to date and starts it, on Windows and on the Mac.
 | | Windows | Mac |
 |---|---|---|
 | System | Windows 10 or 11, 64-bit | macOS 13 (Ventura) or later |
-| Processor and graphics | a graphics card with Vulkan or Direct3D 12 | Apple silicon (M1 or later). Intel Macs can try it; expect low settings |
+| Processor and graphics | a graphics card with Vulkan or Direct3D 12 | Apple silicon only (M1 or later) |
 | Memory | 8 GB, better 16 GB | the same |
 | Disk | 9 GB free for the install; it takes about 7 GB | the same |
 
@@ -19,8 +19,7 @@ Installs the game, keeps it up to date and starts it, on Windows and on the Mac.
 
 ## Install on a Mac
 
-1. Take the file for your Mac. Apple menu > About This Mac: "Chip: Apple M..." needs
-   `ClaudeZombiesLauncher-<version>-mac-arm64.dmg`, "Processor: Intel" needs `...-mac-x64.dmg`.
+1. Download `ClaudeZombiesLauncher-<version>-mac-arm64.dmg` (Apple silicon only).
 2. Open it and drag the launcher onto the Applications folder.
 3. Open the launcher. The first time, macOS says "Not Opened", because the launcher is not registered with Apple.
    Press **Done** (not "Move to Trash"), then open **System Settings > Privacy & Security**, scroll down and press
@@ -65,8 +64,7 @@ network. To change an answer: System Settings > Privacy & Security.
 ### A new launcher for players
 The launcher does not update itself. A new one reaches players as new files:
 - Windows: `npm run dist` makes `dist/ClaudeZombiesLauncher-Setup-<version>.exe` and `...-portable.exe`.
-- Mac: GitHub > Actions > **Launcher for macOS** > the newest green run > Artifacts: `launcher-mac-arm64` and
-  `launcher-mac-x64`, each with a dmg and a zip. GitHub deletes them after 90 days.
+- Mac: GitHub > Actions > **Launcher for macOS** > the newest green run > Artifacts > `launcher-mac-arm64` contains a dmg and a zip. GitHub deletes the artifact after 90 days.
 
 Raise `version` in `package.json` first. On a Mac, `npm run dist:mac` builds both files too.
 
