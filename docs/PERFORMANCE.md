@@ -14,12 +14,18 @@ A laptop with **Intel Iris Xe** (11th-13th gen Core) or **AMD Radeon 680M** (Ryz
 |---|---|---|---|
 | Desktop (Windows, Forward+) | **Low** | **60 FPS** | 24 zombies, 3 bots, the map's companions (Jakub + the T-135 companion), round 15, on every map |
 | Browser (Compatibility / WebGL 2) | **Browser** (`web`) | **30+ FPS** | the same |
+| macOS, Apple silicon (Metal, Forward+) | **per chip** (`GLSettings.APPLE_CHIPS`) | **45+ FPS** | the same |
 
 Budgets per zone (contract C4; the map builders check them with `perf_marks --breakdown`): at most 2500 draw calls
 in view, 6 shadowed lights per zone, 400k triangles in view on the desktop and 200k in the browser.
 
 First launch picks a preset from the GPU (`GLSettings.auto_detect_preset`, T-139): integrated or software GPU ->
 Low, a discrete NVIDIA / AMD card -> High, unknown -> Medium, the Compatibility renderer (the browser) -> Browser.
+T-570: an Apple silicon Mac is matched against `GLSettings.APPLE_CHIPS` before any of that, because the family
+tiers are too coarse for a range that runs from an M1's 7 GPU cores to an M3 Ultra's 80; the row names the preset,
+the 3D height limit and a frame cap (60 on a 120 Hz ProMotion panel, so V-Sync paces every frame the same rather
+than chasing a rate the CPU cannot hold in late rounds). Only the M1 Pro row is measured; the rest are judged from
+GPU core count and memory bandwidth relative to it. Intel Macs are not covered and fall through to the rules above.
 Settings > Video can change it at any time; nothing is picked again once a preset is saved.
 
 ## How to measure

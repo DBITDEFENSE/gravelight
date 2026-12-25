@@ -66,6 +66,34 @@ const MAX_LINES_STEPS: PackedInt32Array = [0, 720, 900, 1080, 1200, 1440, 1800, 
 ## on a 1280x800 screen), 15 (10 real pixels there), 18 (12 real pixels).
 const TEXT_FLOORS: PackedInt32Array = [0, 15, 18]
 const HANDHELD_TEXT_FLOOR: int = 15
+
+## T-570: the first-launch settings for each Apple silicon chip, by the model Metal reports. Apple silicon is
+## "integrated" by RenderingDevice type but spans an order of magnitude (an M1's 7 GPU cores to an M3 Ultra's 80),
+## so one tier guess per family is too coarse: each chip names its own preset, its 3D height limit (these panels
+## are Retina, so the limit is what keeps the picture a size the chip can fill) and a frame cap.
+## Only the M1 Pro row is measured (T-570: Crossroads Inn on a 16 inch M1 Pro / macOS 26.6 would not finish
+## loading at medium and runs at low). The rest are judged from each chip's GPU core count and memory bandwidth
+## relative to that one, never measured on the device - the same basis as the handheld row above. Intel Macs are
+## deliberately absent: they fall through to the generic rules below.
+const APPLE_CHIPS: Dictionary = {
+	#  chip          preset      3D lines   frame cap
+	"m1":       {"preset": "low",    "lines": 900,  "cap": 60},
+	"m1 pro":   {"preset": "low",    "lines": 900,  "cap": 60},
+	"m1 max":   {"preset": "medium", "lines": 1200, "cap": 60},
+	"m1 ultra": {"preset": "medium", "lines": 1440, "cap": 60},
+	"m2":       {"preset": "low",    "lines": 900,  "cap": 60},
+	"m2 pro":   {"preset": "medium", "lines": 1080, "cap": 60},
+	"m2 max":   {"preset": "medium", "lines": 1200, "cap": 60},
+	"m2 ultra": {"preset": "high",   "lines": 1440, "cap": 60},
+	"m3":       {"preset": "low",    "lines": 1080, "cap": 60},
+	"m3 pro":   {"preset": "medium", "lines": 1200, "cap": 60},
+	"m3 max":   {"preset": "high",   "lines": 1440, "cap": 60},
+	"m3 ultra": {"preset": "high",   "lines": 1440, "cap": 60},
+	"m4":       {"preset": "medium", "lines": 1080, "cap": 60},
+	"m4 pro":   {"preset": "medium", "lines": 1200, "cap": 60},
+	"m4 max":   {"preset": "high",   "lines": 1440, "cap": 60},
+	"m4 ultra": {"preset": "high",   "lines": 1440, "cap": 60},
+}
 ## The quality tiers behind the individual settings (RenderingServer's global quality, per tier).
 const SHADOW_Q: Dictionary = {   # [directional atlas, positional atlas, soft filter quality 0..5]
 	"low": [1024, 1024, 1], "medium": [2048, 2048, 2], "high": [4096, 4096, 3], "ultra": [8192, 8192, 4]}
@@ -205,6 +233,13 @@ func _ready() -> void:
 		set_preset(picked)
 		if keep_custom:
 			set_preset("custom")
+		# T-570: Apple silicon gets the same treatment for the same reason: a 120 Hz ProMotion panel and a frame
+		# that is CPU-bound in late rounds. Only when the shared settings were never saved, so a returning
+		# player's own V-Sync or cap is never replaced.
+		var apple_cap: int = apple_frame_cap(adapter, DisplayServer.screen_get_refresh_rate())
+		if apple_cap > 0 and has_node("/root/Settings") and not FileAccess.file_exists(str(get_node("/root/Settings").get("path"))):
+			get_node("/root/Settings").call("set_value", "vsync", true)
+			get_node("/root/Settings").call("set_value", "maxFps", apple_cap)
 		if picked == HANDHELD_PRESET and has_node("/root/Settings") and not FileAccess.file_exists(str(get_node("/root/Settings").get("path"))):
 			# T-264: a frame cap that divides the panel's refresh (60 Hz -> 60, 90 Hz -> 45) with V-Sync on: the
 			# frame is CPU-bound in late rounds on four Zen 2 cores, and an even 45 reads better than a 60 that dips
@@ -626,6 +661,9 @@ static func detect_preset(adapter: String, adapter_type: int, rendering_method: 
 			return "low"
 	if steam_deck or is_deck_adapter(adapter):
 		return HANDHELD_PRESET
+	var apple: Dictionary = apple_chip_row(adapter)   # T-570: each Apple chip names its own preset
+	if not apple.is_empty():
+		return str(apple["preset"])
 	match apple_tier(adapter):
 		"max":
 			return "high"
@@ -656,14 +694,35 @@ static func is_deck_adapter(adapter: String) -> bool:
 	return false
 
 
-## T-264: Apple silicon's tier from the adapter name Metal reports ("Apple M1", "Apple M2 Pro", "Apple M3 Max",
-## "Apple M2 Ultra"): "" (not Apple silicon), "base", "pro" or "max" (Max and Ultra). Pure.
-static func apple_tier(adapter: String) -> String:
+## T-570: the chip Metal names, without the GPU family it appends. Godot's Metal driver reports the adapter as
+## "Apple M1 Pro (Apple7)", not the bare "Apple M1 Pro" T-264 assumed, so every tier test that anchored on the end
+## of the string ("Apple M1 Max (Apple9)" does not end in " max") read Pro, Max and Ultra chips as base ones.
+## Returns the lower-case model without the "apple " prefix ("m1 pro") or "" when this is not Apple silicon. Pure.
+static func apple_model(adapter: String) -> String:
 	var a: String = adapter.to_lower().strip_edges()
 	if not a.begins_with("apple "):
 		return ""
 	if a.contains("paravirtual") or a.contains("software"):
 		return ""   # a virtual machine's GPU
+	var paren: int = a.find("(")
+	if paren > 0:
+		a = a.substr(0, paren).strip_edges()   # drop the " (apple7)" GPU family
+	return a.trim_prefix("apple ").strip_edges()
+
+
+## T-570: the APPLE_CHIPS row for this adapter, or an empty Dictionary when the chip is not in the table (an Intel
+## Mac, a VM, or a chip newer than this table: both fall back to the tier rules). Pure.
+static func apple_chip_row(adapter: String) -> Dictionary:
+	return APPLE_CHIPS.get(apple_model(adapter), {}) as Dictionary
+
+
+## T-264: Apple silicon's tier from the adapter name Metal reports ("Apple M1", "Apple M2 Pro (Apple8)",
+## "Apple M3 Max (Apple9)"): "" (not Apple silicon), "base", "pro" or "max" (Max and Ultra). Pure.
+## T-570: matches on the model with the GPU family stripped, so the suffix no longer hides the tier.
+static func apple_tier(adapter: String) -> String:
+	var a: String = apple_model(adapter)
+	if a == "":
+		return ""
 	if a.ends_with(" max") or a.ends_with(" ultra"):
 		return "max"
 	if a.ends_with(" pro"):
@@ -675,6 +734,9 @@ static func apple_tier(adapter: String) -> String:
 ## (2560x1664 on a 13 inch laptop, 3456x2234 on a 16 inch, 5120x2880 on a 27 inch display), so the base chips get
 ## 900 lines, Pro 1200, Max / Ultra 1440; every other GPU none (their panels are not forced on them). Pure.
 static func detect_max_lines(adapter: String) -> int:
+	var row: Dictionary = apple_chip_row(adapter)   # T-570: the chip's own limit wins over its tier's
+	if not row.is_empty():
+		return int(row["lines"])
 	match apple_tier(adapter):
 		"base":
 			return 900
@@ -703,6 +765,29 @@ static func handheld_frame_cap(refresh_hz: float) -> int:
 	if hz <= 60:
 		return hz
 	return roundi(hz / 2.0) if hz <= 120 else 60
+
+
+## T-570: the frame cap for an Apple silicon Mac, or 0 when this is not a chip in APPLE_CHIPS. These panels run
+## at 120 Hz (ProMotion) and the frame is CPU-bound in late rounds, so an uncapped renderer spends its budget
+## chasing a rate it cannot hold and the dips read as stutter. The cap is the chip's row, held to something the
+## refresh rate divides evenly (120 -> 60) so V-Sync paces every frame the same. Pure.
+static func apple_frame_cap(adapter: String, refresh_hz: float) -> int:
+	var row: Dictionary = apple_chip_row(adapter)
+	if row.is_empty():
+		return 0
+	var cap: int = int(row["cap"])
+	if refresh_hz < 1.0:
+		return cap   # no panel to ask (headless, or a driver that does not report): the chip's own cap
+	var hz: int = roundi(refresh_hz)
+	if hz <= cap:
+		return hz   # never ask for more frames than the panel shows
+	# The largest whole fraction of the refresh rate that still sits at or under the chip's cap: 120 -> 60,
+	# 144 -> 48, 165 -> 55. A cap the refresh rate does not divide evenly (60 on a 144 Hz panel) hands V-Sync
+	# an uneven frame every third one, which reads as judder even while the average rate looks fine.
+	var div: int = 2
+	while hz / div > cap:
+		div += 1
+	return hz / div
 
 
 ## T-264: true on a Deck: its client sets SteamDeck=1 for every game it starts, in game mode and in desktop mode

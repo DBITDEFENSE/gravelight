@@ -77,17 +77,26 @@ func test_the_renderer_and_software_come_before_the_deck() -> void:
 
 
 func test_apple_silicon_by_tier() -> void:
+	# T-570: the adapter string Metal really reports carries the GPU family after the chip ("Apple M1 Pro
+	# (Apple7)"). The cases below were written without it, which is why the tier tests passed while every Pro,
+	# Max and Ultra chip was read as a base one in the game. Both spellings are asserted now.
 	var cases: Array = [
-		["Apple M1", "base", "medium", 900], ["Apple M2", "base", "medium", 900], ["Apple M3", "base", "medium", 900], ["Apple M4", "base", "medium", 900],
-		["Apple M1 Pro", "pro", "medium", 1200], ["Apple M3 Pro", "pro", "medium", 1200], ["Apple M4 Pro", "pro", "medium", 1200],
-		["Apple M1 Max", "max", "high", 1440], ["Apple M2 Ultra", "max", "high", 1440], ["Apple M4 Max", "max", "high", 1440],
+		["Apple M1", "base"], ["Apple M2", "base"], ["Apple M3", "base"], ["Apple M4", "base"],
+		["Apple M1 Pro", "pro"], ["Apple M3 Pro", "pro"], ["Apple M4 Pro", "pro"],
+		["Apple M1 Max", "max"], ["Apple M2 Ultra", "max"], ["Apple M4 Max", "max"],
 	]
 	for c: Array in cases:
-		assert_eq(GLSettings.apple_tier(str(c[0])), str(c[1]), str(c[0]))
-		assert_eq(GLSettings.detect_preset(str(c[0]), _I, "forward_plus"), str(c[2]), str(c[0]))
-		assert_eq(GLSettings.detect_max_lines(str(c[0])), int(c[3]), str(c[0]))
+		var bare: String = str(c[0])
+		assert_eq(GLSettings.apple_tier(bare), str(c[1]), bare)
+		for family: String in ["(Apple7)", "(Apple8)", "(Apple9)"]:
+			var real: String = "%s %s" % [bare, family]
+			assert_eq(GLSettings.apple_tier(real), str(c[1]), real + ": the GPU family must not hide the tier")
+			assert_eq(GLSettings.apple_model(real), GLSettings.apple_model(bare), real + ": same chip as the bare name")
+			assert_eq(GLSettings.detect_preset(real, _I, "forward_plus"), GLSettings.detect_preset(bare, _I, "forward_plus"), real)
+			assert_eq(GLSettings.detect_max_lines(real), GLSettings.detect_max_lines(bare), real)
 	for other: String in ["NVIDIA GeForce RTX 5090", "Intel(R) Iris(R) Plus Graphics 655", "AMD Radeon Pro 5500M", "Apple Paravirtual device", "", "Pineapple M1"]:
 		assert_eq(GLSettings.apple_tier(other), "", other)
+		assert_eq(GLSettings.apple_model(other), "", other)
 		assert_eq(GLSettings.detect_max_lines(other), 0, other + ": no limit")
 	# an Intel Mac: its Intel graphics are low, its Radeon Pro is a discrete card
 	assert_eq(GLSettings.detect_preset("Intel(R) Iris(R) Plus Graphics 655", _I, "forward_plus"), "low")
@@ -95,6 +104,37 @@ func test_apple_silicon_by_tier() -> void:
 	assert_eq(GLSettings.detect_preset("Apple Paravirtual device", RenderingDevice.DEVICE_TYPE_VIRTUAL_GPU, "forward_plus"), "low")
 	# on the Compatibility renderer the tier does not matter
 	assert_eq(GLSettings.detect_preset("Apple M3 Max", _I, "gl_compatibility"), "web")
+
+
+## T-570: every chip in APPLE_CHIPS names its own preset, 3D height limit and frame cap, with or without the
+## GPU family Metal appends. The M1 Pro row is the measured one (Crossroads Inn would not load at medium).
+func test_apple_chip_table() -> void:
+	for chip: String in GLSettings.APPLE_CHIPS.keys():
+		var row: Dictionary = GLSettings.APPLE_CHIPS[chip]
+		for name_: String in ["Apple %s" % chip, "Apple %s (Apple9)" % chip]:
+			assert_eq(GLSettings.apple_model(name_), chip, name_)
+			assert_eq(GLSettings.detect_preset(name_, _I, "forward_plus"), str(row["preset"]), name_ + ": preset")
+			assert_eq(GLSettings.detect_max_lines(name_), int(row["lines"]), name_ + ": 3D lines")
+		assert_true(GLSettings.PRESETS.has(str(row["preset"])), chip + ": names a real preset")
+		assert_ne(str(row["preset"]), "ultra", chip + ": never ultra")
+	assert_eq(GLSettings.detect_preset("Apple M1 Pro (Apple7)", _I, "forward_plus"), "low", "the measured M1 Pro row")
+	assert_eq(GLSettings.detect_max_lines("Apple M1 Pro (Apple7)"), 900, "the measured M1 Pro row")
+	# a chip newer than the table falls back to the tier rules rather than to nothing
+	assert_true(GLSettings.apple_chip_row("Apple M9 Ultra (Apple12)").is_empty())
+	assert_eq(GLSettings.detect_preset("Apple M9 Ultra (Apple12)", _I, "forward_plus"), "high")
+	assert_eq(GLSettings.detect_max_lines("Apple M9 Ultra (Apple12)"), 1440)
+
+
+## T-570: the cap a chip gets is one the refresh rate divides evenly, so V-Sync paces every frame the same.
+func test_apple_frame_cap() -> void:
+	assert_eq(GLSettings.apple_frame_cap("Apple M1 Pro (Apple7)", 120.0), 60, "ProMotion halves to 60")
+	assert_eq(GLSettings.apple_frame_cap("Apple M1 Pro (Apple7)", 60.0), 60, "a 60 Hz panel caps at its own rate")
+	assert_eq(GLSettings.apple_frame_cap("Apple M2 Max (Apple8)", 144.0), 48, "144 Hz divides evenly by 3, not by the 60 cap")
+	assert_eq(GLSettings.apple_frame_cap("Apple M1 Max (Apple7)", 240.0), 60, "240 Hz divides evenly by 4")
+	assert_eq(GLSettings.apple_frame_cap("Apple M1 Pro (Apple7)", 0.0), 60, "no panel reported: the chip cap")
+	assert_eq(GLSettings.apple_frame_cap("Apple M1 Pro (Apple7)", 48.0), 48, "never above the panel")
+	assert_eq(GLSettings.apple_frame_cap("NVIDIA GeForce RTX 5090", 120.0), 0, "not Apple silicon: no cap")
+	assert_eq(GLSettings.apple_frame_cap("Apple Paravirtual device", 120.0), 0, "a VM: no cap")
 
 
 func test_no_new_branch_picks_ultra() -> void:
