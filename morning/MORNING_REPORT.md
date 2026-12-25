@@ -1,3 +1,17 @@
+# UPDATE 48 | The distant war | 25 December
+- Fifteen sites, including seven along the Express and three under the rope. Try Far battles in Graphics.
+- M1 Pro Metal, 1280×720. Median wall ms per render before→after, Express then rope. Six physics ticks per sample. No live FPS claim.
+- Performance 15.36→14.31, 13.63→12.99 · Low 14.92→15.61, 13.29→14.31 · Handheld 15.90→14.92, 13.63→13.56 · Medium 16.15→16.18, 14.64→14.93 · High 32.86→32.09, 29.09→29.04 · Ultra 46.78→46.49, 43.78→43.85.
+- 4,147/4,147 in the full suite before final sprite and density tweaks. Both rides passed on six presets. Off-screen High comparisons in morning/screenshots/u48_war.
+- Live sound, physical screen and online visual agreement remain unchecked. Next is the boarding raid.
+
+# UPDATE 48 | Guns | 25 December
+- Pushed u48-guns. Built 25 first-person meshes, retained eight, added 33 world meshes, baked 38 icons.
+- Open morning/screenshots/u48_guns. All 33 pairs were reviewed as off-screen Metal images, never played on a real screen.
+- 432/432 aim checks, 6,666 grip poses and the licence gate pass. World meshes are 5,168–5,870 triangles.
+- Full run 4,143/4,146. Three failures passed on focused reruns. No clean full pass, so no merge.
+- Next is One Front’s distant battles. The measurements are for the M1 Pro.
+
 # UPDATE 44 | 25 December
 - Try The Last Roll Call on open/u44. Start at the Inn radio, then build Ashlight.
 - The final M1 Pro guest drew on Metal off-screen. One toll and a 106 ms maximum gap on each peer. The PC freeze remains unconfirmed.

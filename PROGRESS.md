@@ -1,5 +1,7 @@
 # PROGRESS
 
+RESUME HERE (UPDATE 48) Job 1 pushed on u48-guns (64f24f993), awaiting a clean full suite. Job 2 merged to master via u48-war (T-575). Next is Job 3 on u48-rides. T-574 is in use on open/u40.
+
 RESUME HERE (Open List, 25 December) Open List. Job 0 setup and T-570 notes on master. Apple silicon CI passed but claude/mac-launcher is unmerged (four Low-preset game failures). Job 1 pushed to open/u44 (a444ad4f4, T-571–573), unmerged. Next independent job is UPDATE 40 A5 on open/u40. Resume UPDATE 44 on its branch for autonomous bots and visual verification. Next free T-574.
 
 RESUME HERE (Open List, 25 December) Job 0. T-570 and the Codex setup are on master. The merge with T-570 was clean and Apple silicon run [51816443690](https://github.com/DBITDEFENSE/gravelight/actions/runs/51816443690) passed. Leave claude/mac-launcher unmerged until Job 5 fixes four game suite failures (4140/4144). On Low, test_menu_scene expected volumetric fog, test_u25_brass expected 64 instead of 24, and both test_zombie_ragdoll_cap tests expected six instead of two. Next is UPDATE 44, the rendered WebRTC bell check from origin/owner-1219-b.

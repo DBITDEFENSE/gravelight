@@ -144,6 +144,12 @@ func _exit_tree() -> void:
 	shutdown()
 
 
+## Same epoch as the host timestamps already present on snapshots. A reconnect
+## picks up the running clock instead of starting a fresh presentation cycle.
+func host_clock_seconds() -> float:
+	return (Time.get_ticks_msec() - float(_clock.get("h", 0.0))) * 0.001
+
+
 func render_time_ms() -> float:
 	return float(Time.get_ticks_msec()) - _delay_ms
 

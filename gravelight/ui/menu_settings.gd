@@ -529,6 +529,7 @@ func _graphics() -> void:
 	content.add_child(MenuKit.switch_row("Global illumination (bounce light)", bool(g.call("gfx", "gfx_gi")), _setter("gfx_gi")))
 	content.add_child(MenuKit.switch_row("Indirect light (SSIL)", bool(g.call("gfx", "gfx_ssil")), _setter("gfx_ssil")))
 	content.add_child(MenuKit.switch_row("Reflections (SSR)", bool(g.call("gfx", "gfx_ssr")), _setter("gfx_ssr")))
+	_choice("Far battles", "far_battles", PackedStringArray(["off", "reduced", "full"]), ["Off", "Reduced", "Full"])
 	_choice("Volumetric fog", "gfx_fog", PackedStringArray(["off", "low", "high", "ultra"]), ["Off", "Low", "High", "Ultra"])
 	_choice("Level of detail", "gfx_lod", PackedStringArray(["low", "medium", "high", "ultra"]), ["Low", "Medium", "High", "Ultra"])
 	_choice("Texture quality", "gfx_texture", PackedStringArray(["low", "medium", "high", "ultra"]), ["Low", "Medium", "High", "Ultra"])
