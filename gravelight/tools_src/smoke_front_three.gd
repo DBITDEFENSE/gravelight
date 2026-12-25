@@ -239,10 +239,24 @@ func _bot_rides(train: Train) -> void:
 	bot.global_position = train.platforms[0] + Vector3(0.0, 0.08, 1.5)
 	bot.velocity = Vector3.ZERO
 	var balance := Economy.get_scrip(bot.player_id)
+	# A defender can earn Scrip en route. Check every debit as well as
+	# reconciling the closing balance against all observed credits.
+	var credits: Array[int] = []
+	var debits: Array[int] = []
+	var on_delta := func(pid: int, _total: int, delta: int) -> void:
+		if pid == bot.player_id:
+			if delta < 0:
+				debits.append(delta)
+			else:
+				credits.append(delta)
+	GLBus.scrip_changed.connect(on_delta)
 	await _ride(train, 0, HARBOUR)
+	GLBus.scrip_changed.disconnect(on_delta)
+	for credit in credits:
+		balance += credit
 	_check(Regions.district(bot.global_position, map.links) == HARBOUR and bot.global_position.distance_to(train.platforms[1]) < 6.0 and bot.carry == null,
 		"the bot rode the ropeway with its leader (at %s)" % bot.global_position)
-	_check(Economy.get_scrip(bot.player_id) == balance, "the bot paid no second fare")
+	_check(debits.is_empty() and Economy.get_scrip(bot.player_id) == balance, "the bot paid no second fare (debits %s, credits %s)" % [debits,credits])
 
 
 ## The bot left at the quay walks the coast road after its leader, through the gates the leader opened.
