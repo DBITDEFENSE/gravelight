@@ -1,7 +1,7 @@
 # UPDATE 48 | Defend the rides | 25 December
 - Pushed u48-rides. Cover a window, walk through the gangway, then ride the ropeway. See docs/u48/wiki.md and launcher/media/u48_raid_720p.mp4.
 - Round 4 and 15 squads survived both services. The two-process circuit and a separate moving-train reserve handoff passed. No physical screen, remote network or four-human test.
-- M1 Pro Medium at 1280×720, peak-wave median and p95 in ms. Express 17.39 / 28.92 with four attackers, ropeway 16.77 / 19.22 with one. See morning/screenshots/u48_rides.
+- M1 Pro Medium at 1280×720, peak-wave median and p95 in ms. Express 17.39 / 28.92 with four attackers, ropeway 11.10 / 17.41 with one on the final crossing (five landings). See morning/screenshots/u48_rides.
 - Full 4,150/4,151. Moved renderer allocation off the wardrobe worker and passed all 17 movement tests. No clean full run, so no merge.
 - u48-war merged at dd713f4f9. The gun and ride branches await clean full runs. The wider smoke catalogue is in progress.
 

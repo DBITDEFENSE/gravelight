@@ -16,6 +16,8 @@ func _ready() -> void:
 	GameState.bot_count = 0 if "--watch" in args else 3
 
 func _ride(train: Train, legs: int, destination: int) -> void:
+	if legs > 1 and "--rope-only" in args:
+		return
 	GameState.god_mode = false
 	RoundManager.current_round = 4 if "--normal" in args else 15
 	service = train
@@ -38,7 +40,10 @@ func _ride(train: Train, legs: int, destination: int) -> void:
 		print("[raid] FAIL did not cross gangway")
 		failed = true
 	if "--watch" in args:
-		for phase in ["cling","climb","roof","drop","window","door","aisle"]:
+		var expected := ["cling","climb","roof","drop","window","door","aisle"]
+		if legs == 1:
+			expected.append_array(["from_tower","from_roof","from_cliff"])
+		for phase in expected:
 			if not party.phases.has(phase):
 				print("[raid] FAIL missing ",phase)
 				failed = true

@@ -4,7 +4,7 @@ One Express fare covers the full circuit. From the Inn the train stops at Kalten
 
 ## At the window
 
-Look for runners alongside the viaduct. A scream and a left or right warning tell you which side to cover. Left and right follow the direction of travel, so they switch when the train reverses. On the ropeway, watch the supports and the bunker roof.
+Look for runners alongside the viaduct. A scream and a left or right warning tell you which side to cover. Left and right follow the direction of travel, so they switch when the train reverses. On the ropeway, watch the snow ledge, tower braces and bunker roof.
 
 Shoot a hanging attacker in the hand or shove it within reach. Watch the door for a second attacker. A climber on the roof can drop into the gap between coaches. Use the centre passage to help the other car. The cabin is small enough that one player can cover the door while the other watches the opposite wall.
 

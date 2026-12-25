@@ -1,6 +1,6 @@
 # PROGRESS
 
-RESUME HERE (UPDATE 48) u48-war merged and pushed at dd713f4f9 (T-575). u48-guns (64f24f993) and u48-rides pushed separately. Both have focused fixes but lack a clean full run. Verify each in a fresh user-data directory before merging. The end-of-order smoke catalogue is in progress.
+RESUME HERE (UPDATE 48) u48-war merged and pushed at dd713f4f9 (T-575). u48-guns (64f24f993) and u48-rides pushed separately. Both have focused fixes but lack a clean full run. Verify each in a fresh user-data directory before merging. Cliff, tower and rooftop jumps verified. The end-of-order smoke catalogue is in progress.
 
 RESUME HERE (UPDATE 48) Job 1 pushed on u48-guns (64f24f993), awaiting a clean full suite. Job 2 merged to master via u48-war (T-575). Next is Job 3 on u48-rides. T-574 is in use on open/u40.
 

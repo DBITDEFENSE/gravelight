@@ -4,7 +4,7 @@ extends "res://gravelight/world/front_train_raid.gd"
 ## existing pooled spawn, animation, hit and corpse snapshots.
 const Leap := preload("res://gravelight/world/ride_leap.gd")
 const Battles := preload("res://gravelight/world/front_battles.gd")
-var towers: Array[Vector3] = []
+var launch_sites: Array[Vector3] = []
 var passed := {}
 var previous := Vector3.ZERO
 var forward := 1
@@ -16,12 +16,17 @@ func configure() -> void:
 		for anchor: Array in rules.anchors:
 			var i := int(anchor[1])
 			var pos: Vector3
-			if anchor[0] == "tower":
+			if anchor[0] == "cliff":
+				pos = ClimbLink._v3(rules.cliff.lip)
+			elif anchor[0] == "tower":
 				var post: Array = train.cfg.pylons[i]
-				pos = Vector3(post[0],0,post[1])
+				var offset: float = train._over(Vector2(post[0],post[1]))
+				pos = train.path.sample_baked(offset)
+				pos += Vector3(float(anchor[2]) * rules.tower_side_m,rules.tower_height_m,0)
 			else:
 				pos = ClimbLink._v3(train.cfg.harbour_pylons[i]) + train.harbour.position
-			towers.append(pos)
+				pos.x += float(anchor[2]) * rules.roof_side_m
+			launch_sites.append(pos)
 	else:
 		rules = GLData.load_json("res://data/gravelight/front_train.json").express_raid
 	battle_cfg = GLData.load_json("res://data/gravelight/front_war.json").far_battles
@@ -71,11 +76,12 @@ func tick(dt: float) -> void:
 		forward = 1 if motion.dot(head.global_basis.x) > 0.0 else -1
 	previous = head.global_position
 	if rules.rope:
-		for i in towers.size():
+		for i in launch_sites.size():
 			if passed.has(i):
 				continue
-			var delta := towers[i] - previous
-			if Vector2(delta.x,delta.z).length() < rules.tower_range_m:
+			var delta := launch_sites[i] - previous
+			var trigger: float = rules.cliff.range_m if rules.anchors[i][0] == "cliff" else rules.tower_range_m
+			if Vector2(delta.x,delta.z).length() < trigger and slots.size() < int(rules.max_active):
 				passed[i] = true
 				_wave(i)
 				wave += 1
@@ -105,14 +111,13 @@ func _wave(index: int) -> void:
 		var car: Node3D = train.art.cars[car_id]
 		var pattern: String = rules.patterns[(index+i)%rules.patterns.size()]
 		var side := 1 if (index+i)%2 == 0 else -1
-		if rules.rope and pattern == "door":
-			side = -1
+		if rules.rope:
+			side = int(rules.anchors[index][2])
+			pattern = rules.anchors[index][3]
 		var x := 0.0 if pattern == "door" else float(rules.window_m) * (1 if i < 2 else -1)
 		var start := Vector3(x - forward * float(rules.run_m),0,side * float(rules.approach_m))
 		if rules.rope:
-			start = car.to_local(towers[index])
-			start.z = side * float(rules.tower_side_m)
-			start.y = float(rules.tower_height_m)
+			start = car.to_local(launch_sites[index])
 		else:
 			start = _field(car,start)
 		var spawn := car.to_global(start)
@@ -127,6 +132,7 @@ func _wave(index: int) -> void:
 		z._enter(Zombie.State.CHASE)
 		var grip := Vector3(x,float(train.cfg.deck_m) - float(rules.grab_below_m),side * (float(rules.side_m) + z._collision.shape.radius + float(rules.skin_m)))
 		var row := {"actor":z,"life":z.life_serial,"car":car_id,"side":side,"pattern":pattern,"start":start,"grip":grip,
+			"source":rules.anchors[index][0] if rules.rope else "track",
 			"phase":"run","age":0.0,"next":0.0,"hit":false, "path":PackedVector3Array()}
 		slots.append(row)
 		landed += 1
@@ -179,7 +185,9 @@ func _advance(row: Dictionary, z: Zombie, dt: float) -> bool:
 		"run":
 			running = true
 			pos = row.start
-			if not c.rope:
+			if c.rope:
+				pos = car.to_local(z.global_position)
+			else:
 				pos.x = lerpf(pos.x,grip.x,minf(t/c.run_s,1.0))
 				pos = _field(car,pos)
 			if t >= c.run_s:
@@ -194,6 +202,7 @@ func _advance(row: Dictionary, z: Zombie, dt: float) -> bool:
 				return false
 			if t >= c.leap_s:
 				boarded += 1
+				phases["from_" + str(row.source)] = true
 				_phase(row,z,"cling",Zombie.State.CLIMB_LINK)
 		"cling":
 			if t >= c.cling_s:
