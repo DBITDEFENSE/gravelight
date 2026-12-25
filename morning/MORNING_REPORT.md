@@ -3,13 +3,13 @@
 - Both cleared the step. One guardian presence was built.
 - Guest gap 2504 ms, host 838 ms. The 1500 ms guest gate failed alongside the unit suite.
 - Added sparse stage logs and graphics pipeline counters. The window stayed off-screen.
-- Repeat in isolation. A permanent PC freeze is still unconfirmed.
+- Isolated repeat passed at 99 ms guest and 115 ms host. Removed a duplicate guest toll. PC freeze still unconfirmed.
 
 # Mac setup | 25 December
 - On 24 December T-570 added chip presets, Play.command and Mac tool paths.
 - The project now points Codex to CLAUDE.md and ignores all 69 generated translations.
 - Run ./Play.command on an Apple silicon Mac. I did not inspect the game on screen.
-- The launcher passed 42 local checks. Keep claude/mac-launcher separate pending Apple silicon run 51816443690 and a green game suite. The merge with T-570 was clean.
+- The launcher passed 42 local checks. The merge with T-570 was clean and Apple silicon run [51816443690](https://github.com/DBITDEFENSE/gravelight/actions/runs/51816443690) passed. Leave claude/mac-launcher unmerged until Job 5 fixes four game suite failures (4140/4144). On Low, test_menu_scene expected volumetric fog, test_u25_brass expected 64 instead of 24, and both test_zombie_ragdoll_cap tests expected six instead of two.
 - Next up is the bell test with a guest drawing on Metal.
 
 # Kaltenbrunn, the detail pass (T-569) | 22 December

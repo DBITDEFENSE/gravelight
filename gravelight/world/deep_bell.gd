@@ -102,7 +102,6 @@ func _physics_process(delta: float) -> void:
 		# sounds and procedural fittings each time. One build per puppet; a second try waits a second.
 		if _remote_actor == actor and _remote_retry > 0.0:
 			return
-		var first: bool = _remote_actor != actor
 		_remote_actor = actor
 		_remote_serial = -1
 		_remote_retry = 1.0
@@ -111,9 +110,8 @@ func _physics_process(delta: float) -> void:
 		if stale != null:
 			stale.name = "BellPresenceOld"
 			stale.queue_free()   # never two on one body
+		# The reliable _toll event owns the sound and swing. Snapshots only restore the guardian.
 		_remote_fx = Guardian.attach_presence(actor, stage, float(cue.get("remaining", 0.0)) if arriving else 0.0)
-		if arriving and first:
-			_toll()
 		if not is_instance_valid(_remote_fx):
 			return
 	if int(cue.get("serial", -1)) != _remote_serial:

@@ -8,7 +8,7 @@
 
 ## Mac launcher
 
-Keep claude/mac-launcher separate pending Apple silicon run 51816443690 and a green game suite. The merge with T-570 was clean.
+The merge with T-570 was clean and Apple silicon run [51816443690](https://github.com/DBITDEFENSE/gravelight/actions/runs/51816443690) passed. Leave claude/mac-launcher unmerged until Job 5 fixes four game suite failures (4140/4144). On Low, test_menu_scene expected volumetric fog, test_u25_brass expected 64 instead of 24, and both test_zombie_ragdoll_cap tests expected six instead of two.
 
 ## Kaltenbrunn, the detail pass (T-569) | 22 December
 
