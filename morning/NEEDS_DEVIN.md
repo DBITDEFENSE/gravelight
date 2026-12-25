@@ -2,6 +2,12 @@
 
 ## PC jobs
 
+- UPDATE 48 war. First ride from the Inn through Kaltenbrunn and look past the right-hand fence, then take the ropeway and look down toward the batteries. Try Full, Reduced and Off in Graphics. I saw off-screen stills only. Listen on speakers for the gap between the flash and the boom. Compare the breaking line on two machines after a reconnect. The test used simulated host timestamps. Check the PC GPU at full density, especially the simplified silhouettes, smoke and searchlights in fog. Metal reported existing particle and light cleanup errors on exit with and without the effects.
+
+- UPDATE 48 guns, first look. On u48-guns open morning/screenshots/u48_guns and try the P08, top-feed Bren, MG42 and Undertow in the range. Inspect grip contact, reloads and the upgraded glow in motion. I saw only off-screen comparisons. Several long guns share furniture and material treatments. I retained the three licensed hero models, Type 100 and four existing Blender wonder weapons with revised shader settings. The Kar98k, Lodestone, Sawed-Off, Springfield and flamethrower are below 20k triangles. No replacement art was downloaded.
+
+**u48-guns merge gate**. The Mac run had 4,143/4,146 passes. I restored the audited trench-gun offset, added License fields for 28 in-house folders and rechecked the exported counts after I changed imports during the run. The three failed scripts passed 6/6, 4/4 and 2/2 respectively. Per the retry limit I did not repeat the whole suite. Before merging, run the full suite from a fresh user-data directory on the final branch without reimporting mid-run. T-518 numbers remain unassigned. The gallery reported particle shader allocations at shutdown.
+
 - In Blender on the PC, give Watchfire, Vespers and Home Tide distinct fittings on the Ashlight, Totenglocke and Undertow meshes following docs/WEAPON_MODELS.md. Preserve each existing rig and socket. The Mac build uses the existing upgraded meshes with new pulse effects and sounds.
 
 - On the Windows build of open/u44, ring the Chapel bell as the guest in a live co-op match. If it freezes, save both peers’ logs/game_last.log before relaunching, noting the last [bell] line and which machine stalled. The Mac recovered from a guest hitch.

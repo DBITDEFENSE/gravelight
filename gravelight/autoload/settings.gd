@@ -131,6 +131,7 @@ var values: Dictionary = {
 	"post_edge_soft": true,        # edge, the chromatic aberration at the frame edge (film_grain is the grain); the per-map
 	"post_ca": true,               # numbers are data/look/<map>.json `post`, the web profile's _web.json
 	"graphics_preset": "high",
+	"far_battles": "full",
 	"graphics_custom": false,
 	"gfx_fps": -1,   # inherit the existing frame cap until the player chooses a mode-specific one
 	"gfx_max_lines": 0,            # T-264: the 3D picture is at most this many lines high (0 = no limit); MAX_LINES_STEPS

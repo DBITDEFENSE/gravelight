@@ -1,5 +1,35 @@
 {
   "enabled": true,
+  "far_battles": {
+    "_routes": "Metres along the main, north or rope curves, then metres to the right. Ground follows the terrain. Sea positions are absolute. Each site keeps its own clock when out of view.",
+    "sites": [
+      {"id":"crossing","route":"main","m":57,"right":34,"kind":"armour"},
+      {"id":"siding","route":"main","m":99,"right":46,"kind":"line"},
+      {"id":"cut","route":"main","m":158,"right":49,"kind":"wrecks"},
+      {"id":"salient","route":"north","m":145,"right":41,"kind":"guns"},
+      {"id":"gap","route":"north","m":236,"right":39,"kind":"line"},
+      {"id":"pass","route":"north","m":315,"right":46,"kind":"armour"},
+      {"id":"quay","route":"north","m":401,"right":53,"kind":"village"},
+      {"id":"church","route":"rope","m":59,"right":40,"kind":"wrecks"},
+      {"id":"grove","route":"rope","m":104,"right":-33,"kind":"line"},
+      {"id":"ridge","route":"rope","m":144,"right":-52,"kind":"guns"},
+      {"id":"west","at":[-105,32],"kind":"village"},
+      {"id":"east","at":[356,127],"kind":"village"},
+      {"id":"flank","at":[305,3],"kind":"guns"},
+      {"id":"convoy","at":[-17,-345],"kind":"ship"},
+      {"id":"escort","at":[117,-326],"kind":"ship"}
+    ],
+    "detail":{"performance":0.22,"handheld":0.26,"low":0.28,"medium":0.55,"high":0.85,"ultra":1.0,"web":0.2},
+    "apple_limit":0.30, "reduced":0.18, "draw_m":410, "reduced_m":240, "check_s":0.15,
+    "horde":88, "soldiers":32, "vehicles":4, "houses":5, "puffs":10, "flak":8,
+    "front_m":34, "gap_m":6, "rush_m":20, "depth_m":8, "withdraw_m":9,
+    "column_m":26, "wind_m":[11,0,-5], "flare_m":34, "beam_m":54,
+    "ceiling_m":67, "flight_m":235, "flak_spread_m":48, "vehicle_spacing_m":8,
+    "cycle_s":32, "break_at":0.61, "reset_at":0.93, "shot_s":6.4, "flash_s":0.22,
+    "burst_s":1.9, "tracer_s":0.28, "smoke_s":7, "flak_s":4.4, "stride_s":0.51,
+    "mortar_s":4, "mortar_m":15, "fall_every":4, "sweep_s":8, "flare_s":12,
+    "sound_mps":335, "audible_m":310, "unit_m":60, "volume_db":-10, "reduced_db":-6
+  },
   "first_after_s": 16,
   "retry_s": 5,
   "stages": [

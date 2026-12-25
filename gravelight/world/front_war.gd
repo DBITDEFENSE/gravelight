@@ -39,6 +39,15 @@ func _ready() -> void:
 	sky.name = "Battery"
 	add_child(sky)
 	sky.setup(cfg)
+	if get_parent() is MapRoot and cfg.has("far_battles"):
+		_install_battles.call_deferred()
+
+
+func _install_battles() -> void:
+	var battles := preload("res://gravelight/world/front_battles.gd").new()
+	battles.name = "FarBattles"
+	add_child(battles)
+	battles.setup(get_parent(), cfg.far_battles)
 
 
 func _physics_process(delta: float) -> void:
