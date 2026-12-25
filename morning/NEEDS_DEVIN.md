@@ -2,11 +2,18 @@
 
 ## PC jobs
 
+- In Blender on the PC, give Watchfire, Vespers and Home Tide distinct fittings on the Ashlight, Totenglocke and Undertow meshes following docs/WEAPON_MODELS.md. Preserve each existing rig and socket. The Mac build uses the existing upgraded meshes with new pulse effects and sounds.
+
+- On the Windows build of open/u44, ring the Chapel bell as the guest in a live co-op match. If it freezes, save both peers’ logs/game_last.log before relaunching, noting the last [bell] line and which machine stalled. The Mac recovered from a guest hitch.
+
 - Measure Kaltenbrunn and the stations on the PC card with tools/audit/pass_bench.py after the detail passes. Keep the results separate from the M1 Pro measurements.
+
+## UPDATE 44 branch
+Keep open/u44 out of master. Staged two-peer run passed with a late guest and an eight-second split. The staged smokes do not prove that bots can navigate the whole quest independently. The game suite also needs the Low-preset fixes below.
 
 ## Mac launcher
 
-Keep claude/mac-launcher separate pending Apple silicon run 51816443690 and a green game suite. The merge with T-570 was clean.
+The merge with T-570 was clean and Apple silicon run [51816443690](https://github.com/DBITDEFENSE/gravelight/actions/runs/51816443690) passed. Leave claude/mac-launcher unmerged until Job 5 fixes four game suite failures (4140/4144). On Low, test_menu_scene expected volumetric fog, test_u25_brass expected 64 instead of 24, and both test_zombie_ragdoll_cap tests expected six instead of two.
 
 ## Kaltenbrunn, the detail pass (T-569) | 22 December
 

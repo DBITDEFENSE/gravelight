@@ -1,8 +1,15 @@
+# UPDATE 44 | 25 December
+- Try The Last Roll Call on open/u44. Start at the Inn radio, then build Ashlight.
+- The final M1 Pro guest drew on Metal off-screen. One toll and a 106 ms maximum gap on each peer. The PC freeze remains unconfirmed.
+- Staged solo and late-join split, district impacts, weapon benches, unchanged egg guard and five new tests passed. 1685 scripts compiled.
+- No autonomous bot completion or visual review of the new cutscene, collapses, flyover or rewards. The game suite failed four tests before these changes.
+- Keep open/u44 separate. Continue with Service Record on open/u40.
+
 # Mac setup | 25 December
 - On 24 December T-570 added chip presets, Play.command and Mac tool paths.
 - The project now points Codex to CLAUDE.md and ignores all 69 generated translations.
 - Run ./Play.command on an Apple silicon Mac. I did not inspect the game on screen.
-- The launcher passed 42 local checks. Keep claude/mac-launcher separate pending Apple silicon run 51816443690 and a green game suite. The merge with T-570 was clean.
+- The launcher passed 42 local checks. The merge with T-570 was clean and Apple silicon run [51816443690](https://github.com/DBITDEFENSE/gravelight/actions/runs/51816443690) passed. Leave claude/mac-launcher unmerged until Job 5 fixes four game suite failures (4140/4144). On Low, test_menu_scene expected volumetric fog, test_u25_brass expected 64 instead of 24, and both test_zombie_ragdoll_cap tests expected six instead of two.
 - Next up is the bell test with a guest drawing on Metal.
 
 # Kaltenbrunn, the detail pass (T-569) | 22 December
