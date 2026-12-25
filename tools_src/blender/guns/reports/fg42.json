@@ -1,19 +1,19 @@
 {
  "id": "fg42",
- "tris": 25372,
+ "tris": 25660,
  "nodes": [
   {
    "name": "Body",
-   "tris": 22540,
+   "tris": 22828,
    "bbox_min": [
     -0.0435,
-    -0.107,
+    -0.1,
     -0.5979
    ],
    "bbox_max": [
     0.0385,
     0.1407,
-    0.3778
+    0.3721
    ],
    "materials": [
     "fg42_atlas"
@@ -73,29 +73,29 @@
  ],
  "bbox_min": [
   -0.1125,
-  -0.107,
+  -0.1,
   -0.5979
  ],
  "bbox_max": [
   0.061,
   0.1407,
-  0.3778
+  0.3721
  ],
  "size": [
   0.1735,
-  0.2477,
-  0.9757
+  0.2407,
+  0.97
  ],
  "blender": "5.1.2",
  "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
- "glb_bytes": 1008372,
+ "glb_bytes": 1030232,
  "textures": [
   "albedo.png",
   "normal.png",
   "orm.png"
  ],
  "texture_size": 2048,
- "build_seconds": 1.7,
- "world_tris": 5594,
+ "build_seconds": 0.4,
+ "world_tris": 5596,
  "length": 0.975
 }

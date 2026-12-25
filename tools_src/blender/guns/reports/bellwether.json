@@ -1,19 +1,19 @@
 {
  "id": "bellwether",
- "tris": 27440,
+ "tris": 26904,
  "nodes": [
   {
    "name": "Body",
-   "tris": 20988,
+   "tris": 20452,
    "bbox_min": [
-    -0.0236,
-    -0.107,
+    -0.0257,
+    -0.109,
     -0.509
    ],
    "bbox_max": [
     0.0225,
     0.0843,
-    0.3317
+    0.326
    ],
    "materials": [
     "bellwether_atlas"
@@ -79,23 +79,23 @@
  "bbox_max": [
   0.073,
   0.0843,
-  0.3317
+  0.326
  ],
  "size": [
   0.146,
   0.1973,
-  0.8407
+  0.835
  ],
  "blender": "5.1.2",
  "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
- "glb_bytes": 1101304,
+ "glb_bytes": 1078280,
  "textures": [
   "albedo.png",
   "normal.png",
   "orm.png"
  ],
  "texture_size": 2048,
- "build_seconds": 1.4,
+ "build_seconds": 0.4,
  "world_tris": 5597,
  "length": 0.84
 }

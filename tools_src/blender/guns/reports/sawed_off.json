@@ -1,6 +1,6 @@
 {
  "id": "sawed_off",
- "tris": 15328,
+ "tris": 13904,
  "nodes": [
   {
    "name": "Barrels",
@@ -21,16 +21,16 @@
   },
   {
    "name": "Body",
-   "tris": 9080,
+   "tris": 7656,
    "bbox_min": [
-    -0.0236,
-    -0.107,
-    -0.204
+    -0.0225,
+    -0.0973,
+    -0.206
    ],
    "bbox_max": [
     0.0225,
     0.0666,
-    0.2391
+    0.2334
    ],
    "materials": [
     "sawed_off_atlas"
@@ -72,30 +72,30 @@
   }
  ],
  "bbox_min": [
-  -0.0236,
-  -0.107,
+  -0.023,
+  -0.0973,
   -0.3642
  ],
  "bbox_max": [
   0.023,
   0.0666,
-  0.2391
+  0.2334
  ],
  "size": [
-  0.0466,
-  0.1736,
-  0.6033
+  0.046,
+  0.1639,
+  0.5976
  ],
  "blender": "5.1.2",
  "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
- "glb_bytes": 606116,
+ "glb_bytes": 547968,
  "textures": [
   "albedo.png",
   "normal.png",
   "orm.png"
  ],
  "texture_size": 2048,
- "build_seconds": 2.5,
+ "build_seconds": 0.3,
  "world_tris": 5596,
  "length": 0.6
 }

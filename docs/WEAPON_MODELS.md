@@ -18,22 +18,22 @@ The original licensed assets remain listed in the intake catalogue for provenanc
 | `luger_p08` | Luger P08 | pistol | ours | `ours/weapons/luger_p08` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, mag=Mag, slide=Slide, trigger=Trigger | -Z, 0.219 m -> x1.000, 27940 tris | ours: holder choreography on the GLB parts |
 | `kar98k` | Kar98k | bolt | sketchfab | `sketchfab/kar98k-dsamuta` (alt: `opengameart/tt-kar98k`) | Danya (@dsamuta) | CC-BY 4.0 | bolt=Bolt, body=Receiver, stock=Stock, barrel=Barrel | -X, 2.000 m -> x0.555, 9987 tris | ours: holder choreography on the GLB parts |
 | `m1_garand` | M1 Garand | rifle | sketchfab | `sketchfab/m1-garand-sky-hunter` (alt: `opengameart/tt-m1-garand`) | Sky_Hunter (@Sky_Hunter) | CC-BY 4.0 | body=Body, clip=Clip | -Z, 2.000 m -> x0.550, 20702 tris | ours: holder choreography on the GLB parts |
-| `gewehr43` | Gewehr 43 | rifle | ours | `ours/weapons/gewehr43` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 1.131 m -> x1.000, 21800 tris | ours: holder choreography on the GLB parts |
-| `m1_carbine` | M1 Carbine | rifle | ours | `ours/weapons/m1_carbine` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 0.901 m -> x1.000, 21800 tris | ours: holder choreography on the GLB parts |
-| `lamplighter` | Lamplighter | rifle | ours | `ours/weapons/lamplighter` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 0.901 m -> x1.000, 23048 tris | ours: holder choreography on the GLB parts |
-| `mp40` | MP40 | smg | ours | `ours/weapons/mp40` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, stock=Stock, trigger=Trigger | -Z, 0.833 m -> x1.000, 22596 tris | ours: holder choreography on the GLB parts |
+| `gewehr43` | Gewehr 43 | rifle | ours | `ours/weapons/gewehr43` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 1.125 m -> x1.000, 21452 tris | ours: holder choreography on the GLB parts |
+| `m1_carbine` | M1 Carbine | rifle | ours | `ours/weapons/m1_carbine` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 0.895 m -> x1.000, 21404 tris | ours: holder choreography on the GLB parts |
+| `lamplighter` | Lamplighter | rifle | ours | `ours/weapons/lamplighter` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 0.895 m -> x1.000, 22652 tris | ours: holder choreography on the GLB parts |
+| `mp40` | MP40 | smg | ours | `ours/weapons/mp40` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, stock=Stock, trigger=Trigger | -Z, 0.833 m -> x1.000, 23116 tris | ours: holder choreography on the GLB parts |
 | `thompson` | Thompson M1A1 | smg | sketchfab | `sketchfab/thompson-artem-goyko` (alt: `opengameart/tt-thompson-m1a1`) | Artem Goyko (@Artem.Goyko) | CC-BY 4.0 | mag=Mag, bolt=Bolt, body=Receiver, stock=Stock, grip=Grip, foregrip=Foregrip, barrel=Barrel | +X, 2.000 m -> x0.430, 20802 tris | ours: holder choreography on the GLB parts |
-| `stg44` | STG-44 | assault | ours | `ours/weapons/stg44` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, cover=Cover, mag=Mag, trigger=Trigger | -Z, 0.941 m -> x1.000, 26604 tris | ours: holder choreography on the GLB parts |
-| `trench_gun` | Trench Gun | shotgun | ours | `ours/weapons/trench_gun` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, hammer=Hammer, pump=Pump, trigger=Trigger | -Z, 1.001 m -> x1.000, 25596 tris | ours: holder choreography on the GLB parts |
-| `bar` | BAR | lmg | ours | `ours/weapons/bar` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 1.211 m -> x1.000, 23880 tris | ours: holder choreography on the GLB parts |
-| `ppsh41` | PPSh-41 | smg | ours | `ours/weapons/ppsh41` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 0.841 m -> x1.000, 26192 tris | ours: holder choreography on the GLB parts |
-| `bellwether` | Bellwether | smg | ours | `ours/weapons/bellwether` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 0.841 m -> x1.000, 27440 tris | ours: holder choreography on the GLB parts |
-| `mg42` | MG42 | lmg | ours | `ours/weapons/mg42` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, cover=Cover, mag=Mag, trigger=Trigger | -Z, 1.221 m -> x1.000, 30784 tris | ours: holder choreography on the GLB parts |
+| `stg44` | STG-44 | assault | ours | `ours/weapons/stg44` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, cover=Cover, mag=Mag, trigger=Trigger | -Z, 0.935 m -> x1.000, 28316 tris | ours: holder choreography on the GLB parts |
+| `trench_gun` | Trench Gun | shotgun | ours | `ours/weapons/trench_gun` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, hammer=Hammer, pump=Pump, trigger=Trigger | -Z, 0.995 m -> x1.000, 25248 tris | ours: holder choreography on the GLB parts |
+| `bar` | BAR | lmg | ours | `ours/weapons/bar` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 1.205 m -> x1.000, 23860 tris | ours: holder choreography on the GLB parts |
+| `ppsh41` | PPSh-41 | smg | ours | `ours/weapons/ppsh41` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 0.835 m -> x1.000, 25656 tris | ours: holder choreography on the GLB parts |
+| `bellwether` | Bellwether | smg | ours | `ours/weapons/bellwether` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 0.835 m -> x1.000, 26904 tris | ours: holder choreography on the GLB parts |
+| `mg42` | MG42 | lmg | ours | `ours/weapons/mg42` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, cover=Cover, mag=Mag, trigger=Trigger | -Z, 1.216 m -> x1.000, 32732 tris | ours: holder choreography on the GLB parts |
 | `m1919` | Browning M1919 | lmg | ours | `ours/weapons/m1919` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, cover=Cover, mag=Mag, trigger=Trigger | -Z, 1.047 m -> x1.000, 30968 tris | ours: holder choreography on the GLB parts |
-| `sawed_off` | Double-Barrel Sawed-Off | shotgun | ours | `ours/weapons/sawed_off` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | barrels=Barrels, body=Body, shells=Shells, trigger=Trigger | -Z, 0.603 m -> x1.000, 15328 tris | ours: holder choreography on the GLB parts |
+| `sawed_off` | Double-Barrel Sawed-Off | shotgun | ours | `ours/weapons/sawed_off` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | barrels=Barrels, body=Body, shells=Shells, trigger=Trigger | -Z, 0.598 m -> x1.000, 13904 tris | ours: holder choreography on the GLB parts |
 | `type100` | Type 100 | smg | ours | `ours/weapons/type100` (`tools_src/blender/guns/type100.py`) | GRAVELIGHT (in-house) | Ours | mag=Mag, bolt=Bolt, trigger=Trigger, body=Body | -Z, 0.865 m -> x1.000, 21144 tris | ours: holder choreography on the GLB parts |
 | `ptrs41` | PTRS-41 | sniper | ours | `ours/weapons/ptrs41` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 2.113 m -> x1.000, 26620 tris | ours: holder choreography on the GLB parts |
-| `springfield` | Springfield M1903 | sniper | ours | `ours/weapons/springfield` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, trigger=Trigger | -Z, 1.101 m -> x1.000, 18788 tris | ours: holder choreography on the GLB parts |
+| `springfield` | Springfield M1903 | sniper | ours | `ours/weapons/springfield` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, trigger=Trigger | -Z, 1.095 m -> x1.000, 18408 tris | ours: holder choreography on the GLB parts |
 | `panzerschreck` | Panzerschreck | launcher | ours | `ours/weapons/panzerschreck` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, rocket=Rocket, shield=Shield, sights=Sights, trigger=Trigger | -Z, 1.639 m -> x1.000, 24004 tris | ours: holder choreography on the GLB parts |
 | `flamethrower` | M2 Flamethrower | special | ours | `ours/weapons/flamethrower` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, mag=Mag, trigger=Trigger, valve=Valve | -Z, 0.759 m -> x1.000, 18572 tris | ours: holder choreography on the GLB parts |
 | `ashlight` | Ashlight | wonder | ours | `ours/wonder/ashlight` (`tools_src/blender/wonder/ashlight.py`) | GRAVELIGHT (in-house, T-090) | Ours | mag=Mag, needle=Needle, halo=Halo, body=Body | -Z, 0.387 m -> x1.000, 24416 tris | ours: holder choreography + WonderLook part drivers |
@@ -41,10 +41,10 @@ The original licensed assets remain listed in the intake catalogue for provenanc
 | `elmsfeuer` | Sankt-Elmsfeuer | wonder | ours | `ours/wonder/elmsfeuer` (`tools_src/blender/wonder/elmsfeuer.py`) | GRAVELIGHT (in-house, T-090) | Ours | crank=Crank, dial=Dial, arc=Arc, orb=Orb, body=Body | -Z, 0.851 m -> x1.000, 22204 tris | ours: holder choreography + WonderLook part drivers |
 | `lodestone` | Lodestone | wonder | ours | `ours/wonder/lodestone` (`tools_src/blender/wonder/lodestone.py`) | GRAVELIGHT (in-house, T-090) | Ours | sphere=Sphere, cradle=Cradle, yoke=Yoke, coil=Coil, grip_l=Grip_L, grip_r=Grip_R, corona=Corona, body=Body | -Z, 0.566 m -> x1.000, 13020 tris | ours: holder choreography + WonderLook part drivers |
 | `undertow` | Undertow | wonder | ours | `ours/weapons/undertow` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, chain=Chain, gauge=Gauge, glow=Glow, harpoon=Harpoon, needle=Needle, pump=Pump, trigger=Trigger | -Z, 0.946 m -> x1.000, 26356 tris | ours: holder choreography on the GLB parts |
-| `fg42` | FG 42 | assault | ours | `ours/weapons/fg42` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 0.976 m -> x1.000, 25372 tris | ours: holder choreography on the GLB parts |
-| `mosin_nagant` | Mosin-Nagant M91/30 | bolt | ours | `ours/weapons/mosin_nagant` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, trigger=Trigger | -Z, 1.231 m -> x1.000, 21832 tris | ours: holder choreography on the GLB parts |
-| `bren` | Bren Mk II | lmg | ours | `ours/weapons/bren` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 1.157 m -> x1.000, 25556 tris | ours: holder choreography on the GLB parts |
-| `sten` | Sten Mk II | smg | ours | `ours/weapons/sten` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 0.767 m -> x1.000, 22888 tris | ours: holder choreography on the GLB parts |
+| `fg42` | FG 42 | assault | ours | `ours/weapons/fg42` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 0.970 m -> x1.000, 25660 tris | ours: holder choreography on the GLB parts |
+| `mosin_nagant` | Mosin-Nagant M91/30 | bolt | ours | `ours/weapons/mosin_nagant` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, trigger=Trigger | -Z, 1.225 m -> x1.000, 21484 tris | ours: holder choreography on the GLB parts |
+| `bren` | Bren Mk II | lmg | ours | `ours/weapons/bren` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 1.151 m -> x1.000, 26220 tris | ours: holder choreography on the GLB parts |
+| `sten` | Sten Mk II | smg | ours | `ours/weapons/sten` (`tools_src/blender/guns/armory.py`) | GRAVELIGHT (in-house) | Ours | body=Body, bolt=Bolt, mag=Mag, trigger=Trigger | -Z, 0.767 m -> x1.000, 23376 tris | ours: holder choreography on the GLB parts |
 
 
 ## Render budgets
@@ -57,22 +57,22 @@ The original licensed assets remain listed in the intake catalogue for provenanc
 | luger_p08 | 27940 | 5596 |
 | kar98k | 9987 | 5195 |
 | m1_garand | 20702 | 5197 |
-| gewehr43 | 21800 | 5595 |
-| m1_carbine | 21800 | 5595 |
-| lamplighter | 23048 | 5595 |
-| mp40 | 22596 | 5595 |
+| gewehr43 | 21452 | 5595 |
+| m1_carbine | 21404 | 5597 |
+| lamplighter | 22652 | 5595 |
+| mp40 | 23116 | 5594 |
 | thompson | 20802 | 5183 |
-| stg44 | 26604 | 5606 |
-| trench_gun | 25596 | 5596 |
-| bar | 23880 | 5594 |
-| ppsh41 | 26192 | 5595 |
-| bellwether | 27440 | 5597 |
-| mg42 | 30784 | 5609 |
+| stg44 | 28316 | 5613 |
+| trench_gun | 25248 | 5596 |
+| bar | 23860 | 5596 |
+| ppsh41 | 25656 | 5597 |
+| bellwether | 26904 | 5597 |
+| mg42 | 32732 | 5629 |
 | m1919 | 30968 | 5611 |
-| sawed_off | 15328 | 5596 |
+| sawed_off | 13904 | 5596 |
 | type100 | 21144 | 5168 |
 | ptrs41 | 26620 | 5596 |
-| springfield | 18788 | 5596 |
+| springfield | 18408 | 5596 |
 | panzerschreck | 24004 | 5597 |
 | flamethrower | 18572 | 5599 |
 | ashlight | 24416 | 5212 |
@@ -80,10 +80,10 @@ The original licensed assets remain listed in the intake catalogue for provenanc
 | elmsfeuer | 22204 | 5202 |
 | lodestone | 13020 | 5187 |
 | undertow | 26356 | 5870 |
-| fg42 | 25372 | 5594 |
-| mosin_nagant | 21832 | 5595 |
-| bren | 25556 | 5594 |
-| sten | 22888 | 5596 |
+| fg42 | 25660 | 5596 |
+| mosin_nagant | 21484 | 5597 |
+| bren | 26220 | 5596 |
+| sten | 23376 | 5597 |
 
 ## Every converted asset
 

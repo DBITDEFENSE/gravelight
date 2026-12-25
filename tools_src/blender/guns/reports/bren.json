@@ -1,19 +1,19 @@
 {
  "id": "bren",
- "tris": 25556,
+ "tris": 26220,
  "nodes": [
   {
    "name": "Body",
-   "tris": 22352,
+   "tris": 23016,
    "bbox_min": [
     -0.0385,
-    -0.107,
+    -0.1,
     -0.8203
    ],
    "bbox_max": [
     0.0385,
     0.1385,
-    0.3364
+    0.3307
    ],
    "materials": [
     "bren_atlas"
@@ -73,29 +73,29 @@
  ],
  "bbox_min": [
   -0.0385,
-  -0.107,
+  -0.1,
   -0.8203
  ],
  "bbox_max": [
   0.061,
   0.2682,
-  0.3364
+  0.3307
  ],
  "size": [
   0.0995,
-  0.3752,
-  1.1567
+  0.3682,
+  1.151
  ],
  "blender": "5.1.2",
  "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
- "glb_bytes": 1018408,
+ "glb_bytes": 1052248,
  "textures": [
   "albedo.png",
   "normal.png",
   "orm.png"
  ],
  "texture_size": 2048,
- "build_seconds": 1.5,
- "world_tris": 5594,
+ "build_seconds": 0.4,
+ "world_tris": 5596,
  "length": 1.156
 }

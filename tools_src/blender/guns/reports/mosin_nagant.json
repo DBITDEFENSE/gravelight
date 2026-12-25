@@ -1,19 +1,19 @@
 {
  "id": "mosin_nagant",
- "tris": 21832,
+ "tris": 21484,
  "nodes": [
   {
    "name": "Body",
-   "tris": 19268,
+   "tris": 18920,
    "bbox_min": [
-    -0.0236,
-    -0.107,
+    -0.0257,
+    -0.109,
     -0.8977
    ],
    "bbox_max": [
     0.0225,
     0.0672,
-    0.333
+    0.3273
    ],
    "materials": [
     "mosin_nagant_atlas"
@@ -55,30 +55,30 @@
   }
  ],
  "bbox_min": [
-  -0.0236,
-  -0.107,
+  -0.0257,
+  -0.109,
   -0.8977
  ],
  "bbox_max": [
   0.063,
   0.0672,
-  0.333
+  0.3273
  ],
  "size": [
-  0.0866,
-  0.1742,
-  1.2307
+  0.0887,
+  0.1762,
+  1.225
  ],
  "blender": "5.1.2",
  "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
- "glb_bytes": 871196,
+ "glb_bytes": 855188,
  "textures": [
   "albedo.png",
   "normal.png",
   "orm.png"
  ],
  "texture_size": 2048,
- "build_seconds": 1.3,
- "world_tris": 5595,
+ "build_seconds": 0.3,
+ "world_tris": 5597,
  "length": 1.23
 }

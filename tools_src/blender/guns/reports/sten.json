@@ -1,17 +1,17 @@
 {
  "id": "sten",
- "tris": 22888,
+ "tris": 23376,
  "nodes": [
   {
    "name": "Body",
-   "tris": 20056,
+   "tris": 20544,
    "bbox_min": [
     -0.0435,
     -0.0848,
     -0.4287
    ],
    "bbox_max": [
-    0.0225,
+    0.023,
     0.0674,
     0.3386
    ],
@@ -88,14 +88,14 @@
  ],
  "blender": "5.1.2",
  "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
- "glb_bytes": 923232,
+ "glb_bytes": 947120,
  "textures": [
   "albedo.png",
   "normal.png",
   "orm.png"
  ],
  "texture_size": 2048,
- "build_seconds": 1.4,
- "world_tris": 5596,
+ "build_seconds": 0.3,
+ "world_tris": 5597,
  "length": 0.762
 }

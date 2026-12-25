@@ -1,19 +1,19 @@
 {
  "id": "trench_gun",
- "tris": 25596,
+ "tris": 25248,
  "nodes": [
   {
    "name": "Body",
-   "tris": 21040,
+   "tris": 20692,
    "bbox_min": [
-    -0.0236,
-    -0.107,
+    -0.0257,
+    -0.109,
     -0.5404
    ],
    "bbox_max": [
     0.0225,
     0.0682,
-    0.4603
+    0.4546
    ],
    "materials": [
     "trench_gun_atlas"
@@ -72,30 +72,30 @@
   }
  ],
  "bbox_min": [
-  -0.0236,
-  -0.107,
+  -0.0257,
+  -0.109,
   -0.5404
  ],
  "bbox_max": [
   0.0225,
   0.0682,
-  0.4603
+  0.4546
  ],
  "size": [
-  0.0461,
-  0.1752,
-  1.0007
+  0.0482,
+  0.1772,
+  0.995
  ],
  "blender": "5.1.2",
  "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
- "glb_bytes": 1028196,
+ "glb_bytes": 1014524,
  "textures": [
   "albedo.png",
   "normal.png",
   "orm.png"
  ],
  "texture_size": 2048,
- "build_seconds": 1.9,
+ "build_seconds": 0.4,
  "world_tris": 5596,
  "length": 1.0
 }

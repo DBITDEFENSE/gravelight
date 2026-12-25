@@ -1,19 +1,19 @@
 {
  "id": "mp40",
- "tris": 22596,
+ "tris": 23116,
  "nodes": [
   {
    "name": "Body",
-   "tris": 17860,
+   "tris": 18380,
    "bbox_min": [
-    -0.0236,
+    -0.023,
     -0.1,
     -0.4843
    ],
    "bbox_max": [
-    0.0225,
+    0.023,
     0.0743,
-    0.2902
+    0.1145
    ],
    "materials": [
     "mp40_atlas"
@@ -105,14 +105,14 @@
  ],
  "blender": "5.1.2",
  "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
- "glb_bytes": 898880,
+ "glb_bytes": 924460,
  "textures": [
   "albedo.png",
   "normal.png",
   "orm.png"
  ],
  "texture_size": 2048,
- "build_seconds": 1.9,
- "world_tris": 5595,
+ "build_seconds": 0.3,
+ "world_tris": 5594,
  "length": 0.83
 }

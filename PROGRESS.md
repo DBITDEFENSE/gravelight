@@ -1,5 +1,7 @@
 # PROGRESS
 
+RESUME HERE (UPDATE 48) Job 1 on u48-guns. The 33 model pairs, changes from the visual review, rebaked icons and comparison sheets are ready. Check the isolated full suite and post-review checks before merging with T-518. Job 2 follows on u48-war.
+
 RESUME HERE (UPDATE 48) Job 1 on u48-guns. 33 pairs, P38 and Webley hammer clearances corrected, 38 icons baked. Rerun test_ads_sight_geometry after importing all GLBs. Confirm grip smoke, ADS and gallery, finish morning notes. Job 2 not started yet.
 
 RESUME HERE (UPDATE 48) Job 1 on u48-guns. All 33 render pairs exported. Regenerate using armory.py with weapon ids, world.py for the retained eight, python3 -I tools/intake_guns.py --armory and Godot --import. Finish the Godot sight and gallery checks, weapon icon bake and report before merge. Follow T-518.

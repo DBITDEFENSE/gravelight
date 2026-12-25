@@ -132,6 +132,7 @@ def furniture(row):
         _,bore,mouth = row['muzzle']
         for z0 in (() if key=='sawed_off' else (mouth+.046,mouth+.052)):
             m.torus(B,'iron',.0105,.001,(0,bore,z0),segs=24,rsegs=8)
+        box((.042,.026,.026),(0,.009,-.193),bevel=.004)
         for s in sides:
             box((.004,.01,.022),(s*.02,.001,-.193))
             m.torus(B,S,.008,.0015,(s*.021,-.009,-.193),axis='x',segs=22,rsegs=8)
@@ -394,6 +395,36 @@ def magazine(z,y,depth,height,curve=0):
     box((.017,.019,.008),(0,y-.006,z+depth/2+.007),mat=S,rot=(13,0,0))
 
 
+def rifle_stock(end, y, auto):
+    """Separate high-comb, service-rifle, short and straight-line stock outlines."""
+    rear = end-.008
+    if key=='sawed_off':
+        points=[(.025,.018),(.074,.028),(.126,.018),(.152,.022),(rear,-.004),(rear,-.094),
+                (rear-.022,-.098),(.142,-.052),(.105,-.056),(.079,-.077),(.047,-.067),(.051,-.04),(.028,-.009)]
+    elif auto:
+        lift = {'fg42':.026,'stg44':.028,'mg42':.004,'bren':.009}.get(key,0)
+        points=[(.066,.035+lift),(.145,.034+lift),(.191,.047+lift),(rear-.015,.036+lift),
+                (rear,.027+lift),(rear,-.074+lift),(rear-.03,-.077+lift),(.193,-.028+lift),
+                (.16,-.026+lift),(.116,-.015+lift),(.065,-.012+lift)]
+        box((.043,.048,.025),(0,.014+lift,.114),bevel=.004)
+    else:
+        wrist={'bar':.018,'trench_gun':.013,'ppsh41':.006,'bellwether':.006}.get(key,.01)
+        comb=min(y-.011,wrist+.017)
+        points=[(.021,wrist+.009),(.078,wrist+.011),(.109,wrist+.008),
+                (.133,wrist+.001),(.164,comb-.004),(.177,comb),(rear-.012,comb-.015),
+                (rear,comb-.024),(rear,-.109),(rear-.03,-.106),(.21,-.055),(.167,-.048),
+                (.119,-.043),(.087,-.046),(.063,-.059),(.046,-.055),(.051,-.035),(.027,-.008)]
+    plate(points,.020,mat='wood_dark',bevel=.006)
+    bottom=min(t for z,t in points if z==rear)
+    top=max(t for z,t in points if z==rear)
+    box((.041,top-bottom,.006),(0,(top+bottom)*.5,rear))
+    fasteners(.020, [((top+bottom)*.5,rear-.026)])
+    if key!='sawed_off':
+        # A bracket for the loop, anchored into the wood instead of a fixed world height.
+        box((.008,.02,.029),(-.019,bottom+.037,rear-.054),mat='iron')
+        m.torus(B,S,.009,.0017,(-.024,bottom+.029,rear-.054),axis='x',segs=22,rsegs=8)
+
+
 def long_gun(row):
     x,y,front = row['muzzle']
     end = LENGTHS[key] + front
@@ -407,7 +438,7 @@ def long_gun(row):
     feed = -.206 if smg else -.13
     alloy = O if key in ['bellwether','lamplighter','bar'] else P
     if key not in ['sten','mp40']:
-        stock(end-.006,min(.013,y-.019))
+        rifle_stock(end,y,auto)
     elif key=='mp40':
         for s in sides:
             round_bar(.005,end-.04,(s*.024,.006,(end+.04)/2),'Stock')
@@ -418,15 +449,42 @@ def long_gun(row):
         m.sweep(B,P,[(0,y-.03,.107),(0,y-.114,end-.041),(0,y-.103,end),(0,y-.005,end),(0,y+.003,end-.091)],.006,segs=10)
     if auto and key!='sten':
         handle(.019,-.004,mat='rubber' if key=='mp40' else G)
+    elif key=='sten':
+        box((.025,.028,.16),(0,.003,.028),mat='paint_black')
     else:
-        plate([(-.048,y-.019),(.19,y-.019),(.19,-.016),(.059,-.033),(.003,-.012),(-.048,-.006)],.018,mat='wood_dark',bevel=.005)
+        plate([(-.094,y-.018),(.083,y-.023),(.074,-.019),(.042,-.033),(.012,-.013),(-.094,-.008)],.018,mat='wood_dark',bevel=.005)
     trigger(-.011,-.006,1.12)
     top = min(row['sight_front'][1],row['sight_rear'][1])-.008
     receiver = min(y+.018,top)
     if smg or boltgun:
         round_bar(.018,.347,(0,receiver-.018,-.068),mat=alloy)
         round_bar(.019,.023,(0,receiver-.019,.103),mat=S)
-    box((.037,receiver+.003,.29),(0,receiver*.5-.0015,-.046),mat=alloy,bevel=.005)
+    # Contoured stamped receiver sides and lower trigger housing.
+    low = .003 if not auto else .012
+    plate([(-.195,receiver-.01),(-.18,receiver),(.069,receiver),(.099,receiver-.011),
+           (.092,low+.014),(.057,low),(-.056,low),(-.073,low+.008),(-.171,low+.006),(-.196,low+.018)],
+          .0185,mat=alloy,bevel=.003)
+    box((.032,.026,.178),(0,.007,-.008),mat=alloy,bevel=.004)
+    if not auto and not twin:
+        plate([(-.198,.02),(.078,.021),(.088,-.013),(.063,-.022),(-.044,-.006),(-.186,-.009)],
+              .019,mat='wood_dark',bevel=.004)
+    if auto:
+        for s in sides:
+            box((.004,.013,.178),(s*.019,receiver*.53,-.044),mat='iron',bevel=.002)
+        box((.046,.02,.045),(0,.008,-.173))
+    if key=='bar':
+        box((.023,.026,.097),(0,.041,.127),bevel=.004)
+        box((.028,.04,.024),(0,.042,.165),bevel=.002)
+    if key=='bren':
+        box((.042,.022,.071),(-.016,.092,.032))
+        box((.017,.036,.031),(-.026,.108,.033))
+        box((.045,.018,.026),(-.016,.092,-.745))
+        box((.032,.042,.136),(0,.021,-.27),mat=G,bevel=.007)
+    if key in ('fg42','mg42'):
+        box((.044,.026,.234),(0,receiver-.014,-.045),bevel=.006)
+        box((.016,.024,.034),(0,receiver+.006,row['sight_rear'][2]))
+    if key=='mp40':
+        box((.038,.045,.059),(0,.017,feed),bevel=.003)
     fasteners(.019,[(.009,-.156),(.013,-.087),(.007,.062),(receiver-.009,.076)])
     if not shotgun:
         bolt((.019,receiver-.014,-.006))
@@ -481,18 +539,36 @@ def long_gun(row):
             box((.011,.008,.204),(0,y-.012,-.344))
             box((.039,.019,.152),(0,.002,-.082),mat='rubber')
         else:
-            tip = front+.082 if boltgun else (front-.19)*.5
+            tip = front+.082 if boltgun else min(-.39,(front-.19)*.5)
             plate([(tip,y-.004),(-.165,y-.004),(-.157,y-.046),(tip+.045,y-.04)],.02,mat='wood_dark',bevel=.007)
+            if key in ('gewehr43','m1_carbine','lamplighter','springfield','mosin_nagant'):
+                box((.032,.021,-.183-tip),(0,y-.002,(tip-.183)*.5),mat=G,bevel=.007)
             for z in (tip+.036,-.214):
                 box((.043,.052,.013),(0,y-.02,z),bevel=.004)
     if key in ('mg42','stg44'):
-        box((.039,.015,.214),(0,top-.008,-.059),'Cover',alloy,.005)
+        box((.039,.015,.214),(0,receiver-.002,-.059),'Cover',alloy,.005)
+        for s in sides:
+            box((.006,.011,.151),(s*.017,receiver-.004,-.053),'Cover','iron',.003)
+    if key=='mg42':
+        box((.065,.052,.076),(-.015,.017,feed),mat='iron')
+        round_bar(.024,.095,(0,y,front+.047))
+        for i in range(3):
+            m.torus(B,'iron',.024,.002,(0,y,front+.016+.021*i),segs=22,rsegs=6)
+    if key=='stg44':
+        round_bar(.009,.256,(0,y+.014,-.341))
+        round_bar(.012,.087,(0,y+.013,-.433))
+        for i in range(5):
+            box((.04,.008,.012),(0,y-.016,-.29-.022*i),mat='iron')
     if key in ('mg42','bren','fg42','bar'):
+        box((.053,.029,.024),(0,y-.015,front+.135),bevel=.004)
         bipod(front+.135,y-.026,.029)
     if key=='fg42':
         box((.029,.043,.122),(0,y-.041,-.307),mat='wood_dark')
-    for z in (-.186,end-.066):
-        m.torus(B,S,.009,.0016,(-.022,-.013,z),axis='x',segs=22,rsegs=8)
+    # The two front loops are already on the steel band made by furniture().
+    if key=='sten':
+        box((.014,.035,.02),(0,.013,end-.088))
+    if key=='trench_gun':
+        box((.041,.008,.22),(0,y+.015,front+.176),bevel=.003)
     if key!='springfield':
         irons(row,min(top,y+.009),front='Barrels' if twin else B)
     return LENGTHS[key]

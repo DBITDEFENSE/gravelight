@@ -321,32 +321,32 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 1.1307,
+    "length_m": 1.125,
     "real_length_m": 1.13,
     "textures": 3,
     "materials": [
      "gewehr43_atlas"
     ],
     "bbox_min": [
-     -0.0236,
-     -0.107,
+     -0.0257,
+     -0.109,
      -0.7152
     ],
     "bbox_max": [
      0.061,
      0.0751,
-     0.4155
+     0.4098
     ],
     "size": [
-     0.0846,
-     0.1821,
-     1.1307
+     0.0867,
+     0.1841,
+     1.125
     ],
-    "tris": 21800
+    "tris": 21452
    },
    "alt": [],
    "nodes": {
-    "Body": 18596,
+    "Body": 18248,
     "Bolt": 1440,
     "Mag": 1312,
     "Trigger": 452
@@ -371,39 +371,39 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 0.9007,
+    "length_m": 0.895,
     "real_length_m": 0.9,
     "textures": 3,
     "materials": [
      "m1_carbine_atlas"
     ],
     "bbox_min": [
-     -0.0236,
-     -0.107,
+     -0.0257,
+     -0.109,
      -0.4462
     ],
     "bbox_max": [
      0.061,
      0.062,
-     0.4545
+     0.4488
     ],
     "size": [
-     0.0846,
-     0.169,
-     0.9007
+     0.0867,
+     0.171,
+     0.895
     ],
-    "tris": 21800
+    "tris": 21404
    },
    "alt": [],
    "nodes": {
-    "Body": 18596,
+    "Body": 18200,
     "Bolt": 1440,
     "Mag": 1312,
     "Trigger": 452
    },
    "script": "tools_src/blender/guns/armory.py",
    "world_glb": "res://assets/ours/weapons/m1_carbine/world.glb",
-   "world_tris": 5595,
+   "world_tris": 5597,
    "notes": "In-house model and world mesh with shared 2048px atlas."
   },
   "lamplighter": {
@@ -421,32 +421,32 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 0.9007,
+    "length_m": 0.895,
     "real_length_m": 0.9,
     "textures": 3,
     "materials": [
      "lamplighter_atlas"
     ],
     "bbox_min": [
-     -0.0236,
-     -0.107,
+     -0.0257,
+     -0.109,
      -0.4462
     ],
     "bbox_max": [
      0.061,
      0.062,
-     0.4545
+     0.4488
     ],
     "size": [
-     0.0846,
-     0.169,
-     0.9007
+     0.0867,
+     0.171,
+     0.895
     ],
-    "tris": 23048
+    "tris": 22652
    },
    "alt": [],
    "nodes": {
-    "Body": 19844,
+    "Body": 19448,
     "Bolt": 1440,
     "Mag": 1312,
     "Trigger": 452
@@ -493,11 +493,11 @@
      0.2348,
      0.8334
     ],
-    "tris": 22596
+    "tris": 23116
    },
    "alt": [],
    "nodes": {
-    "Body": 17860,
+    "Body": 18380,
     "Bolt": 1440,
     "Mag": 1312,
     "Stock": 1532,
@@ -505,7 +505,7 @@
    },
    "script": "tools_src/blender/guns/armory.py",
    "world_glb": "res://assets/ours/weapons/mp40/world.glb",
-   "world_tris": 5595,
+   "world_tris": 5594,
    "notes": "In-house model and world mesh with shared 2048px atlas."
   },
   "thompson": {
@@ -583,40 +583,40 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 0.9407,
+    "length_m": 0.935,
     "real_length_m": 0.94,
     "textures": 3,
     "materials": [
      "stg44_atlas"
     ],
     "bbox_min": [
-     -0.0236,
+     -0.0257,
      -0.1605,
      -0.5143
     ],
     "bbox_max": [
      0.061,
      0.1228,
-     0.4264
+     0.4207
     ],
     "size": [
-     0.0846,
+     0.0867,
      0.2833,
-     0.9407
+     0.935
     ],
-    "tris": 26604
+    "tris": 28316
    },
    "alt": [],
    "nodes": {
-    "Body": 23212,
+    "Body": 24548,
     "Bolt": 1440,
-    "Cover": 188,
+    "Cover": 564,
     "Mag": 1312,
     "Trigger": 452
    },
    "script": "tools_src/blender/guns/armory.py",
    "world_glb": "res://assets/ours/weapons/stg44/world.glb",
-   "world_tris": 5606,
+   "world_tris": 5613,
    "notes": "In-house model and world mesh with shared 2048px atlas."
   },
   "trench_gun": {
@@ -634,32 +634,32 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 1.0007,
+    "length_m": 0.995,
     "real_length_m": 1.0,
     "textures": 3,
     "materials": [
      "trench_gun_atlas"
     ],
     "bbox_min": [
-     -0.0236,
-     -0.107,
+     -0.0257,
+     -0.109,
      -0.5404
     ],
     "bbox_max": [
      0.0225,
      0.0682,
-     0.4603
+     0.4546
     ],
     "size": [
-     0.0461,
-     0.1752,
-     1.0007
+     0.0482,
+     0.1772,
+     0.995
     ],
-    "tris": 25596
+    "tris": 25248
    },
    "alt": [],
    "nodes": {
-    "Body": 21040,
+    "Body": 20692,
     "Hammer": 336,
     "Pump": 3768,
     "Trigger": 452
@@ -684,7 +684,7 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 1.2107,
+    "length_m": 1.205,
     "real_length_m": 1.21,
     "textures": 3,
     "materials": [
@@ -692,31 +692,31 @@
     ],
     "bbox_min": [
      -0.0385,
-     -0.107,
+     -0.109,
      -0.6678
     ],
     "bbox_max": [
      0.061,
      0.0744,
-     0.5429
+     0.5372
     ],
     "size": [
      0.0995,
-     0.1814,
-     1.2107
+     0.1834,
+     1.205
     ],
-    "tris": 23880
+    "tris": 23860
    },
    "alt": [],
    "nodes": {
-    "Body": 20676,
+    "Body": 20656,
     "Bolt": 1440,
     "Mag": 1312,
     "Trigger": 452
    },
    "script": "tools_src/blender/guns/armory.py",
    "world_glb": "res://assets/ours/weapons/bar/world.glb",
-   "world_tris": 5594,
+   "world_tris": 5596,
    "notes": "In-house model and world mesh with shared 2048px atlas."
   },
   "ppsh41": {
@@ -734,7 +734,7 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 0.8407,
+    "length_m": 0.835,
     "real_length_m": 0.84,
     "textures": 3,
     "materials": [
@@ -748,25 +748,25 @@
     "bbox_max": [
      0.073,
      0.0843,
-     0.3317
+     0.326
     ],
     "size": [
      0.146,
      0.1973,
-     0.8407
+     0.835
     ],
-    "tris": 26192
+    "tris": 25656
    },
    "alt": [],
    "nodes": {
-    "Body": 19740,
+    "Body": 19204,
     "Bolt": 1440,
     "Mag": 4560,
     "Trigger": 452
    },
    "script": "tools_src/blender/guns/armory.py",
    "world_glb": "res://assets/ours/weapons/ppsh41/world.glb",
-   "world_tris": 5595,
+   "world_tris": 5597,
    "notes": "In-house model and world mesh with shared 2048px atlas."
   },
   "bellwether": {
@@ -784,7 +784,7 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 0.8407,
+    "length_m": 0.835,
     "real_length_m": 0.84,
     "textures": 3,
     "materials": [
@@ -798,18 +798,18 @@
     "bbox_max": [
      0.073,
      0.0843,
-     0.3317
+     0.326
     ],
     "size": [
      0.146,
      0.1973,
-     0.8407
+     0.835
     ],
-    "tris": 27440
+    "tris": 26904
    },
    "alt": [],
    "nodes": {
-    "Body": 20988,
+    "Body": 20452,
     "Bolt": 1440,
     "Mag": 4560,
     "Trigger": 452
@@ -835,7 +835,7 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 1.2206,
+    "length_m": 1.2155,
     "real_length_m": 1.22,
     "textures": 3,
     "materials": [
@@ -844,31 +844,31 @@
     "bbox_min": [
      -0.129,
      -0.113,
-     -0.6901
+     -0.6906
     ],
     "bbox_max": [
      0.061,
      0.1073,
-     0.5305
+     0.5249
     ],
     "size": [
      0.19,
      0.2203,
-     1.2206
+     1.2155
     ],
-    "tris": 30784
+    "tris": 32732
    },
    "alt": [],
    "nodes": {
-    "Body": 24144,
+    "Body": 25716,
     "Bolt": 1440,
-    "Cover": 188,
+    "Cover": 564,
     "Mag": 4560,
     "Trigger": 452
    },
    "script": "tools_src/blender/guns/armory.py",
    "world_glb": "res://assets/ours/weapons/mg42/world.glb",
-   "world_tris": 5609,
+   "world_tris": 5629,
    "notes": "In-house model and world mesh with shared 2048px atlas."
   },
   "m1919": {
@@ -938,33 +938,33 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 0.6033,
+    "length_m": 0.5976,
     "real_length_m": 0.6,
     "textures": 3,
     "materials": [
      "sawed_off_atlas"
     ],
     "bbox_min": [
-     -0.0236,
-     -0.107,
+     -0.023,
+     -0.0973,
      -0.3642
     ],
     "bbox_max": [
      0.023,
      0.0666,
-     0.2391
+     0.2334
     ],
     "size": [
-     0.0466,
-     0.1736,
-     0.6033
+     0.046,
+     0.1639,
+     0.5976
     ],
-    "tris": 15328
+    "tris": 13904
    },
    "alt": [],
    "nodes": {
     "Barrels": 4452,
-    "Body": 9080,
+    "Body": 7656,
     "Shells": 1344,
     "Trigger": 452
    },
@@ -1087,32 +1087,32 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 1.1007,
+    "length_m": 1.095,
     "real_length_m": 1.1,
     "textures": 3,
     "materials": [
      "springfield_atlas"
     ],
     "bbox_min": [
-     -0.0236,
-     -0.107,
+     -0.0257,
+     -0.109,
      -0.7731
     ],
     "bbox_max": [
      0.063,
      0.0563,
-     0.3276
+     0.3219
     ],
     "size": [
-     0.0866,
-     0.1633,
-     1.1007
+     0.0887,
+     0.1653,
+     1.095
     ],
-    "tris": 18788
+    "tris": 18408
    },
    "alt": [],
    "nodes": {
-    "Body": 16224,
+    "Body": 15844,
     "Bolt": 2112,
     "Trigger": 452
    },
@@ -1525,7 +1525,7 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 0.9757,
+    "length_m": 0.97,
     "real_length_m": 0.975,
     "textures": 3,
     "materials": [
@@ -1533,31 +1533,31 @@
     ],
     "bbox_min": [
      -0.1125,
-     -0.107,
+     -0.1,
      -0.5979
     ],
     "bbox_max": [
      0.061,
      0.1407,
-     0.3778
+     0.3721
     ],
     "size": [
      0.1735,
-     0.2477,
-     0.9757
+     0.2407,
+     0.97
     ],
-    "tris": 25372
+    "tris": 25660
    },
    "alt": [],
    "nodes": {
-    "Body": 22540,
+    "Body": 22828,
     "Bolt": 1440,
     "Mag": 940,
     "Trigger": 452
    },
    "script": "tools_src/blender/guns/armory.py",
    "world_glb": "res://assets/ours/weapons/fg42/world.glb",
-   "world_tris": 5594,
+   "world_tris": 5596,
    "notes": "In-house model and world mesh with shared 2048px atlas."
   },
   "mosin_nagant": {
@@ -1574,38 +1574,38 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 1.2307,
+    "length_m": 1.225,
     "real_length_m": 1.23,
     "textures": 3,
     "materials": [
      "mosin_nagant_atlas"
     ],
     "bbox_min": [
-     -0.0236,
-     -0.107,
+     -0.0257,
+     -0.109,
      -0.8977
     ],
     "bbox_max": [
      0.063,
      0.0672,
-     0.333
+     0.3273
     ],
     "size": [
-     0.0866,
-     0.1742,
-     1.2307
+     0.0887,
+     0.1762,
+     1.225
     ],
-    "tris": 21832
+    "tris": 21484
    },
    "alt": [],
    "nodes": {
-    "Body": 19268,
+    "Body": 18920,
     "Bolt": 2112,
     "Trigger": 452
    },
    "script": "tools_src/blender/guns/armory.py",
    "world_glb": "res://assets/ours/weapons/mosin_nagant/world.glb",
-   "world_tris": 5595,
+   "world_tris": 5597,
    "notes": "In-house model and world mesh with shared 2048px atlas."
   },
   "bren": {
@@ -1623,7 +1623,7 @@
     "up": "+Y",
     "origin": "right-hand grip",
     "scale": 1.0,
-    "length_m": 1.1567,
+    "length_m": 1.151,
     "real_length_m": 1.156,
     "textures": 3,
     "materials": [
@@ -1631,31 +1631,31 @@
     ],
     "bbox_min": [
      -0.0385,
-     -0.107,
+     -0.1,
      -0.8203
     ],
     "bbox_max": [
      0.061,
      0.2682,
-     0.3364
+     0.3307
     ],
     "size": [
      0.0995,
-     0.3752,
-     1.1567
+     0.3682,
+     1.151
     ],
-    "tris": 25556
+    "tris": 26220
    },
    "alt": [],
    "nodes": {
-    "Body": 22352,
+    "Body": 23016,
     "Bolt": 1440,
     "Mag": 1312,
     "Trigger": 452
    },
    "script": "tools_src/blender/guns/armory.py",
    "world_glb": "res://assets/ours/weapons/bren/world.glb",
-   "world_tris": 5594,
+   "world_tris": 5596,
    "notes": "In-house model and world mesh with shared 2048px atlas."
   },
   "sten": {
@@ -1694,18 +1694,18 @@
      0.1522,
      0.7673
     ],
-    "tris": 22888
+    "tris": 23376
    },
    "alt": [],
    "nodes": {
-    "Body": 20056,
+    "Body": 20544,
     "Bolt": 1440,
     "Mag": 940,
     "Trigger": 452
    },
    "script": "tools_src/blender/guns/armory.py",
    "world_glb": "res://assets/ours/weapons/sten/world.glb",
-   "world_tris": 5596,
+   "world_tris": 5597,
    "notes": "In-house model and world mesh with shared 2048px atlas."
   }
  },

@@ -1,19 +1,19 @@
 {
  "id": "bar",
- "tris": 23880,
+ "tris": 23860,
  "nodes": [
   {
    "name": "Body",
-   "tris": 20676,
+   "tris": 20656,
    "bbox_min": [
     -0.0385,
-    -0.107,
+    -0.109,
     -0.6678
    ],
    "bbox_max": [
     0.0385,
     0.0744,
-    0.5429
+    0.5372
    ],
    "materials": [
     "bar_atlas"
@@ -73,29 +73,29 @@
  ],
  "bbox_min": [
   -0.0385,
-  -0.107,
+  -0.109,
   -0.6678
  ],
  "bbox_max": [
   0.061,
   0.0744,
-  0.5429
+  0.5372
  ],
  "size": [
   0.0995,
-  0.1814,
-  1.2107
+  0.1834,
+  1.205
  ],
  "blender": "5.1.2",
  "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
- "glb_bytes": 951392,
+ "glb_bytes": 952424,
  "textures": [
   "albedo.png",
   "normal.png",
   "orm.png"
  ],
  "texture_size": 2048,
- "build_seconds": 1.6,
- "world_tris": 5594,
+ "build_seconds": 0.3,
+ "world_tris": 5596,
  "length": 1.21
 }
