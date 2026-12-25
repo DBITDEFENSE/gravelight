@@ -1,5 +1,7 @@
 # PROGRESS
 
+RESUME HERE (UPDATE 48) u48-war merged and pushed at dd713f4f9 (T-575). u48-guns (64f24f993) and u48-rides pushed separately. Both have focused fixes but lack a clean full run. Verify each in a fresh user-data directory before merging. The end-of-order smoke catalogue is in progress.
+
 RESUME HERE (UPDATE 48) Job 1 pushed on u48-guns (64f24f993), awaiting a clean full suite. Job 2 merged to master via u48-war (T-575). Next is Job 3 on u48-rides. T-574 is in use on open/u40.
 
 RESUME HERE (Open List, 25 December) Open List. Job 0 setup and T-570 notes on master. Apple silicon CI passed but claude/mac-launcher is unmerged (four Low-preset game failures). Job 1 pushed to open/u44 (a444ad4f4, T-571–573), unmerged. Next independent job is UPDATE 40 A5 on open/u40. Resume UPDATE 44 on its branch for autonomous bots and visual verification. Next free T-574.
