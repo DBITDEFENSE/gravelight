@@ -33,7 +33,7 @@ func _gun_name() -> String:
 
 
 func build_greybox() -> void:
-	_model = WeaponModels.build(weapon_id)
+	_model = WeaponModels.build(weapon_id, false, &"", {}, true)
 	if _model != null:
 		add_child(_model)
 	_label = add_label(self, "", Vector3(0, 0.45, 0), 18, Color(1.0, 0.92, 0.7, 0.95), SurfaceText.FLOAT)

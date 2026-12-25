@@ -452,7 +452,7 @@ func _gear_wren(wd: float) -> void:
 	sling.position = Vector3(-0.04, 0.34, 0.165)
 	_chest.add_child(sling)
 	sling.basis = Basis.looking_at(Vector3(-0.55, 0.83, 0.0), Vector3.BACK)   # barrel up over the left shoulder
-	var rifle: Node3D = WeaponModels.build(&"springfield")
+	var rifle: Node3D = WeaponModels.build(&"springfield", false, &"", {}, true)
 	sling.add_child(rifle)
 	rifle.position = Vector3(0, 0, 0.38)
 	for n: Node in rifle.find_children("*", "OmniLight3D", true, false):
@@ -699,7 +699,7 @@ func set_weapon(weapon_id: StringName) -> void:
 	var cos: Dictionary = identity_weapon(base)
 	var up: bool = String(weapon_id).ends_with("_up")
 	camo_id = &"" if up else StringName(str(cos.get("camo", "")))
-	_gun = WeaponModels.build(base, up, camo_id, look)
+	_gun = WeaponModels.build(base, up, camo_id, look, true)
 	WeaponCosmetics.dress(_gun, base, cos, _look_sig)
 	_gun.set_meta("camo", String(camo_id))
 	BotProf.add(&"body.gun_build", pt)

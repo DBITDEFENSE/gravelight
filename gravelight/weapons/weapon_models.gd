@@ -29,12 +29,12 @@ var look: Dictionary = {}
 static var _templates: Dictionary = {}     # "id|up|camo" -> built model; build() hands out duplicates
 
 
-static func build(weapon_id: StringName, is_upgraded: bool = false, camo_id: StringName = &"", look_d: Dictionary = {}) -> Node3D:
+static func build(weapon_id: StringName, is_upgraded: bool = false, camo_id: StringName = &"", look_d: Dictionary = {}, world: bool = false) -> Node3D:
 	# T-089: a downloaded model when the intake mapped one (and the greybox escape hatch is off), else procedural
 	var glb: bool = WeaponGLB.wants(weapon_id)
-	var key: String = "%s|%s|%s|%s|%s" % ["glb" if glb else "gb", weapon_id, is_upgraded, camo_id, str(look_d.get("sig", ""))]
+	var key: String = "%s|%s|%s|%s|%s" % [("world" if world else "glb") if glb else "gb", weapon_id, is_upgraded, camo_id, str(look_d.get("sig", ""))]
 	if not _templates.has(key):
-		_templates[key] = WeaponGLB.build(weapon_id, is_upgraded, camo_id, look_d) if glb else _build_new(weapon_id, is_upgraded, camo_id, look_d)
+		_templates[key] = WeaponGLB.build(weapon_id, is_upgraded, camo_id, look_d, world) if glb else _build_new(weapon_id, is_upgraded, camo_id, look_d)
 	var t: Node3D = _templates[key]
 	var copy: Node3D = t.duplicate() as Node3D
 	for k: StringName in t.get_meta_list():

@@ -165,7 +165,7 @@ func _build_gun_model() -> void:
 	_muzzle = null
 	if gun == null or body == null:
 		return
-	_gun_model = WeaponModels.build(gun.base_id(), gun.upgraded, gun.finish, {})
+	_gun_model = WeaponModels.build(gun.base_id(), gun.upgraded, gun.finish, {}, true)
 	body.hold_gun(_gun_model)
 	_muzzle = _gun_model.get_node_or_null("Muzzle") as Node3D
 

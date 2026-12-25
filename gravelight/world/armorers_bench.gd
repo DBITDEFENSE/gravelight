@@ -53,7 +53,7 @@ func build_greybox() -> void:
 	else:
 		InteractableArt.place(self, "armorers_bench", func(r: Node3D) -> void: bench_art(r))
 	# the display pistol clamped in the vise, slide in the jaws
-	var gun: Node3D = WeaponModels.build(&"m1911")
+	var gun: Node3D = WeaponModels.build(&"m1911", false, &"", {}, true)
 	gun.name = "VisePistol"
 	gun.position = Vector3(-0.5, TOP + 0.2, -0.43)
 	gun.rotation_degrees = Vector3(0, 90, 90)

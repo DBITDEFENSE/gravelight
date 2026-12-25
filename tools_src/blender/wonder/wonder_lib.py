@@ -627,8 +627,8 @@ class Model:
             if fam in SPECIAL:
                 continue
             bake_mats[fam] = PaintMaterial(m, fam, imgs, self.family_params.get(fam, {}))
-        samples_ao = 8 if fast else 48
-        samples_curv = 4 if fast else 16
+        samples_ao = 8 if fast else getattr(self, "ao_samples", 48)
+        samples_curv = 4 if fast else getattr(self, "curvature_samples", 16)
         sel = obs
 
         def run(kind, btype, samples, pass_filter=None):

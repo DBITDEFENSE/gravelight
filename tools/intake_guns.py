@@ -440,9 +440,7 @@ def write_weapon_models_md(doc, weapons):
              "(+X -> +90 deg, -X -> -90 deg, -Z -> 0, +Z -> 180), scale, move the grip to the origin, then places Muzzle / SightPoint / "
              "FrontSight / LeftHand markers and runs `tools/ads_check.sh`.")
     L.append("")
-    L.append("**Priority.** Devin's Sketchfab downloads are the hero viewmodels (Thompson, M1 Garand, Kar98k); the OpenGameArt "
-             "\"Ultimate Low Poly Guns\" set (TastyTony / Pichuliru, CC-BY 4.0) is the baseline for every other gun and the "
-             "fallback / third-person LOD for the three heroes (`alt`). Guns with no model keep the procedural greybox.")
+    L.append("The original licensed assets remain listed in the intake catalogue for provenance. The active meshes are listed below.")
     L.append("")
     L.append("| Weapon id | Name | Class | Source | Model | Author | Licence | Parts in the GLB | Native: forward, length, scale, tris | Animations |")
     L.append("|---|---|---|---|---|---|---|---|---|---|")
@@ -450,9 +448,9 @@ def write_weapon_models_md(doc, weapons):
         wj = weapons.get(wid, {})
         name = wj.get("name", wid)
         cls = wj.get("class", "")
-        if w["source"] == "ours" and wid in OURS_GUNS and w.get("glb"):
+        if w["source"] == "ours" and w.get("script","").startswith("tools_src/blender/guns/") and w.get("glb"):
             parts = ", ".join("%s=%s" % (k, v) for k, v in w["parts"].items())
-            L.append("| `%s` | %s | %s | ours | `%s` (`%s`) | GRAVELIGHT (in-house, T-248) | Ours | %s | -Z, %.3f m -> x1.000, %d tris | %s |" % (
+            L.append("| `%s` | %s | %s | ours | `%s` (`%s`) | GRAVELIGHT (in-house) | Ours | %s | -Z, %.3f m -> x1.000, %d tris | %s |" % (
                 wid, name, cls, w["asset"], w.get("script", ""), parts, w["native"]["length_m"], w["native"]["tris"], ANIM_OURS))
             continue
         if w["source"] == "ours":
@@ -476,8 +474,12 @@ def write_weapon_models_md(doc, weapons):
             wid, name, cls, w["source"], w["asset"], alt, a["author"].replace("|", "/"), a["license"], parts,
             n["forward"], n["length_m"], n["scale"], n["tris"], ANIMS.get(wid, ANIM_OURS)))
     L.append("")
-    L.append("Greybox (no model yet): " + ", ".join("`%s`" % g for g in doc["greybox"]) + ". Picks for Devin are in `models.json` "
-             "(`weapons.<id>.notes`) and `FREE_ASSET_LIST.md`.")
+    if doc["greybox"]:
+        L.append("Procedural models: " + ", ".join(doc["greybox"]))
+    L.extend(["","## Render budgets","","| Weapon | First person | World |","|---|---:|---:|"])
+    for wid, w in doc['weapons'].items():
+        if 'world_tris' in w:
+            L.append(f"| {wid} | {w['native']['tris']} | {w['world_tris']} |")
     L.append("")
     L.append("## Every converted asset")
     L.append("")
@@ -548,6 +550,55 @@ def write_weapon_models_md(doc, weapons):
         f.write("\n".join(L) + "\n")
 
 
+def armory_models():
+    """Publish only complete pairs. Preserve intake metadata for the original licensed back catalogue."""
+    import pathlib
+    root = pathlib.Path(ROOT)
+    doc = json.loads(pathlib.Path(MODELS_JSON).read_text())
+    fit_path = root / 'data/gravelight/weapons/model_fit.json'
+    fit = json.loads(fit_path.read_text())
+    recipes = root / 'tools_src/blender/guns'
+    anchors = json.loads((recipes/'anchors.json').read_text())
+    world = recipes/'reports/world.json'
+    retained = json.loads(world.read_text()) if world.exists() else {}
+    adjustments = {'part_scale','part_scale_about','part_offset','warp','extra_offset','extra_rot','fold','scale','empty'}
+    for wid, old in doc['weapons'].items():
+        if wid in retained:
+            old.update(world_glb=old['glb'].replace('/model.glb','/world.glb'),world_tris=retained[wid])
+            continue
+        folder = root/'assets/ours/weapons'/wid
+        path = recipes/'reports'/(wid+'.json')
+        if not path.exists() or not (folder/'world.glb').exists() or wid == 'type100':
+            continue
+        report = json.loads(path.read_text())
+        if 'world_tris' not in report:
+            continue
+        parts = {n['name'].lower():n['name'] for n in report['nodes']}
+        native = dict(forward='-Z',up='+Y',origin='right-hand grip',scale=1.0,length_m=report['size'][2],
+                      real_length_m=report['length'],textures=3,materials=[wid+'_atlas'])
+        for field in ['bbox_min','bbox_max','size','tris']:
+            native[field] = report[field]
+        asset = 'ours/weapons/'+wid
+        doc['weapons'][wid] = dict(source='ours',asset=asset,glb='res://assets/'+asset+'/model.glb',parts=parts,
+            native=native,alt=[],nodes={n['name']:n['tris'] for n in report['nodes']},
+            script='tools_src/blender/guns/armory.py',world_glb='res://assets/'+asset+'/world.glb',
+            world_tris=report['world_tris'],notes='In-house model and world mesh with shared 2048px atlas.')
+        row = fit['weapons'].setdefault(wid,{})
+        for field in adjustments:
+            row.pop(field,None)
+        row.update(anchors[wid],grip_native=[0,0,0],length=report['length'],no_bore=True)
+        row['shader'] = {k:v for k,v in row.get('shader',{}).items() if k in ('wear','grime','scratches','palette_remap')}
+        if wid=='luger_p08':
+            row['sight_front_on']='root'
+        if wid=='undertow':
+            row['parent']={'Needle':'Gauge'}
+        if wid in doc['greybox']:
+            doc['greybox'].remove(wid)
+    fit_path.write_text(json.dumps(fit,indent=1)+'\n')
+    pathlib.Path(MODELS_JSON).write_text(json.dumps(doc,indent=1)+'\n')
+    write_weapon_models_md(doc,json.loads(pathlib.Path(WEAPONS_JSON).read_text())['weapons'])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="")
@@ -556,7 +607,11 @@ def main():
     ap.add_argument("--user-supplied", default="")
     ap.add_argument("--previews", default="")
     ap.add_argument("--merge", action="store_true", help="with --only: update only those guns in models.json (T-248)")
+    ap.add_argument("--armory", action="store_true", help="register in-house pairs and regenerate tables without downloads")
     a = ap.parse_args()
+    if a.armory:
+        armory_models()
+        return
     user_supplied = a.user_supplied
     if not user_supplied:
         for cand in (os.path.join(ROOT, "assets", "user_supplied"), os.path.join(ROOT, "..", "..", "assets", "user_supplied")):

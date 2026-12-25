@@ -1,5 +1,7 @@
 # PROGRESS
 
+RESUME HERE (UPDATE 48) Job 1 in progress on u48-guns. Blender 5.1.2 matched the Type 100 reference. Baseline Metal capture complete, gallery --before on origin/master recreates .smoke_logs/u48. Finish bakes with tools_src/blender/guns/armory.py, register complete pairs with python3 -I tools/intake_guns.py --armory, then check the gallery and ADS. No merge yet.
+
 RESUME HERE (Open List, 25 December) Open List. Job 0 setup and T-570 notes on master. Apple silicon CI passed but claude/mac-launcher is unmerged (four Low-preset game failures). Job 1 pushed to open/u44 (a444ad4f4, T-571–573), unmerged. Next independent job is UPDATE 40 A5 on open/u40. Resume UPDATE 44 on its branch for autonomous bots and visual verification. Next free T-574.
 
 RESUME HERE (Open List, 25 December) Job 0. T-570 and the Codex setup are on master. The merge with T-570 was clean and Apple silicon run [51816443690](https://github.com/DBITDEFENSE/gravelight/actions/runs/51816443690) passed. Leave claude/mac-launcher unmerged until Job 5 fixes four game suite failures (4140/4144). On Low, test_menu_scene expected volumetric fog, test_u25_brass expected 64 instead of 24, and both test_zombie_ragdoll_cap tests expected six instead of two. Next is UPDATE 44, the rendered WebRTC bell check from origin/owner-1219-b.
