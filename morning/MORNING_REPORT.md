@@ -1,3 +1,10 @@
+# Mac setup | 25 December
+- On 24 December T-570 added chip presets, Play.command and Mac tool paths.
+- The project now points Codex to CLAUDE.md and ignores all 69 generated translations.
+- Run ./Play.command on an Apple silicon Mac. I did not inspect the game on screen.
+- The launcher passed 42 local checks. Keep claude/mac-launcher separate pending Apple silicon run 51816443690 and a green game suite. The merge with T-570 was clean.
+- Next up is the bell test with a guest drawing on Metal.
+
 # Kaltenbrunn, the detail pass (T-569) | 22 December
 
 - **What changed.** Kaltenbrunn has about 2,700 more small things to look at, merged to master together with the round line below (your "push merge", 22 December). **The yard**: brick piers, a steam main, a hydrant, a fire point with buckets and an axe, notices, ladders, icicles, the works railway's timetable. **The rail yard**: a platelayers' rack, a wall telephone, sleepers, point rods, track numbers. **The Administration upstairs**: a radio room and an office that look used. **The barracks and mess**: kit on the lockers, a washing line, a wash shelf, a menu slate, a pan rail, plates and loaves on the tables. **The lift house and the way down**: the shaft signal code, lamps and helmets, a stretcher, handrails, depth plates and a St Barbara niche on the stairs, an air main down the ramps. Nothing you can bump into: collision and bot paths are exactly as before.

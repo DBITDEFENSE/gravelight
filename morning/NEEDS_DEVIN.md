@@ -1,5 +1,13 @@
 # NEEDS DEVIN
 
+## PC jobs
+
+- Measure Kaltenbrunn and the stations on the PC card with tools/audit/pass_bench.py after the detail passes. Keep the results separate from the M1 Pro measurements.
+
+## Mac launcher
+
+Keep claude/mac-launcher separate pending Apple silicon run 51816443690 and a green game suite. The merge with T-570 was clean.
+
 ## Kaltenbrunn, the detail pass (T-569) | 22 December
 
 Nothing here stops the work. It is merged to master together with the round line (your "push merge", 22 December).
