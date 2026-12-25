@@ -4,7 +4,7 @@ const SOCKETS := ["SightPoint","FrontSight","Muzzle","LeftHand"]
 
 
 func test_all_render_pairs_and_rig_anchors() -> void:
-	var saved: bool = GLSettings.values.greybox_guns
+	var saved: bool = bool(GLSettings.values.get("greybox_guns",false))
 	GLSettings.values.greybox_guns = false
 	var db: Dictionary = GLData.table("weapons").weapons
 	assert_eq(db.size(),33)
@@ -44,7 +44,7 @@ func test_all_render_pairs_and_rig_anchors() -> void:
 
 
 func test_every_accepted_slot_on_the_new_meshes() -> void:
-	var saved: bool = GLSettings.values.greybox_guns
+	var saved: bool = bool(GLSettings.values.get("greybox_guns",false))
 	GLSettings.values.greybox_guns = false
 	for id: String in GLData.table("weapons").weapons:
 		var base := StringName(id)

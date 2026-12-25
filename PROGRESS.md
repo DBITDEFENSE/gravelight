@@ -1,5 +1,7 @@
 # PROGRESS
 
+RESUME HERE (UPDATE 48) Job 1 on u48-guns. 33 pairs, P38 and Webley hammer clearances corrected, 38 icons baked. Rerun test_ads_sight_geometry after importing all GLBs. Confirm grip smoke, ADS and gallery, finish morning notes. Job 2 not started yet.
+
 RESUME HERE (UPDATE 48) Job 1 on u48-guns. All 33 render pairs exported. Regenerate using armory.py with weapon ids, world.py for the retained eight, python3 -I tools/intake_guns.py --armory and Godot --import. Finish the Godot sight and gallery checks, weapon icon bake and report before merge. Follow T-518.
 
 RESUME HERE (UPDATE 48) Job 1 in progress on u48-guns. Blender 5.1.2 matched the Type 100 reference. Baseline Metal capture complete, gallery --before on origin/master recreates .smoke_logs/u48. Finish bakes with tools_src/blender/guns/armory.py, register complete pairs with python3 -I tools/intake_guns.py --armory, then check the gallery and ADS. No merge yet.

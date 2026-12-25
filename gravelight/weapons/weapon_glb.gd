@@ -36,7 +36,8 @@ const FIT_PATH: String = "res://data/gravelight/weapons/model_fit.json"
 ## models.json part key -> the contract name WeaponHolder reads.
 const PART_NAMES: Dictionary = {"mag": "Mag", "bolt": "Bolt", "slide": "Slide", "pump": "Pump", "cover": "Cover",
 	"barrels": "Barrels", "cylinder": "Cylinder", "clip": "Clip", "hammer": "Hammer", "trigger": "Trigger", "body": "Body",
-	"stock": "Stock", "grip": "Grip", "foregrip": "Foregrip", "barrel": "Barrel", "shells": "Shells"}
+	"stock": "Stock", "grip": "Grip", "foregrip": "Foregrip", "barrel": "Barrel", "shells": "Shells",
+	"rocket": "Rocket", "shield": "Shield", "sights": "Sights", "valve": "Valve"}
 ## Where the trigger lands (rig space) when the grip origin is derived from the converter's trigger_center: the
 ## procedural pistols keep the trigger blade about 8 mm ahead of the origin and 6 mm below it.
 const TRIGGER_AT: Vector3 = Vector3(0.0, -0.006, -0.008)

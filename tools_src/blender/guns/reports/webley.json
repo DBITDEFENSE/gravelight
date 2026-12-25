@@ -41,12 +41,12 @@
    "tris": 6384,
    "bbox_min": [
     -0.023,
-    0.0267,
+    0.0217,
     -0.054
    ],
    "bbox_max": [
     0.023,
-    0.0739,
+    0.0689,
     0.007
    ],
    "materials": [
@@ -58,12 +58,12 @@
    "tris": 1316,
    "bbox_min": [
     -0.005,
-    0.0537,
+    0.0428,
     0.0734
    ],
    "bbox_max": [
     0.005,
-    0.0806,
+    0.0696,
     0.092
    ],
    "materials": [
@@ -95,24 +95,24 @@
  ],
  "bbox_max": [
   0.023,
-  0.0806,
+  0.0768,
   0.092
  ],
  "size": [
   0.046,
-  0.1826,
+  0.1788,
   0.2866
  ],
  "blender": "5.1.2",
  "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
- "glb_bytes": 916936,
+ "glb_bytes": 916940,
  "textures": [
   "albedo.png",
   "normal.png",
   "orm.png"
  ],
  "texture_size": 2048,
- "build_seconds": 2.2,
+ "build_seconds": 6.0,
  "world_tris": 5666,
  "length": 0.286
 }

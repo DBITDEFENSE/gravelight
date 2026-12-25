@@ -334,21 +334,22 @@ def sidearm(row):
     handle(.012,.007,mat='rubber' if short else G)
     trigger(-.01,.004)
     plate([(end-.015,y+.004),(end,.015),(.034,-.004),(-.058,.006),(-.073,y-.006),(-.057,y)],.012)
-    box((.009,.025,.008),(0,y+.002,end-.008),'Hammer',S,rot=(26,0,0))
+    hammer_y = min(y,row['sight_rear'][1]-.019)
+    box((.009,.025,.008),(0,hammer_y+.002,end-.008),'Hammer',S,rot=(26,0,0))
     for i in range(6):
-        box((.01,.0007,.002),(0,y+.011+.001*i,end-.009+.002*i),'Hammer')
+        box((.01,.0007,.002),(0,hammer_y+.011+.001*i,end-.009+.002*i),'Hammer')
     if revolver:
         barrel(front,-.064,y,.009,.0045,upper)
         box((.019,.016,.073),(0,y-.006,-.099),upper)
-        round_bar(.023,.06,(0,y-.014,-.024),'Cylinder')
+        round_bar(.023,.06,(0,y-.019,-.024),'Cylinder')
         for i in range(6):
             a=i*math.tau/6
             xx=.015*math.sin(a)
-            yy=y-.014+.015*math.cos(a)
+            yy=y-.019+.015*math.cos(a)
             round_bar(.0086,.04,(xx,yy,-.022),'Cylinder',S)
             round_bar(.006,.0015,(xx,yy,.006),'Cylinder','brass')
             round_bar(.002,.002,(xx,yy,.006),'Cylinder',S)
-        box((.015,.006,.087),(0,y+.007,-.02),upper)
+        box((.015,.006,.087),(0,y+.001,-.02),upper)
         plate([(-.074,.04),(-.055,.014),(-.053,.062),(-.057,.068)],.014,upper)
         round_bar(.009,.033,(0,.018,-.048),upper,S,'x')
         m.torus(B,S,.01,.002,(0,-.09,.048),axis='x')
