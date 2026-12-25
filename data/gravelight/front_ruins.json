@@ -1,0 +1,18 @@
+{
+  "nav_margin_m": 0.36, "nav_y_tol_m": 0.55, "nav_sides": 12,
+  "sites": {
+    "map01_kaltenbrunn": {
+      "roof_y": 3.5, "name": "Coal shed", "region": "Nav_A_MINEHEAD_0",
+      "low": [27.94, 1.05, 3.94], "high": [38.06, 5, 10.06],
+      "shell": ["CoalShed"], "fall": [33, 0, 11.4], "size": [1.8, 1.35, 1.25],
+      "joists": [[29, 1.2, 5, 33, 1.45, 11.4], [36, 1.2, 8, 33, 1.45, 11.4]]
+    },
+    "map02_totenhafen": {
+      "roof_y": 3.75, "name": "Quay hut", "region": "Nav_A_QUAY_0",
+      "low": [9.6, 1.18, 9.6], "high": [18.4, 5, 17.4],
+      "shell": ["HutRoof", "HutN_end", "HutW_end", "HutS_end", "HutE_0", "HutE_0t", "HutE_end"],
+      "fall": [13, 0, 11.7], "size": [1.55, 1.1, 1.15],
+      "joists": [[10, 1.23, 10, 13, 1.15, 11.7], [15.8, 1.23, 10, 13, 1.15, 11.7]]
+    }
+  }
+}

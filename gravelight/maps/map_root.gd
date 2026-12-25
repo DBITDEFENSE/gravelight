@@ -356,6 +356,9 @@ func _ready() -> void:
 		var desk := preload("res://gravelight/world/rocket/launch_desk.gd").new()
 		desk.name = "LaunchDesk"
 		add_child(desk)
+		var relay := preload("res://gravelight/world/last_roll_call.gd").new()
+		relay.name = "RollCall"
+		add_child(relay)
 	elif Campaign.active and map_id in [&"map01_kaltenbrunn",&"map02_totenhafen"]:
 		preload("res://gravelight/world/rocket/launch_desk.gd").restore_site.call_deferred(self)
 	if power_on_at_start:

@@ -2,9 +2,14 @@
 
 ## PC jobs
 
+- In Blender on the PC, give Watchfire, Vespers and Home Tide distinct fittings on the Ashlight, Totenglocke and Undertow meshes following docs/WEAPON_MODELS.md. Preserve each existing rig and socket. The Mac build uses the existing upgraded meshes with new pulse effects and sounds.
+
 - On the Windows build of open/u44, ring the Chapel bell as the guest in a live co-op match. If it freezes, save both peers’ logs/game_last.log before relaunching, noting the last [bell] line and which machine stalled. The Mac recovered from a guest hitch.
 
 - Measure Kaltenbrunn and the stations on the PC card with tools/audit/pass_bench.py after the detail passes. Keep the results separate from the M1 Pro measurements.
+
+## UPDATE 44 branch
+Keep open/u44 out of master. Staged two-peer run passed with a late guest and an eight-second split. The staged smokes do not prove that bots can navigate the whole quest independently. The game suite also needs the Low-preset fixes below.
 
 ## Mac launcher
 

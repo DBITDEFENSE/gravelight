@@ -1,0 +1,45 @@
+{
+  "name": "The Last Roll Call",
+  "reach_m": 3.2, "marker_s": 7, "repeat_s": 32, "tick_s": 0.25, "hold_s": 0.75,
+  "pulse_m": 4.5, "pulse_s": 0.7, "pulse_db": -10, "slow": 0.6, "exposure": 1.2,
+  "bench": [4.2, 0, 10.8],
+  "parts": [
+    {"name":"Radio valve","point":[10,0,1.1]},
+    {"name":"Reflector","point":[14,0,25]},
+    {"name":"Lamp wick","point":[6,0,14.3]}
+  ],
+  "weapons": {
+    "ashlight": {"rack":[10,0,43],"up":"ashlight_up","name":"Watchfire","sound":"ashlight_charge","color":"ffa044","effect":"fire"},
+    "totenglocke": {"rack":[12,0,43],"up":"totenglocke_up","name":"Vespers","sound":"totenglocke_toll","color":"ffdc87","effect":"echo"},
+    "undertow": {"rack":[14,0,43],"up":"undertow_maelstrom","name":"Home Tide","sound":"undertow_reel","color":"4dd5ea","effect":"tide"}
+  },
+  "steps": [
+    {"id":"radio","quest":"map00_radio","text":"Finish the Inn radio. Someone is answering the last frequency."},
+    {"id":"light","built":true,"text":"Build Ashlight at the hearth. Find a valve, a yard reflector and a wick."},
+    {"id":"answer","station":[5.4,0,10.8],"text":"Answer the distress call at the Inn hearth."},
+    {"id":"fire","weapon":"ashlight","place":"map00_crossroads","count":6,"text":"Defend the Inn with Ashlight. Six kills will light the signal."},
+    {"id":"road","near":[50,0,74],"radius":9,"text":"Follow the missing convoy down the freight road beyond the switch."},
+    {"id":"relay","near":[120,0,98],"radius":9,"text":"Find the convoy's last relay halfway along the freight road."},
+    {"id":"mine","near":[210,0,158],"radius":10,"text":"Carry the missing crew list through the mine gate."},
+    {"id":"cast","quest":"map01_requiem","step":"s3_build","text":"Build Totenglocke at Kaltenbrunn. The names are cast inside its lip."},
+    {"id":"notes","quest":"map01_requiem","step":"s6_bells","text":"Play the Requiem's four bells. Listen for the fifth voice."},
+    {"id":"toll","weapon":"totenglocke","place":"map01_kaltenbrunn","count":8,"text":"Defeat eight enemies in Kaltenbrunn with Totenglocke."},
+    {"id":"copy","station":[211,0,158],"text":"Collect the decoded names at the minehead. Leave one survivor here."},
+    {"id":"split","places":["map01_kaltenbrunn","map00_crossroads"],"seconds":8,"text":"Order Hold at the mine. Keep one survivor in each of Kaltenbrunn and Crossroads for eight seconds."},
+    {"id":"train","service":"front_express","stop":2,"text":"Take the Express to Totenhafen. The signal came from U-1047."},
+    {"id":"harpoon","quest":"map02_letzte_fahrt","step":"s4_parts","text":"Build the Undertow in Totenhafen."},
+    {"id":"wake","weapon":"undertow","place":"map02_totenhafen","count":8,"text":"Clear eight enemies from the harbour with the Undertow."},
+    {"id":"diesels","quest":"map02_letzte_fahrt","step":"s5_diesels","text":"Start U-1047's diesels in Letzte Fahrt to power its transmitter."},
+    {"id":"manifest","station":[48,0,-230],"text":"Read the quay manifest. The passengers escaped. Their signal is a decoy."},
+    {"id":"cable","service":"front_coast","stop":0,"text":"Bring the manifest back to the Inn by ropeway."},
+    {"id":"order","station":[5.4,0,10.8],"text":"Countermand the false distress call at the hearth."},
+    {"id":"strike","target":[-91,40],"radius":10,"text":"Launch a V2 at the AIRFIELD marker to silence the false transmitter."},
+    {"id":"stand","station":[12,0,41],"text":"Call the last watch in the Inn yard."},
+    {"id":"warden","boss":"foreman","health_mult":1.6,"text":"Defeat the Signal Keeper before he can repeat the call."}
+  ],
+  "ending": [
+    {"line":"The carrier wave breaks. For the first time tonight, the bells are still.","seconds":4},
+    {"line":"U-1047, this is Crossroads. We have your manifest. All hands accounted for.","seconds":5},
+    {"line":"Three lights come on along the coast. The last boat has made it home.","seconds":4}
+  ]
+}

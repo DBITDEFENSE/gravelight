@@ -1,5 +1,7 @@
 # PROGRESS
 
+RESUME HERE (Open List, 25 December) Job 1, UPDATE 44, open/u44, T-571 to T-573. UNMERGED. The Last Roll Call, district impacts, hearth build and rewards are implemented. Staged two-peer run passed with a late guest and an eight-second split. Continue with autonomous bots (current smokes stage movement, kills, transport and prerequisite events), physical play-through and visual checks. The baseline suite failed on four Low-preset cases. Jobs 2–5 still pending.
+
 RESUME HERE (Open List, 25 December) Job 1, open/u44. Section 0 first Metal run reached the duel, stalled for 2504 ms and recovered. The isolated Metal guest passed at 99 ms, the host at 115 ms. Removed the second guest toll found in the logs. Verify again with BELL_RENDER=native BELL_LIVE=1 and a headless host running smoke_bell_webrtc.tscn. PC freeze unconfirmed. UPDATE 44 A–C in progress.
 
 RESUME HERE (Open List, 25 December) Job 0. T-570 and the Codex setup are on master. The merge with T-570 was clean and Apple silicon run [51816443690](https://github.com/DBITDEFENSE/gravelight/actions/runs/51816443690) passed. Leave claude/mac-launcher unmerged until Job 5 fixes four game suite failures (4140/4144). On Low, test_menu_scene expected volumetric fog, test_u25_brass expected 64 instead of 24, and both test_zombie_ragdoll_cap tests expected six instead of two. Next is UPDATE 44, the rendered WebRTC bell check from origin/owner-1219-b.

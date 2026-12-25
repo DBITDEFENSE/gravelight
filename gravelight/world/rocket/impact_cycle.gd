@@ -135,10 +135,27 @@ func _ready() -> void:
 		GLBus.round_started.connect(_round)
 
 
+## Draw one of the mounted sheets uniformly, then an eligible surface zone
+## in that sheet. The same translation serves the chart and the countdown.
+static func pick_front(places: Array[Dictionary], rng: RandomNumberGenerator, previous: Vector2) -> Vector2:
+	var sheets: Array[Dictionary] = []
+	for sheet in places:
+		if sheet.id != Chart.FRONT:
+			sheets.append(sheet)
+	while not sheets.is_empty():
+		var row: Dictionary = sheets.pop_at(rng.randi_range(0, sheets.size() - 1))
+		var offset: Vector2 = row.origin
+		var site := pick(row.data, rng, previous - offset)
+		if site.is_finite():
+			return site + offset
+	return Vector2.INF
+
+
 func _round(number: int, _special: bool) -> void:
 	if not Net.is_authority() or not due(number, last_round) or _departing():
 		return
-	var at := pick(MapData.for_map(Chart.HOME), _rng, Vector2(point.x, point.z))
+	var last := Vector2(point.x, point.z)
+	var at := pick_front(Chart.front_places(_map), _rng, last) if _map.one_front else pick(MapData.for_map(Chart.HOME), _rng, last)
 	if not at.is_finite():
 		return
 	last_round = number
@@ -154,10 +171,14 @@ func _departing() -> bool:
 func net_warning(site: Vector3, duration: float) -> void:
 	finish()
 	point = site
+	flyover(_map, site, duration)
 	_previous = nose(point,duration)
 	seconds = duration
 	var data := MapData.for_map(Chart.HOME)
 	var district := data.zone_label_at(Vector3(site.x, 0.35, site.z))
+	if _map.one_front:
+		var place: Dictionary = Chart._routes().place(_map, site)
+		district = place.name
 	_marker = Minimap.add_marker({"pos":site, "kind":"danger", "label":"Incoming", "color":Color("ff8051"), "owner":0, "target":"any"})
 	var inn: bool = Chart.INN.has_point(Vector2(site.x, site.z)) and not get_parent().destroyed
 	var label := "INN COLLAPSE   /   GET OUTSIDE" if inn else "INCOMING   /   " + district.to_upper()
@@ -199,3 +220,30 @@ func finish() -> void:
 	_visual = null
 	_descending = false
 	seconds = -1.0
+
+
+## A distant observer sees the hot trail cross the near sky and recede
+## towards the impact. It carries no collision. The desk owns impact time,
+## world flash, and the speed-of-sound delay on every peer.
+static func flyover(map: MapRoot, site: Vector3, duration: float) -> void:
+	if not map.one_front or DisplayServer.get_name() == "headless" or duration <= 0:
+		return
+	var camera := map.get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var cfg: Dictionary = Chart._routes().config().front.flyover
+	var eye := camera.global_position
+	var toward := (site - eye).slide(Vector3.UP)
+	if toward.length() < float(cfg.near_m):
+		return
+	var end := eye + toward.limit_length(float(cfg.range_m)) + Vector3.UP * float(cfg.end_m)
+	var start := eye - toward.normalized() * float(cfg.behind_m) + Vector3.UP * float(cfg.height_m)
+	var tail := Node3D.new()
+	map.add_child(tail)
+	tail.global_position = start
+	tail.quaternion = Quaternion(Vector3.UP, (end - start).normalized())
+	tail.scale = Vector3.ONE * float(cfg.scale)
+	streak(tail)
+	var flight := tail.create_tween()
+	flight.tween_property(tail, "global_position", end, duration)
+	flight.tween_callback(tail.queue_free)

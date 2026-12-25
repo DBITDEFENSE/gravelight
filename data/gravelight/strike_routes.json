@@ -1,6 +1,7 @@
 {
   "_front": "T-568: One Front is one world, so the launch desk's chart shows the whole joined sheet first and each district's own sheet on a tab, and a rocket lands live wherever it is sent. landmarks: the whole sheet's named stops in world X,Z (a district's own tab keeps its own stops). A point is a target when it lies in a charted area or over solid ground (probe_top_m down to probe_floor_m, the slab level a blast does not reach under); open water and the sheet's margin are not. open_name: what the banner calls the country between the districts.",
   "front": {
+    "flyover": {"near_m": 100, "range_m": 165, "behind_m": 42, "height_m": 44, "end_m": 14, "scale": 0.35},
     "label": "ONE FRONT",
     "open_name": "Open country",
     "probe_top_m": 72.0, "probe_floor_m": -0.4,

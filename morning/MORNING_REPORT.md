@@ -1,3 +1,10 @@
+# The Last Roll Call | UPDATE 44, 25 December
+- Open / open/u44. Finish the Inn radio and build Ashlight at the hearth to follow the distress call.
+- The staged solo route, all three benches, two-peer district impacts, five new unit tests, citations and the unchanged egg guard passed.
+- Staged two-peer run passed with a late guest and an eight-second split.
+- No autonomous bot run or visual inspection of the cutscene, ruins, flyover or rewards yet.
+- Keep off master until bot routing, end-to-end verification and the full suite are green.
+
 # UPDATE 44 | Bell investigation
 - The M1 Pro guest rang the Chapel bell over WebRTC. The host ran headless.
 - Both cleared the step. One guardian presence was built.

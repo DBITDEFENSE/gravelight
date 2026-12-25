@@ -2,6 +2,7 @@ extends Interactable
 ## Player choices and the independent round-eight event share the same damage
 ## and evacuation rules. Interceptable launches keep their dust sequence.
 const Chart := preload("res://gravelight/world/rocket/strike_chart.gd")
+const FrontRuins := preload("res://gravelight/world/rocket/front_ruins.gd")
 const Cycle := preload("res://gravelight/world/rocket/impact_cycle.gd")
 const Feedback := preload("res://gravelight/world/rocket/impact_feedback.gd")
 const Plume := preload("res://gravelight/world/rocket/impact_plume.gd")
@@ -152,6 +153,7 @@ func net_by_select(pid: int,at: Vector2,level: StringName = Chart.HOME) -> void:
 		# T-568: one world. Every district and the ground between them is a live target, in world metres
 		if not Chart.on_front(map, at) or not launch.direct(at,pid):
 			return
+		map.get_node("RollCall").launched()
 		level = Chart.HOME
 	else:
 		if not Chart.MAPS.has(level) or (level!=Chart.HOME and not Campaign.active):
@@ -217,6 +219,7 @@ func _descend(at: Vector3, duration := Cycle.DESCENT) -> void:
 	landing = at
 	remaining = duration
 	if DisplayServer.get_name()!="headless":
+		Cycle.flyover(map, at, duration)
 		falling = Cycle.incoming_visual(map, at, remaining)
 		if map.player.global_position.distance_to(SEAT)<6.5:
 			_monitor(at)
@@ -306,6 +309,8 @@ func _impact_at(at: Vector3, pid: int, automatic: bool) -> void:
 		return
 	var inn := Chart.INN.has_point(Vector2(at.x, at.z))
 	var collapse := inn and not destroyed
+	if map.one_front:
+		map.get_node("RollCall").landed(at, automatic)
 	var sequence := history.size()
 	var burst_time := BotProf.t()
 	_burst(at, inn, automatic, sequence, collapse)
@@ -366,9 +371,7 @@ func _record_impact(at: Vector3, recent: bool, fresh := true) -> void:
 	Damage.break_surface(map, at)
 	var where := Routes.place(map, at)
 	if where.root != map:
-		# T-568: a mounted district's own loose things go with the blast. Its roofs stay whole: its shell hangs
-		# under the mount as "Geometry", not as the "Navigation/Geometry" the roof cut reads, and a far district's
-		# batches are streamed out for whoever stands at the desk, so a cut would not show the same to every crew.
+		FrontRuins.apply(map, where, at)
 		Damage.break_surface(where.root, at)
 	var site := Routes.reveal(map, at)
 	if fresh:

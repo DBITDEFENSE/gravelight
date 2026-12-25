@@ -193,3 +193,20 @@ func _refresh() -> void:
 			if not more.is_empty():
 				GLVO.play_local(StringName(str(more.vo)))
 				map.get("hud").show_banner(str(more.text),float(cfg.crossing_hold_s))
+
+
+## A strike can reach a district whose static meshes have already left
+## this peer's scene tree. Cut the cached instances before their return.
+func cut_detached(mount: Node3D, hole: AABB) -> void:
+	const Ruins := preload("res://gravelight/world/rocket/front_ruins.gd")
+	if _containers.size() > MINE and _containers[MINE] != null and mount.is_ancestor_of(_containers[MINE]):
+		var holder: Node3D = _containers[MINE]
+		for item: MeshInstance3D in _static[MINE]:
+			if is_instance_valid(item) and item.get_parent() == null:
+				Ruins.cut_batch(item, holder.global_transform * item.transform, hole)
+	for group: Dictionary in _sets:
+		for pair: Array in group.leaves:
+			var item: MeshInstance3D = pair[0]
+			var home: Node3D = pair[1]
+			if is_instance_valid(item) and is_instance_valid(home) and not item.get_parent() and mount.is_ancestor_of(home):
+				Ruins.cut_batch(item, home.global_transform * item.transform, hole)

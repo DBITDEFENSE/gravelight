@@ -1,6 +1,7 @@
 {
   "_doc": "Citations (UPDATE 10 s6 item 9, DECISIONS T-162; gravelight/world/citations.gd): the achievements. Earned once per profile (ProfileSave.profile.citations[id] = true), shown as a HUD toast (GLBus.bonus_awarded kind `citation`) and listed on the Service Record. `event`: wing_walk (FirstHints watcher: the local player clipped or on the wing), spring_tide (GLBus.spring_tide, when the signal exists, then the round ends), orbit (MoonLowG.orbit_count >= target), special_survived (a special round ends on `map`), boss_killed (`enemy` id, GLBus.enemy_killed), quest (`quest` id, GLBus.quest_completed). `guard_data`: a res:// file that must exist for the citation to be listed or earned (Totenhafen's egg until it lands); `guard_signal`: a GLBus signal that must exist. Every quest in data/gravelight/quests has a citation (test_citations).",
   "citations": [
+    {"id":"last_roll_call", "name":"All hands accounted for", "desc":"Finish The Last Roll Call on One Front.", "event":"last_roll_call"},
     {
       "id": "wing_walk",
       "name": "Took the Wing Walk",

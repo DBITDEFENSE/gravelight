@@ -496,6 +496,8 @@ func _physics_process(dt: float) -> void:
 				raid.finish()
 				dock = goal
 				_reached(paid)
+				if paid and aboard() > 0 and map.has_node("RollCall"):
+					map.get_node("RollCall").arrived(flag_key, dock)
 				if paid and runs_on(dock) and aboard() > 0:
 					_set_state(&"dwell")
 					_update_cars()
