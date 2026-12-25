@@ -1,5 +1,7 @@
 # PROGRESS
 
+RESUME HERE (UPDATE 48) UPDATE 48 Job 1 pushed on u48-guns, not merged. All three failures passed on focused retries but there was no clean full pass. Start Job 2 from origin/master on u48-war.
+
 RESUME HERE (UPDATE 48) Job 1 on u48-guns. All 33 model pairs have comparison shots. 432/432 aim checks, 6666 grip poses and 43 post-review tests passed. Gunfeel and asset licence gates were fixed and passed on focused reruns. Check the full isolated run (.smoke_logs/u48/guns-unit), record its result and follow T-518. Job 2 follows on u48-war.
 
 RESUME HERE (UPDATE 48) Job 1 on u48-guns. The 33 model pairs, changes from the visual review, rebaked icons and comparison sheets are ready. Check the isolated full suite and post-review checks before merging with T-518. Job 2 follows on u48-war.

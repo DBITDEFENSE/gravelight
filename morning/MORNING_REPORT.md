@@ -1,3 +1,10 @@
+# UPDATE 48 | Guns | 25 December
+- Pushed u48-guns. Built 25 first-person meshes, retained eight, added 33 world meshes, baked 38 icons.
+- Open morning/screenshots/u48_guns. All 33 pairs were reviewed as off-screen Metal images, never played on a real screen.
+- 432/432 aim checks, 6,666 grip poses and the licence gate pass. World meshes are 5,168–5,870 triangles.
+- Full run 4,143/4,146. Three failures passed on focused reruns. No clean full pass, so no merge.
+- Next is One Front’s distant battles. The measurements are for the M1 Pro.
+
 # UPDATE 44 | 25 December
 - Try The Last Roll Call on open/u44. Start at the Inn radio, then build Ashlight.
 - The final M1 Pro guest drew on Metal off-screen. One toll and a 106 ms maximum gap on each peer. The PC freeze remains unconfirmed.
