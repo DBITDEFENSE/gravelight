@@ -1,5 +1,7 @@
 # PROGRESS
 
+RESUME HERE (UPDATE 48) Job 1 on u48-guns. All 33 render pairs exported. Regenerate using armory.py with weapon ids, world.py for the retained eight, python3 -I tools/intake_guns.py --armory and Godot --import. Finish the Godot sight and gallery checks, weapon icon bake and report before merge. Follow T-518.
+
 RESUME HERE (UPDATE 48) Job 1 in progress on u48-guns. Blender 5.1.2 matched the Type 100 reference. Baseline Metal capture complete, gallery --before on origin/master recreates .smoke_logs/u48. Finish bakes with tools_src/blender/guns/armory.py, register complete pairs with python3 -I tools/intake_guns.py --armory, then check the gallery and ADS. No merge yet.
 
 RESUME HERE (Open List, 25 December) Open List. Job 0 setup and T-570 notes on master. Apple silicon CI passed but claude/mac-launcher is unmerged (four Low-preset game failures). Job 1 pushed to open/u44 (a444ad4f4, T-571–573), unmerged. Next independent job is UPDATE 40 A5 on open/u40. Resume UPDATE 44 on its branch for autonomous bots and visual verification. Next free T-574.

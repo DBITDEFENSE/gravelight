@@ -1,0 +1,101 @@
+{
+ "id": "ptrs41",
+ "tris": 26620,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 23036,
+   "bbox_min": [
+    -0.0395,
+    -0.106,
+    -1.68
+   ],
+   "bbox_max": [
+    0.0395,
+    0.0848,
+    0.4327
+   ],
+   "materials": [
+    "ptrs41_atlas"
+   ]
+  },
+  {
+   "name": "Bolt",
+   "tris": 1440,
+   "bbox_min": [
+    0.027,
+    0.0206,
+    -0.0044
+   ],
+   "bbox_max": [
+    0.073,
+    0.0435,
+    0.0185
+   ],
+   "materials": [
+    "ptrs41_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 1692,
+   "bbox_min": [
+    -0.0225,
+    -0.094,
+    -0.208
+   ],
+   "bbox_max": [
+    0.0225,
+    -0.006,
+    -0.058
+   ],
+   "materials": [
+    "ptrs41_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 452,
+   "bbox_min": [
+    -0.0018,
+    -0.0385,
+    -0.02
+   ],
+   "bbox_max": [
+    0.0018,
+    -0.003,
+    -0.0047
+   ],
+   "materials": [
+    "ptrs41_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.0395,
+  -0.106,
+  -1.68
+ ],
+ "bbox_max": [
+  0.073,
+  0.0848,
+  0.4327
+ ],
+ "size": [
+  0.1125,
+  0.1908,
+  2.1127
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 1033904,
+ "textures": [
+  "ptrs41_albedo.png",
+  "ptrs41_normal.png",
+  "ptrs41_orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 14.1,
+ "world_tris": 5596,
+ "length": 2.11
+}

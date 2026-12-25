@@ -1,0 +1,2 @@
+webley | Original Blender meshes and procedural material bakes.
+Generated with tools_src/blender/guns/armory.py and wonder/wonder_lib.py. No third party meshes or images.

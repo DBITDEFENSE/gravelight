@@ -57,14 +57,36 @@
      0,
      0.028
     ]
-   }
+   },
+   "sight_rear": [
+    0.0,
+    0.050367,
+    0.038244
+   ],
+   "sight_front": [
+    0.0,
+    0.048761,
+    -0.126991
+   ],
+   "left_hand": [
+    -0.006,
+    -0.056,
+    0.05
+   ],
+   "muzzle": [
+    0.0,
+    0.030275,
+    -0.135506
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.216,
+   "no_bore": true
   },
   "walther_p38": {
-   "extra_offset": [
-    0,
-    0.014,
-    0.035
-   ],
    "grip_r": [
     0,
     -0.045,
@@ -74,8 +96,36 @@
    "sight_front_on": "root",
    "shader": {
     "wear": 0.4,
-    "grime": 0.4
-   }
+    "grime": 0.4,
+    "scratches": 0.19
+   },
+   "sight_rear": [
+    0.0,
+    0.04727,
+    0.059404
+   ],
+   "sight_front": [
+    0.0,
+    0.047235,
+    -0.117413
+   ],
+   "left_hand": [
+    -0.006,
+    -0.056,
+    0.049
+   ],
+   "muzzle": [
+    0.0,
+    0.036574,
+    -0.129249
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.216,
+   "no_bore": true
   },
   "webley": {
    "pivots": {
@@ -89,7 +139,7 @@
     "Cylinder": "Barrels"
    },
    "sight_rear": [
-    0,
+    0.0,
     0.0723,
     0.009
    ],
@@ -102,8 +152,31 @@
    "grip_lean": 26,
    "shader": {
     "wear": 0.5,
-    "grime": 0.5
-   }
+    "grime": 0.5,
+    "scratches": 0.19
+   },
+   "sight_front": [
+    0.0,
+    0.076797,
+    -0.181265
+   ],
+   "left_hand": [
+    -0.006,
+    -0.05,
+    0.058
+   ],
+   "muzzle": [
+    0.0,
+    0.064268,
+    -0.19459
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.286,
+   "no_bore": true
   },
   "kar98k": {
    "extra_offset": [
@@ -147,9 +220,10 @@
     -0.03
    ],
    "shader": {
-    "wear": 0.35,
-    "grime": 0.45,
-    "scratches": 0.3
+    "wear": 0.4,
+    "grime": 0.35,
+    "scratches": 0.26,
+    "grain_scale": 1.35
    },
    "eye_relief": 0.42,
    "grip_r_radius": 0.015,
@@ -199,19 +273,15 @@
     -0.02
    ],
    "shader": {
-    "wear": 0.35,
-    "grime": 0.45,
-    "scratches": 0.3
+    "wear": 0.43,
+    "grime": 0.32,
+    "scratches": 0.27,
+    "grain_scale": 1.2
    }
   },
   "gewehr43": {
-   "extra_offset": [
-    0,
-    0,
-    -0.025
-   ],
    "sight_rear": [
-    0,
+    0.0,
     0.0731,
     -0.15
    ],
@@ -223,27 +293,40 @@
    "grip_lean": 38,
    "shader": {
     "wear": 0.45,
-    "grime": 0.5
+    "grime": 0.5,
+    "scratches": 0.19
    },
    "sight_front": [
-    0,
+    0.0,
     0.0715,
     -0.6825
-   ]
+   ],
+   "left_hand": [
+    0.0,
+    0.01,
+    -0.25
+   ],
+   "muzzle": [
+    0.0,
+    0.055654,
+    -0.715208
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 1.13,
+   "no_bore": true
   },
   "m1_carbine": {
-   "extra_offset": [
-    0,
-    -0.012,
-    -0.023
-   ],
    "sight_rear": [
-    0,
+    0.0,
     0.06,
     0.114
    ],
    "sight_front": [
-    0,
+    0.0,
     0.0523,
     -0.425
    ],
@@ -254,28 +337,36 @@
    ],
    "grip_lean": 38,
    "left_hand": [
-    0,
+    0.0,
     0.0,
     -0.2
    ],
    "shader": {
     "wear": 0.45,
-    "grime": 0.45
-   }
+    "grime": 0.45,
+    "scratches": 0.19
+   },
+   "muzzle": [
+    0.0,
+    0.036,
+    -0.446186
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.9,
+   "no_bore": true
   },
   "lamplighter": {
-   "extra_offset": [
-    0,
-    -0.012,
-    -0.023
-   ],
    "sight_rear": [
-    0,
+    0.0,
     0.06,
     0.114
    ],
    "sight_front": [
-    0,
+    0.0,
     0.0523,
     -0.425
    ],
@@ -286,30 +377,31 @@
    ],
    "grip_lean": 38,
    "left_hand": [
-    0,
+    0.0,
     0.0,
     -0.2
    ],
    "shader": {
     "wear": 0.32,
     "grime": 0.25,
-    "bluing": [
-     1.0,
-     0.84,
-     0.62
-    ],
-    "scratches": 0.66,
-    "seed": 3.1
-   }
+    "scratches": 0.66
+   },
+   "muzzle": [
+    0.0,
+    0.036,
+    -0.446186
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.9,
+   "no_bore": true
   },
   "mp40": {
-   "extra_offset": [
-    0,
-    -0.039,
-    -0.176
-   ],
    "sight_rear": [
-    0,
+    0.0,
     0.0723,
     -0.075
    ],
@@ -320,7 +412,7 @@
    ],
    "grip_lean": 20,
    "left_hand": [
-    0,
+    0.0,
     -0.02,
     -0.225
    ],
@@ -328,13 +420,26 @@
    "lh_radius": 0.022,
    "shader": {
     "wear": 0.55,
-    "grime": 0.5
+    "grime": 0.5,
+    "scratches": 0.19
    },
    "sight_front": [
-    0,
+    0.0,
     0.0679,
     -0.4547
-   ]
+   ],
+   "muzzle": [
+    0.0,
+    0.051737,
+    -0.484296
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.83,
+   "no_bore": true
   },
   "thompson": {
    "extra_offset": [
@@ -366,9 +471,10 @@
     -0.02
    ],
    "shader": {
-    "wear": 0.3,
-    "grime": 0.4,
-    "scratches": 0.25
+    "wear": 0.42,
+    "grime": 0.33,
+    "scratches": 0.3,
+    "grain_scale": 1.24
    },
    "sight_front": [
     -0.0027,
@@ -377,13 +483,8 @@
    ]
   },
   "stg44": {
-   "extra_offset": [
-    0,
-    -0.032,
-    -0.042
-   ],
    "sight_rear": [
-    0,
+    0.0,
     0.1208,
     -0.053
    ],
@@ -394,7 +495,7 @@
    ],
    "grip_lean": 20,
    "left_hand": [
-    0,
+    0.0,
     -0.01,
     -0.15
    ],
@@ -408,34 +509,28 @@
       0.19,
       0.13
      ]
-    }
-   },
-   "warp": {
-    "Body": {
-     "z0": 0.1,
-     "z1": 0.15,
-     "dy": -0.028
-    }
+    },
+    "scratches": 0.19
    },
    "sight_front": [
-    0,
+    0.0,
     0.1184,
     -0.5001
-   ]
+   ],
+   "muzzle": [
+    0.0,
+    0.089236,
+    -0.514268
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.94,
+   "no_bore": true
   },
   "trench_gun": {
-   "part_offset": {
-    "Hammer": [
-     0,
-     -0.009,
-     0
-    ]
-   },
-   "extra_offset": [
-    0,
-    -0.02,
-    -0.04
-   ],
    "grip_r": [
     0,
     -0.01,
@@ -443,35 +538,41 @@
    ],
    "grip_lean": 35,
    "left_hand": [
-    0,
+    0.0,
     -0.01,
     -0.14
    ],
-   "empty": {
-    "Mag": [
-     0,
-     -0.015,
-     -0.03
-    ]
-   },
    "shader": {
     "wear": 0.55,
-    "grime": 0.55
+    "grime": 0.55,
+    "scratches": 0.19
    },
    "sight_rear": [
-    0,
+    0.0,
     0.0662,
     0.0652
-   ]
+   ],
+   "sight_front": [
+    0.0,
+    0.061718,
+    -0.513228
+   ],
+   "muzzle": [
+    0.0,
+    0.040308,
+    -0.540358
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 1.0,
+   "no_bore": true
   },
   "bar": {
-   "extra_offset": [
-    0,
-    -0.01,
-    -0.049
-   ],
    "sight_rear": [
-    0,
+    0.0,
     0.0716,
     0.165
    ],
@@ -482,24 +583,37 @@
    ],
    "grip_lean": 40,
    "left_hand": [
-    0,
+    0.0,
     0.0,
     -0.09
    ],
    "lh_radius": 0.03,
    "shader": {
     "wear": 0.5,
-    "grime": 0.5
+    "grime": 0.5,
+    "scratches": 0.19
    },
    "sight_front": [
-    0,
+    0.0,
     0.0744,
     -0.5773
-   ]
+   ],
+   "muzzle": [
+    0.0,
+    0.04441,
+    -0.66777
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 1.21,
+   "no_bore": true
   },
   "ppsh41": {
    "left_hand": [
-    0,
+    0.0,
     0.03,
     -0.2
    ],
@@ -511,22 +625,35 @@
    "grip_lean": 36,
    "shader": {
     "wear": 0.55,
-    "grime": 0.55
+    "grime": 0.55,
+    "scratches": 0.19
    },
    "sight_rear": [
-    0,
+    0.0,
     0.0819,
     -0.0663
    ],
    "sight_front": [
-    0,
+    0.0,
     0.0843,
     -0.4492
-   ]
+   ],
+   "muzzle": [
+    0.0,
+    0.054756,
+    -0.509004
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.84,
+   "no_bore": true
   },
   "bellwether": {
    "left_hand": [
-    0,
+    0.0,
     0.03,
     -0.2
    ],
@@ -539,31 +666,32 @@
    "shader": {
     "wear": 0.57,
     "grime": 0.52,
-    "bluing": [
-     0.58,
-     0.85,
-     0.89
-    ],
-    "scratches": 0.42,
-    "seed": 6.4
+    "scratches": 0.42
    },
    "sight_rear": [
-    0,
+    0.0,
     0.0819,
     -0.0663
    ],
    "sight_front": [
-    0,
+    0.0,
     0.0843,
     -0.4492
-   ]
+   ],
+   "muzzle": [
+    0.0,
+    0.054756,
+    -0.509004
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.84,
+   "no_bore": true
   },
   "mg42": {
-   "extra_offset": [
-    0,
-    -0.012,
-    -0.08
-   ],
    "pivots": {
     "Cover": [
      0,
@@ -572,7 +700,7 @@
     ]
    },
    "sight_rear": [
-    0,
+    0.0,
     0.1053,
     -0.083
    ],
@@ -583,7 +711,7 @@
    ],
    "grip_lean": 22,
    "left_hand": [
-    0,
+    0.0,
     0.02,
     -0.36
    ],
@@ -591,48 +719,27 @@
    "shader": {
     "wear": 0.55,
     "grime": 0.55,
-    "metal_parts": [
-     "Mag",
-     "Cover",
-     "Bolt"
-    ]
-   }
+    "scratches": 0.19
+   },
+   "sight_front": [
+    0.0,
+    0.106432,
+    -0.511949
+   ],
+   "muzzle": [
+    0.0,
+    0.026497,
+    -0.690123
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 1.22,
+   "no_bore": true
   },
   "sawed_off": {
-   "part_scale": {
-    "Barrels": [
-     1,
-     1,
-     0.42
-    ],
-    "Body": [
-     1,
-     1,
-     0.72
-    ],
-    "Shells": [
-     1,
-     1,
-     0.72
-    ]
-   },
-   "part_scale_about": {
-    "Barrels": [
-     0,
-     0.04,
-     -0.058
-    ],
-    "Body": [
-     0,
-     0.02,
-     -0.06
-    ],
-    "Shells": [
-     0,
-     0.02,
-     -0.06
-    ]
-   },
    "pivots": {
     "Barrels": [
      0,
@@ -648,19 +755,36 @@
    ],
    "grip_lean": 35,
    "left_hand": [
-    0,
-    0,
+    0.0,
+    0.0,
     -0.12
    ],
    "shader": {
     "wear": 0.6,
-    "grime": 0.6
+    "grime": 0.6,
+    "scratches": 0.19
    },
    "sight_rear": [
-    0,
+    0.0,
     0.0646,
     -0.0557
-   ]
+   ],
+   "sight_front": [
+    0.0,
+    0.06174,
+    -0.357726
+   ],
+   "muzzle": [
+    0.0,
+    0.047,
+    -0.361568
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "no_bore": true
   },
   "springfield": {
    "pivots": {
@@ -684,17 +808,38 @@
     0.062
    ],
    "grip_lean": 38,
-   "empty": {
-    "Mag": [
-     0,
-     0.05,
-     -0.03
-    ]
-   },
    "shader": {
     "wear": 0.4,
-    "grime": 0.45
-   }
+    "grime": 0.45,
+    "scratches": 0.19
+   },
+   "sight_rear": [
+    0.0,
+    0.072,
+    0.12
+   ],
+   "sight_front": [
+    0.0,
+    0.072,
+    -0.2
+   ],
+   "left_hand": [
+    0.0,
+    0.002,
+    -0.31
+   ],
+   "muzzle": [
+    0.0,
+    0.038326,
+    -0.773068
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 1.1,
+   "no_bore": true
   },
   "ashlight": {
    "grip_native": [
@@ -752,9 +897,10 @@
     ]
    },
    "shader": {
-    "wear": 0.12,
-    "grime": 0.2,
-    "scratches": 0.1
+    "wear": 0.22,
+    "grime": 0.22,
+    "scratches": 0.17,
+    "grain_scale": 1.12
    },
    "wonder": {
     "crucible_parts": [
@@ -844,9 +990,10 @@
     ]
    },
    "shader": {
-    "wear": 0.05,
-    "grime": 0.15,
-    "scratches": 0.05
+    "wear": 0.12,
+    "grime": 0.2,
+    "scratches": 0.1,
+    "grain_scale": 1.16
    },
    "wonder": {
     "crucible_parts": [
@@ -962,9 +1109,10 @@
     ]
    },
    "shader": {
-    "wear": 0.05,
-    "grime": 0.15,
-    "scratches": 0.05
+    "wear": 0.13,
+    "grime": 0.19,
+    "scratches": 0.11,
+    "grain_scale": 1.0
    },
    "wonder": {
     "crucible_parts": [
@@ -1081,9 +1229,10 @@
     ]
    },
    "shader": {
-    "wear": 0.08,
-    "grime": 0.2,
-    "scratches": 0.08
+    "wear": 0.18,
+    "grime": 0.18,
+    "scratches": 0.14,
+    "grain_scale": 1.0
    },
    "wonder": {
     "crucible_parts": [
@@ -1190,24 +1339,15 @@
     0.0
    ],
    "shader": {
-    "wear": 0.2,
-    "grime": 0.3,
-    "scratches": 0.2
+    "wear": 0.24,
+    "grime": 0.24,
+    "scratches": 0.22,
+    "grain_scale": 1.14
    }
   },
   "sten": {
-   "extra_rot": [
-    0,
-    180,
-    0
-   ],
-   "extra_offset": [
-    0,
-    -0.035,
-    -0.05
-   ],
    "left_hand": [
-    0,
+    0.0,
     0.0,
     -0.32
    ],
@@ -1220,7 +1360,8 @@
    ],
    "shader": {
     "wear": 0.45,
-    "grime": 0.5
+    "grime": 0.5,
+    "scratches": 0.19
    },
    "sight_rear": [
     0.0,
@@ -1231,7 +1372,19 @@
     0.0,
     0.0654,
     -0.2647
-   ]
+   ],
+   "muzzle": [
+    0.0,
+    0.034587,
+    -0.428715
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.762,
+   "no_bore": true
   },
   "bren": {
    "sight_rear": [
@@ -1245,7 +1398,7 @@
     -0.745
    ],
    "left_hand": [
-    0,
+    0.0,
     -0.012,
     -0.32
    ],
@@ -1254,37 +1407,23 @@
     1,
     0.15
    ],
-   "fold": {
-    "Body": [
-     {
-      "min": [
-       -0.04,
-       0.12,
-       -0.36
-      ],
-      "max": [
-       0.04,
-       0.21,
-       -0.225
-      ],
-      "pivot": [
-       0,
-       0.128,
-       -0.357
-      ],
-      "axis": [
-       0,
-       0,
-       1
-      ],
-      "deg": -90
-     }
-    ]
-   },
    "shader": {
     "wear": 0.4,
-    "grime": 0.45
-   }
+    "grime": 0.45,
+    "scratches": 0.19
+   },
+   "muzzle": [
+    0.0,
+    0.083698,
+    -0.820266
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 1.156,
+   "no_bore": true
   },
   "fg42": {
    "mag_dir": [
@@ -1294,7 +1433,8 @@
    ],
    "shader": {
     "wear": 0.4,
-    "grime": 0.45
+    "grime": 0.45,
+    "scratches": 0.19
    },
    "sight_rear": [
     0.0,
@@ -1305,12 +1445,30 @@
     0.0,
     0.1376,
     -0.4973
-   ]
+   ],
+   "left_hand": [
+    0.0,
+    0.01,
+    -0.2
+   ],
+   "muzzle": [
+    0.0,
+    0.076252,
+    -0.597862
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.975,
+   "no_bore": true
   },
   "mosin_nagant": {
    "shader": {
     "wear": 0.45,
-    "grime": 0.5
+    "grime": 0.5,
+    "scratches": 0.19
    },
    "sight_rear": [
     0.0034,
@@ -1329,11 +1487,246 @@
      -0.07
     ]
    },
-   "empty": {
-    "Mag": [
-     0.0034,
-     0.05,
-     -0.04
+   "left_hand": [
+    0.0,
+    0.002,
+    -0.36
+   ],
+   "muzzle": [
+    0.0,
+    0.043944,
+    -0.897655
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 1.23,
+   "no_bore": true
+  },
+  "luger_p08": {
+   "sight_rear": [
+    0.0,
+    0.0503,
+    0.026
+   ],
+   "sight_front": [
+    0,
+    0.05046678720974496,
+    -0.1432890178911306
+   ],
+   "left_hand": [
+    -0.006,
+    -0.052,
+    0.049
+   ],
+   "muzzle": [
+    0.0,
+    0.034,
+    -0.14829263418347927
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.219075,
+   "no_bore": true,
+   "shader": {
+    "wear": 0.25,
+    "grime": 0.24,
+    "scratches": 0.19
+   },
+   "sight_front_on": "root"
+  },
+  "m1919": {
+   "sight_rear": [
+    0.0,
+    0.092,
+    0.036
+   ],
+   "sight_front": [
+    0.0,
+    0.09,
+    -0.6
+   ],
+   "left_hand": [
+    0.0,
+    0.035,
+    -0.3
+   ],
+   "muzzle": [
+    0.0,
+    0.035,
+    -0.68
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 1.044,
+   "no_bore": true,
+   "shader": {
+    "wear": 0.25,
+    "grime": 0.24,
+    "scratches": 0.19
+   }
+  },
+  "ptrs41": {
+   "sight_rear": [
+    0.0,
+    0.0828,
+    -0.074
+   ],
+   "sight_front": [
+    0.0,
+    0.082,
+    -1.0
+   ],
+   "left_hand": [
+    0.0,
+    0.035,
+    -0.36
+   ],
+   "muzzle": [
+    0.0,
+    0.035,
+    -1.68
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 2.11,
+   "no_bore": true,
+   "shader": {
+    "wear": 0.25,
+    "grime": 0.24,
+    "scratches": 0.19
+   }
+  },
+  "panzerschreck": {
+   "sight_rear": [
+    -0.075,
+    0.1528,
+    -0.204
+   ],
+   "sight_front": [
+    -0.075,
+    0.1528,
+    -0.75
+   ],
+   "left_hand": [
+    0.0,
+    -0.017,
+    -0.45
+   ],
+   "muzzle": [
+    0.0,
+    0.07,
+    -1.12
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 1.64,
+   "no_bore": true,
+   "shader": {
+    "wear": 0.25,
+    "grime": 0.24,
+    "scratches": 0.19
+   }
+  },
+  "flamethrower": {
+   "sight_rear": [
+    0.0,
+    0.0768,
+    -0.004
+   ],
+   "sight_front": [
+    0.0,
+    0.0768,
+    -0.5
+   ],
+   "left_hand": [
+    0.0,
+    -0.027,
+    -0.32
+   ],
+   "muzzle": [
+    0.0,
+    0.03,
+    -0.58
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.762,
+   "no_bore": true,
+   "shader": {
+    "wear": 0.25,
+    "grime": 0.24,
+    "scratches": 0.19
+   }
+  },
+  "undertow": {
+   "sight_rear": [
+    0.0,
+    0.0638,
+    -0.034
+   ],
+   "sight_front": [
+    0.0,
+    0.0638,
+    -0.565
+   ],
+   "left_hand": [
+    0.0,
+    -0.06,
+    -0.42
+   ],
+   "muzzle": [
+    0.0,
+    -0.004,
+    -0.62
+   ],
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.94,
+   "no_bore": true,
+   "shader": {
+    "wear": 0.25,
+    "grime": 0.24,
+    "scratches": 0.19
+   },
+   "parent": {
+    "Needle": "Gauge"
+   },
+   "pivots": {
+    "Needle": [
+     0.065,
+     0.012,
+     -0.12
+    ],
+    "Gauge": [
+     0.052,
+     0.012,
+     -0.12
+    ]
+   },
+   "wonder": {
+    "crucible_parts": [
+     "Glow"
     ]
    }
   }

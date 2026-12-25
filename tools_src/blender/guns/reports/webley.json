@@ -1,0 +1,118 @@
+{
+ "id": "webley",
+ "tris": 23320,
+ "nodes": [
+  {
+   "name": "Barrels",
+   "tris": 3616,
+   "bbox_min": [
+    -0.0165,
+    0.009,
+    -0.1946
+   ],
+   "bbox_max": [
+    0.0165,
+    0.0768,
+    0.0235
+   ],
+   "materials": [
+    "webley_atlas"
+   ]
+  },
+  {
+   "name": "Body",
+   "tris": 11552,
+   "bbox_min": [
+    -0.0165,
+    -0.102,
+    -0.0727
+   ],
+   "bbox_max": [
+    0.0165,
+    0.0709,
+    0.0897
+   ],
+   "materials": [
+    "webley_atlas"
+   ]
+  },
+  {
+   "name": "Cylinder",
+   "tris": 6384,
+   "bbox_min": [
+    -0.023,
+    0.0267,
+    -0.054
+   ],
+   "bbox_max": [
+    0.023,
+    0.0739,
+    0.007
+   ],
+   "materials": [
+    "webley_atlas"
+   ]
+  },
+  {
+   "name": "Hammer",
+   "tris": 1316,
+   "bbox_min": [
+    -0.005,
+    0.0537,
+    0.0734
+   ],
+   "bbox_max": [
+    0.005,
+    0.0806,
+    0.092
+   ],
+   "materials": [
+    "webley_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 452,
+   "bbox_min": [
+    -0.0018,
+    -0.0192,
+    -0.0162
+   ],
+   "bbox_max": [
+    0.0018,
+    0.0098,
+    -0.003
+   ],
+   "materials": [
+    "webley_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.023,
+  -0.102,
+  -0.1946
+ ],
+ "bbox_max": [
+  0.023,
+  0.0806,
+  0.092
+ ],
+ "size": [
+  0.046,
+  0.1826,
+  0.2866
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 916936,
+ "textures": [
+  "albedo.png",
+  "normal.png",
+  "orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 2.2,
+ "world_tris": 5666,
+ "length": 0.286
+}

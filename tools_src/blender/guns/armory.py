@@ -11,6 +11,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / 'wonder'))
 import wonder_lib as W
+sys.path.insert(0,str(HERE))
+from stock_atlas import SheetModel
 
 W.REPORTS = str(HERE / 'reports')
 W.family("blue", W.r_metal, base=(.052,.06,.075), tarnish=(.029,.035,.041), polish=(.33,.35,.39),
@@ -18,6 +20,13 @@ W.family("blue", W.r_metal, base=(.052,.06,.075), tarnish=(.029,.035,.041), poli
          rough_patina=.85, scratch_amt=.25, polish_amt=.6)
 B, S, P, O, G = 'Body', 'steel', 'blue', 'paint_fieldgrey', 'wood_handle'
 sides = (-1, 1)
+LENGTH_REFERENCES = {
+    "luger_p08": "https://www.americanhistory.si.edu/collections/object/nmah_414865",
+    "m1919": "https://royalarmouries.org/collection/object/object-49394",
+    "ptrs41": "https://en.wikipedia.org/wiki/PTRS-41",
+    "panzerschreck": "https://www.dday-overlord.com/en/material/weaponry/panzerschreck",
+    "flamethrower": "https://www.gutenberg.org/files/53669/53669-h/53669-h.htm"
+}
 
 
 def box(size, at, part=B, mat=P, bevel=.0013, rot=(0,0,0)):
@@ -94,17 +103,66 @@ def luger(row):
     plate([(.009,0),(.031,0),(.07,-.082),(.04,-.082)],.008,'Mag')
     box((.024,.01,.035),(0,-.082,.056),'Mag','wood_dark',.002)
     trigger(-.014,.005,.88)
-    irons(row,.041,'Slide')
+    irons(dict(row,sight_front=[0,row['sight_front'][1],-.177]),.041,'Slide')
     m.torus(B,P,.005,.0012,(0,-.074,.073),axis='x')
-    return .255
+    # Keep the rear notch fixed. Compress depth to the museum example and
+    # place the new front blade on the same eye ray.
+    scale = .219075 / .2627
+    for p in m.parts:
+        for v in p.obj.data.vertices:
+            v.co.z = .026 + (v.co.z - .026)*scale
+    return .219075
+
+
+def furniture(row):
+    """Rear windage adjuster and dovetail, action screws and barrel band hardware."""
+    x,y,z = row['sight_rear']
+    if key not in ('springfield','sawed_off'):
+        round_bar(.0038,.024,(x,y-.006,z),B,S,'x',24)
+        for i in range(3):
+            m.torus(B,P,.004,.00063,(x+.011+.0015*i,y-.006,z),axis='x',segs=20,rsegs=6)
+        box((.012,.006,.034),(x,y-.01,z-.01),mat='iron')
+        for i in range(5):
+            box((.004,.0005,.00085),(x-.003,y-.0069,z-.008-i*.003),mat=S,bevel=.0001)
+    if key in ('walther_p38','m1911','webley'):
+        for s in sides:
+            for i in range(10):
+                box((.0007,.0013,.029),(s*.015,-.025-.004*i,.025+.0014*i),mat='rubber',bevel=.00027,rot=(16,0,0))
+    elif key in LENGTHS:
+        _,bore,mouth = row['muzzle']
+        for z0 in (() if key=='sawed_off' else (mouth+.046,mouth+.052)):
+            m.torus(B,'iron',.0105,.001,(0,bore,z0),segs=24,rsegs=8)
+        for s in sides:
+            box((.004,.01,.022),(s*.02,.001,-.193))
+            m.torus(B,S,.008,.0015,(s*.021,-.009,-.193),axis='x',segs=22,rsegs=8)
+        if key not in ('mg42','ppsh41','bellwether','sawed_off'):
+            fasteners(.019,[(.004,-.023),(.008,-.041),(.011,.032)])
+        if key in ('lamplighter','bellwether'):
+            for i in range(3):
+                m.torus(B,'brass',.012,.001,(0,bore,mouth+.061+.006*i),segs=26,rsegs=8)
+        if key in ('gewehr43','m1_carbine','lamplighter','springfield','mosin_nagant'):
+            for s in sides:
+                plate([(-.37,bore-.019),(-.36,bore-.014),(-.245,bore-.014),(-.236,bore-.019),(-.25,bore-.024),
+                       (-.36,bore-.024)],.001,B,'wood_handle',s*.02,.0008)
+        if key=='trench_gun':
+            for i in range(10):
+                round_bar(.014,.005,(0,bore,mouth+.071+.023*i),B,'iron')
+    elif key=='panzerschreck':
+        for z0 in (-.825,.178):
+            for s in sides:
+                box((.01,.026,.035),(s*.048,.066,z0),'Body',O)
+            fasteners(.054,[(.066,z0+.01),(.066,z0-.01)],r=.004)
 
 
 def build(wid, row):
     global m
-    m = W.Model(wid, tex=2048)
+    model = W.Model if wid in ("m1919","ptrs41") else SheetModel
+    m = model(wid, tex=2048)
     m.ao_samples, m.curvature_samples = 10, 3
     folder = ROOT / 'assets/ours/weapons' / wid
     length = RECIPES[wid](row)
+    if wid in LENGTHS or wid == "panzerschreck":
+        furniture(row)
     m._apply_modifiers()
     for piece in m.parts:
         if not piece.obj.data.polygons:
@@ -118,15 +176,23 @@ def build(wid, row):
             mod.ratio = max(48/count, min(1,budget/report['tris']))
             mod.use_collapse_triangulate = True
     m._apply_modifiers()
+    # Edge collapse can leave a zero-area triangle on the gauge and hammer.
+    # Run the same cleanup as the exporter before measuring the world mesh.
+    for part in m.parts:
+        part.obj.data.validate()
+        part.obj.data.update()
     small = m._report()
     if small['tris'] > 6000:
         raise ValueError(small['tris'])
     m._export(str(folder/'world.glb'),str(folder))
     report.update(world_tris=small['tris'],length=length)
     (Path(W.REPORTS)/(wid+'.json')).write_text(json.dumps(report,indent=1)+'\n')
-    for sub in [folder,folder/'textures']:
+    for sub in ([folder] if model is SheetModel else [folder,folder/'textures']):
         (sub/'LICENSE.txt').write_text("Original GRAVELIGHT artwork. All rights reserved.\n")
         (sub/'SOURCE.txt').write_text(f"{wid} | Original Blender meshes and procedural material bakes.\nGenerated with tools_src/blender/guns/armory.py and wonder/wonder_lib.py. No third party meshes or images.\n")
+    if wid in LENGTH_REFERENCES:
+        with (folder/'SOURCE.txt').open('a') as source:
+            source.write("Overall length reference: "+LENGTH_REFERENCES[wid]+"\n")
     (folder/'import_preset.txt').write_text('weapon\n')
     print('BUILT',wid,report['tris'],small['tris'])
 
@@ -318,6 +384,12 @@ def magazine(z,y,depth,height,curve=0):
             m.sweep('Mag','iron',[(s*.014,y-height*t,z+a*depth+curve*t*t) for t in (.03,.25,.5,.75,.97)],
                     (.001,.0025),segs=8,smooth_per=2)
     box((.032,.005,depth+.004),(0,y-height,z+curve),'Mag',S)
+    if key == 'bren':
+        # Narrow the top feed housing so the left-offset sight lane stays clear.
+        for piece in m.parts:
+            if piece.part=='Mag':
+                for v in piece.obj.data.vertices:
+                    v.co.x *= .81
     box((.017,.019,.008),(0,y-.006,z+depth/2+.007),mat=S,rot=(13,0,0))
 
 
@@ -425,11 +497,47 @@ def long_gun(row):
     return LENGTHS[key]
 
 
+def undertow(row):
+    # A fictional salvage winch. Keep all six named animation groups.
+    stock(.286,.006)
+    handle(.024,-.04,mat='leather')
+    trigger(-.012,-.043)
+    round_bar(.045,.373,(0,0,-.135),mat='brass',segs=48)
+    for z in (.054,.025,-.322,-.343):
+        round_bar(.048,.015,(0,0,z),mat='paint_fieldgrey',segs=40)
+        m.torus(B,'brass',.047,.002,(0,0,z),segs=40)
+    for z in (-.29,-.17,-.05):
+        m.torus('Glow','copper',.046,.003,(0,0,z),segs=36)
+    for s in sides:
+        m.sweep(B,'copper',[(s*.031,.012,.057),(s*.051,.013,.015),(s*.051,.012,-.294),(s*.035,0,-.34)],.004,segs=12)
+    barrel(-.58,-.29,-.004,.024,.014,mat='brass')
+    round_bar(.009,.21,(0,-.004,-.529),'Harpoon',S)
+    m.cyl('Harpoon','copper',.0001,.015,.055,(0,-.004,-.626),segs=16)
+    for s in sides:
+        plate([(-.635,.002),(-.595,.02),(-.6,-.002)],.003,'Harpoon',S,x=s*.008)
+    round_bar(.009,.217,(0,-.052,-.437),mat=S)
+    round_bar(.018,.117,(0,-.055,-.423),'Pump','wood_dark')
+    for i in range(9):
+        m.torus('Pump','brass',.018,.0016,(0,-.055,-.47+.012*i),segs=20,rsegs=6)
+    for i in range(14):
+        m.torus('Chain',P,.008,.002,(0,-.047+.018*math.sin(i*.5),-.509-.007*i),axis='x' if i%2 else 'y',segs=18,rsegs=6)
+    round_bar(.026,.02,(.052,.012,-.12),'Gauge','brass','x')
+    round_bar(.022,.002,(.062,.012,-.12),'Gauge','wood','x')
+    for i in range(13):
+        a=(i-6)*.35
+        box((.001,.004,.001),(.063,.012+.018*math.cos(a),-.12+.018*math.sin(a)),'Gauge',P,rot=(math.degrees(a),0,0))
+    box((.002,.017,.002),(.065,.02,-.12),'Needle','paint_oxide')
+    irons(row,.024,width=.024)
+    return .94
+
+
 LENGTHS = {'m1911': 0.216, 'walther_p38': 0.216, 'webley': 0.286, 'gewehr43': 1.13, 'm1_carbine': 0.9, 'lamplighter': 0.9, 'mp40': 0.83, 'stg44': 0.94, 'trench_gun': 1.0, 'bar': 1.21, 'ppsh41': 0.84, 'bellwether': 0.84, 'mg42': 1.22, 'sawed_off': 0.6, 'springfield': 1.1, 'fg42': 0.975, 'mosin_nagant': 1.23, 'bren': 1.156, 'sten': 0.762}
-RECIPES = {'luger_p08':luger,'m1919':heavy,'ptrs41':heavy,'panzerschreck':launcher,'flamethrower':flame}
+RECIPES = {'undertow':undertow,'luger_p08':luger,'m1919':heavy,'ptrs41':heavy,'panzerschreck':launcher,'flamethrower':flame}
 for wid in LENGTHS:
     RECIPES[wid] = sidearm if wid in ('m1911','walther_p38','webley') else long_gun
 
 if __name__ == '__main__':
-    key = sys.argv[sys.argv.index('--')+1]
-    build(key, json.loads((HERE/'anchors.json').read_text())[key])
+    anchors = json.loads((HERE/'anchors.json').read_text())
+    for key in sys.argv[sys.argv.index('--')+1:]:
+        print('Building', key, flush=True)
+        build(key, anchors[key])

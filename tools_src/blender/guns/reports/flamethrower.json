@@ -1,0 +1,101 @@
+{
+ "id": "flamethrower",
+ "tris": 18572,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 15332,
+   "bbox_min": [
+    -0.031,
+    -0.083,
+    -0.58
+   ],
+   "bbox_max": [
+    0.031,
+    0.0788,
+    0.123
+   ],
+   "materials": [
+    "flamethrower_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 796,
+   "bbox_min": [
+    -0.014,
+    -0.1378,
+    0.1073
+   ],
+   "bbox_max": [
+    0.0498,
+    0.043,
+    0.179
+   ],
+   "materials": [
+    "flamethrower_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 904,
+   "bbox_min": [
+    -0.0018,
+    -0.0122,
+    -0.3482
+   ],
+   "bbox_max": [
+    0.0018,
+    0.0168,
+    -0.006
+   ],
+   "materials": [
+    "flamethrower_atlas"
+   ]
+  },
+  {
+   "name": "Valve",
+   "tris": 1540,
+   "bbox_min": [
+    0.001,
+    0.003,
+    0.055
+   ],
+   "bbox_max": [
+    0.049,
+    0.057,
+    0.109
+   ],
+   "materials": [
+    "flamethrower_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.031,
+  -0.1378,
+  -0.58
+ ],
+ "bbox_max": [
+  0.0498,
+  0.0788,
+  0.179
+ ],
+ "size": [
+  0.0808,
+  0.2166,
+  0.759
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 721592,
+ "textures": [
+  "albedo.png",
+  "normal.png",
+  "orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 1.4,
+ "world_tris": 5599,
+ "length": 0.762
+}

@@ -41,3 +41,22 @@ func test_all_render_pairs_and_rig_anchors() -> void:
 					assert_true(marker.position.is_finite())
 			gun.free()
 	GLSettings.values.greybox_guns = saved
+
+
+func test_every_accepted_slot_on_the_new_meshes() -> void:
+	var saved: bool = GLSettings.values.greybox_guns
+	GLSettings.values.greybox_guns = false
+	for id: String in GLData.table("weapons").weapons:
+		var base := StringName(id)
+		if not WeaponKit.accepts(base):
+			continue
+		var weapon := WeaponInstance.create(base)
+		for slot: String in WeaponKit.slot_order(base):
+			var options := WeaponKit.options(base,slot)
+			if not options.is_empty():
+				WeaponKit.install(weapon,slot,str(options[0]))
+		var gun := WeaponModels.build(base,false,&"",WeaponKitModels.look_of(weapon))
+		for socket in SOCKETS:
+			assert_not_null(gun.find_child(socket,true,false),id+" fitted "+socket)
+		gun.free()
+	GLSettings.values.greybox_guns = saved

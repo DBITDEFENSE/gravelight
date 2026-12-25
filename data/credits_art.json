@@ -1754,6 +1754,7 @@
    "credit": "\"Kar98k Free Model\" by Danya (https://sketchfab.com/3d-models/kar98k-free-model-e88c90c8e203401fa28e8f4ef03e657f), licensed under CC-BY 4.0. Modified.",
    "files": [
     "model.glb",
+    "world.glb",
     "textures/kar98k_dsamuta_material_001_albedo.png",
     "textures/kar98k_dsamuta_material_001_normal.png",
     "textures/kar98k_dsamuta_material_001_orm.png",
@@ -1782,6 +1783,7 @@
    "credit": "\"M1 Garand ( US Rifle, Caliber .30, M1)\" by Sky_Hunter (https://sketchfab.com/3d-models/m1-garand-us-rifle-caliber-30-m1-1be4bb0f8c05423abdccb50b779de6e6), licensed under CC-BY 4.0. Modified.",
    "files": [
     "model.glb",
+    "world.glb",
     "textures/m1_garand_sky_hunter_bullets_albedo.png",
     "textures/m1_garand_sky_hunter_bullets_normal.png",
     "textures/m1_garand_sky_hunter_bullets_orm.png",
@@ -1801,6 +1803,7 @@
    "credit": "\"Thompson submachine gun\" by Artem Goyko (https://sketchfab.com/3d-models/thompson-submachine-gun-5fe11dfebf734b4aa49c43545397abd1), licensed under CC-BY 4.0. Modified.",
    "files": [
     "model.glb",
+    "world.glb",
     "textures/thompson_artem_goyko_material_001_albedo.png",
     "textures/thompson_artem_goyko_material_001_normal.png",
     "textures/thompson_artem_goyko_material_001_orm.png",

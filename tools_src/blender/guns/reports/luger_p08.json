@@ -1,0 +1,101 @@
+{
+ "id": "luger_p08",
+ "tris": 27940,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 16112,
+   "bbox_min": [
+    -0.0162,
+    -0.0802,
+    -0.1487
+   ],
+   "bbox_max": [
+    0.0162,
+    0.0505,
+    0.0704
+   ],
+   "materials": [
+    "luger_p08_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 376,
+   "bbox_min": [
+    -0.012,
+    -0.087,
+    0.0122
+   ],
+   "bbox_max": [
+    0.012,
+    -0.0,
+    0.0656
+   ],
+   "materials": [
+    "luger_p08_atlas"
+   ]
+  },
+  {
+   "name": "Slide",
+   "tris": 11000,
+   "bbox_min": [
+    -0.0175,
+    0.021,
+    -0.0624
+   ],
+   "bbox_max": [
+    0.0175,
+    0.0523,
+    0.0343
+   ],
+   "materials": [
+    "luger_p08_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 452,
+   "bbox_min": [
+    -0.0018,
+    -0.0157,
+    -0.0122
+   ],
+   "bbox_max": [
+    0.0018,
+    0.0102,
+    -0.002
+   ],
+   "materials": [
+    "luger_p08_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.0175,
+  -0.087,
+  -0.1487
+ ],
+ "bbox_max": [
+  0.0175,
+  0.0523,
+  0.0704
+ ],
+ "size": [
+  0.035,
+  0.1393,
+  0.2191
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 1065408,
+ "textures": [
+  "albedo.png",
+  "normal.png",
+  "orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 9.2,
+ "world_tris": 5596,
+ "length": 0.219075
+}

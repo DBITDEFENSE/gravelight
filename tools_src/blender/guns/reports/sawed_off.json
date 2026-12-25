@@ -1,0 +1,101 @@
+{
+ "id": "sawed_off",
+ "tris": 15328,
+ "nodes": [
+  {
+   "name": "Barrels",
+   "tris": 4452,
+   "bbox_min": [
+    -0.023,
+    0.009,
+    -0.3642
+   ],
+   "bbox_max": [
+    0.023,
+    0.0617,
+    -0.053
+   ],
+   "materials": [
+    "sawed_off_atlas"
+   ]
+  },
+  {
+   "name": "Body",
+   "tris": 9080,
+   "bbox_min": [
+    -0.0236,
+    -0.107,
+    -0.204
+   ],
+   "bbox_max": [
+    0.0225,
+    0.0666,
+    0.2391
+   ],
+   "materials": [
+    "sawed_off_atlas"
+   ]
+  },
+  {
+   "name": "Shells",
+   "tris": 1344,
+   "bbox_min": [
+    -0.021,
+    0.037,
+    -0.1005
+   ],
+   "bbox_max": [
+    0.021,
+    0.057,
+    -0.0465
+   ],
+   "materials": [
+    "sawed_off_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 452,
+   "bbox_min": [
+    -0.0018,
+    -0.0317,
+    -0.0176
+   ],
+   "bbox_max": [
+    0.0018,
+    0.0004,
+    -0.0034
+   ],
+   "materials": [
+    "sawed_off_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.0236,
+  -0.107,
+  -0.3642
+ ],
+ "bbox_max": [
+  0.023,
+  0.0666,
+  0.2391
+ ],
+ "size": [
+  0.0466,
+  0.1736,
+  0.6033
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 606116,
+ "textures": [
+  "albedo.png",
+  "normal.png",
+  "orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 2.5,
+ "world_tris": 5596,
+ "length": 0.6
+}

@@ -587,11 +587,15 @@ def armory_models():
         for field in adjustments:
             row.pop(field,None)
         row.update(anchors[wid],grip_native=[0,0,0],length=report['length'],no_bore=True)
-        row['shader'] = {k:v for k,v in row.get('shader',{}).items() if k in ('wear','grime','scratches','palette_remap')}
+        row['shader'] = {k:v for k,v in row.get('shader',{}).items() if k in ('wear','grime','scratches','palette_remap','grain_scale','bluing')}
+        for key, value in {'wear':.25,'grime':.24,'scratches':.19}.items():
+            row['shader'].setdefault(key,value)
         if wid=='luger_p08':
             row['sight_front_on']='root'
         if wid=='undertow':
             row['parent']={'Needle':'Gauge'}
+            row['pivots']={'Needle':[.065,.012,-.12], 'Gauge':[.052,.012,-.12]}
+            row['wonder']={'crucible_parts':['Glow']}
         if wid in doc['greybox']:
             doc['greybox'].remove(wid)
     fit_path.write_text(json.dumps(fit,indent=1)+'\n')
