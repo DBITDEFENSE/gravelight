@@ -2,6 +2,8 @@
 
 ## PC jobs
 
+- On the Windows build of open/u44, ring the Chapel bell as the guest in a live co-op match. If it freezes, save both peers’ logs/game_last.log before relaunching, noting the last [bell] line and which machine stalled. The Mac recovered from a guest hitch.
+
 - Measure Kaltenbrunn and the stations on the PC card with tools/audit/pass_bench.py after the detail passes. Keep the results separate from the M1 Pro measurements.
 
 ## Mac launcher

@@ -10,6 +10,7 @@ static var GOAL: int:
 	get: return int(Guardian.rules().echoes)
 
 
+var _remote_phase := &""
 var _remote_fx: Node
 var _remote_actor: Zombie
 var _remote_serial := -1
@@ -84,6 +85,7 @@ func _physics_process(delta: float) -> void:
 		_remote_fx = null
 		_remote_actor = null
 		_remote_serial = -1
+		_remote_phase = &""
 		_remote_retry = 0.0
 		return
 	var net_id := int(cue.get("actor", -1))
@@ -116,6 +118,10 @@ func _physics_process(delta: float) -> void:
 			return
 	if int(cue.get("serial", -1)) != _remote_serial:
 		_remote_serial = int(cue.get("serial", -1))
+		var phase := StringName(cue.get("state", ""))
+		if phase != _remote_phase:
+			Guardian.trace(stage, "snapshot %s" % phase)
+			_remote_phase = phase
 		actor.visible = not arriving
 		if not arriving:
 			_remote_fx.apply_snapshot(cue)
@@ -226,6 +232,7 @@ func interact(p: Player) -> void:
 		if not encounter.begin(stage, p, get_parent().map.director):
 			encounter.free()
 			encounter = null
+			Guardian.trace(stage, "no spawn")
 			_refused(p)
 			return
 		add_child(encounter)
@@ -245,7 +252,9 @@ func _refused(p: Player) -> void:
 
 
 func _toll() -> void:
+	Guardian.trace(stage, "toll begin")
 	AudioDirector.play_3d("totenglocke_great" if stage == 2 else "totenglocke_toll", global_position, -5.0)
 	var swing := create_tween().set_trans(Tween.TRANS_SINE)
 	for angle: float in [0.48, -0.33, 0.21, -0.11, 0.0]:
 		swing.tween_property(bell, "rotation:z", angle, 0.16)
+	Guardian.trace(stage, "toll queued")

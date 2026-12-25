@@ -54,9 +54,16 @@ static func reset_active() -> void:
 	GameState.flags.erase(DUEL)
 
 
+## Sparse checkpoints survive a hang inside spawn, puppet setup or audio.
+static func trace(index: int, event: String) -> void:
+	if Net.replicating() or Net.is_client():
+		print("[bell %dms %s stage=%d] %s" % [Time.get_ticks_msec(), "guest" if Net.is_client() else "host", index, event])
+
+
 func begin(index: int, p: Player, dir: ZombieDirector) -> bool:
 	if not Net.is_authority() or current() >= 0 or GameState.has_flag(CLEARED[index]):
 		return false
+	trace(index, "find pad for player %d" % p.player_id)
 	stage = index
 	var row := spec(index)
 	_level = p.global_position.y
@@ -67,9 +74,11 @@ func begin(index: int, p: Player, dir: ZombieDirector) -> bool:
 		at = NearSpawn.find(dir, row.min_m, row.max_m, 0.5, 1.95, false, true, p.global_position)
 	if not at.is_finite() or absf(at.y - _level) > 1.2:
 		return false
+	trace(stage, "summon")
 	actor = dir.summon_boss(StringName(row.kind), at) as Zombie
 	if actor == null:
 		return false
+	trace(stage, "combat setup")
 	_tune(row)
 	actor.forced_target = p
 	actor.set_meta(&"bell_stage",stage)
@@ -132,6 +141,7 @@ func _tune(row: Dictionary) -> void:
 
 
 static func attach_presence(z: Zombie, index: int, arrival: float) -> Node:
+	trace(index, "presence begin actor=%d" % z.net_id)
 	if index == Combat.Bell.CANTOR and z.puppet:
 		Combat.fit_throat(z, spec(index).combat)
 	if z is Foreman:
@@ -142,6 +152,7 @@ static func attach_presence(z: Zombie, index: int, arrival: float) -> Node:
 	fx.name = "BellPresence"
 	z.add_child(fx)
 	fx.setup(z,index,arrival)
+	trace(index, "presence ready")
 	return fx
 
 
@@ -177,6 +188,7 @@ func _physics_process(delta: float) -> void:
 		intro_left = maxf(0.0, intro_left - delta)
 		if intro_left <= 0.0:
 			actor.visible = true
+			trace(stage, "fight")
 			combat.set_live(true)
 			_publish(combat.snapshot())
 	_check -= delta
@@ -209,6 +221,7 @@ func _physics_process(delta: float) -> void:
 func _finish(won: bool) -> void:
 	if _settled:
 		return
+	trace(stage, "finish won=%s" % won)
 	_settled = true
 	if is_instance_valid(presence):
 		presence.end(won)

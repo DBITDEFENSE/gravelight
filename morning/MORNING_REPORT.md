@@ -1,3 +1,10 @@
+# UPDATE 44 | Bell investigation
+- The M1 Pro guest rang the Chapel bell over WebRTC. The host ran headless.
+- Both cleared the step. One guardian presence was built.
+- Guest gap 2504 ms, host 838 ms. The 1500 ms guest gate failed alongside the unit suite.
+- Added sparse stage logs and graphics pipeline counters. The window stayed off-screen.
+- Repeat in isolation. A permanent PC freeze is still unconfirmed.
+
 # Mac setup | 25 December
 - On 24 December T-570 added chip presets, Play.command and Mac tool paths.
 - The project now points Codex to CLAUDE.md and ignores all 69 generated translations.
