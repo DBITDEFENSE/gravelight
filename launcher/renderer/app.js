@@ -444,8 +444,11 @@ function renderButton() {
 let playtimeRevision = 0;
 async function syncPlaytime() {
   const revision = ++playtimeRevision;
-  const result = await api.getPlaytime();
+  const [result, summary] = await Promise.all([api.getPlaytime(), api.getSummary()]);
   if (!result.ok || revision !== playtimeRevision) return;
+  const stats = summary.ok && summary.value;
+  $('serviceSummary').textContent = stats
+    ? `Rank ${stats.rank} · ${stats.matches.toLocaleString()} matches · ${stats.kills.toLocaleString()} kills` : '';
   const seconds = result.value;
   const hours = Math.floor(seconds / 3600).toLocaleString('en-US');
   const minutes = String(Math.floor(seconds / 60) % 60).padStart(2, '0');

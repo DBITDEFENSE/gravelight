@@ -1,0 +1,9 @@
+{
+  "kill_kinds":{"melee":["melee"],"explosive":["explosive"]},
+  "weapon_ok":["frag","takedown"],
+  "history":{"keep":50,"record_max_bytes":16384},
+  "gun_history":{"keep":33,"maps":16,"bosses":16},
+  "boards":["solo","squad"],"budget":{"unseen":64,"profile_bytes":327680},
+  "tabs":["Overview","Combat","Missions","History","Leaderboards"],
+  "order_rows":[["k","Kills"],["hs","Headshots"],["dd","Damage"],["rv","Revives"],["de","Deaths"]]
+}

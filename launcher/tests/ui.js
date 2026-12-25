@@ -32,6 +32,7 @@ ipcMain.handle('boot', () => ok({ config, feed: previousFeed, status, settings: 
 ipcMain.handle('status', () => ok(status));
 ipcMain.handle('getGraphics', () => ok(graphics.load(videoFile)));
 ipcMain.handle('getPlaytime', async () => ok(await playtime.load(profile)));
+ipcMain.handle('getSummary', async () => ok(await playtime.summary(profile)));
 ipcMain.handle('setGraphics', (_, patch) => ok(graphics.save(videoFile, patch)));
 ipcMain.handle('patchNotes', () => ok({ incoming: [], recent: [] }));
 let launch;

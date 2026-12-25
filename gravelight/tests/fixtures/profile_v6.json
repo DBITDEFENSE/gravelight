@@ -1,0 +1,444 @@
+{
+  "bank": {
+    "balance": 1000000.0,
+    "deposited": 1751905.0,
+    "interest": 3542849.0,
+    "severance": 155000.0,
+    "withdrawn": 4294754.0
+  },
+  "best_round": {
+    "map00_crossroads": 28,
+    "map01_kaltenbrunn": 35.0,
+    "map02_totenhafen": 31.0,
+    "map04a_thalbach": 13.0,
+    "map04b_kranich": 54.0
+  },
+  "calling_cards": [
+    "lanterns_down_below",
+    "jette"
+  ],
+  "card": {
+    "favorite": "",
+    "showcase": [
+      "",
+      "",
+      ""
+    ],
+    "tag": "",
+    "title": ""
+  },
+  "chalk": "chalk_kilroy",
+  "challenge_board": {
+    "career": {
+      "kills": 42
+    },
+    "daily": {
+      "done": [],
+      "key": "",
+      "progress": {}
+    },
+    "sealed_done": [],
+    "squad": {},
+    "weekly": {
+      "done": [],
+      "key": "",
+      "progress": {}
+    }
+  },
+  "challenge_career": {
+    "any_boom": 101.0,
+    "any_crate": 22.0,
+    "any_powerups": 25.0,
+    "m0_boards": 60.0,
+    "m0_heads": 150.0,
+    "m1_bellclean": 1.0,
+    "m1_crucible": 3.0,
+    "m1_smg": 300.0,
+    "m1_traps": 39.0
+  },
+  "challenges": {
+    "map00": [],
+    "map00_crossroads": [
+      "m0_knife"
+    ],
+    "map01_kaltenbrunn": [
+      "m1_traps"
+    ],
+    "map02_totenhafen": [],
+    "map04a_thalbach": [],
+    "map04b_kranich": [],
+    "map04c_groomlake": []
+  },
+  "challenges_done": [
+    "m0_boards",
+    "m0_heads",
+    "m1_bellclean",
+    "m0_nodoors",
+    "any_powerups",
+    "m0_round10",
+    "m1_round20",
+    "m1_noperk",
+    "any_crate",
+    "any_boom",
+    "m1_smg",
+    "any_boom",
+    "any_crate",
+    "any_crate",
+    "m1_crucible"
+  ],
+  "citations": {
+    "beat_paul": true,
+    "egg_map00_radio": true,
+    "egg_map04a_jette": true,
+    "egg_map04b_crew_tags": true,
+    "spring_tide": true,
+    "wing_walk": true
+  },
+  "companion_jakub": "joined",
+  "cutscenes_seen": [
+    "lazarus_saturday",
+    "fourth_day",
+    "gravelight_one",
+    "staub",
+    "epilogue_1953"
+  ],
+  "deployment": {
+    "claimed": [],
+    "id": "",
+    "xp": 0
+  },
+  "display_name": "Fixture",
+  "dossier_pages": [
+    "wren_tag"
+  ],
+  "dossiers": {
+    "deacon": 10605.0,
+    "dutch": 15976695.0,
+    "jakub": 1719000.0,
+    "peg": 28495.0,
+    "wren": 67805.0
+  },
+  "egg_rewards": {},
+  "eggs_done": {
+    "map00_radio": true,
+    "map04a_jette": true,
+    "map04b_crew_tags": true
+  },
+  "equipped": {
+    "calling_card": "card_field_radio",
+    "cap_style": "",
+    "emblem": "emblem_shovel_and_pick",
+    "m1911_finish": "nickel",
+    "m1911_pick": "mag:extended",
+    "menu_theme": ""
+  },
+  "friends": {
+    "cache": {
+      "at": 0,
+      "blocked": [],
+      "friends": [
+        {
+          "code": "fixture",
+          "name": "Test crew"
+        }
+      ],
+      "incoming": [],
+      "outgoing": []
+    },
+    "code": "",
+    "id": "",
+    "move": "",
+    "move_arm": "",
+    "move_secret": "",
+    "secret": "",
+    "settings": {
+      "appear_offline": false,
+      "online": false,
+      "open_join": true
+    }
+  },
+  "gestures": [
+    "gesture_salute",
+    "gesture_thumbs_up",
+    "gesture_point",
+    "gesture_wave"
+  ],
+  "hints_seen": {
+    "ballast": true,
+    "jet_flights": 2.0,
+    "raid": true,
+    "searchlight": true,
+    "tide": true,
+    "wing_walk": true
+  },
+  "intel": [
+    "note_c",
+    "note_b",
+    "INT_M0_11",
+    "INT_M0_09",
+    "INT_M0_12",
+    "note_a",
+    "INT_M0_14",
+    "panel.ironhide_stout",
+    "INT_M0_10",
+    "plan.ironhide_stout",
+    "plan.twin_barrel",
+    "plan.marathon_malt",
+    "plan.hawkeye_brandy",
+    "plan.blastproof_bock",
+    "plan.packmule_porter",
+    "INT_GEN_03",
+    "plan.overclock_cordial",
+    "plan.trigger_tonic",
+    "plan.second_wind",
+    "glasmacher_calling",
+    "INT_JAK_01",
+    "INT_M2_01",
+    "INT_HB_01",
+    "kb4471",
+    "lore.map00_crossroads.chalk",
+    "lore.map01_kaltenbrunn.chalk",
+    "INT_M1_09",
+    "INT_M1_14",
+    "lore.map02_totenhafen.chalk",
+    "INT_M2_03",
+    "INT_M1_08",
+    "song_lanterns_down_below",
+    "plan.ledger_lager",
+    "INT_HB_02",
+    "INT_HB_03",
+    "ARC_HB_PAUL",
+    "ARC_HINT_TIDE",
+    "INT_M2_LOG_2",
+    "INT_M2_LOG_1",
+    "INT_M2_LOG_3",
+    "INT_M2_LOG_4",
+    "ARC_HINT_BALLAST",
+    "ARC_HINT_SEARCHLIGHT",
+    "INT_M2_02",
+    "panel.second_wind",
+    "panel.ledger_lager",
+    "INT_MARKE_MEDIC",
+    "INT_M2_DRAWING",
+    "glider_i",
+    "glider_ii",
+    "glider_iii",
+    "INT_M4_JETTE",
+    "file_2",
+    "file_1",
+    "ARC_HINT_WING_WALK",
+    "lore.map04b_kranich.chalk",
+    "INT_M4B_BORDBUCH",
+    "INT_M4B_LASTCALL",
+    "plan.skyhook_sekt",
+    "INT_M4B_AIMERCARD",
+    "INT_M4B_AUTOPILOT",
+    "ARC_LZ_SER_DIARY_MAP04B",
+    "plan.magpie_mead",
+    "INT_M0_07",
+    "INT_GEN_01",
+    "INT_M0_01",
+    "INT_GEN_04",
+    "plan.rocket_man",
+    "lore.map04a_thalbach.chalk",
+    "ARC_HINT_RAID"
+  ],
+  "map_mastery": {},
+  "maps_unlocked": [
+    "map00_crossroads",
+    "map01_kaltenbrunn",
+    "map02_totenhafen",
+    "map04a_thalbach",
+    "map04b_kranich",
+    "map04c_groomlake"
+  ],
+  "medals": {
+    "headshot": 3
+  },
+  "muster": {
+    "deacon": {
+      "habits": [],
+      "pistol": "m1911"
+    },
+    "dutch": {
+      "habits": [
+        "long_march",
+        "spare_record",
+        "steady_hands"
+      ],
+      "pistol": "walther_p38"
+    },
+    "peg": {
+      "habits": [],
+      "pistol": "m1911"
+    },
+    "wren": {
+      "habits": [
+        "steady_hands",
+        "long_march",
+        "cool_head"
+      ],
+      "pistol": "m1911"
+    }
+  },
+  "outfits": {
+    "deacon": "default",
+    "dutch": "default",
+    "peg": "default",
+    "wren": "default"
+  },
+  "perk_mastery": {
+    "blastproof_bock": 28794.0,
+    "hawkeye_brandy": 30574.0,
+    "ironhide_stout": 34834.0,
+    "ledger_lager": 21768.0,
+    "magpie_mead": 25532.0,
+    "marathon_malt": 34135.0,
+    "overclock_cordial": 29656.0,
+    "packmule_porter": 29640.0,
+    "rocket_man": 2147.0,
+    "second_wind": 33087.0,
+    "skyhook_sekt": 26571.0,
+    "trigger_tonic": 32271.0,
+    "twin_barrel": 30495.0
+  },
+  "playtime_seconds": 7200,
+  "prestige": 0.0,
+  "prologue_seen": true,
+  "quick_chat": [
+    "qc_on_me",
+    "qc_need_help",
+    "qc_thanks",
+    "qc_reviving",
+    "qc_low_ammo",
+    "qc_open_door",
+    "qc_power",
+    "qc_follow"
+  ],
+  "rank": 60.0,
+  "recent_squad": [],
+  "records_opt_in": false,
+  "seen_london_window": true,
+  "slip_bag": [
+    "op.slip.21",
+    "op.slip.22",
+    "op.slip.29"
+  ],
+  "stats": {
+    "boards": 36782.0,
+    "doors": 699.0,
+    "downs": 1766.0,
+    "eggs": 0.0,
+    "headshots": 9527.0,
+    "kills": 20279.0,
+    "matches": 656.0,
+    "revives": 204.0,
+    "rounds": 1085.0,
+    "scrip": 33702861.0
+  },
+  "stencil_hint_shown": true,
+  "store": {
+    "earned": 240,
+    "grant_done": true,
+    "last_earn_day": "",
+    "ledger": [],
+    "owned": [],
+    "spent": 0,
+    "wallet": 240
+  },
+  "tokens": {
+    "available": 0,
+    "spent": []
+  },
+  "unlocked": [
+    "card_snow_fence",
+    "emblem_shovel_and_pick",
+    "card_kreuzweg_sign",
+    "card_rail_spike",
+    "card_carpenters",
+    "card_ration_tin",
+    "emblem_broken_bell",
+    "card_field_radio",
+    "card_barbed_wire",
+    "card_marksman",
+    "card_pit_lamp",
+    "emblem_tally_mark",
+    "card_gate_pass",
+    "card_salt_lantern",
+    "emblem_cracked_lens",
+    "cap_enamel",
+    "cap_rusted",
+    "card_unrung",
+    "cap_bakelite",
+    "cap_frosted",
+    "card_snug",
+    "card_quartermaster",
+    "card_last_orders",
+    "theme_rail_yard_at_dawn",
+    "card_the_game_is_over",
+    "charm_three_ribbons",
+    "ARC_HB_COUSINS",
+    "theme_the_salt_chapel",
+    "card_deep_shift",
+    "card_teetotal",
+    "theme_generator_hall",
+    "card_anim_turning_turbine",
+    "card_lost_found",
+    "card_anim_falling_snow",
+    "card_demolitions",
+    "card_anim_swinging_lantern",
+    "card_spray",
+    "card_anim_flickering_sign",
+    "ink_violet",
+    "ink_amber",
+    "emblem_the_ledger",
+    "emblem_hauptbuch",
+    "card_retaught",
+    "emblem_final_tally",
+    "cap_gold",
+    "card_carried_my_share",
+    "ARC_HB_PAUL",
+    "trinket_tin_cup"
+  ],
+  "version": 6,
+  "veteran_xp": 0,
+  "weapon_challenges": {},
+  "weapon_cosmetics": {},
+  "weapon_kills": {
+    "ashlight": 1019.0,
+    "bar": 52.0,
+    "bren": 48.0,
+    "elmsfeuer": 1001.0,
+    "fg42": 2.0,
+    "flamethrower": 4.0,
+    "gewehr43": 3.0,
+    "kar98k": 5.0,
+    "m1911": 1011.0,
+    "m1919": 479.0,
+    "m1_carbine": 119.0,
+    "m1_garand": 611.0,
+    "mg42": 1844.0,
+    "mosin_nagant": 1.0,
+    "mp40": 1238.0,
+    "panzerschreck": 28.0,
+    "ppsh41": 1344.0,
+    "ptrs41": 142.0,
+    "sawed_off": 29.0,
+    "springfield": 57.0,
+    "sten": 3.0,
+    "stg44": 396.0,
+    "thompson": 4422.0,
+    "totenglocke": 3291.0,
+    "trench_gun": 13.0,
+    "trench_knife": 51.0,
+    "type100": 977.0,
+    "undertow": 38.0,
+    "walther_p38": 60.0,
+    "webley": 57.0
+  },
+  "weapon_xp": {
+    "m1911": 640
+  },
+  "xp": 17618100.0,
+  "xp_lifetime": 17618100.0
+}

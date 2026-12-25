@@ -202,6 +202,7 @@ handle('uninstall', async () => {
 handle('signOut', () => mgr.signOut());
 handle('getSettings', () => settings);
 handle('getPlaytime', () => playtime.load(PROFILE_FILE));
+handle('getSummary', () => playtime.summary(PROFILE_FILE));
 handle('getGraphics', () => graphics.load(GRAPHICS_FILE));
 handle('setGraphics', async (patch) => {
   await mgr.assertGameClosed();

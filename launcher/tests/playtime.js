@@ -39,3 +39,13 @@ test('missing, malformed, legacy and invalid duration data are harmless and read
     assert.equal(await playtime.load(file), Math.floor(seconds));
   }
 });
+
+test('summary uses personal totals and returns only counters', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cz-summary-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'fixture.json');
+  assert.equal(await playtime.summary(file), null);
+  fs.writeFileSync(file, JSON.stringify({ rank: 12, friends: { code: 'private' },
+    stats: { kills: 99 }, record: { kills: { total: 15 }, matches: 3 } }));
+  assert.deepEqual(await playtime.summary(file), { rank: 12, kills: 15, matches: 3 });
+});

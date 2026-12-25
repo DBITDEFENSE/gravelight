@@ -15,12 +15,19 @@ const MAP_ORDER: Array = ["map00_crossroads", "map01_kaltenbrunn", "map02_totenh
 var _confirm: bool = false
 
 
+var _history := false
+var _selected := {}
+
 func _init() -> void:
-	super._init("Stats")
+	super._init("Service Record")
 	subtitle = "Your rank, your career numbers, achievements and weapon camos."
 
 
 func build() -> void:
+	if _history:
+		_reports()
+		return
+	content.add_child(MenuKit.button("Match history", _open_history, 22))
 	var r: int = ProfileSave.rank()
 	var p: int = ProfileSave.prestige()
 	content.add_child(MenuKit.label("Rank %d%s" % [r, ("   ·   Prestige %d" % p) if p > 0 else ""], 30, MenuKit.INK.lightened(0.3), true))
@@ -52,6 +59,7 @@ func build() -> void:
 	var fav: String = ProfileSave.favorite_weapon()
 	g.add_child(MenuKit.label("Favorite weapon", 20))
 	g.add_child(MenuKit.label(_weapon_name(fav) if fav != "" else "-", 20, MenuKit.GOLD))
+	_personal()
 	# T-162: the citations (achievements): earned in gold, the rest dim with their task
 	var cits: Array = Citations.rows()
 	content.add_child(MenuKit.label("Achievements  %d / %d" % [Citations.count_earned(), cits.size()], 26, MenuKit.VIOLET, true))
@@ -175,3 +183,67 @@ func _do_prestige() -> void:
 	ProfileSave.do_prestige()
 	_confirm = false
 	rebuild()
+
+
+func _open_history() -> void:
+	_history = not _history
+	_selected.clear()
+	rebuild()
+
+
+func _select_report(row: Dictionary) -> void:
+	_selected = row.duplicate(true)
+	rebuild()
+
+
+func _personal() -> void:
+	var p := ProfileSave.profile
+	var record: Dictionary = p.get("record",{})
+	if record.is_empty():
+		return
+	content.add_child(MenuKit.label("Personal totals",26,MenuKit.VIOLET,true))
+	var lines := PackedStringArray()
+	lines.append("%d eliminations   ·   %d headshots   ·   %d revives" % [record.kills.total, record.kills.head, record.revives])
+	lines.append("%d damage dealt   ·   %d taken   ·   %d downs" % [record.dmg.dealt,record.dmg.taken,record.downs])
+	lines.append("%d Scrip earned   ·   %d spent   ·   %d doors opened" % [record.scrip.earned,record.scrip.spent,record.doors])
+	for id: String in record.time.map:
+		var elapsed := int(record.time.map[id])
+		lines.append("%s    %d h %02d min" % [Campaign.display_name(StringName(id)),elapsed/3600,(elapsed/60)%60])
+	for id: String in p.best_runs.maps:
+		for mode in p.best_runs.maps[id]:
+			var run: Dictionary = p.best_runs.maps[id][mode]
+			lines.append("%s   ·   %s   ·   Round %d" % [Campaign.display_name(StringName(id)),str(mode).capitalize(),run.round])
+	content.add_child(MenuKit.para("\n".join(lines),20))
+	content.add_child(MenuKit.label("Leaderboards are not available yet.",18,MenuKit.DIM))
+
+
+func _reports() -> void:
+	content.add_child(MenuKit.button("Back to Service Record",_open_history,22))
+	var history := ProfileSave.History.read(ProfileSave.path)
+	if not _selected.is_empty():
+		content.add_child(MenuKit.button("All matches",_select_report.bind({}),20))
+		content.add_child(MenuKit.label(_heading(_selected),24,MenuKit.GOLD,true))
+		var report: Dictionary = _selected.get("stats",{})
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation",48)
+		content.add_child(grid)
+		for item in GLData.load_json("res://data/gravelight/service_record.json").order_rows:
+			grid.add_child(MenuKit.label(item[0],20))
+			grid.add_child(MenuKit.label(str(int(report.get(item[1],0))),20,MenuKit.GOLD))
+		for id in report.get("w",{}):
+			grid.add_child(MenuKit.label(_weapon_name(id) if id != "other" else "Other",20))
+			grid.add_child(MenuKit.label("%d kills" % report.w[id][0],20,MenuKit.GOLD))
+		if not _selected.get("suspect",[]).is_empty():
+			content.add_child(MenuKit.para("Some totals could not be verified. This match stays local.",18))
+		return
+	if history.is_empty():
+		content.add_child(MenuKit.para("Finish a match to see its report here.",20))
+	for row: Dictionary in history:
+		content.add_child(MenuKit.button(_heading(row),_select_report.bind(row),20))
+
+
+static func _heading(row: Dictionary) -> String:
+	return "%s    %s    %s    Round %d    %d min" % [str(row.get("date","")).left(10),
+		Campaign.display_name(StringName(row.get("map",""))),str(row.get("crew","")).capitalize(),
+		int(row.get("round",0)),int(row.get("secs",0))/60]

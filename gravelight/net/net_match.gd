@@ -529,6 +529,8 @@ func on_hit(pid: int, net_id: int, dmg: float, limb: StringName, weapon_id: Stri
 		z.take_blast(dmg, limb, weapon_id, pid, dir, piercing)
 	else:
 		z.take_damage(dmg, limb, weapon_id, pid, kind, piercing)
+	if kind == &"bullet" and z.hp < before_hit:
+		ProfileSave.ledger.add(pid,"ht")
 	if kind in [&"bullet", &"wonder", &"explosive", &"fire"] and shooter.weapons != null:
 		var w := shooter.weapons.find_weapon(weapon_id)
 		preload("res://gravelight/weapons/crucible_hit.gd").confirmed(shooter, w, z, before_hit, origin, z.global_position + Vector3.UP)
@@ -540,6 +542,8 @@ static func validate_hit(shooter_pos: Vector3, zombie_pos: Vector3, origin: Vect
 	if not origin.is_finite() or not dir.is_finite():
 		return false
 	if origin.distance_to(shooter_pos + Vector3.UP * 1.2) > float(hv.get("max_shooter_offset_m", 4.0)):
+		return false
+	if kind == &"melee" and shooter_pos.distance_to(zombie_pos) > float(hv.get("melee_reach_m", INF)):
 		return false
 	var center: Vector3 = zombie_pos + Vector3.UP * (2.0 if big else 1.0)
 	if origin.distance_to(center) > float(hv.get("max_range_m", 240.0)):

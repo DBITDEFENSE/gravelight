@@ -82,7 +82,7 @@ func test_no_old_menu_words_in_card_names() -> void:
 	for kind: String in ["calling_card", "emblem", "title"]:
 		for r: Dictionary in Cosmetics.rows(kind):
 			var nm: String = PlayerCard.item_name(kind, str(r["id"]))
-			for w: String in ["Commendation", "Service Record", "Muster", "Dossier"]:
+			for w: String in ["Commendation", "Muster", "Dossier"]:
 				assert_false(nm.contains(w), "%s reads %s (T-267 plain words)" % [nm, w])
 
 

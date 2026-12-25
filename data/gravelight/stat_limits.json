@@ -1,0 +1,6 @@
+{
+  "v":1, "row_max_bytes":4096, "tables_max":32, "match_max_s":43200, "round_floor_s":20, "egg_floor_s":60,
+  "per_minute":{"k":300,"dd":600000,"se":40000,"ss":40000,"dn":8,"rv":15,"do":8,"bd":60,"shots":1500,"taken":30000,"ht":6000,"pk":30,"cr":20,"cu":12},
+  "per_round":{"de":1}, "per_event":{"dd":600000}, "challenges_per_match":64,
+  "keys":{"sundries.used.":3}
+}

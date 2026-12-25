@@ -14,6 +14,7 @@
   "inventory_ammo_send_seconds": 0.5,
   "interp_delay_ms": 100,
   "hit_validate": {
+    "melee_reach_m": 8.0,
     "max_shooter_offset_m": 4.0,
     "ray_slack_m": 2.5,
     "max_range_m": 240.0,

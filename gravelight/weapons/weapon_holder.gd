@@ -966,6 +966,7 @@ func _select(index: int) -> void:
 # ---------------------------------------------------------------- firing
 
 func _fire(w: WeaponInstance) -> void:
+	ProfileSave.note_shot(player.player_id)
 	if not PerkManager.round_saved(player.player_id, w):   # Twin Barrel III: one shot in four is free (T-075)
 		w.mag -= 1
 	_fired_this_frame = true
@@ -1014,6 +1015,8 @@ func _fire(w: WeaponInstance) -> void:
 			limb = zz.marke_host_limb()   # T-137: the feedback below is the host limb's; the zombie sees "marke"
 		var before_hit := zz.hp
 		var killed: bool = zz.take_damage(float(h["dmg"]) * tier_mult, StringName(h["limb"]), w.id, pid, &"bullet", piercing)
+		if Net.is_authority() and zz.hp < before_hit:
+			ProfileSave.ledger.add(pid,"ht")
 		preload("res://gravelight/weapons/crucible_hit.gd").confirmed(player, w, zz, before_hit, cam.global_position, pos)
 		if not killed and zz.is_active() and PerkManager.shot_is_shock(pid):
 			zz.force_stagger()   # Trigger Tonic IV: a shock round knocks it off its feet

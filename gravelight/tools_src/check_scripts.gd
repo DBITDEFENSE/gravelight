@@ -3,7 +3,7 @@ extends SceneTree
 ## Usage: godot --headless --path . --script res://gravelight/tools_src/check_scripts.gd
 
 ## Merged project (T-034 fix): the Gravelight tree lives under res://gravelight; res://tests is the shared suite.
-const DIRS: PackedStringArray = ["res://gravelight/autoload", "res://gravelight/player", "res://gravelight/weapons",
+const DIRS: PackedStringArray = ["res://gravelight/progression", "res://gravelight/autoload", "res://gravelight/player", "res://gravelight/weapons",
 	"res://gravelight/enemies", "res://gravelight/world", "res://gravelight/ui", "res://gravelight/maps",
 	"res://gravelight/tests", "res://gravelight/net", "res://gravelight/bots", "res://gravelight/tools_src", "res://tests"]
 

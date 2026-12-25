@@ -1,6 +1,9 @@
 {
   "_doc": "UPDATE 22 section 8 (T-305): the After-Action Report (gravelight/ui/after_action.gd, class AfterAction). caps: what a peer's shared summary may hold (AfterAction.trim_summary clamps every number and cuts every list, so a hostile peer cannot send a wall of text or a huge number). summary_max_bytes: a summary bigger than this is ignored before it is looked at. wait_s: how long a column says 'waiting...' for a peer's summary before it shows its stats without the XP. fill_s: how long every XP bar takes to fill (all at once, rank-ups included). awards: the squad awards, one row each: id, name (plain), desc, and a rule. rule.stat = a per-player stat key from the match ledger (GameState.player_stats); rule.sum = a list of keys added together; rule.score = {key: weight} for a weighted score; rule.lowest = true gives it to the player with the fewest (the Survivor: fewest downs); rule.min = the least value that counts (the highest must reach it, the lowest must not exceed it when lowest is true); rule.min_players = the least number of humans for the award to be given at all. Ties are shared: every player on the winning value gets the award. Humans only: bots never win an award. awards_min_players (default for rows without their own min_players): a solo run has no squad to rank, so no awards.",
+  "more_rows": [["Damage","dd"],["Boss kills","bk"],["Melee kills","ml"],["Deaths","de"],["Perks","pk"],["Crate pulls","cr"]],
+  "more_rows_max": 6,
   "caps": {
+    "news_max": 8, "bests_max": 4,
     "int_max": 100000000,
     "rank_max": 200,
     "list_max": 12,

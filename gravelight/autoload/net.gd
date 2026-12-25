@@ -452,6 +452,7 @@ func leave(reason: String = "") -> void:
 	if old_peer != null and not (old_peer is OfflineMultiplayerPeer):
 		var has_peers: bool = multiplayer.get_peers().size() > 0
 		if mode == Mode.HOST and has_peers:
+			ProfileSave.ledger.flush_all()
 			_rpc_bye.rpc(HOST_LEFT)   # the clients learn the host left (not "lost the connection")
 		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 		if has_peers:
@@ -512,6 +513,7 @@ func set_ready(is_ready: bool) -> void:
 func start_match(scene: String, campaign: bool = false) -> void:
 	if not is_host() or scene == "":
 		return
+	ProfileSave.ledger.flush_all()
 	match_seed = randi()
 	_last_setup = {"scene": scene, "campaign": campaign}   # T-303: Play Again restarts this
 	_front_reserves.clear()
@@ -554,6 +556,7 @@ func clear_bot_slots() -> void:
 func travel(scene: String, payload: Dictionary) -> void:
 	if not is_host() or scene == "":
 		return
+	ProfileSave.ledger.flush_all()
 	match_seed = randi()
 	_rpc_travel.rpc(scene, match_seed, payload)
 	Campaign.carry = payload
@@ -564,6 +567,7 @@ func travel(scene: String, payload: Dictionary) -> void:
 func return_to_lobby() -> void:
 	if not is_host():
 		return
+	ProfileSave.ledger.flush_all()
 	_rpc_to_lobby.rpc()
 	_to_lobby()
 
@@ -955,6 +959,7 @@ func _rpc_hello(character: String, egg_slot: bool, token: String = "", pname: St
 			entrant.erase("identity")
 			entrant["name"] = pname
 			entrant["egg_slot"] = egg_slot
+			ProfileSave.ledger.reset_row(slot)
 			_rejoin_peer(peer,slot,pname)
 		else:
 			_rpc_reject.rpc_id(peer, "That game has already started.")
@@ -1630,3 +1635,14 @@ func _rpc_bank_req(op: String, amount: int) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _rpc_bank_state(op: String, asked: int, moved: int) -> void:
 	BankAccount.on_host_reply(op, asked, moved)
+
+
+func send_ledger_row(pid: int, row: Dictionary) -> void:
+	if is_host() and peer_of(pid) > 1:
+		_rpc_ledger_row.rpc_id(peer_of(pid),row)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_ledger_row(row: Dictionary) -> void:
+	if _from_host():
+		ProfileSave.ledger_apply(row)

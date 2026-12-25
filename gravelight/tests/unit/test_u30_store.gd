@@ -308,12 +308,12 @@ func test_the_ledger_records_every_change() -> void:
 
 # ================================================================== the profile: 4 / 5 -> 6, and the gift
 
-func test_profile_v3_and_v4_reach_v6_with_nothing_lost() -> void:
+func test_profile_v3_and_v4_reach_v7_with_nothing_lost() -> void:
 	var v3: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
 	var before: Dictionary = v3.duplicate(true)
 	var after: Dictionary = ProfileSave.migrate(v3)
-	assert_eq(int(after["version"]), 6)
-	assert_eq(ProfileSave.CURRENT_VERSION, 6)
+	assert_eq(int(after["version"]), 7)
+	assert_eq(ProfileSave.CURRENT_VERSION, 7)
 	for k: Variant in before.keys():
 		if str(k) != "version":
 			assert_eq(JSON.stringify(after[k]), JSON.stringify(before[k]), "%s unchanged" % k)
@@ -323,7 +323,7 @@ func test_profile_v3_and_v4_reach_v6_with_nothing_lost() -> void:
 	v4["version"] = 4
 	var keys4: Array = v4.keys()
 	var up: Dictionary = ProfileSave.migrate(v4)
-	assert_eq(int(up["version"]), 6)
+	assert_eq(int(up["version"]), 7)
 	assert_eq(up.keys().size(), keys4.size() + 1, "exactly one new key")
 	assert_true(up.has("store"))
 

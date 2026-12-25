@@ -678,7 +678,9 @@ func _game_over() -> void:
 		return
 	if GameState.phase == GameState.Phase.GAME_OVER:
 		return
+	ProfileSave.ledger.on_game_over()
 	var st: Dictionary = GameState.stats.duplicate()
+	st["ledger"] = ProfileSave.ledger.rows()
 	st[&"players"] = GameState.player_stats.duplicate(true)   # T-144: the ledger's per-player rows
 	st["squad_orders"] = ProfileSave.squad_state()   # UPDATE 22 (T-300): the final Squad Order totals, for every peer to credit
 	if session != null and Net.is_host():
@@ -691,6 +693,7 @@ func show_game_over(stats: Dictionary, elapsed: float) -> void:
 	if GameState.phase == GameState.Phase.GAME_OVER:
 		return
 	GameState.phase = GameState.Phase.GAME_OVER
+	ProfileSave.ledger_apply(stats.get("ledger",{}).get(Net.local_player_id(),{}))
 	ProfileSave.squad_apply(stats.get("squad_orders", {}))   # a client takes the host's final totals before the match is committed
 	RoundManager.stop()
 	AudioDirector.stop_all_music()

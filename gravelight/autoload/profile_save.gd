@@ -5,7 +5,13 @@ extends Node
 ## when the match ends (game over, quitting to the menu, or restarting), so the game-over screen can show it.
 
 const PATH: String = "user://gravelight_profile.json"
-const CURRENT_VERSION: int = 6   # v4: UPDATE 22 (T-297, docs/gravelight/MULTIPLAYER_PROGRESSION.md section 4); v5: UPDATE 30 friends (T-398); v6: UPDATE 30 the Store (T-399, docs/STORE.md)
+const Blocks := preload("res://gravelight/progression/profile_blocks.gd")
+const Records := preload("res://gravelight/progression/record_book.gd")
+const History := preload("res://gravelight/progression/match_history.gd")
+const Ledger := preload("res://gravelight/progression/stat_ledger.gd")
+const QA := preload("res://gravelight/progression/test_profiles.gd")
+var ledger := Ledger.new()
+const CURRENT_VERSION: int = 7   # v4: UPDATE 22 (T-297, docs/gravelight/MULTIPLAYER_PROGRESSION.md section 4); v5: UPDATE 30 friends (T-398); v6: UPDATE 30 the Store (T-399, docs/STORE.md)
 const LOCAL_PLAYER: int = 1   # solo player id; in co-op the local id comes from Net (local_id())
 ## UPDATE 22 (T-298): rolling backups, export / import (docs/u22/t298_profile_sync.md).
 const BACKUPS: int = 3                       # gravelight_profile.json.bak1..3, the last 3 good saves
@@ -68,7 +74,15 @@ var _unlock_ctx: Dictionary = {}
 
 
 func _ready() -> void:
-	if path == PATH and is_headless_run():
+	var qa := QA.arg_profile(OS.get_cmdline_user_args())
+	if qa != "":
+		path = "user://_qa_" + qa + ".json"
+		if qa == "new":
+			var fresh := new_profile()
+			fresh.friends.settings.online = false
+			profile = fresh
+			save_profile()
+	elif path == PATH and is_headless_run():
 		path = HEADLESS_PATH   # T-389
 	_prog = GLData.load_json("res://data/gravelight/progression.json")
 	_dossiers = GLData.load_json("res://data/gravelight/dossiers.json")
@@ -140,6 +154,7 @@ func _advance_playtime(now_ms: int, playing: bool) -> void:
 		return
 	var elapsed := now_ms - prev
 	profile["playtime_seconds"] = play_seconds(profile.get("playtime_seconds")) + float(elapsed) * 0.001
+	Records.add_time(profile, cur_match, float(elapsed) * 0.001)
 	_unsaved_play_ms += elapsed
 	if _unsaved_play_ms >= int(_prog.playtime_checkpoint_seconds) * 1000:
 		save_profile()
@@ -158,7 +173,7 @@ func _process(_delta: float) -> void:
 # ================================================================== profile shape & migrations
 
 static func new_profile() -> Dictionary:
-	return {
+	var fresh := {
 		"version": CURRENT_VERSION,
 		"playtime_seconds": 0.0,
 		"xp": 0, "xp_lifetime": 0, "rank": 1, "prestige": 0,
@@ -175,7 +190,9 @@ static func new_profile() -> Dictionary:
 		"challenge_career": {},
 		"challenges_done": [],
 		"muster": _default_muster(),
-	}.merged(v4_defaults()).merged(FriendsRules.profile_defaults()).merged(StoreWallet.profile_defaults())   # v5 (T-398): friends; v6 (T-399): the Store's wallet, owned items and ledger
+	}.merged(v4_defaults()).merged(FriendsRules.profile_defaults()).merged(StoreWallet.profile_defaults()).merged(Blocks.defaults())   # v5 (T-398): friends; v6 (T-399): the Store's wallet, owned items and ledger
+	fresh.record.seeded = true
+	return fresh
 
 
 ## UPDATE 22 (T-297): the keys profile v4 adds, with their defaults (MULTIPLAYER_PROGRESSION.md section 4). Pure.
@@ -223,6 +240,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 	if v < 1:
 		var fresh: Dictionary = new_profile()
 		fresh.merge(data, true)
+		if not data.has("record"):
+			fresh.record.seeded = false
 		fresh["version"] = 1
 		data = fresh
 		v = 1
@@ -236,6 +255,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 		data = _migrate_to_5(data)
 	if int(data.get("version", 0)) < 6:
 		data = _migrate_to_6(data)
+	Records.seed_from_v6(data)
+	data["version"] = maxi(7, int(data.get("version",0)))
 	data["playtime_seconds"] = play_seconds(data.get("playtime_seconds"))
 	return data
 
@@ -1483,8 +1504,9 @@ func note_round_resume(left_on: int) -> void:
 ## mirror is read only once this match has seen a round start: before that it can still hold the last match's round.
 func match_round() -> int:
 	var r: int = int(GameState.stats.get(&"round", 0))
-	if Net.is_authority() or cur_match.is_empty():
+	if cur_match.is_empty() or not cur_match.get("client",Net.is_client()):
 		return r
+	r = maxi(r,int(cur_match.get("row",{}).get("r",0)))
 	var seen: int = int(cur_match.get("round_hi", 0))
 	if seen > 0:
 		r = maxi(r, maxi(seen, RoundManager.current_round))
@@ -1524,6 +1546,16 @@ func _on_match_started(map_id: StringName) -> void:
 	}
 	squad_totals = {}
 	if bool(cur_match["active"]):
+		var humans := Net.human_pids().size() if Net.is_online() else 1
+		var bots := maxi(0,GameState.player_ids.size()-humans)
+		var stamp := Time.get_datetime_dict_from_system()
+		var match_id := MatchMoments.make_match_id(String(key),stamp) + "_" + str(Time.get_ticks_usec())
+		var mk := str(Net.match_seed) if Net.is_online() else match_id
+		cur_match.merge({"key":mk,"id":match_id,"date":Time.get_datetime_string_from_system(),
+			"pid":local_id(),"client":Net.is_client(),"humans":humans,"bots":bots,
+			"crew":"squad" if humans > 1 else ("bots" if bots else "solo"),"classic":false,
+			"self":{"shots":0,"taken":0,"challenges":0},"row":{}})
+		ledger.begin(mk)
 		active_challenges(key)
 		refresh_board()
 		cur_match["snap"] = cosmetic_snapshot()   # T-299: what this match unlocks = the difference at the end
@@ -1626,6 +1658,8 @@ func _on_round_ended(_round_number: int) -> void:
 
 func _on_player_damaged(player: int, amount: float) -> void:
 	if _tracked() and player == local_id() and amount > 0.0:
+		if cur_match.has("self") and is_finite(amount):
+			cur_match["self"].taken += roundi(amount)
 		cur_match["special_damage"] = true
 
 
@@ -1742,10 +1776,51 @@ func _on_game_over(_stats: Dictionary) -> void:
 ## Commits the cur_match: stats, best round, mastery, XP → rank/dossier, map unlocks. Fills `last_summary`.
 ## T-299: the Squad Bonus on the match XP, weapon XP and challenge counters, Veteran XP, the Deployment, and the full
 ## list of what the match unlocked (cosmetics by rule, camos, map medals, medals, Deployment tiers, tokens).
+func note_shot(pid: int) -> void:
+	if _tracked() and cur_match.has("self") and pid == cur_match.pid:
+		cur_match["self"].shots += 1
+
+
+func ledger_apply(row: Dictionary) -> void:
+	if Net.is_authority() or not _tracked() or not cur_match.get("client",false):
+		return
+	if row.get("mk") != cur_match.key or row.get("pid") != cur_match.pid or row.get("v") != 1:
+		return
+	var cfg := Ledger.limits()
+	if var_to_bytes(row).size() > int(cfg.row_max_bytes):
+		return
+	cur_match.row = Ledger.trim(Ledger.merge_max(Ledger.trim(row,cfg), cur_match.row), cfg)
+
+
+func _close_record(reached: int) -> void:
+	if not cur_match.has("key"):
+		return
+	var cfg := Ledger.limits()
+	var row: Dictionary = cur_match.row
+	var own: Dictionary = cur_match["self"]
+	own.challenges = cur_match.challenges.size()
+	var seconds := int(row.get("s",GameState.elapsed_seconds()))
+	cur_match.seconds = seconds
+	var ended := {"how":"over" if GameState.phase == GameState.Phase.GAME_OVER else "quit","zone":cur_match.get("down_zone","")}
+	var result := Records.commit(profile,row,cur_match,cfg)
+	Records.commit_self(profile,own,cur_match,cfg)
+	var bests := Records.note_run(profile,cur_match,reached,seconds,ended) if result.suspect.is_empty() else []
+	last_summary["record"] = row
+	last_summary["bests"] = bests
+	var report := {"v":1,"id":cur_match.key,"mk":cur_match.key,"date":cur_match.date,"map":cur_match.map,
+		"crew":cur_match.crew,"humans":cur_match.humans,"bots":cur_match.bots,"classic":cur_match.classic,
+		"src":"host" if cur_match.client or Net.is_host() else "local","suspect":result.suspect,
+		"unpaid":cur_match.unpaid,"round":reached,"secs":seconds,"evac":GameState.stats.get("evacuated",false),
+		"ended":ended,"me":cur_match.pid,"stats":row,"players":GameState.player_stats.duplicate(true),
+		"awards":last_summary.get("unlocks",[]),"self":own,"bests":bests,"character":cur_match.character}
+	if not History.write_own(path, report):
+		push_warning("Could not store the local match report")
+
+
 func finish_match() -> void:
 	_play_tick = -1
 	var gstats: Dictionary = GameState.stats
-	var map_key: String = String(record_key(GameState.map_id))   # T-558: a joined match's best round goes to its start district
+	var map_key: String = str(cur_match.get("map", record_key(GameState.map_id)))   # T-558: a joined match's best round goes to its start district
 	var r: int = match_round()   # T-403: not gstats round alone: a co-op client never writes it
 	if not profile.has("best_round"):
 		profile["best_round"] = {}
@@ -1767,6 +1842,7 @@ func finish_match() -> void:
 		return
 	var squad_rows: Array = _credit_squad_orders()   # before the match closes: their XP and rewards join this match
 	var progress_rows: Array = _progress_rows()
+	ledger.flush_all()
 	cur_match["active"] = false
 	var st: Dictionary = profile["stats"]
 	st["matches"] = int(st.get("matches", 0)) + 1
@@ -1837,6 +1913,7 @@ func finish_match() -> void:
 		"challenge_progress": progress_rows, "squad_orders": squad_rows,   # UPDATE 22 section 8 (After-Action Report)
 		"coupons": coupons,   # T-399: {survived, rounds, challenges, daily, total, capped, balance}
 	}
+	_close_record(r)
 	squad_totals = {}
 	cur_match = {}
 	save_profile()

@@ -220,6 +220,9 @@ var _grain_rect: ColorRect
 
 
 func _ready() -> void:
+	var qa := preload("res://gravelight/progression/test_profiles.gd").arg_profile(OS.get_cmdline_user_args())
+	if qa != "":
+		path = "user://_qa_" + qa + ".cfg"
 	ensure_pad_ui_actions()
 	load_settings()
 	if not _had_preset and DisplayServer.get_name() != "headless":

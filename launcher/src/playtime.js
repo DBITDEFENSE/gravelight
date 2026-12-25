@@ -1,5 +1,5 @@
 'use strict';
-// Only the saved match duration crosses IPC. Godot owns and replaces the
+// Only the duration and whitelisted career counters cross IPC. Godot owns and replaces the
 // profile, including when a player finishes a match without quitting.
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -18,4 +18,18 @@ async function load(file) {
   }
 }
 
-module.exports = { profileFile, load };
+async function summary(file) {
+  try {
+    const data = JSON.parse(await fs.readFile(file, 'utf8'));
+    const safe = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
+    return {
+      rank: safe(data.rank),
+      matches: safe(data.record?.matches ?? data.stats?.matches),
+      kills: safe(data.record?.kills?.total ?? data.stats?.kills),
+    };
+  } catch {
+    return null;
+  }
+}
+
+module.exports = { profileFile, load, summary };

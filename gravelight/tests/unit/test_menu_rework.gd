@@ -4,7 +4,7 @@ extends GutTest
 ## loading clip's rules (choice, minimum time, the fallback with no clip file) and the campaign-only title card.
 
 ## Words a new player would not understand: none of them may be read on a menu page (identifiers may keep them).
-const OLD_WORDS: PackedStringArray = ["Muster", "Field Habit", "Dossier", "Service Record", "Commendation", "Intel Archive",
+const OLD_WORDS: PackedStringArray = ["Muster", "Field Habit", "Dossier", "Commendation", "Intel Archive",
 	"Citation", "Test Range", "FIELD NOTE", "Lobby code"]
 
 var _saved_profile: Dictionary = {}
@@ -77,7 +77,7 @@ func test_no_menu_page_reads_the_old_names() -> void:
 
 
 func test_page_titles_are_the_mainstream_ones() -> void:
-	var want: Dictionary = {MenuMuster: "Loadout", MenuArchive: "Collection", MenuDossiers: "Characters", MenuStats: "Stats",
+	var want: Dictionary = {MenuMuster: "Loadout", MenuArchive: "Collection", MenuDossiers: "Characters", MenuStats: "Service Record",
 		MenuChallenges: "Challenges", MenuLobby: "Co-op", MenuCharacter: "Solo"}
 	for kind: GDScript in want.keys():
 		var s: MenuScreen = kind.new() as MenuScreen

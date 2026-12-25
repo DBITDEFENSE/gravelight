@@ -582,6 +582,15 @@ func _build_extras(box: VBoxContainer, players: Dictionary, font: Font) -> void:
 	_awards_box.name = "Awards"
 	_awards_box.add_theme_constant_override("separation", 2)
 	box.add_child(_awards_box)
+	var personal: Dictionary = ProfileSave.last_summary.get("record",{})
+	if not personal.is_empty():
+		var details := PackedStringArray()
+		for item in cfg().get("more_rows",[]):
+			var n := int(personal.get(item[1],0))
+			if n > 0:
+				details.append("%s %s" % [item[0],_thousands(n)])
+		if not details.is_empty():
+			_awards_box.add_child(_small("    ·    ".join(details),font,INK,HORIZONTAL_ALIGNMENT_CENTER))
 	var aw: Array = awards(players, human_ids)
 	if not aw.is_empty():
 		var parts: PackedStringArray = []
