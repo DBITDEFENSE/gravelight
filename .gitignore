@@ -1,6 +1,7 @@
 tools/node_modules/
 .godot/
 *.import
+docs/**/*.translation
 export/
 /tools/dl_godot/
 /tools/venv/
