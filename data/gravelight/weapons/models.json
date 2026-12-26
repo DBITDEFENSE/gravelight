@@ -8,160 +8,145 @@
  },
  "weapons": {
   "m1911": {
-   "source": "ours",
-   "asset": "ours/weapons/m1911",
-   "glb": "res://assets/ours/weapons/m1911/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-m1911",
+   "glb": "res://assets/third_party/opengameart/tt-m1911/model.glb",
    "parts": {
-    "body": "Body",
-    "hammer": "Hammer",
     "mag": "Mag",
     "slide": "Slide",
+    "hammer": "Hammer",
+    "body": "Body",
     "trigger": "Trigger"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.2165,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 0.2191,
     "real_length_m": 0.216,
-    "textures": 3,
-    "materials": [
-     "m1911_atlas"
+    "scale": 0.9859,
+    "size": [
+     0.2191,
+     0.1382,
+     0.0278
     ],
     "bbox_min": [
-     -0.017,
-     -0.093,
-     -0.1355
+     -0.1079,
+     -0.0659,
+     -0.014
     ],
     "bbox_max": [
-     0.017,
-     0.0524,
-     0.081
+     0.1112,
+     0.0723,
+     0.0138
     ],
-    "size": [
-     0.034,
-     0.1454,
-     0.2165
+    "tris": 2433,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 23668
+    "textures": 1,
+    "trigger_center": [
+     -0.0181,
+     0.0151,
+     0.0
+    ]
    },
    "alt": [],
-   "nodes": {
-    "Body": 11772,
-    "Hammer": 1316,
-    "Mag": 2336,
-    "Slide": 7792,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/m1911/world.glb",
-   "world_tris": 5669,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": ""
   },
   "walther_p38": {
-   "source": "ours",
-   "asset": "ours/weapons/walther_p38",
-   "glb": "res://assets/ours/weapons/walther_p38/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-walther-p38",
+   "glb": "res://assets/third_party/opengameart/tt-walther-p38/model.glb",
    "parts": {
-    "body": "Body",
-    "hammer": "Hammer",
     "mag": "Mag",
     "slide": "Slide",
+    "hammer": "Hammer",
+    "body": "Body",
     "trigger": "Trigger"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.2102,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 0.2165,
     "real_length_m": 0.216,
-    "textures": 3,
-    "materials": [
-     "walther_p38_atlas"
+    "scale": 0.9977,
+    "size": [
+     0.2165,
+     0.1365,
+     0.0338
     ],
     "bbox_min": [
-     -0.017,
-     -0.093,
-     -0.1292
+     -0.1086,
+     -0.0701,
+     -0.0188
     ],
     "bbox_max": [
-     0.017,
-     0.0493,
-     0.081
+     0.1079,
+     0.0664,
+     0.015
     ],
-    "size": [
-     0.034,
-     0.1423,
-     0.2102
+    "tris": 2274,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 23668
+    "textures": 1,
+    "trigger_center": [
+     -0.0487,
+     0.027,
+     0.0
+    ]
    },
    "alt": [],
-   "nodes": {
-    "Body": 13548,
-    "Hammer": 1316,
-    "Mag": 2336,
-    "Slide": 6016,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/walther_p38/world.glb",
-   "world_tris": 5669,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": ""
   },
   "webley": {
-   "source": "ours",
-   "asset": "ours/weapons/webley",
-   "glb": "res://assets/ours/weapons/webley/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-webley-mkiv",
+   "glb": "res://assets/third_party/opengameart/tt-webley-mkiv/model.glb",
    "parts": {
     "barrels": "Barrels",
-    "body": "Body",
     "cylinder": "Cylinder",
     "hammer": "Hammer",
+    "body": "Body",
     "trigger": "Trigger"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.2866,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 0.2873,
     "real_length_m": 0.286,
-    "textures": 3,
-    "materials": [
-     "webley_atlas"
+    "scale": 0.9955,
+    "size": [
+     0.2873,
+     0.1482,
+     0.0418
     ],
     "bbox_min": [
-     -0.023,
-     -0.102,
-     -0.1946
+     -0.1402,
+     -0.074,
+     -0.0209
     ],
     "bbox_max": [
-     0.023,
-     0.0768,
-     0.092
+     0.1471,
+     0.0742,
+     0.0209
     ],
-    "size": [
-     0.046,
-     0.1788,
-     0.2866
+    "tris": 2741,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 23320
+    "textures": 1,
+    "trigger_center": [
+     -0.0403,
+     -0.009,
+     0.0
+    ]
    },
    "alt": [],
-   "nodes": {
-    "Barrels": 3616,
-    "Body": 11552,
-    "Cylinder": 6384,
-    "Hammer": 1316,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/webley/world.glb",
-   "world_tris": 5666,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": "The pack's Webley is the .38 Mk IV; the game's is the .455 Mk VI (same top-break family, the Mk VI has a longer barrel and squared grip). Barrels = the tilting barrel assembly, Cylinder = cylinder + rounds + ejector star (parent it under Barrels for the break)."
   },
   "luger_p08": {
    "source": "ours",
@@ -307,206 +292,171 @@
    "world_tris": 5197
   },
   "gewehr43": {
-   "source": "ours",
-   "asset": "ours/weapons/gewehr43",
-   "glb": "res://assets/ours/weapons/gewehr43/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-gewehr-43",
+   "glb": "res://assets/third_party/opengameart/tt-gewehr-43/model.glb",
    "parts": {
-    "body": "Body",
-    "bolt": "Bolt",
     "mag": "Mag",
+    "bolt": "Bolt",
+    "body": "Body",
     "trigger": "Trigger"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 1.125,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 1.1109,
     "real_length_m": 1.13,
-    "textures": 3,
-    "materials": [
-     "gewehr43_atlas"
+    "scale": 1.0172,
+    "size": [
+     1.1109,
+     0.1941,
+     0.053
     ],
     "bbox_min": [
-     -0.0257,
-     -0.109,
-     -0.7152
+     -0.5591,
+     -0.1083,
+     -0.0304
     ],
     "bbox_max": [
-     0.061,
-     0.0751,
-     0.4098
+     0.5518,
+     0.0858,
+     0.0226
     ],
-    "size": [
-     0.0867,
-     0.1841,
-     1.125
+    "tris": 2207,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 21452
+    "textures": 1,
+    "trigger_center": [
+     -0.1189,
+     -0.0011,
+     0.0
+    ]
    },
    "alt": [],
-   "nodes": {
-    "Body": 18248,
-    "Bolt": 1440,
-    "Mag": 1312,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/gewehr43/world.glb",
-   "world_tris": 5595,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": ""
   },
   "m1_carbine": {
-   "source": "ours",
-   "asset": "ours/weapons/m1_carbine",
-   "glb": "res://assets/ours/weapons/m1_carbine/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-m1-carbine",
+   "glb": "res://assets/third_party/opengameart/tt-m1-carbine/model.glb",
    "parts": {
-    "body": "Body",
-    "bolt": "Bolt",
     "mag": "Mag",
-    "trigger": "Trigger"
+    "bolt": "Bolt",
+    "body": "Body"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.895,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 0.9159,
     "real_length_m": 0.9,
-    "textures": 3,
-    "materials": [
-     "m1_carbine_atlas"
+    "scale": 0.9826,
+    "size": [
+     0.9159,
+     0.1763,
+     0.047
     ],
     "bbox_min": [
-     -0.0257,
-     -0.109,
-     -0.4462
+     -0.4852,
+     -0.0998,
+     -0.0158
     ],
     "bbox_max": [
-     0.061,
-     0.062,
-     0.4488
+     0.4307,
+     0.0765,
+     0.0312
     ],
-    "size": [
-     0.0867,
-     0.171,
-     0.895
+    "tris": 2632,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 21404
+    "textures": 1
    },
    "alt": [],
-   "nodes": {
-    "Body": 18200,
-    "Bolt": 1440,
-    "Mag": 1312,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/m1_carbine/world.glb",
-   "world_tris": 5597,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": ""
   },
   "lamplighter": {
-   "source": "ours",
-   "asset": "ours/weapons/lamplighter",
-   "glb": "res://assets/ours/weapons/lamplighter/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-m1-carbine",
+   "glb": "res://assets/third_party/opengameart/tt-m1-carbine/model.glb",
    "parts": {
-    "body": "Body",
-    "bolt": "Bolt",
     "mag": "Mag",
-    "trigger": "Trigger"
+    "bolt": "Bolt",
+    "body": "Body"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.895,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 0.9159,
     "real_length_m": 0.9,
-    "textures": 3,
-    "materials": [
-     "lamplighter_atlas"
+    "scale": 0.9826,
+    "size": [
+     0.9159,
+     0.1763,
+     0.047
     ],
     "bbox_min": [
-     -0.0257,
-     -0.109,
-     -0.4462
+     -0.4852,
+     -0.0998,
+     -0.0158
     ],
     "bbox_max": [
-     0.061,
-     0.062,
-     0.4488
+     0.4307,
+     0.0765,
+     0.0312
     ],
-    "size": [
-     0.0867,
-     0.171,
-     0.895
+    "tris": 2632,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 22652
+    "textures": 1
    },
    "alt": [],
-   "nodes": {
-    "Body": 19448,
-    "Bolt": 1440,
-    "Mag": 1312,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/lamplighter/world.glb",
-   "world_tris": 5595,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": ""
   },
   "mp40": {
-   "source": "ours",
-   "asset": "ours/weapons/mp40",
-   "glb": "res://assets/ours/weapons/mp40/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-mp40",
+   "glb": "res://assets/third_party/opengameart/tt-mp40/model.glb",
    "parts": {
-    "body": "Body",
-    "bolt": "Bolt",
     "mag": "Mag",
-    "stock": "Stock",
-    "trigger": "Trigger"
+    "bolt": "Bolt",
+    "body": "Body",
+    "stock": "Stock"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.8334,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 0.832,
     "real_length_m": 0.83,
-    "textures": 3,
-    "materials": [
-     "mp40_atlas"
+    "scale": 0.9976,
+    "size": [
+     0.832,
+     0.2799,
+     0.0717
     ],
     "bbox_min": [
-     -0.03,
-     -0.1605,
-     -0.4843
+     -0.523,
+     -0.163,
+     -0.0479
     ],
     "bbox_max": [
-     0.061,
-     0.0743,
-     0.3491
+     0.309,
+     0.1169,
+     0.0238
     ],
-    "size": [
-     0.091,
-     0.2348,
-     0.8334
+    "tris": 5059,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 23116
+    "textures": 1
    },
    "alt": [],
-   "nodes": {
-    "Body": 18380,
-    "Bolt": 1440,
-    "Mag": 1312,
-    "Stock": 1532,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/mp40/world.glb",
-   "world_tris": 5594,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": "Folding stock is its own part (Stock), modelled extended."
   },
   "thompson": {
    "source": "sketchfab",
@@ -568,308 +518,258 @@
    "world_tris": 5183
   },
   "stg44": {
-   "source": "ours",
-   "asset": "ours/weapons/stg44",
-   "glb": "res://assets/ours/weapons/stg44/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-stg44",
+   "glb": "res://assets/third_party/opengameart/tt-stg44/model.glb",
    "parts": {
-    "body": "Body",
+    "mag": "Mag",
     "bolt": "Bolt",
     "cover": "Cover",
-    "mag": "Mag",
-    "trigger": "Trigger"
+    "body": "Body"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.935,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 0.9738,
     "real_length_m": 0.94,
-    "textures": 3,
-    "materials": [
-     "stg44_atlas"
+    "scale": 0.9653,
+    "size": [
+     0.9738,
+     0.3415,
+     0.0669
     ],
     "bbox_min": [
-     -0.0257,
-     -0.1605,
-     -0.5143
+     -0.4846,
+     -0.1752,
+     -0.0443
     ],
     "bbox_max": [
-     0.061,
-     0.1228,
-     0.4207
+     0.4892,
+     0.1663,
+     0.0226
     ],
-    "size": [
-     0.0867,
-     0.2833,
-     0.935
+    "tris": 6235,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 28316
+    "textures": 1
    },
    "alt": [],
-   "nodes": {
-    "Body": 24548,
-    "Bolt": 1440,
-    "Cover": 564,
-    "Mag": 1312,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/stg44/world.glb",
-   "world_tris": 5613,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": ""
   },
   "trench_gun": {
-   "source": "ours",
-   "asset": "ours/weapons/trench_gun",
-   "glb": "res://assets/ours/weapons/trench_gun/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-m1897-trench-gun",
+   "glb": "res://assets/third_party/opengameart/tt-m1897-trench-gun/model.glb",
    "parts": {
-    "body": "Body",
-    "hammer": "Hammer",
     "pump": "Pump",
-    "trigger": "Trigger"
+    "hammer": "Hammer",
+    "body": "Body"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.995,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 1.0278,
     "real_length_m": 1.0,
-    "textures": 3,
-    "materials": [
-     "trench_gun_atlas"
+    "scale": 0.973,
+    "size": [
+     1.0278,
+     0.1947,
+     0.0346
     ],
     "bbox_min": [
-     -0.0257,
-     -0.109,
-     -0.5404
+     -0.5136,
+     -0.1032,
+     -0.0173
     ],
     "bbox_max": [
-     0.0225,
-     0.0682,
-     0.4546
+     0.5142,
+     0.0915,
+     0.0173
     ],
-    "size": [
-     0.0482,
-     0.1772,
-     0.995
+    "tris": 5015,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 25248
+    "textures": 1
    },
    "alt": [],
-   "nodes": {
-    "Body": 20692,
-    "Hammer": 336,
-    "Pump": 3768,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/trench_gun/world.glb",
-   "world_tris": 5596,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": "The pack's 'bolt' group is the whole action slide (forend + bolt), exported as Pump."
   },
   "bar": {
-   "source": "ours",
-   "asset": "ours/weapons/bar",
-   "glb": "res://assets/ours/weapons/bar/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-bar-m1918",
+   "glb": "res://assets/third_party/opengameart/tt-bar-m1918/model.glb",
    "parts": {
-    "body": "Body",
-    "bolt": "Bolt",
     "mag": "Mag",
-    "trigger": "Trigger"
+    "bolt": "Bolt",
+    "body": "Body"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 1.205,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 1.2384,
     "real_length_m": 1.21,
-    "textures": 3,
-    "materials": [
-     "bar_atlas"
+    "scale": 0.9771,
+    "size": [
+     1.2384,
+     0.2005,
+     0.1341
     ],
     "bbox_min": [
-     -0.0385,
-     -0.109,
-     -0.6678
+     -0.6051,
+     -0.1048,
+     -0.0441
     ],
     "bbox_max": [
-     0.061,
-     0.0744,
-     0.5372
+     0.6333,
+     0.0957,
+     0.09
     ],
-    "size": [
-     0.0995,
-     0.1834,
-     1.205
+    "tris": 3865,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 23860
+    "textures": 1
    },
    "alt": [],
-   "nodes": {
-    "Body": 20656,
-    "Bolt": 1440,
-    "Mag": 1312,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/bar/world.glb",
-   "world_tris": 5596,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": ""
   },
   "ppsh41": {
-   "source": "ours",
-   "asset": "ours/weapons/ppsh41",
-   "glb": "res://assets/ours/weapons/ppsh41/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-ppsh41",
+   "glb": "res://assets/third_party/opengameart/tt-ppsh41/model.glb",
    "parts": {
-    "body": "Body",
-    "bolt": "Bolt",
     "mag": "Mag",
+    "bolt": "Bolt",
+    "body": "Body",
     "trigger": "Trigger"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.835,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 0.8446,
     "real_length_m": 0.84,
-    "textures": 3,
-    "materials": [
-     "ppsh41_atlas"
+    "scale": 0.9946,
+    "size": [
+     0.8446,
+     0.2019,
+     0.1512
     ],
     "bbox_min": [
-     -0.073,
-     -0.113,
-     -0.509
+     -0.414,
+     -0.0935,
+     -0.0756
     ],
     "bbox_max": [
-     0.073,
-     0.0843,
-     0.326
+     0.4306,
+     0.1084,
+     0.0756
     ],
-    "size": [
-     0.146,
-     0.1973,
-     0.835
+    "tris": 4891,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 25656
+    "textures": 1,
+    "trigger_center": [
+     -0.0731,
+     0.0072,
+     0.0
+    ]
    },
    "alt": [],
-   "nodes": {
-    "Body": 19204,
-    "Bolt": 1440,
-    "Mag": 4560,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/ppsh41/world.glb",
-   "world_tris": 5597,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": "71-round drum as the Mag part."
   },
   "bellwether": {
-   "source": "ours",
-   "asset": "ours/weapons/bellwether",
-   "glb": "res://assets/ours/weapons/bellwether/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-ppsh41",
+   "glb": "res://assets/third_party/opengameart/tt-ppsh41/model.glb",
    "parts": {
-    "body": "Body",
-    "bolt": "Bolt",
     "mag": "Mag",
+    "bolt": "Bolt",
+    "body": "Body",
     "trigger": "Trigger"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.835,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 0.8446,
     "real_length_m": 0.84,
-    "textures": 3,
-    "materials": [
-     "bellwether_atlas"
+    "scale": 0.9946,
+    "size": [
+     0.8446,
+     0.2019,
+     0.1512
     ],
     "bbox_min": [
-     -0.073,
-     -0.113,
-     -0.509
+     -0.414,
+     -0.0935,
+     -0.0756
     ],
     "bbox_max": [
-     0.073,
-     0.0843,
-     0.326
+     0.4306,
+     0.1084,
+     0.0756
     ],
-    "size": [
-     0.146,
-     0.1973,
-     0.835
+    "tris": 4891,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 26904
+    "textures": 1,
+    "trigger_center": [
+     -0.0731,
+     0.0072,
+     0.0
+    ]
    },
    "alt": [],
-   "nodes": {
-    "Body": 20452,
-    "Bolt": 1440,
-    "Mag": 4560,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/bellwether/world.glb",
-   "world_tris": 5597,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": "71-round drum as the Mag part."
   },
   "mg42": {
-   "source": "ours",
-   "asset": "ours/weapons/mg42",
-   "glb": "res://assets/ours/weapons/mg42/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-mg42",
+   "glb": "res://assets/third_party/opengameart/tt-mg42/model.glb",
    "parts": {
-    "body": "Body",
-    "bolt": "Bolt",
-    "cover": "Cover",
     "mag": "Mag",
-    "trigger": "Trigger"
+    "cover": "Cover",
+    "bolt": "Bolt",
+    "body": "Body"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 1.2155,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 1.2283,
     "real_length_m": 1.22,
-    "textures": 3,
-    "materials": [
-     "mg42_atlas"
+    "scale": 0.9932,
+    "size": [
+     1.2283,
+     0.2279,
+     0.2152
     ],
     "bbox_min": [
-     -0.129,
-     -0.113,
-     -0.6906
+     -0.614,
+     -0.1087,
+     -0.1401
     ],
     "bbox_max": [
-     0.061,
-     0.1073,
-     0.5249
+     0.6143,
+     0.1192,
+     0.0751
     ],
-    "size": [
-     0.19,
-     0.2203,
-     1.2155
+    "tris": 9838,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 32732
+    "textures": 1
    },
    "alt": [],
-   "nodes": {
-    "Body": 25716,
-    "Bolt": 1440,
-    "Cover": 564,
-    "Mag": 4560,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/mg42/world.glb",
-   "world_tris": 5629,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": "Belt drum + the visible belt = Mag; the feed cover (with its catch) = Cover; charging handle = Bolt. No bipod in the model."
   },
   "m1919": {
    "source": "ours",
@@ -924,54 +824,50 @@
    "notes": "In-house model and world mesh with shared 2048px atlas."
   },
   "sawed_off": {
-   "source": "ours",
-   "asset": "ours/weapons/sawed_off",
-   "glb": "res://assets/ours/weapons/sawed_off/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-double-barrel",
+   "glb": "res://assets/third_party/opengameart/tt-double-barrel/model.glb",
    "parts": {
     "barrels": "Barrels",
-    "body": "Body",
     "shells": "Shells",
+    "body": "Body",
     "trigger": "Trigger"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.5976,
-    "real_length_m": 0.6,
-    "textures": 3,
-    "materials": [
-     "sawed_off_atlas"
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 1.1288,
+    "real_length_m": 1.13,
+    "scale": 1.0011,
+    "size": [
+     1.1288,
+     0.1993,
+     0.054
     ],
     "bbox_min": [
-     -0.023,
-     -0.0973,
-     -0.3642
+     -0.5695,
+     -0.1445,
+     -0.027
     ],
     "bbox_max": [
-     0.023,
-     0.0666,
-     0.2334
+     0.5593,
+     0.0548,
+     0.027
     ],
-    "size": [
-     0.046,
-     0.1639,
-     0.5976
+    "tris": 2354,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 13904
+    "textures": 1,
+    "trigger_center": [
+     -0.2126,
+     -0.0153,
+     0.0004
+    ]
    },
    "alt": [],
-   "nodes": {
-    "Barrels": 4452,
-    "Body": 7656,
-    "Shells": 1344,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/sawed_off/world.glb",
-   "world_tris": 5596,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": "A full-length side-by-side (1.13 m). The game's Sawed-Off is this gun with the barrels cut and the stock shortened: Barrels is a separate part, so phase 2 can clip it (the mesh's barrel geometry is a straight extrusion) or scale the long axis."
   },
   "type100": {
    "source": "ours",
@@ -1074,52 +970,49 @@
    "notes": "In-house model and world mesh with shared 2048px atlas."
   },
   "springfield": {
-   "source": "ours",
-   "asset": "ours/weapons/springfield",
-   "glb": "res://assets/ours/weapons/springfield/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-springfield-m1903",
+   "glb": "res://assets/third_party/opengameart/tt-springfield-m1903/model.glb",
    "parts": {
-    "body": "Body",
     "bolt": "Bolt",
+    "body": "Body",
     "trigger": "Trigger"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 1.095,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 1.1147,
     "real_length_m": 1.1,
-    "textures": 3,
-    "materials": [
-     "springfield_atlas"
+    "scale": 0.9868,
+    "size": [
+     1.1147,
+     0.1871,
+     0.0588
     ],
     "bbox_min": [
-     -0.0257,
-     -0.109,
-     -0.7731
+     -0.5517,
+     -0.1207,
+     -0.0204
     ],
     "bbox_max": [
-     0.063,
-     0.0563,
-     0.3219
+     0.563,
+     0.0664,
+     0.0384
     ],
-    "size": [
-     0.0887,
-     0.1653,
-     1.095
+    "tris": 1673,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 18408
+    "textures": 1,
+    "trigger_center": [
+     -0.2123,
+     -0.008,
+     0.0
+    ]
    },
    "alt": [],
-   "nodes": {
-    "Body": 15844,
-    "Bolt": 2112,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/springfield/world.glb",
-   "world_tris": 5596,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": ""
   },
   "panzerschreck": {
    "source": "ours",
@@ -1511,202 +1404,181 @@
    "notes": "In-house model and world mesh with shared 2048px atlas."
   },
   "fg42": {
-   "source": "ours",
-   "asset": "ours/weapons/fg42",
-   "glb": "res://assets/ours/weapons/fg42/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-fg42",
+   "glb": "res://assets/third_party/opengameart/tt-fg42/model.glb",
    "parts": {
-    "body": "Body",
-    "bolt": "Bolt",
     "mag": "Mag",
+    "bolt": "Bolt",
+    "body": "Body",
     "trigger": "Trigger"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.97,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 0.9564,
     "real_length_m": 0.975,
-    "textures": 3,
-    "materials": [
-     "fg42_atlas"
+    "scale": 1.0194,
+    "size": [
+     0.9564,
+     0.2201,
+     0.2012
     ],
     "bbox_min": [
-     -0.1125,
-     -0.1,
-     -0.5979
+     -0.4785,
+     -0.1119,
+     -0.1499
     ],
     "bbox_max": [
-     0.061,
-     0.1407,
-     0.3721
+     0.4779,
+     0.1082,
+     0.0513
     ],
-    "size": [
-     0.1735,
-     0.2407,
-     0.97
+    "tris": 16745,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 25660
+    "textures": 1,
+    "trigger_center": [
+     -0.1007,
+     -0.04,
+     0.0
+    ]
    },
    "alt": [],
-   "nodes": {
-    "Body": 22828,
-    "Bolt": 1440,
-    "Mag": 940,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/fg42/world.glb",
-   "world_tris": 5596,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": "Left-side 20-round box magazine (Mag), charging handle (Bolt). Converted 2026-11-14 (T-248)."
   },
   "mosin_nagant": {
-   "source": "ours",
-   "asset": "ours/weapons/mosin_nagant",
-   "glb": "res://assets/ours/weapons/mosin_nagant/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-mosin-nagant",
+   "glb": "res://assets/third_party/opengameart/tt-mosin-nagant/model.glb",
    "parts": {
-    "body": "Body",
     "bolt": "Bolt",
+    "body": "Body",
     "trigger": "Trigger"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 1.225,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 1.2346,
     "real_length_m": 1.23,
-    "textures": 3,
-    "materials": [
-     "mosin_nagant_atlas"
+    "scale": 0.9963,
+    "size": [
+     1.2346,
+     0.189,
+     0.0752
     ],
     "bbox_min": [
-     -0.0257,
-     -0.109,
-     -0.8977
+     -0.6213,
+     -0.1071,
+     -0.0165
     ],
     "bbox_max": [
-     0.063,
-     0.0672,
-     0.3273
+     0.6133,
+     0.0819,
+     0.0587
     ],
-    "size": [
-     0.0887,
-     0.1762,
-     1.225
+    "tris": 5595,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 21484
+    "textures": 1,
+    "trigger_center": [
+     -0.2797,
+     0.0032,
+     -0.0039
+    ]
    },
    "alt": [],
-   "nodes": {
-    "Body": 18920,
-    "Bolt": 2112,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/mosin_nagant/world.glb",
-   "world_tris": 5597,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": "Bolt with its handle and firing pin = Bolt; fixed 5-round magazine in the stock (stripper-clip loaded). Converted 2026-11-14 (T-248)."
   },
   "bren": {
-   "source": "ours",
-   "asset": "ours/weapons/bren",
-   "glb": "res://assets/ours/weapons/bren/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-bren",
+   "glb": "res://assets/third_party/opengameart/tt-bren/model.glb",
    "parts": {
-    "body": "Body",
-    "bolt": "Bolt",
     "mag": "Mag",
+    "bolt": "Bolt",
+    "body": "Body",
     "trigger": "Trigger"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "+X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 1.151,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 1.0385,
     "real_length_m": 1.156,
-    "textures": 3,
-    "materials": [
-     "bren_atlas"
+    "scale": 1.1131,
+    "size": [
+     1.0385,
+     0.3788,
+     0.0847
     ],
     "bbox_min": [
-     -0.0385,
-     -0.1,
-     -0.8203
+     -0.5254,
+     -0.1792,
+     -0.0358
     ],
     "bbox_max": [
-     0.061,
-     0.2682,
-     0.3307
+     0.5131,
+     0.1996,
+     0.0489
     ],
-    "size": [
-     0.0995,
-     0.3682,
-     1.151
+    "tris": 7371,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 26220
+    "textures": 1,
+    "trigger_center": [
+     -0.2166,
+     -0.0945,
+     0.0
+    ]
    },
    "alt": [],
-   "nodes": {
-    "Body": 23016,
-    "Bolt": 1440,
-    "Mag": 1312,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/bren/world.glb",
-   "world_tris": 5596,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": "Top-mounted curved 30-round magazine (Mag), charging handle (Bolt), folded bipod in the Body. Converted 2026-11-14 (T-248)."
   },
   "sten": {
-   "source": "ours",
-   "asset": "ours/weapons/sten",
-   "glb": "res://assets/ours/weapons/sten/model.glb",
+   "source": "opengameart",
+   "asset": "opengameart/tt-sten",
+   "glb": "res://assets/third_party/opengameart/tt-sten/model.glb",
    "parts": {
-    "body": "Body",
-    "bolt": "Bolt",
     "mag": "Mag",
-    "trigger": "Trigger"
+    "bolt": "Bolt",
+    "body": "Body"
    },
    "native": {
-    "forward": "-Z",
+    "forward": "-X",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.7673,
+    "origin": "bbox centre (the pack's own origin; not the grip)",
+    "length_m": 0.7655,
     "real_length_m": 0.762,
-    "textures": 3,
-    "materials": [
-     "sten_atlas"
+    "scale": 0.9954,
+    "size": [
+     0.7655,
+     0.2102,
+     0.2459
     ],
     "bbox_min": [
-     -0.1125,
-     -0.0848,
-     -0.4287
+     -0.385,
+     -0.1036,
+     -0.2149
     ],
     "bbox_max": [
-     0.061,
-     0.0674,
-     0.3386
+     0.3805,
+     0.1066,
+     0.031
     ],
-    "size": [
-     0.1735,
-     0.1522,
-     0.7673
+    "tris": 10591,
+    "materials": [
+     "UltimateLowPolyGuns"
     ],
-    "tris": 23376
+    "textures": 1
    },
    "alt": [],
-   "nodes": {
-    "Body": 20544,
-    "Bolt": 1440,
-    "Mag": 940,
-    "Trigger": 452
-   },
-   "script": "tools_src/blender/guns/armory.py",
-   "world_glb": "res://assets/ours/weapons/sten/world.glb",
-   "world_tris": 5597,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "notes": "Left-side 32-round box magazine with its rounds (Mag), cocking handle (Bolt), skeleton stock in the Body. Converted 2026-11-14 (T-248)."
   }
  },
  "greybox": [],

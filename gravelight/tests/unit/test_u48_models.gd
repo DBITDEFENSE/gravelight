@@ -10,11 +10,9 @@ func test_all_render_pairs_and_rig_anchors() -> void:
 	assert_eq(db.size(),33)
 	for id: String in db:
 		var entry := WeaponGLB.entry(StringName(id))
-		assert_true(entry.has("world_glb"),id+" first person and world pair")
-		if not entry.has("world_glb"):
-			continue
+		# The guns restored to their original models have no separate world mesh: the world view reuses the model.
 		for world in [false,true]:
-			var path: String = entry.world_glb if world else entry.glb
+			var path: String = str(entry.get("world_glb", entry.glb)) if world else str(entry.glb)
 			assert_true(ResourceLoader.exists(path),path)
 			if not ResourceLoader.exists(path):
 				continue
@@ -29,7 +27,7 @@ func test_all_render_pairs_and_rig_anchors() -> void:
 						var n: int = arrays[Mesh.ARRAY_INDEX].size() if arrays[Mesh.ARRAY_INDEX] != null else arrays[Mesh.ARRAY_VERTEX].size()
 						count += n/3
 			assert_gt(count,0,path)
-			if world:
+			if world and entry.has("world_glb"):
 				assert_lte(count,6000,path)
 				assert_eq(count,int(entry.world_tris),path)
 			root.free()

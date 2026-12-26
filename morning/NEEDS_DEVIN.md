@@ -1,5 +1,12 @@
 # NEEDS DEVIN
 
+## UPDATE 48 repair (T-578) | 26 December
+
+- [ ] **The war.** It is off because it was boxes you could not touch. Say what taking part should mean: shooting into it from the train, walking into a live battle near the line, fighting beside soldiers, or something else. That is a new work order, not a repair.
+- [ ] **The loading clip.** The loading screen waits for the clip to end (18 to 20 s) even when the map was ready after 5 s. Say if it should leave as soon as the map is in.
+- [ ] **The 36 s freeze at the start of One Front.** The map builds itself on the main thread every match (`map_root.gd` 13 s, navigation 3 s, the first frame 20 s). Fixing it means baking that work or building it behind the loading bar: a work order of its own.
+- [ ] **The Mac.** An M1 Pro starts on Low at 900 lines with a 60 cap. Try Medium in Graphics there; UPDATE 48's own bench ran Medium at the same speed as Low.
+
 ## PC jobs
 
 - UPDATE 48 rides, first real-screen check. On master buy one ticket at the Inn on round 15 with bots. Look along the fence for runners, shove one at the window, shoot a hand, then cross the centre gangway before the next stop. Watch the corner posts and roof hatch. Invite another machine to take a reserve during the second leg. Take the ropeway back from the quay and look toward the towers. Compare the timings of the side banner, scream and swipe. Off-screen Metal images and two local Godot processes were the only visual and network checks. Four humans, a physical display, speaker playback and wide-area network lag were never tested.

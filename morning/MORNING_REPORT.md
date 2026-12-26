@@ -1,3 +1,10 @@
+# UPDATE 48 repair (T-578) | 26 December
+- **What changed.** Nineteen guns are back on the models they had before UPDATE 48 (MP40, STG-44, MG42, PPSh-41, BAR, FG 42, Bren, Sten, the pistols, the rifles and the shotguns), with their old weapon-bar icons. The six that had no model before keep the new one. Far battles are Off by default: they are plain boxes and nothing in them can be shot or reached.
+- **What to try.** Buy an MP40 and an STG-44 off the wall, then ride the Express: the raids still come, the box armies do not.
+- **Checked on the PC, RTX 5090, Ultra, a real window.** Starting One Front takes 41 s before and after UPDATE 48 (4.7 s of loading, then a 36 s freeze while the map builds itself), and the frame time is the same (13.2 ms). UPDATE 48 did not slow the game.
+- **What does not work.** The war is still only scenery, now hidden. The long start is not fixed.
+- **What needs you.** Three calls in NEEDS_DEVIN.
+
 # UPDATE 48 | Defend the rides | 25 December
 - Merged u48-rides into master (T-577). Cover a window, walk through the gangway, then ride the ropeway. See docs/u48/wiki.md and launcher/media/u48_raid_720p.mp4.
 - Round 4 and 15 squads survived both services. The two-process circuit and a separate moving-train reserve handoff passed. No physical screen, remote network or four-human test.
