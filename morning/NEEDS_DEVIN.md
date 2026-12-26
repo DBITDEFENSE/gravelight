@@ -1,5 +1,12 @@
 # NEEDS DEVIN
 
+## Comic pages found in matches (T-582) | 26 December
+
+- [ ] **The pace.** A page in round 2 and every second round after, three a match at most: a six-page comic takes two matches. Say if that is too slow or too fast. The numbers are `collect` in `data/gravelight/loading_comics.json`.
+- [ ] **Everyone starts with page 1 of each comic, you too.** Say if the pages should all be open for you, or if more than one page should be free.
+- [ ] **One Front.** The joined map gives only the Crossroads Inn's pages. Say if Kaltenbrunn's and Totenhafen's pages should turn up in their own districts there.
+- [ ] **Play one match on your screen, and one in co-op.** Every run was solo in an off-screen window. In co-op each player should see and find their own pages.
+
 ## A comic on the loading screen (T-581) | 26 December
 
 - [ ] **Read the comics.** Say which pictures or lines to change. The words are in `data/gravelight/loading_comics.json`, one picture to a page in `assets/comics/`.

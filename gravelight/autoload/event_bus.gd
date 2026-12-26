@@ -92,6 +92,8 @@ signal weapon_fired(player: int, weapon_id: StringName, upgraded: bool, origin: 
 ## The Totenglocke's Great Toll rang (T-095): Effects draws the refraction ring racing out to `range_m` from `origin`.
 signal great_toll(player: int, origin: Vector3, direction: Vector3, range_m: float)
 signal intel_found(intel_id: StringName)
+## T-582: a page of a map's loading comic was picked up (page numbers from 0).
+signal comic_page_found(map_key: String, page: int)
 ## Groom Lake's radar dish pinged (UPDATE 10 §3, T-157): every zombie shows on the minimap and the pause map for
 ## `seconds`, the minimap draws a sweep (RadarDish emits it on every peer).
 signal radar_ping(seconds: float)

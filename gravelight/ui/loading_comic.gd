@@ -11,6 +11,10 @@ extends Control
 ## other, and a page is turned by its `modulate` alone; the page marks are lit the same way. What the player presses
 ## comes from the window itself (`Window.window_input`), which goes on reporting while the tree's own input is shut
 ## during the build.
+## T-582 (the owner: "have the players collect pages of the comic as they play"): past its first page a comic is
+## found in matches on its map (ComicPages puts a page somewhere every few rounds; ProfileSave keeps the ones picked
+## up). The card shows the pages the player has and, while some are still out there, one last page that says so over
+## the next missing picture, darkened. `"collect": {"on": false}` in the data shows every page to everyone.
 
 const CFG: String = "res://data/gravelight/loading_comics.json"
 const DIR: String = "res://assets/comics/"
@@ -32,6 +36,8 @@ static var _cfg: Dictionary = {}
 var key: String = ""
 var pages: Array = []
 var page: int = 0
+## T-582: how many pages the map's comic has in all (`pages` holds the ones shown).
+var total: int = 0
 ## Tools: how often the player turned a page, and which pages were up.
 var turns: int = 0
 var shown: Dictionary = {}
@@ -80,8 +86,54 @@ static func first_page(last_read: int, count: int) -> int:
 	return posmod(last_read + 1, count) if count > 0 else 0
 
 
+## T-582: the page a load opens on among the pages shown. Never the page that says pages are missing: when that
+## would be next (everything found so far has been read), the comic opens at its start again.
+static func opens_on(last_read: int, shown: Array) -> int:
+	var at: int = first_page(last_read, shown.size())
+	if at < shown.size() and bool((shown[at] as Dictionary).get("locked", false)):
+		return 0
+	return at
+
+
 static func turned(from: int, by: int, count: int) -> int:
 	return posmod(from + by, count) if count > 0 else 0
+
+
+## T-582: are the pages found in matches (data "collect")?
+static func collecting() -> bool:
+	return bool((cfg().get("collect", {}) as Dictionary).get("on", false))
+
+
+## Pure: the numbers (from 0) of the pages a player has: the first `free` and the ones found.
+static func open_pages(count: int, found: Array, free: int) -> Array[int]:
+	var out: Array[int] = []
+	for i: int in count:
+		if i < free or found.has(i):
+			out.append(i)
+	return out
+
+
+## The pages the card shows for a map. With collecting off: all of them. With it on: the ones the player has and,
+## while some are missing, one last page ("locked") that says how many and how to find them.
+static func shown_pages(map_id: String, found: Array) -> Array:
+	var all: Array = pages_for(map_id)
+	if not collecting() or all.is_empty():
+		return all
+	var c: Dictionary = cfg().get("collect", {})
+	var open: Array[int] = open_pages(all.size(), found, int(c.get("free_pages", 1)))
+	var out: Array = []
+	for i: int in open:
+		out.append(all[i])
+	var missing: int = all.size() - open.size()
+	if missing > 0:
+		var next: int = 0
+		while open.has(next):
+			next += 1
+		var first: String = str(c.get("missing_one", "One more page of this comic is out there.")) if missing == 1 \
+			else str(c.get("missing_many", "%d more pages of this comic are out there.")) % missing
+		out.append({"art": str((all[next] as Dictionary).get("art", "")), "locked": true, "missing": missing,
+			"text": [first, str(c.get("missing_how", "A page turns up every few rounds in a match on this map."))]})
+	return out
 
 
 ## What an input event asks of the comic: 1 the next page, -1 the page before, 0 nothing.
@@ -102,13 +154,14 @@ static func asks(event: InputEvent) -> int:
 
 ## The comic for a map, or null when it has none.
 static func make(map_id: String) -> LoadingComic:
-	var list: Array = pages_for(map_id)
-	if list.is_empty():
+	var all: Array = pages_for(map_id)
+	if all.is_empty():
 		return null
 	var c: LoadingComic = LoadingComic.new()
 	c.name = "Comic"
 	c.key = map_id
-	c.pages = list
+	c.total = all.size()
+	c.pages = shown_pages(map_id, ProfileSave.comic_pages(map_id) if collecting() else [])
 	return c
 
 
@@ -119,7 +172,7 @@ func _ready() -> void:
 	_auto_s = float(d.get("auto_s", 11.0))
 	_fade_s = maxf(0.01, float(d.get("fade_s", 0.22)))
 	_read = _last_read()
-	page = first_page(_read, pages.size())
+	page = opens_on(_read, pages)
 	var from_us: int = Time.get_ticks_usec()
 	_build()
 	_settle()
@@ -175,7 +228,7 @@ func step(dt: float) -> void:
 			_marks[i].modulate.a = lit
 
 func _mark_read() -> void:
-	if _page_s >= READ_S:
+	if _page_s >= READ_S and page < pages.size() and not bool((pages[page] as Dictionary).get("locked", false)):
 		_read = page
 
 
@@ -225,6 +278,16 @@ func _build() -> void:
 	right.alignment = BoxContainer.ALIGNMENT_END
 	right.add_theme_constant_override("separation", 10)
 	strip.add_child(right)
+	if collecting():
+		var have: int = 0
+		for p: Variant in pages:
+			if not bool((p as Dictionary).get("locked", false)):
+				have += 1
+		var count: Label = MenuKit.label("PAGES FOUND  %d / %d" % [have, total], 15, MenuKit.PAPER.darkened(0.2))
+		count.name = "Count"
+		count.add_theme_font_override("font", MenuKit.spaced(MenuKit.type_font(), 3))
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		right.add_child(count)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.name = "Marks"
 	row.alignment = BoxContainer.ALIGNMENT_END
@@ -234,6 +297,8 @@ func _build() -> void:
 		var m: ColorRect = ColorRect.new()
 		m.custom_minimum_size = Vector2(34, 6)
 		m.color = MenuKit.VIOLET.lightened(0.1) if bool((pages[i] as Dictionary).get("secret", false)) else MenuKit.PAPER
+		if bool((pages[i] as Dictionary).get("locked", false)):
+			m.color = Color(0.42, 0.42, 0.48)
 		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(m)
 		_marks.append(m)
@@ -264,17 +329,25 @@ func _page(index: int, p: Dictionary) -> Control:
 	art.position = PANEL.position
 	art.size = PANEL.size
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if bool(p.get("locked", false)):
+		art.modulate = Color(0.13, 0.13, 0.17)   # a page not found yet: its picture as a shape in the dark
 	node.add_child(art)
 	var lines: Array = p.get("text", []) as Array
 	var spots: Array = p.get("at", []) as Array
 	for n: int in lines.size():
 		var at: String = str(spots[n]) if n < spots.size() else ("tl" if n == 0 else "br")
-		node.add_child(_caption(str(lines[n]), at, n == 0 and bool(p.get("secret", false))))
+		var tag: String = ""
+		if n == 0 and bool(p.get("locked", false)):
+			tag = str((cfg().get("collect", {}) as Dictionary).get("missing_tag", "MISSING PAGES"))
+		elif n == 0 and bool(p.get("secret", false)):
+			tag = str(cfg().get("secret_tag", "SECRET"))
+		node.add_child(_caption(str(lines[n]), at, tag))
 	return node
 
 
-## A caption box (paper, a black rule, dark type), set by one corner a little over the panel's edge.
-func _caption(text: String, at: String, secret: bool) -> Control:
+## A caption box (paper, a black rule, dark type), set by one corner a little over the panel's edge; `tag` is the
+## small violet word over it (a secret, the missing pages).
+func _caption(text: String, at: String, tag: String) -> Control:
 	var box: PanelContainer = PanelContainer.new()
 	box.name = "Caption"
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -293,13 +366,13 @@ func _caption(text: String, at: String, secret: bool) -> Control:
 	var col: VBoxContainer = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 3)
 	box.add_child(col)
-	if secret:
-		var tag: Label = Label.new()
-		tag.text = str(cfg().get("secret_tag", "SECRET"))
-		tag.add_theme_font_override("font", MenuKit.spaced(MenuKit.type_font(), 5))
-		tag.add_theme_font_size_override("font_size", 17)
-		tag.add_theme_color_override("font_color", MenuKit.VIOLET.darkened(0.45))
-		col.add_child(tag)
+	if tag != "":
+		var head: Label = Label.new()
+		head.text = tag
+		head.add_theme_font_override("font", MenuKit.spaced(MenuKit.type_font(), 5))
+		head.add_theme_font_size_override("font_size", 17)
+		head.add_theme_color_override("font_color", MenuKit.VIOLET.darkened(0.45))
+		col.add_child(head)
 	var l: Label = Label.new()
 	l.text = text
 	l.add_theme_font_override("font", MenuKit.type_font())

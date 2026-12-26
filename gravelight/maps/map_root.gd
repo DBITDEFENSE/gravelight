@@ -394,6 +394,7 @@ func _ready() -> void:
 	_init_crate()
 	LoadPump.tick(&"quests")
 	_spawn_intel.call_deferred()
+	ComicPages.attach(self)   # T-582: the pages of this map's loading comic turn up as the rounds go by
 	if Campaign.active and not one_front:
 		ExfilPoint.spawn(self)   # the campaign's exfil beacon, from this map's json "exfil" block (T-033)
 	var extraction := preload("res://gravelight/world/extraction/extraction.gd").new()
