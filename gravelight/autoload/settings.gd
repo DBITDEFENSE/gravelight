@@ -131,8 +131,7 @@ var values: Dictionary = {
 	"post_edge_soft": true,        # edge, the chromatic aberration at the frame edge (film_grain is the grain); the per-map
 	"post_ca": true,               # numbers are data/look/<map>.json `post`, the web profile's _web.json
 	"graphics_preset": "high",
-	"far_battles": "off",          # opt-in since the UPDATE 48 repair: every figure, vehicle and house is a plain box and nothing can be shot or reached
-	"far_battles_rev": 1,          # a settings file saved under UPDATE 48 pinned its default, "full": it gets Off once (the prone_rev pattern)
+	"far_battles": "full",
 	"graphics_custom": false,
 	"gfx_fps": -1,   # inherit the existing frame cap until the player chooses a mode-specific one
 	"gfx_max_lines": 0,            # T-264: the 3D picture is at most this many lines high (0 = no limit); MAX_LINES_STEPS
@@ -325,9 +324,6 @@ func load_settings() -> void:
 	if not cfg.has_section_key("settings", "jet_assist_rev"):
 		values["jet_assist_level"] = "easy"   # T-363: Easy became the jet's default (UPDATE 27); an older file never chose a level
 		values["jet_assist_rev"] = 1
-	if not cfg.has_section_key("settings", "far_battles_rev"):
-		values["far_battles"] = "off"   # UPDATE 48 repair: the far battles became opt-in; a file saved under UPDATE 48 never chose "full"
-		values["far_battles_rev"] = 1
 	# The old level selector always saved "direct" for Direct, even without a mouse choice.
 	# A stick choice saved on either other level could only have been set by the player.
 	if not cfg.has_section_key("settings", "jet_controls_rev") and values["jet_assist_level"] == "direct":

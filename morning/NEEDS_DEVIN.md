@@ -1,11 +1,11 @@
 # NEEDS DEVIN
 
-## UPDATE 48 repair (T-578) | 26 December
+## UPDATE 48 repair (T-578, T-579) | 26 December
 
-- [ ] **The war.** It is off because it was boxes you could not touch. Say what taking part should mean: shooting into it from the train, walking into a live battle near the line, fighting beside soldiers, or something else. That is a new work order, not a repair.
-- [ ] **The loading clip.** The loading screen waits for the clip to end (18 to 20 s) even when the map was ready after 5 s. Say if it should leave as soon as the map is in.
-- [ ] **The 36 s freeze at the start of One Front.** The map builds itself on the main thread every match (`map_root.gd` 13 s, navigation 3 s, the first frame 20 s). Fixing it means baking that work or building it behind the loading bar: a work order of its own.
-- [ ] **The Mac.** An M1 Pro starts on Low at 900 lines with a 60 cap. Try Medium in Graphics there; UPDATE 48's own bench ran Medium at the same speed as Low.
+- [ ] **Look at the far battles on your screen.** Ride the Express and the ropeway. Say which kind of site reads badly from the seat: the line, the armour, the guns, the lorries, the villages, the ships. The west village moved to the woods north of the runway, the east village 38 m along its hillside; the quay village is gone.
+- [ ] **The war as something to fight.** It is still scenery. Say what taking part should mean: shooting into it from the train, walking into a live battle near the line, fighting beside the soldiers. That is a new work order.
+- [ ] **A longer loading clip will not cover the wait.** While One Front builds, nothing is drawn, so a clip stands still: 20.6 s in the map's own start, 7.9 s in its first script frame, 9.0 s in its first draw. The clip plays first (18 to 20 s) and the freeze comes after it. Covering the wait with video means building the map in steps behind the loading screen: a work order of its own. Say if you want it.
+- [ ] **The Mac.** An M1 Pro starts on Low at 900 lines with a 60 cap. Try Medium in Graphics there; UPDATE 48's own bench ran Medium at about the speed of Low.
 
 ## PC jobs
 

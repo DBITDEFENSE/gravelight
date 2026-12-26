@@ -1,9 +1,9 @@
-# UPDATE 48 repair (T-578) | 26 December
-- **What changed.** Nineteen guns are back on the models they had before UPDATE 48 (MP40, STG-44, MG42, PPSh-41, BAR, FG 42, Bren, Sten, the pistols, the rifles and the shotguns), with their old weapon-bar icons. The six that had no model before keep the new one. Far battles are Off by default: they are plain boxes and nothing in them can be shot or reached.
-- **What to try.** Buy an MP40 and an STG-44 off the wall, then ride the Express: the raids still come, the box armies do not.
-- **Checked on the PC, RTX 5090, Ultra, a real window.** Starting One Front takes 41 s before and after UPDATE 48 (4.7 s of loading, then a 36 s freeze while the map builds itself), and the frame time is the same (13.2 ms). UPDATE 48 did not slow the game.
-- **What does not work.** The war is still only scenery, now hidden. The long start is not fixed.
-- **What needs you.** Three calls in NEEDS_DEVIN.
+# UPDATE 48 repair (T-578, T-579) | 26 December
+- **What changed.** Nineteen guns are back on the models they had before UPDATE 48, with their old weapon-bar icons; the six that had no model before keep the new one. The far battles are rebuilt: real soldiers and zombies from the cast, Tigers and IS-2s, field guns, burnt lorries, villages under snow, a sandbagged line behind wire, warships and an aircraft. No boxes are left but the flashes and smoke.
+- **What to try.** Buy an MP40 and an STG-44 off the wall. Ride the Express from the Inn and look right; take the ropeway and look down. Far battles is still in Graphics (Off, Reduced, Full).
+- **Checked on the PC, RTX 5090, Ultra, a real window.** Every kind of site looked at up close with a free camera, and the Express and the coast line looked at from the seat at High. The ride benchmark costs nothing measurable (7.28 / 7.71 ms a frame with the battles, 7.31 / 7.47 without).
+- **What does not work.** The war is scenery: you cannot shoot it or be shot by it, and you can walk through it. Starting One Front still freezes for about 37 s after the bar fills.
+- **What needs you.** NEEDS_DEVIN.
 
 # UPDATE 48 | Defend the rides | 25 December
 - Merged u48-rides into master (T-577). Cover a window, walk through the gangway, then ride the ropeway. See docs/u48/wiki.md and launcher/media/u48_raid_720p.mp4.

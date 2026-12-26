@@ -1,6 +1,6 @@
 # PROGRESS
 
-RESUME HERE (UPDATE 48 repair, T-578, branch `fix/u48-repair`, 26 December) Nineteen guns are back on their original models and far battles default to Off. Do not rebuild the reverted guns or turn far battles on again without the owner's say. Open with the owner: what the war should be if the player is to take part in it; whether the loading clip should stop holding the screen once the map is in; the 36 s freeze when One Front starts (map_root.gd's own _ready and the first frame). Next free T-579.
+RESUME HERE (UPDATE 48 repair, T-578 and T-579, branch `fix/u48-repair`, 26 December) Nineteen guns are back on their original models. The far battles are rebuilt from the cast, the armour art and the prop kit, and are on by default. Do not rebuild the reverted guns without the owner's say. Open with the owner: whether the war should become something the player takes part in; the freeze when One Front starts (20.6 s in the map's `_ready`, 7.9 s in its first script frame, 9.0 s in its first draw on the owner's PC), which a longer loading clip cannot cover because nothing is drawn while it lasts. Next free T-580.
 
 RESUME HERE (UPDATE 48) All three jobs merged and pushed to master. u48-war (T-575), u48-guns (T-576) and u48-rides (T-577). The combined build passed 4,153/4,153. Earlier smoke catalogue 247/250. See morning/NEEDS_DEVIN.md for the three outstanding smokes, PC clips and real-screen checks.
 
