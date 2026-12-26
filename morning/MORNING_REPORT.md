@@ -1,3 +1,10 @@
+# UPDATE 48 repair (T-578, T-579) | 26 December
+- **What changed.** Nineteen guns are back on the models they had before UPDATE 48, with their old weapon-bar icons; the six that had no model before keep the new one. The far battles are rebuilt: real soldiers and zombies from the cast, Tigers and IS-2s, field guns, burnt lorries, villages under snow, a sandbagged line behind wire, warships and an aircraft. No boxes are left but the flashes and smoke.
+- **What to try.** Buy an MP40 and an STG-44 off the wall. Ride the Express from the Inn and look right; take the ropeway and look down. Far battles is still in Graphics (Off, Reduced, Full).
+- **Checked on the PC, RTX 5090, Ultra, a real window.** Every kind of site looked at up close with a free camera, and the Express and the coast line looked at from the seat at High. The ride benchmark costs nothing measurable (7.28 / 7.71 ms a frame with the battles, 7.31 / 7.47 without).
+- **What does not work.** The war is scenery: you cannot shoot it or be shot by it, and you can walk through it. Starting One Front still freezes for about 37 s after the bar fills.
+- **What needs you.** NEEDS_DEVIN.
+
 # UPDATE 48 | Defend the rides | 25 December
 - Merged u48-rides into master (T-577). Cover a window, walk through the gangway, then ride the ropeway. See docs/u48/wiki.md and launcher/media/u48_raid_720p.mp4.
 - Round 4 and 15 squads survived both services. The two-process circuit and a separate moving-train reserve handoff passed. No physical screen, remote network or four-human test.

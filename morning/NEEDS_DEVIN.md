@@ -1,5 +1,12 @@
 # NEEDS DEVIN
 
+## UPDATE 48 repair (T-578, T-579) | 26 December
+
+- [ ] **Look at the far battles on your screen.** Ride the Express and the ropeway. Say which kind of site reads badly from the seat: the line, the armour, the guns, the lorries, the villages, the ships. The west village moved to the woods north of the runway, the east village 38 m along its hillside; the quay village is gone.
+- [ ] **The war as something to fight.** It is still scenery. Say what taking part should mean: shooting into it from the train, walking into a live battle near the line, fighting beside the soldiers. That is a new work order.
+- [ ] **A longer loading clip will not cover the wait.** While One Front builds, nothing is drawn, so a clip stands still: 20.6 s in the map's own start, 7.9 s in its first script frame, 9.0 s in its first draw. The clip plays first (18 to 20 s) and the freeze comes after it. Covering the wait with video means building the map in steps behind the loading screen: a work order of its own. Say if you want it.
+- [ ] **The Mac.** An M1 Pro starts on Low at 900 lines with a 60 cap. Try Medium in Graphics there; UPDATE 48's own bench ran Medium at about the speed of Low.
+
 ## PC jobs
 
 - UPDATE 48 rides, first real-screen check. On master buy one ticket at the Inn on round 15 with bots. Look along the fence for runners, shove one at the window, shoot a hand, then cross the centre gangway before the next stop. Watch the corner posts and roof hatch. Invite another machine to take a reserve during the second leg. Take the ropeway back from the quay and look toward the towers. Compare the timings of the side banner, scream and swipe. Off-screen Metal images and two local Godot processes were the only visual and network checks. Four humans, a physical display, speaker playback and wide-area network lag were never tested.
