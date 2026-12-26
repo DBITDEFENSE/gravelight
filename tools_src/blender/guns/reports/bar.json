@@ -1,0 +1,101 @@
+{
+ "id": "bar",
+ "tris": 23860,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 20656,
+   "bbox_min": [
+    -0.0385,
+    -0.109,
+    -0.6678
+   ],
+   "bbox_max": [
+    0.0385,
+    0.0744,
+    0.5372
+   ],
+   "materials": [
+    "bar_atlas"
+   ]
+  },
+  {
+   "name": "Bolt",
+   "tris": 1440,
+   "bbox_min": [
+    0.015,
+    0.037,
+    -0.0174
+   ],
+   "bbox_max": [
+    0.061,
+    0.0599,
+    0.0055
+   ],
+   "materials": [
+    "bar_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 1312,
+   "bbox_min": [
+    -0.0165,
+    -0.0885,
+    -0.1675
+   ],
+   "bbox_max": [
+    0.0165,
+    0.007,
+    -0.0925
+   ],
+   "materials": [
+    "bar_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 452,
+   "bbox_min": [
+    -0.0018,
+    -0.0317,
+    -0.0176
+   ],
+   "bbox_max": [
+    0.0018,
+    0.0004,
+    -0.0034
+   ],
+   "materials": [
+    "bar_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.0385,
+  -0.109,
+  -0.6678
+ ],
+ "bbox_max": [
+  0.061,
+  0.0744,
+  0.5372
+ ],
+ "size": [
+  0.0995,
+  0.1834,
+  1.205
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 952424,
+ "textures": [
+  "albedo.png",
+  "normal.png",
+  "orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 0.3,
+ "world_tris": 5596,
+ "length": 1.21
+}

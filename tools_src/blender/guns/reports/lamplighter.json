@@ -1,0 +1,101 @@
+{
+ "id": "lamplighter",
+ "tris": 22652,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 19448,
+   "bbox_min": [
+    -0.0257,
+    -0.109,
+    -0.4462
+   ],
+   "bbox_max": [
+    0.0225,
+    0.062,
+    0.4488
+   ],
+   "materials": [
+    "lamplighter_atlas"
+   ]
+  },
+  {
+   "name": "Bolt",
+   "tris": 1440,
+   "bbox_min": [
+    0.015,
+    0.0189,
+    -0.0174
+   ],
+   "bbox_max": [
+    0.061,
+    0.0417,
+    0.0055
+   ],
+   "materials": [
+    "lamplighter_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 1312,
+   "bbox_min": [
+    -0.0165,
+    -0.0885,
+    -0.1675
+   ],
+   "bbox_max": [
+    0.0165,
+    0.007,
+    -0.0925
+   ],
+   "materials": [
+    "lamplighter_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 452,
+   "bbox_min": [
+    -0.0018,
+    -0.0317,
+    -0.0176
+   ],
+   "bbox_max": [
+    0.0018,
+    0.0004,
+    -0.0034
+   ],
+   "materials": [
+    "lamplighter_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.0257,
+  -0.109,
+  -0.4462
+ ],
+ "bbox_max": [
+  0.061,
+  0.062,
+  0.4488
+ ],
+ "size": [
+  0.0867,
+  0.171,
+  0.895
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 898084,
+ "textures": [
+  "albedo.png",
+  "normal.png",
+  "orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 0.3,
+ "world_tris": 5595,
+ "length": 0.9
+}

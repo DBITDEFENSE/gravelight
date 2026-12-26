@@ -36,7 +36,8 @@ const FIT_PATH: String = "res://data/gravelight/weapons/model_fit.json"
 ## models.json part key -> the contract name WeaponHolder reads.
 const PART_NAMES: Dictionary = {"mag": "Mag", "bolt": "Bolt", "slide": "Slide", "pump": "Pump", "cover": "Cover",
 	"barrels": "Barrels", "cylinder": "Cylinder", "clip": "Clip", "hammer": "Hammer", "trigger": "Trigger", "body": "Body",
-	"stock": "Stock", "grip": "Grip", "foregrip": "Foregrip", "barrel": "Barrel", "shells": "Shells"}
+	"stock": "Stock", "grip": "Grip", "foregrip": "Foregrip", "barrel": "Barrel", "shells": "Shells",
+	"rocket": "Rocket", "shield": "Shield", "sights": "Sights", "valve": "Valve"}
 ## Where the trigger lands (rig space) when the grip origin is derived from the converter's trigger_center: the
 ## procedural pistols keep the trigger blade about 8 mm ahead of the origin and 6 mm below it.
 const TRIGGER_AT: Vector3 = Vector3(0.0, -0.006, -0.008)
@@ -183,12 +184,12 @@ static func _mesh_bounds(items: Array) -> AABB:
 
 # ================================================================== build
 
-static func build(weapon_id: StringName, is_upgraded: bool = false, camo_id: StringName = &"", look_d: Dictionary = {}) -> Node3D:
+static func build(weapon_id: StringName, is_upgraded: bool = false, camo_id: StringName = &"", look_d: Dictionary = {}, world: bool = false) -> Node3D:
 	_load()
 	var base: String = String(weapon_id).trim_suffix("_up")
 	var e: Dictionary = entry(StringName(base))
 	var f: Dictionary = fit_for(StringName(base))
-	var scene: PackedScene = _scene(str(e["glb"]))
+	var scene: PackedScene = _scene(str(e.get("world_glb", e.glb) if world else e.glb))
 	var inst: Node3D = scene.instantiate() as Node3D
 	# the procedural twin: the reload kind, hands and metas it carried stay the defaults
 	var proc: Node3D = WeaponModels.build_greybox(StringName(base), false, &"", {})

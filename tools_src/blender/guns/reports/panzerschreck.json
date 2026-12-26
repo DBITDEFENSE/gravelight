@@ -1,0 +1,118 @@
+{
+ "id": "panzerschreck",
+ "tris": 24004,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 16756,
+   "bbox_min": [
+    -0.087,
+    -0.077,
+    -1.12
+   ],
+   "bbox_max": [
+    0.0552,
+    0.1514,
+    0.519
+   ],
+   "materials": [
+    "panzerschreck_atlas"
+   ]
+  },
+  {
+   "name": "Rocket",
+   "tris": 1296,
+   "bbox_min": [
+    -0.043,
+    0.027,
+    0.409
+   ],
+   "bbox_max": [
+    0.043,
+    0.113,
+    0.509
+   ],
+   "materials": [
+    "panzerschreck_atlas"
+   ]
+  },
+  {
+   "name": "Shield",
+   "tris": 3808,
+   "bbox_min": [
+    -0.1825,
+    -0.1525,
+    -0.169
+   ],
+   "bbox_max": [
+    0.1825,
+    0.2805,
+    -0.149
+   ],
+   "materials": [
+    "panzerschreck_atlas"
+   ]
+  },
+  {
+   "name": "Sights",
+   "tris": 1692,
+   "bbox_min": [
+    -0.089,
+    0.086,
+    -0.758
+   ],
+   "bbox_max": [
+    -0.009,
+    0.1548,
+    -0.196
+   ],
+   "materials": [
+    "panzerschreck_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 452,
+   "bbox_min": [
+    -0.0018,
+    0.0008,
+    -0.0262
+   ],
+   "bbox_max": [
+    0.0018,
+    0.0298,
+    -0.013
+   ],
+   "materials": [
+    "panzerschreck_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.1825,
+  -0.1525,
+  -1.12
+ ],
+ "bbox_max": [
+  0.1825,
+  0.2805,
+  0.519
+ ],
+ "size": [
+  0.365,
+  0.433,
+  1.639
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 966984,
+ "textures": [
+  "albedo.png",
+  "normal.png",
+  "orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 3.7,
+ "world_tris": 5597,
+ "length": 1.64
+}

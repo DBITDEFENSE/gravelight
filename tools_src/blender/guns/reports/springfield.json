@@ -1,0 +1,84 @@
+{
+ "id": "springfield",
+ "tris": 18408,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 15844,
+   "bbox_min": [
+    -0.0257,
+    -0.109,
+    -0.7731
+   ],
+   "bbox_max": [
+    0.0225,
+    0.0563,
+    0.3219
+   ],
+   "materials": [
+    "springfield_atlas"
+   ]
+  },
+  {
+   "name": "Bolt",
+   "tris": 2112,
+   "bbox_min": [
+    -0.011,
+    0.0078,
+    -0.072
+   ],
+   "bbox_max": [
+    0.063,
+    0.0553,
+    0.082
+   ],
+   "materials": [
+    "springfield_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 452,
+   "bbox_min": [
+    -0.0018,
+    -0.0317,
+    -0.0176
+   ],
+   "bbox_max": [
+    0.0018,
+    0.0004,
+    -0.0034
+   ],
+   "materials": [
+    "springfield_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.0257,
+  -0.109,
+  -0.7731
+ ],
+ "bbox_max": [
+  0.063,
+  0.0563,
+  0.3219
+ ],
+ "size": [
+  0.0887,
+  0.1653,
+  1.095
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 733624,
+ "textures": [
+  "albedo.png",
+  "normal.png",
+  "orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 0.3,
+ "world_tris": 5596,
+ "length": 1.1
+}

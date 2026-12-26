@@ -1,0 +1,118 @@
+{
+ "id": "m1911",
+ "tris": 23668,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 11772,
+   "bbox_min": [
+    -0.017,
+    -0.089,
+    -0.0724
+   ],
+   "bbox_max": [
+    0.017,
+    0.049,
+    0.0785
+   ],
+   "materials": [
+    "m1911_atlas"
+   ]
+  },
+  {
+   "name": "Hammer",
+   "tris": 1316,
+   "bbox_min": [
+    -0.005,
+    0.0197,
+    0.0624
+   ],
+   "bbox_max": [
+    0.005,
+    0.0466,
+    0.081
+   ],
+   "materials": [
+    "m1911_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 2336,
+   "bbox_min": [
+    -0.0155,
+    -0.093,
+    0.0002
+   ],
+   "bbox_max": [
+    0.0155,
+    0.0113,
+    0.0645
+   ],
+   "materials": [
+    "m1911_atlas"
+   ]
+  },
+  {
+   "name": "Slide",
+   "tris": 7792,
+   "bbox_min": [
+    -0.0133,
+    0.0113,
+    -0.1355
+   ],
+   "bbox_max": [
+    0.0133,
+    0.0524,
+    0.079
+   ],
+   "materials": [
+    "m1911_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 452,
+   "bbox_min": [
+    -0.0018,
+    -0.0192,
+    -0.0162
+   ],
+   "bbox_max": [
+    0.0018,
+    0.0098,
+    -0.003
+   ],
+   "materials": [
+    "m1911_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.017,
+  -0.093,
+  -0.1355
+ ],
+ "bbox_max": [
+  0.017,
+  0.0524,
+  0.081
+ ],
+ "size": [
+  0.034,
+  0.1454,
+  0.2165
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 912740,
+ "textures": [
+  "albedo.png",
+  "normal.png",
+  "orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 2.6,
+ "world_tris": 5669,
+ "length": 0.216
+}

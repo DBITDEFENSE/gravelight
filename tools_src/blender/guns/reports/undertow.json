@@ -1,0 +1,169 @@
+{
+ "id": "undertow",
+ "tris": 26356,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 14112,
+   "bbox_min": [
+    -0.055,
+    -0.136,
+    -0.58
+   ],
+   "bbox_max": [
+    0.055,
+    0.0658,
+    0.2927
+   ],
+   "materials": [
+    "undertow_atlas"
+   ]
+  },
+  {
+   "name": "Chain",
+   "tris": 3024,
+   "bbox_min": [
+    -0.0098,
+    -0.0746,
+    -0.6098
+   ],
+   "bbox_max": [
+    0.0098,
+    -0.019,
+    -0.499
+   ],
+   "materials": [
+    "undertow_atlas"
+   ]
+  },
+  {
+   "name": "Gauge",
+   "tris": 3116,
+   "bbox_min": [
+    0.042,
+    -0.014,
+    -0.146
+   ],
+   "bbox_max": [
+    0.0635,
+    0.038,
+    -0.094
+   ],
+   "materials": [
+    "undertow_atlas"
+   ]
+  },
+  {
+   "name": "Glow",
+   "tris": 2160,
+   "bbox_min": [
+    -0.049,
+    -0.049,
+    -0.2929
+   ],
+   "bbox_max": [
+    0.049,
+    0.049,
+    -0.0471
+   ],
+   "materials": [
+    "undertow_atlas"
+   ]
+  },
+  {
+   "name": "Harpoon",
+   "tris": 808,
+   "bbox_min": [
+    -0.015,
+    -0.019,
+    -0.6535
+   ],
+   "bbox_max": [
+    0.015,
+    0.0196,
+    -0.424
+   ],
+   "materials": [
+    "undertow_atlas"
+   ]
+  },
+  {
+   "name": "Needle",
+   "tris": 188,
+   "bbox_min": [
+    0.064,
+    0.0115,
+    -0.121
+   ],
+   "bbox_max": [
+    0.066,
+    0.0285,
+    -0.119
+   ],
+   "materials": [
+    "undertow_atlas"
+   ]
+  },
+  {
+   "name": "Pump",
+   "tris": 2496,
+   "bbox_min": [
+    -0.0196,
+    -0.0746,
+    -0.4815
+   ],
+   "bbox_max": [
+    0.0196,
+    -0.0354,
+    -0.3645
+   ],
+   "materials": [
+    "undertow_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 452,
+   "bbox_min": [
+    -0.0018,
+    -0.0662,
+    -0.0182
+   ],
+   "bbox_max": [
+    0.0018,
+    -0.0372,
+    -0.005
+   ],
+   "materials": [
+    "undertow_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.055,
+  -0.136,
+  -0.6535
+ ],
+ "bbox_max": [
+  0.066,
+  0.0658,
+  0.2927
+ ],
+ "size": [
+  0.121,
+  0.2018,
+  0.9462
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 1066356,
+ "textures": [
+  "albedo.png",
+  "normal.png",
+  "orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 2.4,
+ "world_tris": 5870,
+ "length": 0.94
+}

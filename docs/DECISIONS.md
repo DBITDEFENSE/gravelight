@@ -1784,3 +1784,5 @@ The test evidence, lesser adjustments and file lists for these calls are in [Eth
 **T-570 | Apple silicon on macOS, 24 December 2026**. Merged in 9e58dff9e. Strip Metal's GPU family suffix before choosing a chip preset, render height and refresh-compatible cap. Only the M1 Pro was measured (Crossroads loaded on Low in 12.2 seconds). Other chip rows are estimates. Play.command checks LFS and imports assets. tools/env.sh locates Godot on Darwin and handles missing GNU timeout.
 
 **T-575 | The distant war, UPDATE 48**. Share the existing host snapshot clock and match seed. Each landscape site is one shadowless MultiMesh with its own phase. The artillery report follows the flash by distance. Full uses a lighter crowd on Apple silicon. Reduced and Off affect the scenery alone. The live barrage is unchanged.
+
+**T-576 | Weapon detail, UPDATE 48**. Use separate first-person and world meshes for all 33 guns. Keep eight hero or bespoke models with material updates and use in-house builds for the other 25. World meshes stay under 6,000 triangles. Preserve sight positions and moving-part names for existing animation and attachments.

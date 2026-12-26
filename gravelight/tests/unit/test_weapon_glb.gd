@@ -52,7 +52,7 @@ func test_conventional_roster_and_tunnel_variants_are_mapped() -> void:
 	for variant: String in ["bellwether", "lamplighter"]:
 		assert_true(ids.has(variant), variant + " has a fitted model")
 		ids.erase(variant)
-	assert_eq(ids.size(), 21, "the original 21 conventional models are still mapped")
+	assert_eq(ids.size(), 26, "all 28 conventional guns including both variants are mapped")
 
 
 func test_every_glb_gun_builds_with_the_contract() -> void:
@@ -121,8 +121,9 @@ func test_upgraded_is_the_same_mesh_in_nachtglas() -> void:
 
 
 func test_greybox_fallbacks() -> void:
-	for id: String in ["luger_p08", "m1919", "ptrs41", "panzerschreck", "flamethrower"]:   # T-248: the Type 100 has a model now
-		assert_false(WeaponGLB.wants(StringName(id)), id + " keeps the greybox")
+	GLSettings.values["greybox_guns"] = true
+	for id: String in ["luger_p08", "m1919", "ptrs41", "panzerschreck", "flamethrower"]:
+		assert_false(WeaponGLB.wants(StringName(id)), id + " can still use its procedural fallback")
 		var m: Node3D = WeaponModels.build(StringName(id))
 		assert_not_null(m.find_child("SightPoint", true, false), id + " procedural build still has its sights")
 		m.free()

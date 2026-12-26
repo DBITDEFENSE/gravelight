@@ -259,7 +259,7 @@ static func base_of(result: StringName) -> StringName:
 
 ## A weapon model sized for the mouth (about `span` metres long), its barrel along local +X, centred on its holder.
 static func _weapon_holder(id: StringName, upgraded: bool, span: float = 0.85) -> Node3D:
-	var model: Node3D = WeaponModels.build(id, upgraded)
+	var model: Node3D = WeaponModels.build(id, upgraded, &"", {}, true)
 	var bb: AABB = WeaponModels.model_bounds(model)
 	var holder: Node3D = Node3D.new()
 	holder.scale = Vector3.ONE * clampf(span / maxf(0.2, bb.size.z), 0.5, 2.0)

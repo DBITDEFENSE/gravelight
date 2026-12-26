@@ -9,3 +9,5 @@ Downloaded: 2026-10-25 by Devin Blair (Sketchfab); converted 2026-10-25 by Claud
 Files used: model.glb, textures/m1_garand_sky_hunter_m1_garand_normal.png, textures/m1_garand_sky_hunter_m1_garand_orm.png, textures/m1_garand_sky_hunter_m1_garand_albedo.png, textures/m1_garand_sky_hunter_bullets_normal.png, textures/m1_garand_sky_hunter_bullets_orm.png, textures/m1_garand_sky_hunter_bullets_albedo.png
 Game use: m1_garand
 Notes: One gun mesh (no separate bolt / op rod) plus a loose en-bloc clip with eight rounds floating above the receiver (the Clip part; phase 2 parents it to the reload hand). 2K textures on the gun, 512 on the clip.
+
+UPDATE 48. GRAVELIGHT reduced the original mesh for world.glb using tools_src/blender/guns/world.py in Blender 5.1.2. It shares the original materials, textures, attribution and licence.

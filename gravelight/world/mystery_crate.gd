@@ -797,7 +797,7 @@ func _show_model(id: StringName, ghost: bool, upgraded: bool = false) -> void:
 	var key: StringName = StringName(String(id) + "_up") if upgraded else id   # (the Crucible's look is its own model)
 	var holder: Node3D = _models.get(key) as Node3D
 	if holder == null or not is_instance_valid(holder):
-		var model: Node3D = WeaponModels.build(id, upgraded)
+		var model: Node3D = WeaponModels.build(id, upgraded, &"", {}, true)
 		var bb: AABB = WeaponModels.model_bounds(model)
 		var length: float = maxf(0.2, bb.size.z)
 		holder = Node3D.new()

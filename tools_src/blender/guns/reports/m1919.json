@@ -1,0 +1,118 @@
+{
+ "id": "m1919",
+ "tris": 30968,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 27148,
+   "bbox_min": [
+    -0.0415,
+    -0.106,
+    -0.68
+   ],
+   "bbox_max": [
+    0.0415,
+    0.094,
+    0.3667
+   ],
+   "materials": [
+    "m1919_atlas"
+   ]
+  },
+  {
+   "name": "Bolt",
+   "tris": 1440,
+   "bbox_min": [
+    0.027,
+    0.0206,
+    -0.0044
+   ],
+   "bbox_max": [
+    0.073,
+    0.0435,
+    0.0185
+   ],
+   "materials": [
+    "m1919_atlas"
+   ]
+  },
+  {
+   "name": "Cover",
+   "tris": 188,
+   "bbox_min": [
+    -0.0295,
+    0.0605,
+    -0.195
+   ],
+   "bbox_max": [
+    0.0295,
+    0.0715,
+    0.095
+   ],
+   "materials": [
+    "m1919_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 1740,
+   "bbox_min": [
+    -0.124,
+    -0.0945,
+    -0.1885
+   ],
+   "bbox_max": [
+    -0.032,
+    0.0628,
+    -0.0355
+   ],
+   "materials": [
+    "m1919_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 452,
+   "bbox_min": [
+    -0.0018,
+    -0.0385,
+    -0.02
+   ],
+   "bbox_max": [
+    0.0018,
+    -0.003,
+    -0.0047
+   ],
+   "materials": [
+    "m1919_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.124,
+  -0.106,
+  -0.68
+ ],
+ "bbox_max": [
+  0.073,
+  0.094,
+  0.3667
+ ],
+ "size": [
+  0.197,
+  0.2,
+  1.0467
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 1215620,
+ "textures": [
+  "m1919_albedo.png",
+  "m1919_normal.png",
+  "m1919_orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 21.5,
+ "world_tris": 5611,
+ "length": 1.044
+}

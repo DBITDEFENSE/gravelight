@@ -260,7 +260,7 @@ func _mount_gun(chalk: Node3D) -> void:
 ## build_chalk lays the outline it traces (barrel toward -X).
 func _gun_model() -> Node3D:
 	var holder: Node3D = Node3D.new()
-	var m: Node3D = WeaponModels.build(weapon_id, false, &"")
+	var m: Node3D = WeaponModels.build(weapon_id, false, &"", {}, true)
 	m.rotation_degrees = Vector3(0, 90, 0)
 	holder.add_child(m)
 	_strip_lights(holder)

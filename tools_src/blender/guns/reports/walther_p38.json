@@ -1,0 +1,118 @@
+{
+ "id": "walther_p38",
+ "tris": 23668,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 13548,
+   "bbox_min": [
+    -0.017,
+    -0.089,
+    -0.1292
+   ],
+   "bbox_max": [
+    0.017,
+    0.0459,
+    0.0785
+   ],
+   "materials": [
+    "walther_p38_atlas"
+   ]
+  },
+  {
+   "name": "Hammer",
+   "tris": 1316,
+   "bbox_min": [
+    -0.005,
+    0.0177,
+    0.0624
+   ],
+   "bbox_max": [
+    0.005,
+    0.0446,
+    0.081
+   ],
+   "materials": [
+    "walther_p38_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 2336,
+   "bbox_min": [
+    -0.0155,
+    -0.093,
+    0.0002
+   ],
+   "bbox_max": [
+    0.0155,
+    0.0113,
+    0.0645
+   ],
+   "materials": [
+    "walther_p38_atlas"
+   ]
+  },
+  {
+   "name": "Slide",
+   "tris": 6016,
+   "bbox_min": [
+    -0.0133,
+    0.0176,
+    -0.1239
+   ],
+   "bbox_max": [
+    0.0133,
+    0.0493,
+    0.079
+   ],
+   "materials": [
+    "walther_p38_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 452,
+   "bbox_min": [
+    -0.0018,
+    -0.0192,
+    -0.0162
+   ],
+   "bbox_max": [
+    0.0018,
+    0.0098,
+    -0.003
+   ],
+   "materials": [
+    "walther_p38_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.017,
+  -0.093,
+  -0.1292
+ ],
+ "bbox_max": [
+  0.017,
+  0.0493,
+  0.081
+ ],
+ "size": [
+  0.034,
+  0.1423,
+  0.2102
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "glb_bytes": 911532,
+ "textures": [
+  "albedo.png",
+  "normal.png",
+  "orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 3.7,
+ "world_tris": 5669,
+ "length": 0.216
+}

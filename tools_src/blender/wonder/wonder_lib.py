@@ -510,7 +510,7 @@ class Model:
         glb = os.path.join(out_dir, "model.glb")
         self._export(glb, out_dir)
         report["glb_bytes"] = os.path.getsize(glb)
-        report["textures"] = sorted(os.listdir(os.path.join(out_dir, "textures")))
+        report["textures"] = sorted(os.path.basename(path) for path in mats.values())
         report["texture_size"] = tex
         report["build_seconds"] = round(time.time() - t_start, 1)
         os.makedirs(REPORTS, exist_ok=True)
@@ -627,8 +627,8 @@ class Model:
             if fam in SPECIAL:
                 continue
             bake_mats[fam] = PaintMaterial(m, fam, imgs, self.family_params.get(fam, {}))
-        samples_ao = 8 if fast else 48
-        samples_curv = 4 if fast else 16
+        samples_ao = 8 if fast else getattr(self, "ao_samples", 48)
+        samples_curv = 4 if fast else getattr(self, "curvature_samples", 16)
         sel = obs
 
         def run(kind, btype, samples, pass_filter=None):
@@ -827,6 +827,8 @@ class Model:
             if name is None:
                 raise SystemExit("unexpected image " + uri)
             im["uri"] = "textures/" + name
+            if hasattr(self,"sheet_uri"):
+                im["uri"] = self.sheet_uri + name[len(self.id)+1:]
             im["mimeType"] = "image/png"
         js["buffers"] = [{"byteLength": len(bin_data)}]
         js.setdefault("asset", {})["generator"] = "GRAVELIGHT wonder_lib.py (Blender %s)" % bpy.app.version_string
