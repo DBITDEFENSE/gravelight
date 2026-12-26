@@ -1,5 +1,12 @@
 # NEEDS DEVIN
 
+## A comic on the loading screen (T-581) | 26 December
+
+- [ ] **Read the comics.** Say which pictures or lines to change. The words are in `data/gravelight/loading_comics.json`, one picture to a page in `assets/comics/`.
+- [ ] **Comic or clip.** A map with a comic no longer plays its loading clip. Say if some maps should keep the clip.
+- [ ] **How much the secret pages give away.** They say where to look and never give a code. Say if that is too much or too little.
+- [ ] **Higgsfield commercial terms** now cover the comic panels too: `assets/comics/LICENSE.txt` waits for the same check as the cutscene clips. 30 credits were spent on the panels.
+
 ## Loading under the card (T-580) | 26 December
 
 - [ ] **Watch a load on your screen.** Every run of this work was in an off-screen window. Say whether the short stops in the clip are fine as they are, and whether anything flickers or tears when a load starts or ends: V-Sync is off while the card draws for itself and comes back when the match starts.

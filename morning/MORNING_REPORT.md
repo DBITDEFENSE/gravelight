@@ -1,3 +1,10 @@
+# A comic on the loading screen (T-581) | 26 December
+- **What changed.** Loading a map now shows a comic you click through: the map's story first, then pages that hint at its secrets. All seven maps have one, 35 pages, with art made on your Higgsfield account.
+- **What to try.** Start One Front and click, or press Space, while it loads. A right click goes back. Load it again and it opens on the page after the last one you read.
+- **Checked on the PC, RTX 5090, Ultra.** Real clicks and key presses sent to the game while the map was building turned a page every time. The unit suite, the script check and the loading smokes.
+- **What does not work.** A map with a comic no longer plays its loading clip. A comic can only be read while a map loads.
+- **What needs you.** NEEDS_DEVIN.
+
 # Loading under the card (T-580) | 26 December
 - **What changed.** A map is now built under the loading card with the clip playing, where the screen went black for the whole build. The joined map's build is shorter too: 37 s to 31 s on the PC.
 - **What to try.** Start One Front solo twice. The first time the clip plays once and then goes on through the build. From the second time the build starts as soon as the map has loaded and the match begins about 40 s after Start.

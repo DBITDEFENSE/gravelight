@@ -42,6 +42,7 @@ func _ready() -> void:
 	GLSettings.values["joined_world"] = true   # the default (a run's own settings file could say otherwise)
 	MenuCharacter.classic_session = false
 	LoadingClips.dir_override = NO_CLIPS   # the plain loading screen: this smoke is about where the match starts
+	LoadingComic.disabled = true   # T-581: and no comic either
 	Campaign.reset()
 	_tree.create_timer(1100.0, true, false, true).timeout.connect(func() -> void:
 		print("[solo_joined] RESULT: FAIL (timeout) %s" % "; ".join(_fails))

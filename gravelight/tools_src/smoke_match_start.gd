@@ -24,6 +24,7 @@ var _notes: PackedStringArray = []
 
 
 func _ready() -> void:
+	LoadingComic.disabled = true   # T-581: this smoke is about the clip and the plain card (the comic: smoke_loading_comic)
 	if name != "MatchStartDriver":
 		# the scene is replaced on the first change_scene; a driver under the root outlives it
 		var d: Node = (load("res://gravelight/tools_src/smoke_match_start.gd") as GDScript).new() as Node
