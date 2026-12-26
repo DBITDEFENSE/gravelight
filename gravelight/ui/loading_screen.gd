@@ -11,10 +11,25 @@ extends Control
 ## and under the dark grade); the match then starts when the map has loaded AND the clip has played through once (LoadingClips.min_show_s),
 ## through a short fade to black. Accept (Enter / pad A) skips the rest of that minimum once the map is in. With no
 ## clip file the screen is exactly what it was: no video node, MIN_SHOW_S, a straight cut.
+## T-580 (the owner: "build the maps behind loading screen"): the card no longer leaves before the map is built. Its
+## parts sit on a layer of their own (LAYER, above the map's HUD); when the map has loaded the card gives up the
+## scene's place, stays in the tree, and the map is built under it while the clip goes on playing: the build's steps
+## call LoadPump.tick(), which draws a frame of this card between them (`pump`). The build starts early by the time it
+## took last time on this machine (LoadingClips.may_build), so the card lifts about when the clip has played through, not a
+## whole build later. The map lifts the card itself once it has drawn its first frames (MapRoot._cover_arrival, `lift`).
 
 const SCENE: String = "res://gravelight/ui/loading_screen.tscn"
 const TIPS_JSON: String = "res://data/gravelight/tips.json"
 const MIN_SHOW_S: float = 1.2
+## T-580: the card's own canvas layer during a real load (MapRoot's arrival cover is 110, the HUD below that), and
+## the share of the bar the loader's progress fills (the build fills the rest).
+const LAYER: int = 120
+const LOADED_AT: float = 0.25
+## The bar's fill is cut by a shader value, which the renderer takes at once: a Control's size or scale waits for a redraw.
+const FILL_SHADER: String = "shader_type canvas_item;\nuniform float fill = 0.0;\nvoid fragment() {\n\tCOLOR.a *= step(UV.x, fill);\n}\n"
+
+## T-580: the card has gone (after its fade to black).
+signal lifted
 
 static var pending: Dictionary = {}
 static var _tips: Dictionary = {}
@@ -44,6 +59,29 @@ var _video_lit: bool = false
 var _skip_min: bool = false
 var _clip_s: float = 0.0   # the clip's length once the stream reports it
 var _leaving: bool = false
+## T-580: where the card's parts hang (this node, or the box on the card's own layer in a real load), the bar's fill
+## (a scaled rect: it moves in a frame the card draws by itself, where a ProgressBar's redraw waits), the map built
+## under the card and the times of that build.
+var _card: Control = null
+var _fill: ColorRect = null
+var _handed: bool = false
+var _map: Node = null
+var _build_from_us: int = 0
+var _built_us: int = 0
+var _built_frames: int = 0
+var _expect_s: float = 0.0
+var _lifting: bool = false
+var _lifted: bool = false
+## T-580: the map's scene once it has loaded, the scenes it mounts (asked for on a thread after it) and what the card
+## holds for the renderer's first use.
+var _ps: PackedScene = null
+var _mounts: PackedStringArray = []
+var _mounts_asked: bool = false
+var _held: Array = []
+var _eye: SubViewport = null
+## T-580: the card's layer and the size its parts were laid out at when the build began (see `_hold_in_place`).
+var _layer: CanvasLayer = null
+var _laid: Vector2 = Vector2.ZERO
 
 
 ## Swap to the loading screen and load `scene_path` behind it (map_id from MapCards when not given).
@@ -110,6 +148,22 @@ func _ready() -> void:
 		pending = {}
 	if map_id == "":
 		map_id = demo_map
+	_card = self
+	if scene_path != "" and curtain_s <= 0.0 and get_parent() == get_tree().root:
+		# T-580: a real load. The map is built under this card, so its parts go on a layer above the map's HUD
+		var layer: CanvasLayer = CanvasLayer.new()
+		layer.name = "Card"
+		layer.layer = LAYER
+		add_child(layer)
+		_layer = layer
+		_card = Control.new()
+		_card.name = "Box"
+		_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(_card)
+		_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		MenuKit.apply_theme(_card)
+		_expect_s = LoadPump.expected_s(scene_path)
+		_open_eye()
 	tip = pick_tip()
 	lore = lore_override if lore_override != "" else lore_line(lore_key if lore_key != "" else MapCards.district_of(map_id))   # T-558: a joined start reads its district's lines
 	_build()
@@ -186,7 +240,7 @@ func _build() -> void:
 	var bg: ColorRect = ColorRect.new()
 	bg.color = Color(0.01, 0.012, 0.02)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	_card.add_child(bg)
 	var art: TextureRect = TextureRect.new()
 	art.name = "Art"
 	art.texture = MapCards.preview(map_id)
@@ -194,7 +248,7 @@ func _build() -> void:
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.set_anchors_preset(Control.PRESET_FULL_RECT)
 	art.modulate = Color(0.78, 0.78, 0.82)
-	add_child(art)
+	_card.add_child(art)
 	_build_video()
 	var g: Gradient = Gradient.new()
 	g.set_color(0, Color(0.0, 0.0, 0.02, 0.15))
@@ -207,12 +261,12 @@ func _build() -> void:
 	grade.texture = gt
 	grade.stretch_mode = TextureRect.STRETCH_SCALE
 	grade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(grade)
+	_card.add_child(grade)
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 96 if side in ["left", "right"] else 72)
-	add_child(margin)
+	_card.add_child(margin)
 	var col: VBoxContainer = VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_END
 	col.add_theme_constant_override("separation", 8)
@@ -258,6 +312,18 @@ func _build() -> void:
 	_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_bar.custom_minimum_size = Vector2(900, 4)
 	foot.add_child(_bar)
+	if _card != self:
+		_fill = ColorRect.new()
+		_fill.name = "Fill"
+		_fill.color = MenuKit.VIOLET
+		_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var cut: Shader = Shader.new()
+		cut.code = FILL_SHADER
+		var fm: ShaderMaterial = ShaderMaterial.new()
+		fm.shader = cut
+		_fill.material = fm
+		_bar.add_child(_fill)
+		_fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 ## T-267: the clip, when one is wanted and found: full screen (cover), over the art and under the grade and the text.
@@ -273,7 +339,7 @@ func _build_video() -> void:
 	_video_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_video_box.clip_contents = true
 	_video_box.modulate = Color(0.86, 0.86, 0.9, 0.0)
-	add_child(_video_box)
+	_card.add_child(_video_box)
 	var cover: AspectRatioContainer = AspectRatioContainer.new()
 	cover.name = "Cover"
 	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -309,27 +375,210 @@ func _tick_video() -> void:
 	create_tween().tween_property(_video_box, "modulate:a", 1.0, MenuMotion.duration(LoadingClips.FADE_IN_S, false))
 
 
-## The match starts: straight away without a clip (as before T-267), through a short fade to black with one.
+## The match starts. T-580: in a real load the map is built under this card (`_hand_over`). A card with no layer
+## of its own (a tool's) swaps as it always did: straight away without a clip, through a short fade to black with one.
 func _leave(ps: PackedScene) -> void:
 	if _leaving:
 		return
 	_leaving = true
+	if _card != self and ps != null:
+		_hand_over(ps)
+		return
 	if video == null:
 		get_tree().change_scene_to_packed.call_deferred(ps)
 		return
+	var tw: Tween = _to_black()
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(video):
+			video.stop()
+		get_tree().change_scene_to_packed(ps))
+
+
+func _to_black() -> Tween:
 	var black: ColorRect = ColorRect.new()
 	black.name = "FadeOut"
 	black.color = Color(0, 0, 0, 1)
 	black.modulate.a = 0.0
 	black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(black)
+	_card.add_child(black)
 	var tw: Tween = create_tween()
 	tw.tween_property(black, "modulate:a", 1.0, LoadingClips.FADE_OUT_S)
-	tw.tween_callback(func() -> void:
-		if is_instance_valid(video):
-			video.stop()
-		get_tree().change_scene_to_packed(ps))
+	return tw
+
+
+## T-580: the map takes the scene's place and is built under this card. The card stays in the tree (it is no longer
+## the scene), LoadPump draws its frames between the build's steps, and `_under_way` follows the map from there.
+func _hand_over(ps: PackedScene) -> void:
+	var tree: SceneTree = get_tree()
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build_from_us = Time.get_ticks_usec()
+	# The map changes how the window's content is fitted in the middle of its build (GLSettings.apply_aspect: on a
+	# wide screen the canvas grows sideways), and the card's parts are only laid out and redrawn in a frame of the
+	# game. So the box keeps the size it has now, and is held in the middle of what the window shows until it lifts.
+	_laid = _card.size
+	_card.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_card.position = Vector2.ZERO
+	_card.size = _laid
+	LoadPump.begin(self)
+	if tree.current_scene == self:
+		tree.current_scene = null   # so the scene change frees nothing: the card goes when the map lifts it
+	if tree.change_scene_to_packed(ps) != OK:   # (the map enters the tree at the end of this frame)
+		LoadPump.end(self)
+		push_warning("LoadingScreen: %s could not be built under the card, loading it directly" % scene_path)
+		tree.current_scene = self
+		tree.change_scene_to_file(scene_path)
+		return
+	LoadPump.tick(&"instantiate")
+	_handed = true
+
+
+## T-580: the card's eye (LoadPump has the reason): a camera that sees half a metre of nothing, far under the map, in a
+## viewport of a few pixels with no lamp shadows and a plain environment. It goes with the card.
+func _open_eye() -> void:
+	if DisplayServer.get_name() == "headless" or _eye != null:
+		return
+	var d: Dictionary = LoadPump.cfg()
+	var sv: SubViewport = SubViewport.new()
+	_eye = sv
+	sv.name = "Eye"
+	sv.size = Vector2i.ONE * int(d.get("eye_px", 16))
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	sv.positional_shadow_atlas_size = 0
+	add_child(sv)
+	var eye: Camera3D = Camera3D.new()
+	eye.near = 0.05
+	eye.far = maxf(0.1, float(d.get("eye_reach_m", 0.5)))
+	var plain: Environment = Environment.new()
+	plain.background_mode = Environment.BG_COLOR
+	eye.environment = plain
+	sv.add_child(eye)
+	var at: Array = d.get("eye_at", [0, -5000, 0])
+	eye.position = Vector3(float(at[0]), float(at[1]), float(at[2]))
+	eye.make_current()
+
+
+## T-580: what the renderer is slow to take the first time is handed to it now, while the card's clip is still
+## fading in, not in the middle of the map's build: one modelled person (PeopleBodies.first_use). Held out of the
+## tree until the card goes.
+func _first_uses() -> void:
+	if _eye == null:
+		return
+	var body: Node3D = PeopleBodies.first_use()
+	if body != null:
+		_held.append(body)
+
+
+func _let_go() -> void:
+	for n: Variant in _held:
+		if n is Node and is_instance_valid(n) and not (n as Node).is_inside_tree():
+			(n as Node).free()
+	_held.clear()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_let_go()
+
+
+## A frame of the card drawn in the middle of the build (LoadPump): the clip moves on by the real time that has
+## passed, and the bar. No tween, timer or redraw runs here, so only what the renderer takes at once is touched.
+func pump(step_s: float) -> void:
+	_hold_in_place()
+	if video != null and is_instance_valid(video) and video.is_inside_tree():
+		# the player moves a clip on by the game's frame time, which stands still here: its speed is set so that this
+		# one step is the time that has really passed (after a long gap the clip goes on from where it was: no jump)
+		var each: float = video.get_process_delta_time()
+		var passed: float = minf(step_s, float(LoadPump.cfg().get("clip_skip_ms", 250.0)) * 0.001)
+		video.speed_scale = passed / each if each > 0.00001 else 1.0
+		video.notification(NOTIFICATION_INTERNAL_PROCESS)
+		video.speed_scale = 1.0
+		if _video_box.modulate.a < 1.0:   # the fade-in's tween stands still in these frames
+			var tex: Texture2D = video.get_video_texture()
+			if tex != null and tex.get_width() > 0 and video.stream_position > 0.0:
+				_video_lit = true
+				_video_box.modulate.a = 1.0
+	_show_progress()
+
+
+func _hold_in_place() -> void:
+	if _layer != null and _laid != Vector2.ZERO:
+		_layer.offset = ((get_tree().root.get_visible_rect().size - _laid) * 0.5).floor()
+
+
+## The bar: the loader's progress up to `LOADED_AT`, then the build's, by the time it took last time on this machine.
+func _show_progress() -> void:
+	if _fill == null:
+		return
+	var f: float = progress * LOADED_AT
+	if _build_from_us > 0:
+		var built_s: float = float(Time.get_ticks_usec() - _build_from_us) * 0.000001
+		var whole: float = _expect_s / maxf(0.1, float(LoadPump.cfg().get("expect_share", 0.9))) if _expect_s > 0.0 else 0.0
+		# a build not seen before on this machine creeps towards the end instead of claiming a share of it
+		var share: float = minf(built_s / whole, 1.0) if whole > 0.0 else 1.0 - 1.0 / (1.0 + built_s / 12.0)
+		f = LOADED_AT + (1.0 - LOADED_AT) * (1.0 if _built_us > 0 else minf(share, 0.985))
+	_set_fill(f)
+
+
+func _set_fill(f: float) -> void:
+	if _fill != null:
+		(_fill.material as ShaderMaterial).set_shader_parameter(&"fill", clampf(f, 0.0, 1.0))
+
+
+## T-580: every frame once the map has the scene's place. The map lifts the card itself when it has drawn its first
+## frames (MapRoot._cover_arrival); a map with no cover (headless), one that is gone again, or one that never asks,
+## is not waited for.
+func _under_way() -> void:
+	var tree: SceneTree = get_tree()
+	if _built_us == 0:
+		_map = tree.current_scene
+		_built_us = Time.get_ticks_usec()
+		var s: float = float(_built_us - _build_from_us) * 0.000001
+		last["built_s"] = s
+		print("[loading] %s built under the card in %.2f s (%d frames drawn, longest gap %d ms at %s)" % [map_id, s,
+			int(LoadPump.stats.get("frames", 0)), int(LoadPump.stats.get("longest_us", 0)) / 1000, str(LoadPump.stats.get("longest_at", ""))])
+	_built_frames += 1
+	_hold_in_place()
+	_show_progress()
+	if _lifting:
+		return
+	var waited_s: float = float(Time.get_ticks_usec() - _built_us) * 0.000001
+	if not is_instance_valid(_map) or tree.current_scene != _map:
+		_drop()
+	elif (not _map.has_node(^"ArrivalFade") and _built_frames > 2) or waited_s > float(LoadPump.cfg().get("lift_timeout_s", 12.0)):
+		lift()
+
+
+## The card goes: through a short fade to black when it played a clip, then it frees itself. MapRoot awaits this under
+## its own black cover, which it then fades out.
+func lift() -> void:
+	if _lifted:
+		return
+	if _lifting:
+		await lifted
+		return
+	_lifting = true
+	if video != null and is_inside_tree():
+		var tw: Tween = _to_black()
+		tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+		await tw.finished
+	_drop()
+
+
+func _drop() -> void:
+	if _lifted:
+		return
+	_lifted = true
+	_lifting = true
+	LoadPump.end(self)
+	if _build_from_us > 0 and _built_us > 0 and video != null and not _skip_min:
+		LoadPump.remember(scene_path, float(Time.get_ticks_usec() - _build_from_us) * 0.000001)
+	last["lifted_at"] = _t
+	_let_go()
+	if is_instance_valid(video):
+		video.stop()
+	lifted.emit()
+	queue_free()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -369,11 +618,37 @@ func _begin() -> void:
 		return
 	_status.text = "LOADING"
 	_requested = true
+	if _card != self:
+		for path: String in LoadPump.known_mounts(scene_path):   # T-580: what this map mounted last time, beside it
+			if ResourceLoader.exists(path) and ResourceLoader.load_threaded_request(path, "PackedScene", false) == OK:
+				_mounts.append(path)
+	_first_uses()
 
 
 func _on_pack_progress(_pack: String, fraction: float, _bytes: int, _total: int) -> void:
 	if _bar != null:
 		_bar.value = fraction
+	_set_fill(fraction * LOADED_AT)
+
+
+## T-580: the map's own scene is in. A real load then asks for the scenes the map mounts while it is built
+## (MapRoot.mounted_scenes), on the same kind of thread, and holds them until the card goes: true when they are in too.
+func _mounts_loaded() -> bool:
+	if not _mounts_asked:
+		_mounts_asked = true
+		_ps = ResourceLoader.load_threaded_get(scene_path) as PackedScene
+		var found: PackedStringArray = MapRoot.mounted_scenes(_ps)
+		for path: String in found:
+			if not _mounts.has(path) and ResourceLoader.load_threaded_request(path, "PackedScene", false) == OK:
+				_mounts.append(path)
+		LoadPump.remember_mounts(scene_path, found)
+	for path: String in _mounts:
+		var st: int = ResourceLoader.load_threaded_get_status(path)
+		if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return false
+		if st == ResourceLoader.THREAD_LOAD_LOADED:
+			_held.append(ResourceLoader.load_threaded_get(path))
+	return true
 
 
 func _process(delta: float) -> void:
@@ -381,24 +656,35 @@ func _process(delta: float) -> void:
 	_tick_video()
 	if _status != null and not _done:
 		_status.text = _status.text.rstrip(".") + ".".repeat(int(_t * 2.0) % 4)
+	if _handed:
+		_under_way()
+		return
 	if not _requested or _done:
 		return
 	var prog: Array = []
-	var st: int = ResourceLoader.load_threaded_get_status(scene_path, prog)
+	var st: int = ResourceLoader.THREAD_LOAD_LOADED if _ps != null else ResourceLoader.load_threaded_get_status(scene_path, prog)   # (taken: the request is gone)
 	if not prog.is_empty():
 		progress = float(prog[0])
-		_bar.value = progress
-	if st == ResourceLoader.THREAD_LOAD_LOADED and loaded_at_s < 0.0:
+		_bar.value = progress if _fill == null else 0.0
+		_show_progress()
+	var loaded: bool = st == ResourceLoader.THREAD_LOAD_LOADED
+	if loaded and _card != self:
+		loaded = _mounts_loaded()
+	if loaded and loaded_at_s < 0.0:
 		loaded_at_s = _t
-		print("[loading] %s loaded after %.2f s%s" % [map_id, _t, " (clip playing)" if video != null else ""])
+		print("[loading] %s loaded after %.2f s%s%s" % [map_id, _t, " (clip playing)" if video != null else "",
+			", with the %d scenes it mounts" % _mounts.size() if not _mounts.is_empty() else ""])
 	if video != null and _clip_s <= 0.0:
 		_clip_s = video.get_stream_length()
-	if LoadingClips.may_leave(st == ResourceLoader.THREAD_LOAD_LOADED, _t, video != null and not _skip_min, MIN_SHOW_S, _clip_s):
+	# T-580: a card that stays up through the build starts it early by what the build is expected to take
+	if LoadingClips.may_build(loaded, _t, video != null and not _skip_min, MIN_SHOW_S, _clip_s, _expect_s if _card != self else 0.0):
 		_done = true
 		load_s = _t
-		last = {"map": map_id, "loaded_at": loaded_at_s, "left_at": _t, "clip": clip_path, "clip_s": _clip_s, "skipped": _skip_min}
-		var ps: PackedScene = ResourceLoader.load_threaded_get(scene_path) as PackedScene
-		_bar.value = 1.0
+		last = {"map": map_id, "loaded_at": loaded_at_s, "left_at": _t, "clip": clip_path, "clip_s": _clip_s, "skipped": _skip_min, "expected_s": _expect_s}
+		var ps: PackedScene = _ps if _ps != null else ResourceLoader.load_threaded_get(scene_path) as PackedScene
+		progress = 1.0
+		_bar.value = 1.0 if _fill == null else 0.0
+		_show_progress()
 		_leave(ps)
 	elif st == ResourceLoader.THREAD_LOAD_FAILED or st == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 		_done = true

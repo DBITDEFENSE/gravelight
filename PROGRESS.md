@@ -1,6 +1,8 @@
 # PROGRESS
 
-RESUME HERE (UPDATE 48 repair, T-578 and T-579, branch `fix/u48-repair`, 26 December) Nineteen guns are back on their original models. The far battles are rebuilt from the cast, the armour art and the prop kit, and are on by default. Do not rebuild the reverted guns without the owner's say. Open with the owner: whether the war should become something the player takes part in; the freeze when One Front starts (20.6 s in the map's `_ready`, 7.9 s in its first script frame, 9.0 s in its first draw on the owner's PC), which a longer loading clip cannot cover because nothing is drawn while it lasts. Next free T-580.
+RESUME HERE (loading, T-580, 26 December) The map is built under the loading card: `LoadPump` (gravelight/ui/load_pump.gd) draws the card between the build's steps and the clip plays through the build. Left: the clip still stops for up to 1.4 s at steps that add no node (set `LoadPump.profile` and print `LoadPump.stats.stalls` to list them), and the single models a map loads with `load()` in a `_ready` (the C-47, the wall-buy guns, the Ho 229, the cable car) could be asked for on the card's thread, as the districts are. A restart (`reload_current_scene`) and a direct start still build under black. Next free T-581.
+
+RESUME HERE (UPDATE 48 repair, T-578 and T-579, branch `fix/u48-repair`, 26 December) Nineteen guns are back on their original models. The far battles are rebuilt from the cast, the armour art and the prop kit, and are on by default. Do not rebuild the reverted guns without the owner's say. Open with the owner: whether the war should become something the player takes part in. (The freeze when One Front starts is T-580's.)
 
 RESUME HERE (UPDATE 48) All three jobs merged and pushed to master. u48-war (T-575), u48-guns (T-576) and u48-rides (T-577). The combined build passed 4,153/4,153. Earlier smoke catalogue 247/250. See morning/NEEDS_DEVIN.md for the three outstanding smokes, PC clips and real-screen checks.
 

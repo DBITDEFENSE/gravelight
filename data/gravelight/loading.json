@@ -1,0 +1,12 @@
+{
+	"_doc": "The loading card while a map is built under it (LoadPump, T-580). frame_ms: during the build the card draws a frame at most this often. eye_px, eye_reach_m, eye_at: the card's eye, a camera in a viewport of eye_px pixels that sees eye_reach_m from a point far under the map; drawing it with every frame makes the renderer prepare the meshes added since the last one. eye_batch: a frame is drawn after this many meshes have entered the tree even when frame_ms has not passed, so that work comes in small pieces. note_ms: a gap between two frames at least this long is listed as a stall (tools). expect_share: the share of the last build's time on this machine that the next load of the same map starts early by, so the card lifts as its clip ends. clip_skip_ms: the most a clip moves on in one of those frames; after a longer gap it goes on from where it was instead of jumping. lift_timeout_s: the card lifts by itself this long after the build when the map never asks it to.",
+	"frame_ms": 40,
+	"eye_px": 16,
+	"eye_reach_m": 0.5,
+	"eye_at": [0, -5000, 0],
+	"eye_batch": 64,
+	"note_ms": 250,
+	"expect_share": 0.9,
+	"clip_skip_ms": 250,
+	"lift_timeout_s": 12
+}

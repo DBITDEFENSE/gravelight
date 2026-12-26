@@ -85,6 +85,20 @@ static func available(id: String) -> bool:
 	return not legacy and not row(id).is_empty() and ResourceLoader.exists(path_of(id))
 
 
+## T-580: one modelled body, for the loading card. The renderer takes 1 to 4 s over the first person of a match (the
+## people's two shaders; it was the Inn's first patron, in the middle of the map's build). The card makes this one
+## while its clip is still fading in, keeps it out of the tree and frees it when it goes. Null when no person has a
+## built body.
+static func first_use() -> Node3D:
+	for id: String in ids():
+		if available(id):
+			var rig: PersonRig = PersonRig.new()
+			if rig.setup(id):
+				return rig
+			rig.free()
+	return null
+
+
 ## Uniform scale of the person's skeleton (people.json "height"; visual only).
 static func height_of(id: String) -> float:
 	return float(row(id).get("height", 1.0))

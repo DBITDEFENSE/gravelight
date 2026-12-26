@@ -122,6 +122,30 @@ func start_district() -> String:
 	return "valley" if valley_start else "inn"
 
 
+## T-580: the scenes a map mounts while it is built (a joined map's districts, world_links.json). MapRoot._enter_tree
+## loads them where it needs them, which stood for more than a second each; the loading card asks for them on a
+## thread first, so they are in the cache by then. `ps` is the map's own scene, read without making it.
+static func mounted_scenes(ps: PackedScene) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if ps == null:
+		return out
+	var state: SceneState = ps.get_state()
+	var joined: bool = false
+	for i: int in state.get_node_property_count(0):
+		if state.get_node_property_name(0, i) == &"one_front":
+			joined = bool(state.get_node_property_value(0, i))
+	if not joined:
+		return out
+	var world: Dictionary = GLData.load_json("res://data/gravelight/world_links.json")
+	var paths: Array = [world.get("valley_scene", "")]
+	for row: Dictionary in FrontWorld.rows(world):
+		paths.append(row.get("scene", ""))
+	for path: Variant in paths:
+		if str(path) != "" and not out.has(str(path)) and ResourceLoader.exists(str(path)):
+			out.append(str(path))
+	return out
+
+
 func _reset_world() -> void:
 	GameState.reset_match(map_id, display_name, start_zone)
 	if one_front:
@@ -141,15 +165,19 @@ func _enter_tree() -> void:
 	# panels lit, its powered doors green, its lever's EIN lamp and the Kranich's cabin lamps burning. (_ready resets
 	# again, so what runs after the children is unchanged.)
 	ClimbLink.walk_extra = 0   # T-565: only a joined map with the harbour mounted widens the bots' walk mask
+	# T-580: LoadPump.tick() between the steps of the build lets the loading card above this map draw a frame. Every
+	# node that enters the tree is a tick by itself, so these mostly mark the steps that only compute.
 	if one_front:
 		links = GLData.load_json("res://data/gravelight/world_links.json")
 	_reset_world()
 	if one_front:
 		valley = preload("res://gravelight/world/front_valley.gd").mount(self, links)
+		LoadPump.tick(&"valley")
 		districts["valley"] = valley
 		valley.set_meta(FrontWorld.META, "valley")   # (T-565: what a crate or a district's own script asks: which place am I in)
 		preload("res://gravelight/world/front_road.gd").build(self, links.road, valley)
 		preload("res://gravelight/world/front_strip.gd").build(self, links)
+		LoadPump.tick(&"road and strip")
 		# T-565: every further district of the list mounts through its own adapter, then its road is built
 		for row: Dictionary in FrontWorld.rows(links):
 			if str(row.get("adapter", "")) == "":
@@ -158,6 +186,7 @@ func _enter_tree() -> void:
 			if mounted == null:
 				continue
 			districts[str(row.id)] = mounted
+			LoadPump.tick(&"district")
 			var road: Dictionary = links.get(str(row.get("road", "")), {})
 			if road.has("detail"):
 				preload("res://gravelight/world/front_coast_road.gd").build(self, road, mounted)
@@ -170,6 +199,9 @@ func _enter_tree() -> void:
 # The previous loading scene (including its fade) is gone at this point.
 # Cover direct starts too. Deferred environment, light and shadow setup runs under
 # black, along with RenderWarm's tiny meshes. Removing this map removes its cover.
+# T-580: a map built under the loading card (LoadPump) has the card above this cover. The frames the card draws for
+# itself in the middle of the build are not this map's own and are not counted; when the map has drawn its own, the
+# card goes first (a short fade to this black), then the cover fades as before.
 func _cover_arrival() -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "ArrivalFade"
@@ -183,11 +215,18 @@ func _cover_arrival() -> void:
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for frame: int in RenderWarm.FRAMES + 1:
 		await RenderingServer.frame_post_draw
+		while LoadPump.drawing():
+			await RenderingServer.frame_post_draw
 		if not is_inside_tree():
 			return
 	while not is_instance_valid(player) or not is_instance_valid(player.camera) \
 			or get_viewport().get_camera_3d() == null or get_world_3d().environment == null:
 		await RenderingServer.frame_post_draw
+		if not is_inside_tree():
+			return
+	var card: LoadingScreen = LoadPump.card as LoadingScreen if is_instance_valid(LoadPump.card) else null
+	if card != null:
+		await card.lift()
 		if not is_inside_tree():
 			return
 	var tween := layer.create_tween().set_ignore_time_scale(true)
@@ -202,6 +241,7 @@ func _ready() -> void:
 	Game.set_mode(Game.Mode.GRAVELIGHT)
 	LookMaterials.apply_library(self)   # UPDATE 19 (T-252): the baked library materials brought up to materials.json
 	LookGrade.attach(self)   # UPDATE 12 (T-207): the map's colour grade, data/look/<map_id>.json, on its Environment
+	LoadPump.tick(&"look")
 	get_tree().paused = false
 	_online = Net.is_online() and Net.in_match
 	_reset_world()   # (again: T-384 does it in _enter_tree for the children)
@@ -236,6 +276,7 @@ func _ready() -> void:
 	ZipLine.spawn_all(self, map_id)
 	Horse.spawn_all(self, map_id)   # T-240: the rideable horse (the map json's "horses" rows)
 	Motorcycle.spawn_all(self, map_id)   # T-410: the rideable motorcycle (the map json's "motorcycles" rows)
+	LoadPump.tick(&"director and climbs")
 	if map_id == &"map00_crossroads":
 		var hangars := preload("res://gravelight/world/airfield/hangar_refit.gd").new()
 		hangars.name = "HangarRefit"
@@ -250,6 +291,7 @@ func _ready() -> void:
 	WallBuy.spawn_all(self, map_id)   # T-412: chalks the map json lists that the saved scene lacks (the Bowie on Map 0)
 	Muster.begin_match(_online)   # each human's sidearm and Field Habits for this match (T-079), before they spawn
 	_spawn_players()
+	LoadPump.tick(&"players")
 	if map_id == &"map00_crossroads" and has_node("Gameplay/Door_Krypta") and not skip_deep:
 		var deep := preload("res://gravelight/world/inn_deep.gd").new()
 		deep.name = "TheDeep"
@@ -268,6 +310,7 @@ func _ready() -> void:
 			if ride != "":
 				(load(ride) as GDScript).call(&"build", self, districts[key])
 		preload("res://gravelight/world/front_stream.gd").attach(self, links)
+		LoadPump.tick(&"rides")
 	if has_node("TheDeep") or one_front or map_id == &"map01_kaltenbrunn":
 		preload("res://gravelight/world/underground_access.gd").build(self)
 		preload("res://gravelight/world/transit_site.gd").finish(self)
@@ -275,6 +318,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.setup(player)
+	LoadPump.tick(&"hud")
 	if one_front:
 		preload("res://gravelight/ui/front_travel.gd").install(self)
 	pause_menu = PauseMenu.new()
@@ -286,6 +330,7 @@ func _ready() -> void:
 	GLBus.player_downed.connect(_on_player_downed)
 	PerkManager.reset_match()
 	Campaign.on_players_spawned(self)   # arriving by exfil: everyone's weapons, Scrip and perks come back (T-033)
+	LoadPump.tick(&"match state")
 	if _online:
 		_apply_coop_egg_slots()
 		session = NetMatch.new()
@@ -307,13 +352,16 @@ func _ready() -> void:
 	for late: String in LATE_SCRIPTS:
 		load(late)
 	GLBus.match_started.emit(map_id)
+	LoadPump.tick(&"session")
 	PerkLayout.attach(self)   # T-251: the tonic machines dealt onto the map's perk spots from the match seed (every peer the same)
 	Campaign.restore_flags(self)   # UPDATE 07 (T-114): the acts' carried flags (london_seen, bomb_*, ...)
 	BankBranch.attach(self)   # T-136: the savings bank's interest on every map, a branch on Map 0 and Kaltenbrunn
+	LoadPump.tick(&"perks and bank")
 	WeaponLocker.attach(self)   # T-263: the arms locker (data/gravelight/weapon_locker.json "lockers"); a new match empties it
 	MapCompanion.attach(self)   # T-135: one more companion per map (after the flags: Jette follows you between acts)
 	ReliefSquad.attach(self)   # T-142: relief squads from the map edge (host / offline; clients get puppets)
 	ExtraPeople.attach(self)   # T-143: the extra people (miners, a medic, a switchboard operator, a deserter, a widow, a courier)
+	LoadPump.tick(&"people")
 	Totenhafen.attach(self)   # T-153: Totenhafen's UPDATE 10 systems (tide v2, ballast v2, the drowned, the searchlight, Letzte Fahrt)
 	FirstHints.attach(self)   # T-162: first-time hints (once per profile) and the citations' watcher
 	EggModeTag.attach(self)   # T-181: the Easter Egg Mode practice tag (EggMode)
@@ -323,6 +371,7 @@ func _ready() -> void:
 	KolossRound.attach(self)   # T-409: DER KOLOSS every few rounds (bosses/koloss.json schedule.maps; after the horses: their rounds are taken)
 	TotenvogelEncounter.attach(self)   # T-369: the airship boss (bosses/totenvogel.json "map")
 	FlakLine.attach(self)   # T-394: the flak emplacements to buy (flak_line.json "emplacements"; every peer, the host sells)
+	LoadPump.tick(&"bosses and flak")
 	JetpackZombies.attach(self)   # T-295: the Duesenlaeufer (enemies.json "duesenlaeufer": tagged Gangers in rocket packs; every peer, the host decides)
 	if map_id == &"map00_crossroads":
 		preload("res://gravelight/world/motorcycle/krad_garage.gd").attach(self)
@@ -338,10 +387,12 @@ func _ready() -> void:
 	ShermanEvent.attach(self)   # T-249: the Sherman, rounds 25..35 (the map json's "sherman_event" block; every peer, the host decides)
 	LazarusCinema.attach(self)   # T-194: the LAZARUS cutscenes at a match start (every peer; the host decides)
 	MatchMoments.attach(self)   # T-402: the match's best moments, this player's own stills (every peer; nothing on the wire)
+	LoadPump.tick(&"events")
 	for q: String in quest_files:
 		QuestManager.load_quest(q)
 	Campaign.restore_quests(self)   # UPDATE 07 (T-114): the egg's progress from the act before
 	_init_crate()
+	LoadPump.tick(&"quests")
 	_spawn_intel.call_deferred()
 	if Campaign.active and not one_front:
 		ExfilPoint.spawn(self)   # the campaign's exfil beacon, from this map's json "exfil" block (T-033)
@@ -364,6 +415,7 @@ func _ready() -> void:
 	AudioDirector.start_ambient()
 	ZoneAmbience.attach(self)   # T-145: per-zone beds + one-shots when data/gravelight/ambience/<map>.json exists
 	_attach_map_ambience()   # UPDATE 10 (contract C1): the living world from data/gravelight/<map>_ambience.json
+	LoadPump.tick(&"ambience")
 	DayCycle.attach(self)   # T-259: one day every 24 rounds (data/gravelight/day_cycle.json); presentation only
 	if one_front:
 		preload("res://gravelight/world/front_air.gd").attach(DayCycle.of(self), districts)   # T-566: each district's own air
@@ -372,14 +424,18 @@ func _ready() -> void:
 		preload("res://gravelight/world/jet/front_wing.gd").attach(self)   # T-295: the Ho 229's flights (data/gravelight/jet.json "maps")
 	FlightView.attach(self)   # T-334: the map drawn for the air while a flight camera looks (data/gravelight/flight_view.json)
 	CrucibleRoom.attach(self)   # T-175: the Crucible's room (props, lights, hum, forge fx) from data/gravelight/crucible_rooms.json
+	LoadPump.tick(&"air and crucible")
 	(func() -> void: LampGlow.attach(self)).call_deferred()   # lamp glass dims with its light (T-057)
 	print("[ShadowProxies] %s: %s" % [map_id, str(ShadowProxies.build_all(self))])   # the batches' shadows drawn from a few merged depth meshes (T-070; T-266: every batch container)
+	LoadPump.tick(&"shadow proxies")
 	ShadowBudget.attach(self)   # T-258: only the lamps nearest the camera draw shadows, within the Shadows setting's budget
 	var view_tier := str(GLSettings.gfx("gfx_view"))
 	var view_factor := DetailRange.factor(view_tier)
 	print("[DetailRange] %s: %d cut-offs x%.2f (gfx_view %s)" % [map_id, DetailRange.apply(self, view_factor), view_factor, view_tier])
+	LoadPump.tick(&"detail range")
 	(func() -> void:
 		print("[PropShadows] %s: %s" % [map_id, str(PropShadows.build(self))])   # T-266: one shadow draw per static prop mesh (deferred: after the loaders' props)
+		LoadPump.tick(&"prop shadows")
 		var ow: OcclusionWalls = OcclusionWalls.attach(self)   # T-266: on Low / Medium rooms behind walls are not drawn
 		print("[OcclusionWalls] %s: wanted %s, %s" % [map_id, str(ow.want), str(ow.stats)])).call_deferred()
 	(func() -> void: print("[LightRange] %s: %d lamps fade with distance (gfx_view %s)" % [map_id,
@@ -388,6 +444,7 @@ func _ready() -> void:
 		print("[WebProfile] %s: %s" % [map_id, str(WebProfile.apply(self))])
 		(func() -> void: WebProfile.apply(self)).call_deferred()   # again for what spawns deferred (intel, lamp glow)
 	(func() -> void: RenderWarm.run(self)).call_deferred()   # first-use shader stalls paid at load (T-070)
+	LoadPump.tick(&"deferred set")
 	if _online and Net.is_client():
 		session.report_loaded()
 		hud.show_banner("Rejoining the match..." if Net.rejoining else "Waiting for the host...", 2.0)

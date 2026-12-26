@@ -29,6 +29,8 @@ func _run() -> void:
 	var deadline := Time.get_ticks_msec() + 120000
 	while Time.get_ticks_msec() < deadline:
 		await RenderingServer.frame_post_draw
+		if LoadPump.drawing():   # T-580: a frame the loading card drew for itself in the middle of the map's build
+			continue
 		if tree.current_scene is LoadingScreen:
 			card = true
 			(tree.current_scene as LoadingScreen)._skip_min = true
@@ -54,8 +56,10 @@ func _run() -> void:
 				samples += 1
 		var mean := sum / maxi(1, samples)
 		if frames == 1:
-			black = covered and mean < 0.01 and high < 0.04
-			print("[arrival] first frame covered=%s mean=%.4f max=%.4f" % [covered, mean, high])
+			# T-580: the map is built under the loading card, which is still up above the map's black cover
+			var carded: bool = is_instance_valid(LoadPump.card)
+			black = covered and (carded or (mean < 0.01 and high < 0.04))
+			print("[arrival] first frame covered=%s card=%s mean=%.4f max=%.4f" % [covered, carded, mean, high])
 			continue
 		var ready := is_instance_valid(map.player) and map.player.is_node_ready() and is_instance_valid(map.player.camera) and tree.root.get_camera_3d() == map.player.camera
 		var saved := image.save_png("res://.smoke_logs/arrival.png") == OK

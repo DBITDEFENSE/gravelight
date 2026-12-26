@@ -58,13 +58,17 @@ func _ready() -> void:
 	top_level = true
 	global_position = spot()
 	_zombie_parts()
+	LoadPump.tick(&"warm: zombie parts")   # T-580: the loading card draws between these
 	var fx: ReactiveFx = ReactiveFx.get_for(self)   # made now, not at the first bottle shot
 	if fx != null:
 		fx.warm(spot())
+	LoadPump.tick(&"warm: fx")
 	for f: Callable in _providers:
 		if f.is_valid():
 			f.call(self)
+			LoadPump.tick(&"warm: provider")
 	HitchWarm.run(get_parent(), self)   # T-385: the first uses found by hitch_probe (the feed's cards, a shot's visuals)
+	LoadPump.tick(&"warm: first uses")
 
 
 ## A severed piece (the un-skinned body material) and its stump cap, and the wound decal.
