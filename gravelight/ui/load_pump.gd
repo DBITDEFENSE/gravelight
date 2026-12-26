@@ -21,6 +21,9 @@ extends RefCounted
 ## These frames are drawn with V-Sync off, and it is given back when the card lifts: with it on, every frame drawn
 ## from inside the build waits for the screen's next one. In an off-screen window (a rendered smoke) that wait was a
 ## quarter to half a second, and the Inn's build of 27 s took over five minutes.
+## T-581: the window's events are taken between the build's steps. A card that wants what the player presses in the
+## meantime (its comic's pages) sets `input_ms`: they are then also taken in a frame a node's arrival draws, at most
+## that often. The tree's input stays shut either way; only who listens to the window itself hears a press.
 ## With no card up (a test, a tool, a direct start) a tick is one comparison. Tuning: data/gravelight/loading.json.
 
 const CFG: String = "res://data/gravelight/loading.json"
@@ -34,6 +37,8 @@ static var profile: bool = false
 static var steps: Dictionary = {}
 static var stats: Dictionary = {}
 static var on_frame: Callable = Callable()
+## T-581: see above (0: only between the build's steps). The card sets it after `begin`; `end` clears it.
+static var input_ms: int = 0
 
 static var _cfg: Dictionary = {}
 static var _frame_us: int = 40000
@@ -46,6 +51,7 @@ static var _meshes: int = 0
 static var _batch: int = 64
 static var _draws: bool = true
 static var _vsync_was: int = -1
+static var _events_us: int = 0
 
 
 static func cfg() -> Dictionary:
@@ -82,6 +88,7 @@ static func end(c: Node = null) -> void:
 	if is_instance_valid(card) and card.is_inside_tree() and card.get_tree().node_added.is_connected(_node_in):
 		card.get_tree().node_added.disconnect(_node_in)
 	card = null
+	input_ms = 0
 	_give_back()
 
 
@@ -108,7 +115,7 @@ static func _node_in(_node: Node) -> void:
 	var now: int = Time.get_ticks_usec()
 	if (now - _last_us < _frame_us and _meshes < _batch) or _busy:
 		return
-	_frame(now, StringName("after %s, at %s" % [_step, str(_node.get_path()).right(70)]) if profile else &"nodes", false)
+	_frame(now, StringName("after %s, at %s" % [_step, str(_node.get_path()).right(70)]) if profile else &"nodes", input_ms > 0 and now - _events_us >= input_ms * 1000)
 	if profile:
 		_mark_us = Time.get_ticks_usec()
 
@@ -151,15 +158,22 @@ static func _frame(now: int, step: StringName, events: bool) -> void:
 		(stats.stalls as Array).append([gap / 1000, String(step)])
 		if profile:
 			print("[pump] stall %d ms before %s" % [gap / 1000, step])
+	var root: Window = card.get_tree().root
+	if _draws and events:
+		# the window answers the system (it is not marked as hung). What was pressed is not passed to the map: the
+		# tree's input is shut, and only who listens to the window itself hears it (the card's comic, T-581)
+		var input_was: bool = root.gui_disable_input
+		root.gui_disable_input = true
+		DisplayServer.process_events()
+		root.gui_disable_input = input_was
+		_events_us = now
+	if not is_instance_valid(card) or not card.is_inside_tree():
+		card = null
+		_give_back()
+		_busy = false
+		return
 	card.call(&"pump", float(gap) * 0.000001)
 	if _draws:
-		var root: Window = card.get_tree().root
-		# the window answers the system (it is not marked as hung); what was pressed is dropped, not passed to the map
-		if events:
-			var input_was: bool = root.gui_disable_input
-			root.gui_disable_input = true
-			DisplayServer.process_events()
-			root.gui_disable_input = input_was
 		if DisplayServer.window_can_draw():
 			# asked before every frame: the map applies the player's display settings in the middle of its build
 			var sync: int = DisplayServer.window_get_vsync_mode()

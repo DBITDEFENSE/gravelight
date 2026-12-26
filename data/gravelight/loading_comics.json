@@ -1,0 +1,297 @@
+{
+  "_doc": "The loading card's comics (LoadingComic, T-581). show: false turns every comic off (the card is then the clip, or the plain card). auto_s: left alone, a page turns itself after this long (0: never). fade_s: how long a page takes to come up. input_ms: while the map is built under the card, the window's events are taken at most this often (LoadPump.input_ms). caption_px, caption_width: the caption type and the widest a caption box gets. hint, secret_tag: the words under the panel and over a secret's caption. comics: by map id (the district's id for a joined start), pages in reading order: art (a file in assets/comics/<map id>/), text (one or two captions), at (a corner for each caption: tl, tr, bl, br; tl and br when left out), secret (a page that hints at an Easter egg: a violet mark, the tag over its first caption). A secret page says where to look and never gives a code or a number: the eggs themselves are in data/gravelight/quests and change only by the owner's order.",
+  "show": true,
+  "auto_s": 11.0,
+  "fade_s": 0.22,
+  "input_ms": 80,
+  "caption_px": 25,
+  "caption_width": 640,
+  "hint": "CLICK OR SPACE: NEXT   /   RIGHT-CLICK OR BACKSPACE: BACK",
+  "secret_tag": "SECRET",
+  "comics": {
+    "map00_crossroads": {
+      "pages": [
+        {
+          "art": "01.jpg",
+          "text": [
+            "December 1944. Operation Gravelight: four people and one aeroplane, sent for a scientist who wants out.",
+            "Over the front they saw long lines walking west in the snow. Nobody said what they were."
+          ]
+        },
+        {
+          "art": "02.jpg",
+          "text": [
+            "23:41. A violet light stood up out of the Kaltenbrunn hills.",
+            "Both engines stopped at once. So did the wireless, and every watch on board."
+          ]
+        },
+        {
+          "art": "03.jpg",
+          "text": [
+            "The inn at the crossroads was empty. The coffee on the table was still warm.",
+            "Then the village came up the road."
+          ]
+        },
+        {
+          "art": "04.jpg",
+          "text": [
+            "Behind the bar the wireless woke by itself.",
+            "“Glasmacher calling Gravelight. If you can hear me, you are alive, and I am very sorry.”"
+          ]
+        },
+        {
+          "art": "05.jpg",
+          "text": [
+            "The innkeeper listened to more than dance music. He left three notes: one by the fire, one in a trunk upstairs, one in the hayloft.",
+            "Tune them in the order he numbered them. A wrong turn of the dial brings company."
+          ],
+          "secret": true
+        },
+        {
+          "art": "06.jpg",
+          "text": [
+            "Get the wireless right and a cheerful voice on the air credits your account.",
+            "Every tonic in the cellar, on the house, for the whole squad."
+          ],
+          "secret": true
+        }
+      ]
+    },
+    "map01_kaltenbrunn": {
+      "pages": [
+        {
+          "art": "01.jpg",
+          "text": [
+            "Kaltenbrunn. A salt mine with a rail yard, a barracks, and something underneath called Projekt Wiederkehr.",
+            "Glasmacher is somewhere inside. So is whatever stopped the engines."
+          ]
+        },
+        {
+          "art": "02.jpg",
+          "text": [
+            "The way is down: yard, offices, lift shaft, chapel, generator hall, laboratories.",
+            "He guides you over the loudspeakers. Nobody ever finds him."
+          ]
+        },
+        {
+          "art": "03.jpg",
+          "text": [
+            "Two levels down, the miners cut a chapel out of the salt. It is the quietest room in the mine.",
+            "Everyone who worked here had a name. The papers you find still carry them."
+          ]
+        },
+        {
+          "art": "04.jpg",
+          "text": [
+            "At the bottom is the Heart. While it burns, the dead keep walking.",
+            "Dr Reinholt drove it to full power to reach her daughter. On the loudspeakers: “Liesl, Mama is here.”"
+          ]
+        },
+        {
+          "art": "05.jpg",
+          "text": [
+            "Three wax cylinders hum when you stand close: the gatehouse, a confessional, the nursery.",
+            "Play them on the phonograph in the offices and the mine sings “Lanterns Down Below”."
+          ],
+          "secret": true
+        },
+        {
+          "art": "06.jpg",
+          "text": [
+            "In the intake room hang a hundred and twenty numbered tags. One hangs crooked.",
+            "Bring Wren. It glints for her."
+          ],
+          "secret": true
+        },
+        {
+          "art": "07.jpg",
+          "text": [
+            "Three wireless sets carry the pieces of Glasmacher's code. The switchboard takes it.",
+            "Then build the bell he asks for: bronze from the rail yard, a frame from the barracks, a crank from the chapel."
+          ],
+          "secret": true
+        }
+      ]
+    },
+    "map02_totenhafen": {
+      "pages": [
+        {
+          "art": "01.jpg",
+          "text": [
+            "January 1945. The ore train's trail ends at Totenhafen: U-boat pens cut into a Baltic cliff.",
+            "The question is where the stone is going."
+          ]
+        },
+        {
+          "art": "02.jpg",
+          "text": [
+            "The crates are marked for a company in Basel. The stone is leaving the Reich for buyers abroad.",
+            "Fourteen lead coffins wait on the quay. Kapitänleutnant Lenz refused to sail with them."
+          ]
+        },
+        {
+          "art": "03.jpg",
+          "text": [
+            "Glasmacher has a face at last: Dr Fasbender, thinner and sicker than his voice.",
+            "He says the navy held him prisoner. He knows what Peg carries."
+          ]
+        },
+        {
+          "art": "04.jpg",
+          "text": [
+            "New here: the Kielholer. Drowned sailors, hauled up out of the flooded pens.",
+            "Carrying the stone slows you down. It also draws them."
+          ]
+        },
+        {
+          "art": "05.jpg",
+          "text": [
+            "“Letzte Fahrt”, the last voyage. Start the pumps and the bell on the cliff tolls.",
+            "Three wireless sets feed the rotor machine in the signal tower. Four pages of a log say why the captain went below."
+          ],
+          "secret": true
+        },
+        {
+          "art": "06.jpg",
+          "text": [
+            "Wake the diesels. Take the key from what guards the second dock. Open the curtain.",
+            "Then hold the deck, and send the cargo to the bottom."
+          ],
+          "secret": true
+        }
+      ]
+    },
+    "map04a_thalbach": {
+      "pages": [
+        {
+          "art": "01.jpg",
+          "text": [
+            "Operation Fernflug: the quiet plan. In the Thalbach works stands a flying wing with four engines that burn violet.",
+            "Nobody was meant to know it exists."
+          ]
+        },
+        {
+          "art": "02.jpg",
+          "text": [
+            "Its designer, Dr Wittkamp, refused to fly it when he read the crew list: “CREW: PROVIDED.”",
+            "They locked him in his own office. The works loudspeaker is the only telephone he has left."
+          ]
+        },
+        {
+          "art": "03.jpg",
+          "text": [
+            "Find the file. Break what you can. Reach the Great Hangar.",
+            "You board it to wreck it from inside. Then the doors open by themselves. “I did not do that.”"
+          ]
+        },
+        {
+          "art": "04.jpg",
+          "text": [
+            "Jette Maurer flew gliders before she ran the wind tunnel. Three of her models are scattered through the works.",
+            "Bring them home to her desk, through the hatch under her office, and her logbook reads itself."
+          ],
+          "secret": true
+        }
+      ]
+    },
+    "map04b_kranich": {
+      "pages": [
+        {
+          "art": "01.jpg",
+          "text": [
+            "It took off on autopilot with you aboard.",
+            "Bomb bays, wing crawlspaces, engine rooms, gun blisters, and a cockpit with a locked autopilot."
+          ]
+        },
+        {
+          "art": "02.jpg",
+          "text": [
+            "A second battery nobody knew about fires from the coast.",
+            "Through the cockpit glass, far below, London burns violet."
+          ]
+        },
+        {
+          "art": "03.jpg",
+          "text": [
+            "Wren reads the chalk on the casings in the bomb bay. A marked casing is a dud.",
+            "Every dud is a name."
+          ]
+        },
+        {
+          "art": "04.jpg",
+          "text": [
+            "Three of the crew left their tags aboard: two on the harness bunks, one under the aft gun seat.",
+            "Write the names back on the roster in the radio room. Then play the last reel."
+          ],
+          "secret": true
+        }
+      ]
+    },
+    "map04c_groomlake": {
+      "pages": [
+        {
+          "art": "01.jpg",
+          "text": [
+            "Nevada. The dry lake the Kranich was always flying to.",
+            "The autopilot had one more waypoint than the works ever wrote."
+          ]
+        },
+        {
+          "art": "02.jpg",
+          "text": [
+            "Mr Hale built a programme here out of the samples Peg's orders bought.",
+            "In the hangar stands a crate with her name on the manifest. Now the whole squad can read it."
+          ]
+        },
+        {
+          "art": "03.jpg",
+          "text": [
+            "Sergeant Dee Marchetti is the last living soul on the range. She is on the hangar radio.",
+            "The rocket seats four. She is staying."
+          ]
+        },
+        {
+          "art": "04.jpg",
+          "text": [
+            "Dee has a rule for her yard. It asks for three things: a casing from the wreck, a coil from the bomber, the honey jar from the lab's kitchen.",
+            "Keep it, and you will hear from her again further on."
+          ],
+          "secret": true
+        }
+      ]
+    },
+    "map04d_mondlicht": {
+      "pages": [
+        {
+          "art": "01.jpg",
+          "text": [
+            "Mondlicht: the relay station on the Moon.",
+            "Low gravity. No air outside. Overhead the Earth is going dark, one city at a time."
+          ]
+        },
+        {
+          "art": "02.jpg",
+          "text": [
+            "The relay sends the first retained man's last thought back at the Earth, over and over.",
+            "The terms stand on three columns. Somebody has to read them."
+          ]
+        },
+        {
+          "art": "03.jpg",
+          "text": [
+            "The Account Manager guards it. It says “we” when it means “you”.",
+            "The way to win is to cancel. Miss the renewal and the plan renews. So do they."
+          ]
+        },
+        {
+          "art": "04.jpg",
+          "text": [
+            "Out on the crater rim stands a marker. Walk to it, though it takes most of a suit's air and a hop.",
+            "Then look at the crack."
+          ],
+          "secret": true
+        }
+      ]
+    }
+  }
+}

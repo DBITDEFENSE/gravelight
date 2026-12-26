@@ -17,6 +17,9 @@ extends Control
 ## call LoadPump.tick(), which draws a frame of this card between them (`pump`). The build starts early by the time it
 ## took last time on this machine (LoadingClips.may_build), so the card lifts about when the clip has played through, not a
 ## whole build later. The map lifts the card itself once it has drawn its first frames (MapRoot._cover_arrival, `lift`).
+## T-581 (the owner: "a comic book like loading screen where the player can click through"): a real load of a map
+## that has a comic (LoadingComic) shows its pages in place of the clip: the map's name and the bar sit in the strip
+## under the panel, the build starts as soon as the map is in, and the pages go on turning while it is built.
 
 const SCENE: String = "res://gravelight/ui/loading_screen.tscn"
 const TIPS_JSON: String = "res://data/gravelight/tips.json"
@@ -82,6 +85,10 @@ var _eye: SubViewport = null
 ## T-580: the card's layer and the size its parts were laid out at when the build began (see `_hold_in_place`).
 var _layer: CanvasLayer = null
 var _laid: Vector2 = Vector2.ZERO
+## T-581: the map's comic (null: the clip, or the plain card), and whether the card's line was given to it (a
+## transition's line, T-157: it is shown with a comic too; a map's own lore line is not, the comic tells that).
+var comic: LoadingComic = null
+var _line_given: bool = false
 
 
 ## Swap to the loading screen and load `scene_path` behind it (map_id from MapCards when not given).
@@ -165,6 +172,7 @@ func _ready() -> void:
 		_expect_s = LoadPump.expected_s(scene_path)
 		_open_eye()
 	tip = pick_tip()
+	_line_given = lore_override != ""
 	lore = lore_override if lore_override != "" else lore_line(lore_key if lore_key != "" else MapCards.district_of(map_id))   # T-558: a joined start reads its district's lines
 	_build()
 	if curtain_s > 0.0:
@@ -249,6 +257,11 @@ func _build() -> void:
 	art.set_anchors_preset(Control.PRESET_FULL_RECT)
 	art.modulate = Color(0.78, 0.78, 0.82)
 	_card.add_child(art)
+	if _card != self and LoadingComic.wanted(MapCards.district_of(map_id), curtain_s > 0.0):
+		comic = LoadingComic.make(MapCards.district_of(map_id))
+	if comic != null:
+		_build_comic(art)
+		return
 	_build_video()
 	var g: Gradient = Gradient.new()
 	g.set_color(0, Color(0.0, 0.0, 0.02, 0.15))
@@ -301,16 +314,20 @@ func _build() -> void:
 	tp.name = "Tip"
 	tp.custom_minimum_size = Vector2(1100, 0)
 	tip_col.add_child(tp)
+	col.add_child(_bar_row(900.0))
+
+
+## The status word and the bar. In a real load the bar's fill is a rect cut by a shader value (FILL_SHADER).
+func _bar_row(width: float) -> HBoxContainer:
 	var foot: HBoxContainer = HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 20)
-	col.add_child(foot)
 	_status = MenuKit.label("LOADING", 20, MenuKit.DIM)
 	_status.add_theme_font_override("font", MenuKit.spaced(MenuKit.type_font(), 4))
 	_status.custom_minimum_size = Vector2(180, 0)
 	foot.add_child(_status)
-	_bar = MenuKit.bar(0.0, 900.0, MenuKit.VIOLET)
+	_bar = MenuKit.bar(0.0, width, MenuKit.VIOLET)
 	_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_bar.custom_minimum_size = Vector2(900, 4)
+	_bar.custom_minimum_size = Vector2(width, 4)
 	foot.add_child(_bar)
 	if _card != self:
 		_fill = ColorRect.new()
@@ -324,6 +341,34 @@ func _build() -> void:
 		_fill.material = fm
 		_bar.add_child(_fill)
 		_fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return foot
+
+
+## T-581: the card with a comic. The map's picture goes dark behind the pages; the map's name and the bar sit in
+## the strip under the panel. No clip plays: the comic is what the wait shows.
+func _build_comic(art: TextureRect) -> void:
+	art.modulate = Color(0.16, 0.16, 0.2)
+	_card.add_child(comic)
+	var r: Dictionary = MapCards.row(map_id)
+	var head: HBoxContainer = HBoxContainer.new()
+	head.add_theme_constant_override("separation", 18)
+	comic.foot.add_child(head)
+	var title: Label = MenuKit.label(str(r.get("name", map_id)).to_upper(), 30, MenuKit.PAPER, true)
+	title.name = "MapName"
+	head.add_child(title)
+	var kick: Label = MenuKit.label(str(r.get("kicker", Game.GAME_MODE_NAME)), 16, MenuKit.VIOLET.lightened(0.2))
+	kick.add_theme_font_override("font", MenuKit.spaced(MenuKit.type_font(), 5))
+	kick.size_flags_vertical = Control.SIZE_SHRINK_END
+	head.add_child(kick)
+	if _line_given and lore != "":
+		var lo: Label = MenuKit.label(lore, 18, MenuKit.PAPER.darkened(0.1))
+		lo.name = "Lore"
+		lo.add_theme_font_override("font", MenuKit.body_font())
+		lo.clip_text = true
+		lo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		lo.custom_minimum_size = Vector2(980, 0)
+		comic.foot.add_child(lo)
+	comic.foot.add_child(_bar_row(560.0))
 
 
 ## T-267: the clip, when one is wanted and found: full screen (cover), over the art and under the grade and the text.
@@ -421,6 +466,7 @@ func _hand_over(ps: PackedScene) -> void:
 	_card.position = Vector2.ZERO
 	_card.size = _laid
 	LoadPump.begin(self)
+	LoadPump.input_ms = int(LoadingComic.cfg().get("input_ms", 80)) if comic != null else 0
 	if tree.current_scene == self:
 		tree.current_scene = null   # so the scene change frees nothing: the card goes when the map lifts it
 	if tree.change_scene_to_packed(ps) != OK:   # (the map enters the tree at the end of this frame)
@@ -498,6 +544,8 @@ func pump(step_s: float) -> void:
 			if tex != null and tex.get_width() > 0 and video.stream_position > 0.0:
 				_video_lit = true
 				_video_box.modulate.a = 1.0
+	if comic != null and is_instance_valid(comic):
+		comic.step(step_s)
 	_show_progress()
 
 
@@ -558,7 +606,7 @@ func lift() -> void:
 		await lifted
 		return
 	_lifting = true
-	if video != null and is_inside_tree():
+	if (video != null or comic != null) and is_inside_tree():
 		var tw: Tween = _to_black()
 		tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
 		await tw.finished
@@ -571,9 +619,12 @@ func _drop() -> void:
 	_lifted = true
 	_lifting = true
 	LoadPump.end(self)
-	if _build_from_us > 0 and _built_us > 0 and video != null and not _skip_min:
+	if _build_from_us > 0 and _built_us > 0 and (video != null or comic != null) and not _skip_min:
 		LoadPump.remember(scene_path, float(Time.get_ticks_usec() - _build_from_us) * 0.000001)
 	last["lifted_at"] = _t
+	if comic != null and is_instance_valid(comic):
+		last["comic_page"] = comic.page
+		last["comic_turns"] = comic.turns
 	_let_go()
 	if is_instance_valid(video):
 		video.stop()
@@ -654,6 +705,8 @@ func _mounts_loaded() -> bool:
 func _process(delta: float) -> void:
 	_t += delta
 	_tick_video()
+	if comic != null:
+		comic.step(delta)
 	if _status != null and not _done:
 		_status.text = _status.text.rstrip(".") + ".".repeat(int(_t * 2.0) % 4)
 	if _handed:
@@ -680,7 +733,7 @@ func _process(delta: float) -> void:
 	if LoadingClips.may_build(loaded, _t, video != null and not _skip_min, MIN_SHOW_S, _clip_s, _expect_s if _card != self else 0.0):
 		_done = true
 		load_s = _t
-		last = {"map": map_id, "loaded_at": loaded_at_s, "left_at": _t, "clip": clip_path, "clip_s": _clip_s, "skipped": _skip_min, "expected_s": _expect_s}
+		last = {"map": map_id, "loaded_at": loaded_at_s, "left_at": _t, "clip": clip_path, "clip_s": _clip_s, "skipped": _skip_min, "expected_s": _expect_s, "comic": comic.key if comic != null else ""}
 		var ps: PackedScene = _ps if _ps != null else ResourceLoader.load_threaded_get(scene_path) as PackedScene
 		progress = 1.0
 		_bar.value = 1.0 if _fill == null else 0.0

@@ -9,8 +9,9 @@ const EXEMPT_DIRS: PackedStringArray = ["res://assets/user_supplied"]
 ## T-209: inside the drop box, the archive-reel clip folders are checked like any asset (their paperwork is committed;
 ## a clip the owner drops in sits under it), and so are the built reels (assets/cutscene_reels).
 const CHECKED_DIRS: PackedStringArray = ["res://assets/user_supplied/cutscenes"]
-## T-209: the only folders whose SOURCE.txt may name the owner-generated Higgsfield licence.
-const HIGGSFIELD_DIRS: PackedStringArray = ["res://assets/user_supplied/cutscenes/", "res://assets/cutscene_reels/"]
+## T-209: the only folders whose SOURCE.txt may name the owner-generated Higgsfield licence (T-581: and the loading
+## cards' comic panels, made on the owner's order "use Higgsfield to make art").
+const HIGGSFIELD_DIRS: PackedStringArray = ["res://assets/user_supplied/cutscenes/", "res://assets/cutscene_reels/", "res://assets/comics/"]
 ## Mirrors tools/assets_manifest.py LICENSES (regex on the lowercased License line -> canonical name).
 const ALLOWED: Array = [
 	["cc0|public domain", "CC0"],
@@ -114,7 +115,7 @@ func test_every_asset_file_has_paperwork() -> void:
 			offenders.append(folder + "/SOURCE.txt  (License not allowed or missing: '%s')" % lic_line)
 			continue
 		if canon == "Owner-generated (Higgsfield)" and not _in_any(folder + "/", HIGGSFIELD_DIRS):
-			offenders.append(folder + "/SOURCE.txt  (the Higgsfield licence is only for the archive-reel clips)")
+			offenders.append(folder + "/SOURCE.txt  (the Higgsfield licence is only for the archive-reel clips and the loading comics)")
 			continue
 		# Owner explicitly supplied this paid zombie pack; this is a scoped intake exception.
 		if canon == "MoCap Online Standard License" and folder != "res://assets/zombies/anims":

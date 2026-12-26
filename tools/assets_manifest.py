@@ -41,6 +41,7 @@ LICENSES = [
     (r"mocap online standard license", "MoCap Online Standard License"),
     (r"\bours\b|original work|in-house", "Ours"),
     # T-209: the owner's generated archive-reel clips; only under assets/user_supplied/cutscenes and assets/cutscene_reels
+    # (T-581: and the loading cards' comic panels under assets/comics)
     # (test_license_gate.gd), and their commercial terms wait on the owner's check (their LICENSE.txt, NEEDS_DEVIN)
     (r"higgsfield", "Owner-generated (Higgsfield)"),
 ]
