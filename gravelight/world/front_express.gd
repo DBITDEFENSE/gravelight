@@ -47,7 +47,9 @@ class Service extends Train:
 		add_to_group(&"play_space")
 		process_physics_priority = -1
 		path = Train.curve(cfg.points)
+		raid = preload("res://gravelight/world/surface_raid.gd").new()
 		raid.train = self
+		raid.configure()
 		var clear: Array = []
 		for span: Array in cfg.clear_spans_x:
 			clear.append([span[0], -INF, span[1], INF])

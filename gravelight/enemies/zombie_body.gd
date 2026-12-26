@@ -1179,7 +1179,7 @@ static func _dressed_key(kit: String, build: String, female: bool, tone: Color, 
 # spot when it is not (as before). The mesh is the same either way (_merge_glb). Off with piece_warm and in the
 # browser build.
 static var _dressed_lock: Mutex = Mutex.new()
-static var _dressed_done: Dictionary = {}    # key -> ArrayMesh, written by the worker under the lock
+static var _dressed_done: Dictionary = {}    # key -> ImporterMesh, written by the worker under the lock
 static var _dressed_tasks: Dictionary = {}   # key -> WorkerThreadPool task id (until its mesh is taken)
 
 
@@ -1202,9 +1202,9 @@ static func request_dressed(kit: String, build: String, female: bool, tone: Colo
 
 
 static func _dressed_job(key: String, base: Dictionary, kit: String, female: bool, living: bool, tone: Color, palette: Dictionary) -> void:
-	var mesh: ArrayMesh = _merge_glb(base, kit, female, living, Color(tone.r, tone.g, tone.b, 1.0) if living else Color(0, 0, 0, 0), palette)
+	var source := _assemble_glb(base, kit, female, living, Color(tone.r, tone.g, tone.b, 1.0) if living else Color(0, 0, 0, 0), palette)
 	_dressed_lock.lock()
-	_dressed_done[key] = mesh
+	_dressed_done[key] = source
 	_dressed_lock.unlock()
 
 
@@ -1227,10 +1227,10 @@ static func _take_dressed(key: String) -> ArrayMesh:
 	WorkerThreadPool.wait_for_task_completion(id)
 	_dressed_tasks.erase(key)
 	_dressed_lock.lock()
-	var mesh: ArrayMesh = _dressed_done.get(key) as ArrayMesh
+	var source := _dressed_done.get(key) as ImporterMesh
 	_dressed_done.erase(key)
 	_dressed_lock.unlock()
-	return mesh
+	return _commit_body(source) if source != null else null
 
 
 ## Every mesh object of a body GLB as surface arrays, the skin's bind indices remapped to ZombieRig bone indices
@@ -1297,6 +1297,12 @@ static func hair_for(kit: String, female: bool) -> String:
 ## look x baked AO, CUSTOM0 = roughness / metallic / emission / detail class, CUSTOM1 = rest position). With
 ## characters.json lod.mode "auto" Godot's mesh LODs are generated on the result (no extra nodes or draw calls).
 static func _merge_glb(base: Dictionary, kit: String, female: bool, living: bool = false, tone_override: Color = Color(0, 0, 0, 0), palette: Dictionary = {}) -> ArrayMesh:
+	return _commit_body(_assemble_glb(base, kit, female, living, tone_override, palette))
+
+
+## Workers build arrays and LODs. ImporterMesh.get_mesh allocates renderer
+## storage, which can race the synchronous fallback on a busy headless host.
+static func _assemble_glb(base: Dictionary, kit: String, female: bool, living: bool, tone_override: Color, palette: Dictionary) -> ImporterMesh:
 	var keys: Array = part_keys()
 	var bit: int = kit_bit(kit)
 	var tone: Color = _look(kit, "skin")[0] if tone_override.a <= 0.0 else tone_override
@@ -1415,6 +1421,10 @@ static func _merge_glb(base: Dictionary, kit: String, female: bool, living: bool
 	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, kit_arr, [], {}, kit_material(not living), "kit", flags)
 	if str((char_cfg().get("lod", {}) as Dictionary).get("mode", "auto")) == "auto":
 		im.generate_lods(60.0, 25.0, [])
+	return im
+
+
+static func _commit_body(im: ImporterMesh) -> ArrayMesh:
 	var mesh: ArrayMesh = im.get_mesh()
 	mesh.set_meta("lod_counts", [im.get_surface_lod_count(0), im.get_surface_lod_count(1)])
 	return mesh

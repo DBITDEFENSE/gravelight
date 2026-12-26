@@ -8,6 +8,20 @@ var landed := 0
 var hits := 0
 
 
+# The surface services extend the mine train's raid with a budget per fare.
+var rules: Dictionary = {}
+var budget: Dictionary = {}
+var departures := 0
+var boarded := 0
+var alert := {}
+var phases := {}
+
+func configure() -> void:
+	pass
+
+func new_ticket() -> void:
+	pass
+
 func start() -> void:
 	wave = 0
 	hits = 0

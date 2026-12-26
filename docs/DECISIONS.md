@@ -1786,3 +1786,5 @@ The test evidence, lesser adjustments and file lists for these calls are in [Eth
 **T-575 | The distant war, UPDATE 48**. Share the existing host snapshot clock and match seed. Each landscape site is one shadowless MultiMesh with its own phase. The artillery report follows the flash by distance. Full uses a lighter crowd on Apple silicon. Reduced and Off affect the scenery alone. The live barrage is unchanged.
 
 **T-576 | Weapon detail, UPDATE 48**. Use separate first-person and world meshes for all 33 guns. Keep eight hero or bespoke models with material updates and use in-house builds for the other 25. World meshes stay under 6,000 triangles. Preserve sight positions and moving-part names for existing animation and attachments.
+
+**T-577 | Boarding attacks, UPDATE 48**. Use pooled enemies with host-checked capsule paths to moving coaches and cabins. Keep damage and payout limits per ticket, including through stops. The approach starts beside the track or at fixed ropeway launch sites. Existing attack and climbing clips accompany directional alerts. Finish wardrobe mesh allocation on the caller to avoid racing the renderer.

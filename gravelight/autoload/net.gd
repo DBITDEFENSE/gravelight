@@ -989,9 +989,13 @@ func front_open_slot() -> int:
 		if not is_bot_pid(pid) or _dropped.has(pid) or peer_of(pid) != 0:
 			continue
 		var p: Player = session.players.get(pid) as Player
-		if not is_instance_valid(p) or not p.is_bot or not p.is_alive() or p.carry != null or p.downed or p.spectating:
+		if not is_instance_valid(p) or not p.is_bot or not p.is_alive() or p.downed or p.spectating:
 			continue
-		if GameState.front_passenger(pid):
+		# A carried reserve is safe only on a moving surface service that
+		# already lists its seat. Keep every other transport's vacancy rule.
+		if p.carry != null or GameState.front_passenger(pid):
+			if is_instance_valid(p.carry) and p.carry.is_in_group(&"front_train") and not p.carry.raid.rules.is_empty() and p.carry.state == &"ride" and pid in p.carry.riders:
+				return pid
 			continue
 		return pid
 	return 0

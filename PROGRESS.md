@@ -1,6 +1,6 @@
 # PROGRESS
 
-RESUME HERE (UPDATE 48) u48-war (T-575) and u48-guns (T-576) merged to master. Guns passed 4,149/4,149 in a fresh full run. Next validate u48-rides with these merges in an isolated full run before merging. Earlier smoke catalogue 247/250. See morning/NEEDS_DEVIN.md.
+RESUME HERE (UPDATE 48) All three jobs merged and pushed to master. u48-war (T-575), u48-guns (T-576) and u48-rides (T-577). The combined build passed 4,153/4,153. Earlier smoke catalogue 247/250. See morning/NEEDS_DEVIN.md for the three outstanding smokes, PC clips and real-screen checks.
 
 RESUME HERE (Open List, 25 December) Open List. Job 0 setup and T-570 notes on master. Apple silicon CI passed but claude/mac-launcher is unmerged (four Low-preset game failures). Job 1 pushed to open/u44 (a444ad4f4, T-571–573), unmerged. Next independent job is UPDATE 40 A5 on open/u40. Resume UPDATE 44 on its branch for autonomous bots and visual verification. Next free T-574.
 

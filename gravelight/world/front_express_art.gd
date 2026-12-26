@@ -101,6 +101,7 @@ static func coach(parent: Node3D, i: int, cfg: Dictionary, art: Track = null) ->
 	parent.add_child(car)
 	var k := Ride.new()
 	var top := float(cfg.deck_m)
+	var raid: Dictionary = GLData.load_json("res://data/gravelight/front_train.json").express_raid
 	var body: Dictionary = cfg.coach
 	var half := float(body.half_length_m)      # 2.99
 	var wide := float(body.half_width_m)       # 1.455
@@ -161,27 +162,41 @@ static func coach(parent: Node3D, i: int, cfg: Dictionary, art: Track = null) ->
 			k.tube(Vector3(x,top+1.15,side*(wall-0.11)),Vector3(x,top+1.95,side*(wall-0.11)),0.018,"brass",6)
 	for end: float in [-1.0,1.0]:
 		var x := end*(half-0.07)
-		# the end: boarded to the waist, a mid post, a rail at the head, a bench across it
-		var n := int(body.end_boards)
-		for j in n:
-			k.box(Vector3(end*(half-0.02),top+waist*0.5,-(wall-0.08)+(j+0.5)*(wall*2.0-0.16)/n),Vector3(0.03,waist,(wall*2.0-0.16)/n-0.01),"red_paint")
-		k.box(Vector3(end*(half-0.085),top+waist*0.5,0),Vector3(0.02,waist,wall*2.0-0.16),"wood_red")
-		k.box(Vector3(x,top+waist+0.03,0),Vector3(0.17,0.07,wall*2.0-0.1),"beam")
-		k.box(Vector3(x,top+head*0.5,0),Vector3(0.1,head,0.1),"beam")
-		k.box(Vector3(x,top+head-0.14,0),Vector3(0.13,0.3,wall*2.0-0.1),"red_paint")
-		k.box(Vector3(end*(half-0.36),top+0.46,0),Vector3(0.42,0.05,wall*2.0-0.5),"floorboards")
-		k.box(Vector3(end*(half-0.16),top+0.78,0),Vector3(0.04,0.36,wall*2.0-0.5),"floorboards")
-		for z: float in [-(wall-0.4),0.0,wall-0.4]:
-			k.box(Vector3(end*(half-0.5),top+0.22,z),Vector3(0.05,0.44,0.05),"iron")
+		# Open the two facing ends at the centre, keeping the end benches
+		# and the outer buffers. A steel plate covers the moving joint.
+		var inner := (i == 0 and end < 0) or (i == 1 and end > 0)
+		var gap := float(raid.door_in_m) if inner else 0.0
+		var span := wall - .08 - gap
+		for side: float in [-1,1]:
+			var mid := side * (gap + span * .5)
+			var n := ceili(float(body.end_boards) * span / (wall * 2.0))
+			for j in n:
+				k.box(Vector3(end*(half-.02),top+waist*.5,mid-span*.5+(j+.5)*span/n),Vector3(.03,waist,span/n-.01),"red_paint")
+			k.box(Vector3(end*(half-.085),top+waist*.5,mid),Vector3(.02,waist,span),"wood_red")
+			k.box(Vector3(x,top+waist+.03,mid),Vector3(.17,.07,span),"beam")
+			k.box(Vector3(x,top+head*.5,side*gap),Vector3(.1,head,.1),"beam")
+			k.box(Vector3(end*(half-.36),top+.46,mid),Vector3(.42,.05,span),"floorboards")
+			k.box(Vector3(end*(half-.16),top+.78,mid),Vector3(.04,.36,span),"floorboards")
+			k.box(Vector3(end*(half-.5),top+.22,mid),Vector3(.05,.44,.05),"iron")
+		if not inner:
+			k.box(Vector3(x,top+head-.14,0),Vector3(.13,.3,wall*2.0-.1),"red_paint")
+		if inner and i == 0:
+			k.box(Vector3(end*half,top+.01,0),Vector3(.6,.04,gap*2),"steel")
 	# the roof: ribs on the cantrails, tin over them, a raised lantern strip along the middle, snow that rides on it
+	var inset := float(raid.hatch_m)
+	var outer := 1.0 if i == 0 else -1.0
 	for x: float in posts:
+		if x * outer < -half + inset:
+			continue
 		k.box(Vector3(x,top+head+0.02,0),Vector3(0.09,0.1,wide*2.0+0.2),"beam")
 	for x: float in [-0.9,0.0,0.9]:
 		k.box(Vector3(x,top+head+0.02,0),Vector3(0.06,0.08,wide*2.0+0.2),"beam")
-	k.box(Vector3(0,top+head+0.11,0),Vector3(half*2.0+0.06,0.08,wide*2.0+0.3),"loco_black")
-	k.box(Vector3(0,top+head+0.25,0),Vector3(half*2.0-1.0,0.2,1.3),"red_paint")
-	k.box(Vector3(0,top+head+0.37,0),Vector3(half*2.0-0.8,0.05,1.5),"loco_black")
-	k.box(Vector3(0,top+head+0.42,0),Vector3(half*2.0-0.9,0.05,1.4),"snow")
+	k.box(Vector3(outer*inset*.5,top+head+.11,0),Vector3(half*2-inset,.08,wide*2+.3),"loco_black")
+	for side: float in [-1,1]:
+		k.box(Vector3(-outer*(half-inset*.5),top+head+.11,side*(wide+float(raid.door_in_m))*.5),Vector3(inset,.08,wide-float(raid.door_in_m)),"loco_black")
+	k.box(Vector3(outer*inset*.5,top+head+0.25,0),Vector3(half*2.0-inset*2,0.2,1.3),"red_paint")
+	k.box(Vector3(outer*inset*.5,top+head+0.37,0),Vector3(half*2.0-inset*2,0.05,1.5),"loco_black")
+	k.box(Vector3(outer*inset*.5,top+head+0.42,0),Vector3(half*2.0-inset*2,0.05,1.4),"snow")
 	for side: float in [-1.0,1.0]:
 		k.box(Vector3(0,top+head+0.17,side*(wide-0.25)),Vector3(half*2.0-0.1,0.05,0.75),"snow")
 		k.box(Vector3(0,top+head+0.07,side*(wide+0.15)),Vector3(half*2.0+0.06,0.1,0.03),"iron")

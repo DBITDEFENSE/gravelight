@@ -656,7 +656,7 @@ func close_quarters_tick(delta: float, intent: Dictionary) -> void:
 		elif not lethal and not bool(intent.get("shove_held", false)):
 			st.throw_latch = false
 		return
-	if bool(intent.get("shove", false)) and not bool(intent.get("action_block", false)) and carry == null:
+	if bool(intent.get("shove", false)) and not bool(intent.get("action_block", false)) and (carry == null or (carry.is_in_group(&"front_train") and not carry.raid.rules.is_empty())):
 		if CloseQuarters.press_local(self, st) != &"":
 			intent["action_block"] = true   # the shove's own beat (shove.busy_s): no shot, knife or swap with it
 

@@ -294,6 +294,7 @@ func request(t: Terminal, p: Player) -> void:
 		if not t.try_purchase(p, ticket_key, int(link.cost)):
 			return
 		_exits.clear()
+		raid.new_ticket()
 		home = dock
 		goal = next_stop(dock)
 		if not stages.is_empty():   # T-567: the payer's nearer car takes the first riders
@@ -415,7 +416,7 @@ func _present() -> void:
 func _publish() -> void:
 	_serial += 1
 	_sync = float(cfg.sync_s)
-	GameState.flags[flag_key] = {"n":_serial, "d":dock, "s":state, "t":elapsed, "p":riders.duplicate(), "x":_exits.duplicate(), "f":lead, "g":goal, "h":home}
+	GameState.flags[flag_key] = {"alert":raid.alert, "n":_serial, "d":dock, "s":state, "t":elapsed, "p":riders.duplicate(), "x":_exits.duplicate(), "f":lead, "g":goal, "h":home}
 
 
 func _read_host() -> void:
@@ -423,6 +424,12 @@ func _read_host() -> void:
 	if data.is_empty() or int(data.n) <= _serial:
 		return
 	_serial = int(data.n)
+	var warning: Dictionary = data.get("alert", {})
+	if not warning.is_empty() and raid.alert != warning and map.player.player_id in data.p:
+		raid.alert = warning
+		AudioDirector.play_3d("sprinter_scream", warning.at, warning.db)
+		if map.hud != null:
+			map.hud.show_banner(warning.text, warning.duration)
 	var changed := state != StringName(data.s) or dock != int(data.d)
 	dock = int(data.d)
 	state = StringName(data.s)
@@ -566,6 +573,10 @@ func _seat_riders(dt: float = 0.0) -> void:
 			continue
 		var car: Node3D = art.cars[car_of(i)]
 		var at := seat_position(i)
+		if state == &"ride" and not raid.rules.is_empty() and p.is_local and not p.is_bot and not p.downed and not _step_in.has(pid):
+			at = _walk(p, i, dt)
+		elif state != &"ride":
+			_walking.erase(pid)
 		if _aboard.get(pid) != p:
 			var from := p.global_position
 			p.begin_carry(self)
@@ -589,6 +600,38 @@ func _seat_riders(dt: float = 0.0) -> void:
 				_step_in.erase(pid)
 		else:
 			p.global_position = at
+
+
+var _walking := {}
+
+## The seat remains reserved for dismount. Only the local owner moves their
+## body, in the moving car frame, through the open ends and never out a side.
+func _walk(p: Player, seat: int, dt: float) -> Vector3:
+	var c := raid.rules
+	var id := p.player_id
+	var origin: Node3D = art.cars[car_of(seat)]
+	var prev: Dictionary = _walking.get(id, {"car":car_of(seat), "at":origin.to_local(seat_position(seat))})
+	var car: Node3D = art.cars[prev.car]
+	var move := Input.get_vector("move_left","move_right","move_forward","move_back")
+	var wish := car.global_basis.inverse() * (p.global_basis * Vector3(move.x,0,move.y))
+	var at: Vector3 = prev.at + wish * dt * float(c.walk_mps)
+	at.y = cfg.deck_m
+	at.z = clampf(at.z, -c.aisle_m, c.aisle_m)
+	var dir := 1 if prev.car == 1 else -1
+	var limit := float(c.end_m)
+	if not c.rope and at.x * dir > limit and absf(at.z) <= float(c.door_in_m):
+		# Cross the centre gangway. Preserve the world heading on bends.
+		var next: Node3D = art.cars[1 - prev.car]
+		at = next.to_local(car.to_global(at))
+		at.x = -dir * (limit - absf(at.x + dir * limit))
+		at.y = cfg.deck_m
+		at.z = clampf(at.z,-c.door_in_m,c.door_in_m)
+		car = next
+		prev.car = 1 - prev.car
+	at.x = clampf(at.x, -limit, limit)
+	prev.at = at
+	_walking[id] = prev
+	return car.to_global(at)
 
 
 ## Whether a rider taking a seat looks toward the car's -X (the way it leaves this stop) or its +X.
@@ -700,6 +743,7 @@ func _release() -> void:
 
 func _release_one(pid: int) -> void:
 	var p := _aboard.get(pid) as Player
+	_walking.erase(pid)
 	_aboard.erase(pid)
 	_step_in.erase(pid)
 	if not is_instance_valid(p) or not (p.carry == self or (p.downed and p.carry == null)):

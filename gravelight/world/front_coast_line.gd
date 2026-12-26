@@ -38,7 +38,9 @@ class Service extends Train:
 		for p: Array in cfg.harbour_points:
 			pts.append([p[0] + at.x, p[1] + at.y, p[2] + at.z])
 		path = Train.curve(pts)
+		raid = preload("res://gravelight/world/surface_raid.gd").new()
 		raid.train = self
+		raid.configure()
 		scenery = Node3D.new()
 		scenery.name = "Art"
 		add_child(scenery)
@@ -108,6 +110,16 @@ class Service extends Train:
 	func _ropeway(at: Vector3) -> void:
 		var b := Batch.new()
 		var length := path.get_baked_length()
+		# The same lip supplies the launch point and the art. This spur
+		# stays east of the cabins and has no influence on ground navigation.
+		var cliff: Dictionary = cfg.boarding_raid.cliff
+		var lip := ClimbLink._v3(cliff.lip)
+		for spur: Array in cliff.spurs:
+			var top := lip + Vector3(spur[0],spur[2],spur[1])
+			var foot := Vector3(top.x,cliff.base_y,top.z)
+			var stone := top - Vector3.UP * float(cliff.snow_m)
+			b.pole(foot,stone,spur[3],"rock_dark")
+			b.pole(stone,top,spur[3],"snow")
 		var lift := Vector3.UP * float(cfg.rope_m)
 		var n := ceili(length / float(cfg.rope_step_m))
 		for i in n:
