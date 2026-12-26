@@ -1,5 +1,5 @@
 {
-  "_doc": "The loading card's comics (LoadingComic, T-581). show: false turns every comic off (the card is then the clip, or the plain card). auto_s: left alone, a page turns itself after this long (0: never). fade_s: how long a page takes to come up. input_ms: while the map is built under the card, the window's events are taken at most this often (LoadPump.input_ms). caption_px, caption_width: the caption type and the widest a caption box gets. hint, secret_tag: the words under the panel and over a secret's caption. comics: by map id (the district's id for a joined start), pages in reading order: art (a file in assets/comics/<map id>/), text (one or two captions), at (a corner for each caption: tl, tr, bl, br; tl and br when left out), secret (a page that hints at an Easter egg: a violet mark, the tag over its first caption). A secret page says where to look and never gives a code or a number: the eggs themselves are in data/gravelight/quests and change only by the owner's order.",
+  "_doc": "The loading card's comics (LoadingComic, T-581). show: false turns every comic off (the card is then the clip, or the plain card). auto_s: left alone, a page turns itself after this long (0: never). fade_s: how long a page takes to come up. input_ms: while the map is built under the card, the window's events are taken at most this often (LoadPump.input_ms). caption_px, caption_width: the caption type and the widest a caption box gets. hint, secret_tag: the words under the panel and over a secret's caption. comics: by map id (the district's id for a joined start), pages in reading order: art (a file in assets/comics/<map id>/), text (one or two captions), at (a corner for each caption: tl, tr, bl, br; tl and br when left out), secret (a page that hints at an Easter egg: a violet mark, the tag over its first caption). A secret page says where to look and never gives a code or a number: the eggs themselves are in data/gravelight/quests and change only by the owner's order. collect (T-582): the pages are found in matches (ComicPages). on: false shows every page to everyone, as before. free_pages: how many pages of each comic everyone has from the start. first_round, every_rounds: counted from the map's first round in the match, a page turns up at the start of round first_round and of every every_rounds-th round after it, while the comic has pages the player has not found, no page is lying about and the match has given fewer than per_match. delay_s: it is put down this long into the round, after the round's own banner. min_distance_m, max_distance_m: how far from the player it lies, somewhere the player can walk to, in a zone that is open. clear_m: and at least this far from anything else the player can use (a door, a wall-buy), so the same key press never buys something. turned_up, found: the HUD's words (found takes the pages the player has and the comic's total). missing_tag, missing_one, missing_many, missing_how: the loading card's last page while pages are still to be found.",
   "show": true,
   "auto_s": 11.0,
   "fade_s": 0.22,
@@ -8,6 +8,23 @@
   "caption_width": 640,
   "hint": "CLICK OR SPACE: NEXT   /   RIGHT-CLICK OR BACKSPACE: BACK",
   "secret_tag": "SECRET",
+  "collect": {
+    "on": true,
+    "free_pages": 1,
+    "first_round": 2,
+    "every_rounds": 2,
+    "per_match": 3,
+    "delay_s": 6.0,
+    "min_distance_m": 8.0,
+    "max_distance_m": 40.0,
+    "clear_m": 3.0,
+    "turned_up": "A PAGE OF THE COMIC HAS TURNED UP\nLook for the violet glint",
+    "found": "COMIC PAGE FOUND  %d / %d\nIt is in the comic on the next loading screen",
+    "missing_tag": "MISSING PAGES",
+    "missing_one": "One more page of this comic is out there.",
+    "missing_many": "%d more pages of this comic are out there.",
+    "missing_how": "A page turns up every few rounds in a match on this map. Look for the violet glint and pick it up."
+  },
   "comics": {
     "map00_crossroads": {
       "pages": [

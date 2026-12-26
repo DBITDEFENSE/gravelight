@@ -1,3 +1,10 @@
+# Comic pages you find in matches (T-582) | 26 December
+- **What changed.** Each map's comic now starts with its first page. The rest are found while you play that map: in round 2 and every second round after it a page turns up near you under a shaft of violet light, three a match at most. Picking it up adds it to that map's comic on the loading screen.
+- **What to try.** Play Totenhafen into round 2. A banner says a page has turned up. Find the violet light, hold Use on the page, then load the map again and click through: the page is there, and the corner says PAGES FOUND 2 / 6.
+- **Checked on the PC, RTX 5090, Ultra.** Two real starts through the loading screen with a page put down, looked at and taken. A new smoke with 25 checks, the unit suite (4,170 of 4,170), the script check and five loading smokes. Not the full smoke catalogue.
+- **What does not work.** One Front gives only the Crossroads Inn's pages. A comic can still only be read while a map loads. Co-op was not run: each player is meant to find their own pages.
+- **What needs you.** NEEDS_DEVIN.
+
 # A comic on the loading screen (T-581) | 26 December
 - **What changed.** Loading a map now shows a comic you click through: the map's story first, then pages that hint at its secrets. All seven maps have one, 35 pages, with art made on your Higgsfield account.
 - **What to try.** Start One Front and click, or press Space, while it loads. A right click goes back. Load it again and it opens on the page after the last one you read.

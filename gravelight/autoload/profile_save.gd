@@ -1037,6 +1037,37 @@ func add_intel(intel_id: StringName) -> void:
 		profile["intel"] = list
 
 
+# ================================================================== comic pages (T-582)
+
+## The pages of a map's loading comic this player has picked up in matches (page numbers from 0, as the pages
+## stand in data/gravelight/loading_comics.json). Kept under "comic_pages", which is made when the first is found.
+func comic_pages(map_key: String) -> Array:
+	var out: Array = []
+	var all: Variant = profile.get("comic_pages", {})
+	if all is Dictionary and (all as Dictionary).get(map_key, []) is Array:
+		for v: Variant in (all as Dictionary).get(map_key, []) as Array:
+			out.append(int(v))
+	return out
+
+
+func has_comic_page(map_key: String, page: int) -> bool:
+	return comic_pages(map_key).has(page)
+
+
+## Files a page: true when it is new. Saved at once, so a page found is kept whatever becomes of the match.
+func add_comic_page(map_key: String, page: int) -> bool:
+	if map_key == "" or page < 0 or has_comic_page(map_key, page):
+		return false
+	var all: Dictionary = profile["comic_pages"] if profile.get("comic_pages") is Dictionary else {}
+	var list: Array = comic_pages(map_key)
+	list.append(page)
+	list.sort()
+	all[map_key] = list
+	profile["comic_pages"] = all
+	save_profile()
+	return true
+
+
 ## Helvetia cabinets in the Archive (T&C section 11.2): each machine's fine-print panel ("panel.<perk>", filed
 ## when read) with the story of the human behind the formula, and its plan-ID stencil ("plan.<perk>", filed when
 ## an upgraded muzzle flash reveals it). The eight standard perks and Overclock Cordial (in the game since T-034);
