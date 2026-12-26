@@ -12,6 +12,11 @@
 
 **u48-guns merge gate**. The Mac run had 4,143/4,146 passes. I restored the audited trench-gun offset, added License fields for 28 in-house folders and rechecked the exported counts after I changed imports during the run. The three failed scripts passed 6/6, 4/4 and 2/2 respectively. Per the retry limit I did not repeat the whole suite. Before merging, run the full suite from a fresh user-data directory on the final branch without reimporting mid-run. T-518 numbers remain unassigned. The gallery reported particle shader allocations at shutdown.
 
+**UPDATE 48 verification**
+
+- For the next full validation of each unmerged branch, use a clean test account, source `. tools/env.sh` and run `"$GODOT" --headless --audio-driver Dummy --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json` after import. Start with u48-guns. Only assign decision numbers at merge.
+- Across all three branches, 247 of 250 smoke scenes passed with focused reruns. Reproduce the remaining failures on u48-rides with `for case_name in horse_boss lobby v2_intercept; do "$GODOT" --headless --audio-driver Dummy --path . "res://gravelight/tools_src/smoke_${case_name}.tscn"; done` after sourcing the environment. Check the Inn horse stomp, kick and trample, then the lobby vote result and selected map before start. The V2 retest reached round 11 and showed 10 HP. The cloud remained with zero alive and zero queued.
+
 - In Blender on the PC, give Watchfire, Vespers and Home Tide distinct fittings on the Ashlight, Totenglocke and Undertow meshes following docs/WEAPON_MODELS.md. Preserve each existing rig and socket. The Mac build uses the existing upgraded meshes with new pulse effects and sounds.
 
 - On the Windows build of open/u44, ring the Chapel bell as the guest in a live co-op match. If it freezes, save both peers’ logs/game_last.log before relaunching, noting the last [bell] line and which machine stalled. The Mac recovered from a guest hitch.
