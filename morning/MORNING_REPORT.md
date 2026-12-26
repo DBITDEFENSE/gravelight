@@ -1,9 +1,23 @@
+# UPDATE 48 | Defend the rides | 25 December
+- Pushed u48-rides. Cover a window, walk through the gangway, then ride the ropeway. On u48-rides see docs/u48/wiki.md and launcher/media/u48_raid_720p.mp4.
+- Round 4 and 15 squads survived both services. The two-process circuit and a separate moving-train reserve handoff passed. No physical screen, remote network or four-human test.
+- M1 Pro Medium at 1280×720, peak-wave median and p95 in ms. Express 17.39 / 28.92 with four attackers, ropeway 11.10 / 17.41 with one on the final crossing (five landings). See morning/screenshots/u48_rides.
+- Full 4,150/4,151. Moved renderer allocation off the wardrobe worker and passed all 17 movement tests. No clean full run, so no merge.
+- u48-war merged at dd713f4f9. The gun and ride branches await clean full runs. Across the branches, 247/250 smoke scenes passed after focused reruns. horse_boss, lobby and v2_intercept still failed.
+
+# UPDATE 48 | The distant war | 25 December
+- Fifteen sites, including seven along the Express and three under the rope. Try Far battles in Graphics.
+- M1 Pro Metal, 1280×720. Median wall ms per render before→after, Express then rope. Six physics ticks per sample. No live FPS claim.
+- Performance 15.36→14.31, 13.63→12.99 · Low 14.92→15.61, 13.29→14.31 · Handheld 15.90→14.92, 13.63→13.56 · Medium 16.15→16.18, 14.64→14.93 · High 32.86→32.09, 29.09→29.04 · Ultra 46.78→46.49, 43.78→43.85.
+- 4,147/4,147 in the full suite before final sprite and density tweaks. Both rides passed on six presets. Off-screen High comparisons in morning/screenshots/u48_war.
+- Live sound, physical screen and online visual agreement remain unchecked.
+
 # UPDATE 48 | Guns | 25 December
 - Pushed u48-guns. Built 25 first-person meshes, retained eight, added 33 world meshes, baked 38 icons.
-- Open morning/screenshots/u48_guns. All 33 pairs were reviewed as off-screen Metal images, never played on a real screen.
+- On u48-guns open morning/screenshots/u48_guns. All 33 pairs were reviewed as off-screen Metal images, never played on a real screen.
 - 432/432 aim checks, 6,666 grip poses and the licence gate pass. World meshes are 5,168–5,870 triangles.
 - Full run 4,143/4,146. Three failures passed on focused reruns. No clean full pass, so no merge.
-- Next is One Front’s distant battles. The measurements are for the M1 Pro.
+- Five first-person meshes fall below 20,000 triangles. See morning/NEEDS_DEVIN.md for the exceptions.
 
 # UPDATE 44 | 25 December
 - Try The Last Roll Call on open/u44. Start at the Inn radio, then build Ashlight.

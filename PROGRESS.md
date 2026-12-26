@@ -1,16 +1,6 @@
 # PROGRESS
 
-RESUME HERE (UPDATE 48) UPDATE 48 Job 1 pushed on u48-guns, not merged. All three failures passed on focused retries but there was no clean full pass. Start Job 2 from origin/master on u48-war.
-
-RESUME HERE (UPDATE 48) Job 1 on u48-guns. All 33 model pairs have comparison shots. 432/432 aim checks, 6666 grip poses and 43 post-review tests passed. Gunfeel and asset licence gates were fixed and passed on focused reruns. Check the full isolated run (.smoke_logs/u48/guns-unit), record its result and follow T-518. Job 2 follows on u48-war.
-
-RESUME HERE (UPDATE 48) Job 1 on u48-guns. The 33 model pairs, changes from the visual review, rebaked icons and comparison sheets are ready. Check the isolated full suite and post-review checks before merging with T-518. Job 2 follows on u48-war.
-
-RESUME HERE (UPDATE 48) Job 1 on u48-guns. 33 pairs, P38 and Webley hammer clearances corrected, 38 icons baked. Rerun test_ads_sight_geometry after importing all GLBs. Confirm grip smoke, ADS and gallery, finish morning notes. Job 2 not started yet.
-
-RESUME HERE (UPDATE 48) Job 1 on u48-guns. All 33 render pairs exported. Regenerate using armory.py with weapon ids, world.py for the retained eight, python3 -I tools/intake_guns.py --armory and Godot --import. Finish the Godot sight and gallery checks, weapon icon bake and report before merge. Follow T-518.
-
-RESUME HERE (UPDATE 48) Job 1 in progress on u48-guns. Blender 5.1.2 matched the Type 100 reference. Baseline Metal capture complete, gallery --before on origin/master recreates .smoke_logs/u48. Finish bakes with tools_src/blender/guns/armory.py, register complete pairs with python3 -I tools/intake_guns.py --armory, then check the gallery and ADS. No merge yet.
+RESUME HERE (UPDATE 48) All three pushed. u48-war merged on master (dd713f4f9, T-575). u48-guns and u48-rides unmerged after full unit failures. All failed unit files passed focused reruns. Next validate each final branch in a fresh full run before merging, starting with u48-guns. Across branches 247/250 smoke scenes passed after reruns. See morning/NEEDS_DEVIN.md.
 
 RESUME HERE (Open List, 25 December) Open List. Job 0 setup and T-570 notes on master. Apple silicon CI passed but claude/mac-launcher is unmerged (four Low-preset game failures). Job 1 pushed to open/u44 (a444ad4f4, T-571–573), unmerged. Next independent job is UPDATE 40 A5 on open/u40. Resume UPDATE 44 on its branch for autonomous bots and visual verification. Next free T-574.
 
