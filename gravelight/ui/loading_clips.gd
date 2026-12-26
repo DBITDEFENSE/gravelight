@@ -124,6 +124,13 @@ static func may_leave(loaded: bool, shown_s: float, has_clip: bool, base_s: floa
 	return loaded and shown_s >= min_show_s(has_clip, base_s, clip_s)
 
 
+## T-580: the map is built under the card, so with a clip the build may start before the clip has played through:
+## early by `expect_s`, what that build took last time on this machine (0 when it is not known: the clip first, as
+## before), so the card lifts about when the clip ends. Without a clip, or once it is skipped, as may_leave. (pure)
+static func may_build(loaded: bool, shown_s: float, has_clip: bool, base_s: float, clip_s: float = 0.0, expect_s: float = 0.0) -> bool:
+	return may_leave(loaded, shown_s + (maxf(expect_s, 0.0) if has_clip else 0.0), has_clip, base_s, clip_s)
+
+
 ## The stream for a clip file, or null when it cannot be opened.
 static func open(path: String) -> VideoStream:
 	if path == "" or not FileAccess.file_exists(path):

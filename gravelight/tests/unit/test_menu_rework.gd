@@ -460,6 +460,42 @@ func test_minimum_time_rule() -> void:
 	assert_eq(LoadingScreen.MIN_SHOW_S, 1.2, "the plain screen's minimum is what it was")
 
 
+func test_the_build_may_start_before_the_clip_ends() -> void:
+	# T-580: the map is built under the card, so the build starts early by what it took last time on this machine
+	assert_false(LoadingClips.may_build(false, 99.0, true, 1.2, 15.0, 30.0), "never before the map is in")
+	assert_false(LoadingClips.may_build(true, 3.0, true, 1.2, 15.0, 0.0), "a build not seen before waits for the clip, as before")
+	assert_true(LoadingClips.may_build(true, 15.0 - LoadingClips.FADE_OUT_S, true, 1.2, 15.0, 0.0))
+	assert_true(LoadingClips.may_build(true, 3.0, true, 1.2, 15.0, 12.0), "12 s of build expected: it may start 12 s before the clip ends")
+	assert_false(LoadingClips.may_build(true, 2.0, true, 1.2, 15.0, 12.0))
+	assert_true(LoadingClips.may_build(true, 0.0, true, 1.2, 15.0, 40.0), "a build longer than the clip starts at once")
+	assert_true(LoadingClips.may_build(true, 1.2, false, 1.2, 0.0, 40.0), "no clip: the old minimum, whatever is expected")
+	assert_false(LoadingClips.may_build(true, 1.1, false, 1.2, 0.0, 40.0))
+
+
+func test_a_tick_without_a_card_does_nothing() -> void:
+	assert_null(LoadPump.card, "no loading card is up in a test")
+	LoadPump.tick(&"test")
+	assert_false(LoadPump.drawing())
+	assert_eq(LoadPump.expected_s("res://nothing.tscn"), 0.0, "headless: a build is never started early")
+	assert_eq(LoadPump.known_mounts("res://nothing.tscn").size(), 0)
+
+
+func test_a_joined_map_names_the_scenes_it_mounts() -> void:
+	var m: MapRoot = MapRoot.new()
+	var plain: PackedScene = PackedScene.new()
+	plain.pack(m)
+	assert_eq(MapRoot.mounted_scenes(plain).size(), 0, "a map on its own mounts nothing")
+	m.one_front = true
+	var joined: PackedScene = PackedScene.new()
+	joined.pack(m)
+	var scenes: PackedStringArray = MapRoot.mounted_scenes(joined)
+	var world: Dictionary = GLData.load_json("res://data/gravelight/world_links.json")
+	assert_true(scenes.has(str(world.valley_scene)), "the valley")
+	assert_gt(scenes.size(), 1, "and every further district")
+	assert_eq(MapRoot.mounted_scenes(null).size(), 0)
+	m.free()
+
+
 func test_no_clip_file_is_the_old_loading_screen() -> void:
 	LoadingClips.dir_override = "user://_t267_no_such_folder"
 	assert_eq(LoadingClips.list().size(), 0)

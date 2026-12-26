@@ -1,8 +1,15 @@
+# Loading under the card (T-580) | 26 December
+- **What changed.** A map is now built under the loading card with the clip playing, where the screen went black for the whole build. The joined map's build is shorter too: 37 s to 31 s on the PC.
+- **What to try.** Start One Front solo twice. The first time the clip plays once and then goes on through the build. From the second time the build starts as soon as the map has loaded and the match begins about 40 s after Start.
+- **Checked on the PC, RTX 5090, Ultra.** A recording of the load at one frame a second, every map loaded once through the card, the unit suite and the four loading smokes. Not the full smoke catalogue, and not a window on the screen.
+- **What does not work.** The clip still stops for a moment about 16 times in a build, the longest 1.4 s. A restart from the pause menu still builds under a black screen.
+- **What needs you.** NEEDS_DEVIN.
+
 # UPDATE 48 repair (T-578, T-579) | 26 December
 - **What changed.** Nineteen guns are back on the models they had before UPDATE 48, with their old weapon-bar icons; the six that had no model before keep the new one. The far battles are rebuilt: real soldiers and zombies from the cast, Tigers and IS-2s, field guns, burnt lorries, villages under snow, a sandbagged line behind wire, warships and an aircraft. No boxes are left but the flashes and smoke.
 - **What to try.** Buy an MP40 and an STG-44 off the wall. Ride the Express from the Inn and look right; take the ropeway and look down. Far battles is still in Graphics (Off, Reduced, Full).
 - **Checked on the PC, RTX 5090, Ultra, a real window.** Every kind of site looked at up close with a free camera, and the Express and the coast line looked at from the seat at High. The ride benchmark costs nothing measurable (7.28 / 7.71 ms a frame with the battles, 7.31 / 7.47 without).
-- **What does not work.** The war is scenery: you cannot shoot it or be shot by it, and you can walk through it. Starting One Front still freezes for about 37 s after the bar fills.
+- **What does not work.** The war is scenery: you cannot shoot it or be shot by it, and you can walk through it.
 - **What needs you.** NEEDS_DEVIN.
 
 # UPDATE 48 | Defend the rides | 25 December

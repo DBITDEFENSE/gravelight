@@ -1072,8 +1072,10 @@ static func warm_up(kits: PackedStringArray = KITS) -> void:
 		for b: String in BUILDS:
 			build_skinned(k, b, false)
 			warm_pieces(k, b, false)
+			LoadPump.tick(&"zombie kit")   # T-580: this adds no node, so the loading card is told between bodies
 		build_skinned(k, "thin", true)
 		warm_pieces(k, "thin", true)
+		LoadPump.tick(&"zombie kit")
 		# a kit that spawns women spawns them in every build of its row (Zombie._apply_variant): the villager's,
 		# the lab staff's and the dock worker's medium and heavy women were first built in the tick that spawned
 		# one (20 ms each in the middle of a round; two in one spawn tick made a 42 ms frame)
@@ -1082,6 +1084,7 @@ static func warm_up(kits: PackedStringArray = KITS) -> void:
 			for fb: Variant in row.get("builds", []):
 				build_skinned(k, str(fb), true)
 				warm_pieces(k, str(fb), true)
+				LoadPump.tick(&"zombie kit")
 	skin_material("base")
 	skin_material("glass")
 	kit_material()
@@ -1089,7 +1092,9 @@ static func warm_up(kits: PackedStringArray = KITS) -> void:
 	material("_", "crystal")
 	blood_material()
 	stump_mesh()
+	LoadPump.tick(&"zombie materials")
 	ZombieClips.library()
+	LoadPump.tick(&"zombie clips")
 
 
 # ================================================================== GLB bodies (T-091, docs/CHARACTER_PIPELINE.md)

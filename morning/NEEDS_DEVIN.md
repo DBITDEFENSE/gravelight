@@ -1,10 +1,15 @@
 # NEEDS DEVIN
 
+## Loading under the card (T-580) | 26 December
+
+- [ ] **Watch a load on your screen.** Every run of this work was in an off-screen window. Say whether the short stops in the clip are fine as they are, and whether anything flickers or tears when a load starts or ends: V-Sync is off while the card draws for itself and comes back when the match starts.
+- [ ] **A longer clip.** A map's own clip loops when the build outlasts it (a 20 s clip, a 31 s build on One Front). Drop a longer one into `assets/video/loading/<map id>/` and it plays as far as the load needs.
+- [ ] **Restart.** A restart from the pause menu still builds under a black screen. Say if it should go through the card too.
+
 ## UPDATE 48 repair (T-578, T-579) | 26 December
 
 - [ ] **Look at the far battles on your screen.** Ride the Express and the ropeway. Say which kind of site reads badly from the seat: the line, the armour, the guns, the lorries, the villages, the ships. The west village moved to the woods north of the runway, the east village 38 m along its hillside; the quay village is gone.
 - [ ] **The war as something to fight.** It is still scenery. Say what taking part should mean: shooting into it from the train, walking into a live battle near the line, fighting beside the soldiers. That is a new work order.
-- [ ] **A longer loading clip will not cover the wait.** While One Front builds, nothing is drawn, so a clip stands still: 20.6 s in the map's own start, 7.9 s in its first script frame, 9.0 s in its first draw. The clip plays first (18 to 20 s) and the freeze comes after it. Covering the wait with video means building the map in steps behind the loading screen: a work order of its own. Say if you want it.
 - [ ] **The Mac.** An M1 Pro starts on Low at 900 lines with a 60 cap. Try Medium in Graphics there; UPDATE 48's own bench ran Medium at about the speed of Low.
 
 ## PC jobs
