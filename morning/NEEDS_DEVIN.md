@@ -1,5 +1,15 @@
 # NEEDS DEVIN
 
+## The Moon line (T-585) | 27 December
+
+- [ ] **Play it once.** On the joined map, get to round 38, take the Express to Kaltenbrunn and hold the lever at the east end of the platform. Say how the launch looks and if 13 seconds is the right length.
+- [ ] **"Only after round 37".** I read it as: shut until round 37 is over, open from the start of round 38 until the match ends. Say if you meant something else.
+- [ ] **It is free.** No price and nothing to do first. Say if it should cost Scrip or need a step of the quest.
+- [ ] **It is one way.** The match on the joined map ends and the run goes on as a campaign run on Mondlicht, from that act's first round. Say if the squad should be able to come back.
+- [ ] **The ramp is always there.** It stands north of the airstrip from round 1 with its gate shut. Say if it should only appear at round 38.
+- [ ] **Boosters from round 38.** Once the line is open both engines carry them all round the ring. Say if they should only appear at the launch.
+- [ ] **No voice.** The conductor's two new lines are subtitles only.
+
 ## The train's ring, the airfield stop and the conductor (T-584) | 27 December
 
 - [x] **Say "push and merge"** when you want it in the game. Done on 27 December: master ae58d1173.

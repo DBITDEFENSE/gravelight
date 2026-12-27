@@ -36,6 +36,41 @@
     "ride_mps": 11.5, "call_mps": 16.0,
     "halt": {"at": [-39, 0, 16], "yaw": -90, "pivot": [220.55, 0, 145.0]}
   },
+  "_moon": "T-585 (the owner: \"add a route from the spur where the train activates its rocket boosters and blasts to the moon map, only after round 37\"): the Moon line (gravelight/world/front_moon_line.gd, its art in front_moon_art.gd). From the end of Kaltenbrunn's track the rails run on east: 3 m straight on, then 7.5 m north on two 38 m curves over the corner of the east strip's apron (a deep girder carries the deck there, where no bent may stand), past the ropeway's end mast, along the level ground north of the strip and up a ramp (one even curve of 230 m radius) to a lip 41 m up. after_round: the line is shut until this round is over (round 38 opens it: the gate's beam is hoisted, both engines carry their boosters, the lever on Kaltenbrunn's platform answers). target: the map the squad arrives on (Campaign.snapshot and Campaign.travel: everyone's kit, Scrip, perks, the round and the match's stats come along, as on a campaign exfil). track: the rails from the end of the main line to the lip; sky: the way the train flies on from there (world; a tool laid the knots out). While it launches the train is posed on the main line up to its end and on this one curve past it, so nothing moves when the lever is pulled. clear: ground no bent stands on ([x0, z0, x1, z1]): the apron, which is played on. tower: a bent every spacing_m; under plain_below_m two posts as on the viaduct, above it four legs that spread by `splay` a metre of height with a frame every tier_m; draw_m: how far away the ramp is still drawn. gate: the gantry at the end of Kaltenbrunn's track, where the buffer stop stood: a mast half_m either side of the rails and tall_m over them; the stop beam between them is hoisted lift_m in lift_s seconds when the line opens (its boxes hang 0.63 to 0.93 m over its node: hoisted, it is over the boosters and under the gate's head). lever: where the lever stands on the platform (world), which way it faces, how near a voter must stand and how long the hold is. Every living player holds it, standing at it, with the train idle at Kaltenbrunn: the evacuation bomber's rule. pods: two boosters on a rack over each engine's boiler, in the engine's own frame (+X its front): a booster's middle (the other is its mirror), length and radius. Beside an engine there is no room: the stations stand 1.5 m from the middle of the track up to 5.3 m over the rails, so nothing of the boosters is wider than 1.2 m from the middle and their bells clear the cab's roof. frames_x: where the rack's three frames stand along the engine; stand: how far out and how high their legs meet the boiler; the jet's length when lit and its light; flare_m: the flare over the bells, turned to whoever looks: its size up close, metres of it per metre of distance, and its most (far off it is all that is seen of the train). The engine at the back carries its boosters turned round. launch: seconds from the lever to the boosters' full burn (ignite_s), the run after that (accel_mps2 up to top_mps), when the map changes (seconds) and how long before that the picture goes white (white_s); the sounds; how far the camera shakes. disc: the Moon the train flies at, drawn only for the launch: how far past the lip along the flight's last heading, and how big. shots: the cameras, in order: from second `t` the camera stands at `at` (and moves to `to` by the next shot) and looks at `aim` (a world point), or at the train's middle with lead_m metres of lead, through `fov` degrees; title: which of text's lines stands under the picture. text: every line a player reads.",
+  "moon": {
+    "after_round": 37,
+    "target": "map04d_mondlicht",
+    "track": [[252, 5.7, 145], [258.34, 5.7, 144.47], [264.5, 5.83, 142.89], [270.35, 6.13, 140.4], [276.39, 6.61, 138.47], [282.66, 7.26, 137.57], [288.97, 8.09, 137.5], [295.26, 9.1, 137.5], [301.52, 10.27, 137.5], [307.74, 11.63, 137.5], [313.93, 13.15, 137.5], [320.07, 14.84, 137.5], [326.16, 16.7, 137.5], [332.19, 18.73, 137.5], [338.17, 20.93, 137.5], [344.09, 23.29, 137.5], [349.93, 25.81, 137.5], [355.71, 28.5, 137.5], [361.41, 31.34, 137.5], [367.02, 34.34, 137.5], [372.56, 37.5, 137.5], [378, 40.8, 137.5]],
+    "sky": [[383.9, 44.5, 137.5], [390.7, 48.8, 137.5], [398.3, 53.6, 137.5], [408.3, 60.2, 137.5], [419.9, 68, 137.5], [433.8, 77.9, 137.5], [450.3, 90.8, 137.5], [469.8, 108, 137.5], [491.4, 130.3, 137.5], [515.1, 159.9, 137.5], [537.3, 193.2, 137.5], [557.6, 227.7, 137.5], [577.6, 262.3, 137.5], [597.6, 297, 137.5], [617.6, 331.6, 137.5], [637.6, 366.3, 137.5], [657.6, 400.9, 137.5], [677.6, 435.5, 137.5], [697.6, 470.2, 137.5], [717.6, 504.8, 137.5], [737.6, 539.5, 137.5], [757.6, 574.1, 137.5], [777.6, 608.7, 137.5], [797.6, 643.4, 137.5]],
+    "clear": [[249.9, 139.0, 303.0, 152.0]],
+    "tower": {"spacing_m": 11.0, "plain_below_m": 12.0, "top_half_m": 1.25, "long_half_m": 1.0, "splay": 0.075, "tier_m": 6.0, "draw_m": 480},
+    "gate": {"half_m": 2.75, "tall_m": 7.1, "lift_m": 5.6, "lift_s": 3.0},
+    "lever": {"at": [226.7, 6.74, 148.6], "yaw": 90.0, "reach_m": 4.5, "hold_s": 1.5},
+    "pods": {"at": [0.0, 5.3, 0.7], "length_m": 5.2, "radius_m": 0.42, "frames_x": [-1.6, 0.0, 1.6], "stand": [0.95, 2.95], "jet_m": 7.5, "light_energy": 7.0, "light_range_m": 34.0, "flare_m": [1.6, 0.03, 60.0]},
+    "launch": {"ignite_s": 2.4, "accel_mps2": 9.0, "top_mps": 110.0, "seconds": 13.4, "white_s": 1.8, "whistle": "a1_train_whistle", "bang": "m4d_pad_launch", "roar": "m4d_vent_roar", "shake_m": 0.05},
+    "disc": {"ahead_m": 2300.0, "radius_m": 250.0, "color": "#dfe3ee"},
+    "shots": [
+      {"t": 0.0, "at": [231.0, 9.2, 139.5], "to": [232.0, 9.05, 139.8], "aim": [244.5, 7.9, 145.0], "fov": 52, "title": "aboard"},
+      {"t": 1.3, "at": [238.0, 9.6, 132.5], "to": [241.5, 9.4, 133.0], "aim": [240.0, 9.5, 145.0], "fov": 50, "title": "aboard"},
+      {"t": 3.5, "at": [300.0, 1.6, 143.5], "lead_m": 6.0, "fov": 60},
+      {"t": 6.2, "at": [371.0, 41.5, 132.6], "lead_m": 4.0, "fov": 62},
+      {"t": 9.4, "at": [330.0, 1.6, 150.0], "lead_m": 10.0, "fov": 36, "title": "gone"}
+    ],
+    "text": {
+      "sign": "MONDLINIE",
+      "sign_shut": "GESPERRT",
+      "sign_open": "ABFAHRT",
+      "shut": "Moon line   /   Shut until round %d is over",
+      "away": "Moon line   /   Call the Express to Kaltenbrunn first",
+      "ready": "Hold [%s]   Light the boosters   /   Next stop: the Moon   /   %d of %d ready",
+      "opened": "THE MOON LINE IS OPEN   /   KALTENBRUNN, END OF THE LINE",
+      "aboard": "ALL ABOARD   /   MONDLINIE",
+      "gone": "KALTENBRUNN   /   DEPARTED FOR THE MOON",
+      "marker": "Moon line  /  Kaltenbrunn",
+      "conductor_open": "Change at Kaltenbrunn for the Moon. Yes, that one.",
+      "conductor_go": "Next stop: the Moon. Tickets ready, please. Hold on to your hats."
+    }
+  },
   "points": [[16, 5.7, 67], [40, 5.7, 67], [55, 5.7, 68], [78, 5.7, 71], [105, 5.7, 81], [129, 5.7, 91], [153, 5.7, 105], [176, 5.7, 122], [184.5, 5.7, 129.52], [188.75, 5.7, 133.28], [193, 5.7, 137.04], [197.51, 5.7, 140.47], [202.59, 5.7, 143], [208.04, 5.7, 144.52], [213.69, 5.7, 145], [219.36, 5.7, 145], [231, 5.7, 145], [240, 5.7, 145], [249, 5.7, 145]],
   "requires": [],
   "cost": 500, "cooldown": 12, "duration": 19, "boarding_s": 12, "call_s": 14,
