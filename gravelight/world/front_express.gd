@@ -13,6 +13,9 @@ extends RefCounted
 ## it: from the Inn by Kaltenbrunn, Totenhafen and the airfield halt, and from Kaltenbrunn the other way (the Inn
 ## comes first from there, as it always has). The train turns only at Kaltenbrunn's buffer stop and never sets
 ## back in open country. It has an engine at each end, two goods wagons and a conductor (front_conductor.gd).
+## T-585 (the owner: "add a route from the spur where the train activates its rocket boosters and blasts to the
+## moon map, only after round 37"): Kaltenbrunn's track runs on past its buffer and up a launch ramp
+## (front_moon_line.gd). From round 38 the squad can send the train up it: the match goes on on Mondlicht.
 const Train := preload("res://gravelight/world/front_train.gd")
 const Stock := preload("res://gravelight/world/front_express_art.gd")
 const DATA := "res://data/gravelight/front_express.json"
@@ -38,6 +41,7 @@ static func build(root: MapRoot) -> Node3D:
 
 class Service extends Train:
 	const Conductor := preload("res://gravelight/world/front_conductor.gd")
+	const MoonLine := preload("res://gravelight/world/front_moon_line.gd")
 	var engine: Node3D
 	var harbour: Node3D
 	## T-568, T-584: the track from Kaltenbrunn's buffer west along the main line, off it at the junction, north to
@@ -62,6 +66,9 @@ class Service extends Train:
 	var tail: Node3D
 	var wagons: Array = []
 	var conductor: Node3D
+	## T-585: the Moon line that runs on from Kaltenbrunn's buffer (front_moon_line.gd: its lever); null without
+	## the ring. While it launches the train it poses the stock on its own path.
+	var moon
 
 	func install() -> void:
 		add_to_group(&"front_express")
@@ -99,6 +106,8 @@ class Service extends Train:
 		var out := float(cfg.wagon_offset_m)
 		wagons = [[Stock.wagon(self, "van", cfg), out], [Stock.wagon(self, "flat", cfg), -out]]
 		conductor = Conductor.board(self, art.cars[1])
+		if north != null and cfg.has("moon"):
+			moon = MoonLine.raise(self)
 		_rumble = AudioDirector.make_loop_3d("ore_cart_rumble", art.cars[0])
 		u_at = stop_u(dock)
 		_u_dock = dock
@@ -333,6 +342,9 @@ class Service extends Train:
 		return Art.pose(north if on_north else path, at)
 
 	func _update_cars() -> void:
+		if moon != null and moon.run_m >= 0.0:   # T-585: on its way up the ramp
+			moon.pose_stock()
+			return
 		var u := u_at
 		if state in [&"ride", &"call"] and goal != dock:
 			var t := clampf(elapsed / maxf(seconds(), 0.01), 0.0, 1.0)

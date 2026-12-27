@@ -1,3 +1,11 @@
+# The Moon line: the train lights its boosters at Kaltenbrunn and flies to the Moon map (T-585) | 27 December
+- **What changed.** From round 38 the Express can leave Kaltenbrunn up a launch ramp north of the airstrip and fly to Mondlicht, the Moon map. Until round 37 is over, the gate at the end of Kaltenbrunn's track is shut and the lever on the platform says so.
+- **How to use it.** Get the Express to Kaltenbrunn and let it stand. Every living player holds the lever at the east end of the platform, under the MONDLINIE board. The boosters light, the train runs up the ramp and off its end, and the squad lands on Mondlicht with its guns, Scrip and perks, one round on.
+- **What you will see.** When round 38 starts the gate's beam goes up, the board changes to ABFAHRT, and both engines carry two boosters over the boiler. The launch is 13 seconds over five cameras, then the loading card.
+- **Checked on the PC, RTX 5090.** A solo run and a two-player online run, both from round 38 to round 39 on the Moon, with everyone's kit kept. The unit suite (4,191 of 4,191), the script check, and 28 smokes: train, airfield, bomber, fighter, landscape, campaign, Mondlicht and match start. Pictures of the ramp and the whole launch by day and by night. All off-screen.
+- **What it does not do.** There is no way back: the match on the joined map ends, as with the bomber. The launch cannot be skipped. Nobody has played it by hand yet.
+- **What needs you.** NEEDS_DEVIN.
+
 # The train: a full circle, an airfield stop, a longer train, a conductor (T-584) | 27 December
 - **What changed.** The Express runs a full ring now: Inn, Kaltenbrunn, the Totenhafen quay, a new stop at the airfield, and back into the Inn, 1,167 m round. The train is six vehicles: an engine at each end with headlamps, a goods van, the two coaches and a flat wagon with a load. A conductor in the second coach calls the stops and tells jokes; hold use on him for another.
 - **Trees and the glitchy feel.** No tree stands within 9 m of the rails anywhere, and the forest beside the new stretch is real trees. The sharp kink into Kaltenbrunn is a smooth curve, and the train no longer backs out of the quay: it only turns at Kaltenbrunn.
