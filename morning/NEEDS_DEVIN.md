@@ -1,5 +1,11 @@
 # NEEDS DEVIN
 
+## The Moon Line trailer | 27 December
+
+- [ ] **Watch it with the sound on.** The music is made by the script and nobody has listened to it. Say if it sounds wrong, or too loud over the train.
+- [ ] **30 seconds, not a minute.** The launcher's other films run 24 seconds, so this one follows them. Say if you want a longer cut.
+- [ ] **The News pictures are full.** The launcher allows 6 MB of pictures on its News page and about 37 KB are left. The next story needs the limit raised in `launcher/tests/check.js` or old stories retired. Say which.
+
 ## The Moon line (T-585) | 27 December
 
 - [ ] **Play it once.** On the joined map, get to round 38, take the Express to Kaltenbrunn and hold the lever at the east end of the platform. Say how the launch looks and if 13 seconds is the right length.

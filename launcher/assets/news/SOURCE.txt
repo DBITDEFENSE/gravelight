@@ -50,3 +50,7 @@ the project's OFL typefaces in tools/trailer/one_front.py. No download.
 merge_T-545.jpg is a frame of smoke_front_express composed in tools/trailer/one_front.py --travel.
 
 merge_T-552.jpg is the opening depot shot from smoke_station_square, composed as a title card using the project's OFL font by tools/trailer/station_square.py.
+
+merge_T-585.jpg is the opening card of The Moon Line: a frame of the launch from smoke_front_moon --film (the ramp under the Moon), blurred and titled with the project's OFL fonts by tools/trailer/moon_line.py. No download.
+
+winter_night.png and winter_enamel.png were saved again without loss on 27 December 2026 (the same pixels in smaller files) to keep the news pictures under the launcher's size limit.

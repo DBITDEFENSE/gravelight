@@ -1,3 +1,11 @@
+# The Moon Line trailer: 30 seconds for the launcher, filmed in the game | 27 December
+- **What it is.** A 30-second film, first on the launcher's News page: the ring, the conductor, the gate going up at round 38, the launch, and the landing dome on Mondlicht. Every picture is the game itself, filmed on the PC with the HUD off.
+- **Where it is.** `launcher/media/merge/T-585.mp4` and its poster `launcher/assets/news/merge_T-585.jpg`; the launcher carries it as its built-in trailer. A 1080p copy and an upright copy for phones are in `build/trailers/merge/` on the PC, not in git.
+- **How to make it again.** `smoke_front_moon.tscn -- --film` in a window films five clips into `.smoke_logs/film/`; `python tools/trailer/moon_line.py --extras` cuts them, with a score the script makes and the project's own sounds.
+- **Checked on the PC, RTX 5090.** Every shot looked at in both shapes, the launcher's tests, the Moon line's smoke, the script check and the unit suite (4,191 of 4,191). The sound sits level with the last two films and does not clip. Nobody has listened to it.
+- **Two old pictures made smaller.** `winter_night.png` and `winter_enamel.png` were saved again without loss: the News pictures had 376 bytes left under the launcher's 6 MB limit. About 37 KB are left now.
+- **What needs you.** NEEDS_DEVIN.
+
 # The Moon line: the train lights its boosters at Kaltenbrunn and flies to the Moon map (T-585) | 27 December
 - **What changed.** From round 38 the Express can leave Kaltenbrunn up a launch ramp north of the airstrip and fly to Mondlicht, the Moon map. Until round 37 is over, the gate at the end of Kaltenbrunn's track is shut and the lever on the platform says so.
 - **How to use it.** Get the Express to Kaltenbrunn and let it stand. Every living player holds the lever at the east end of the platform, under the MONDLINIE board. The boosters light, the train runs up the ramp and off its end, and the squad lands on Mondlicht with its guns, Scrip and perks, one round on.

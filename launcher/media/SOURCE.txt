@@ -38,3 +38,11 @@ Original Godot 4.7.2 footage from smoke_station_square.tscn at 24 frames per
 second. tools/trailer/station_square.py mixes its own score and the project
 cart, chain, wind, water and bell sounds. The text uses project OFL fonts.
 1280x720 H.264 High, AAC stereo, 24 seconds. No external footage.
+
+The Moon Line (T-585) | 27 December 2026 | merge/T-585.mp4
+Original Godot 4.7.2 footage from smoke_front_moon.tscn -- --film at 24 frames
+per second: the Express on its ring, the conductor, the gate at Kaltenbrunn,
+the launch through the game's own cameras and the landing dome on Mondlicht.
+tools/trailer/moon_line.py mixes its own score and the project train, cart,
+chain, bell, launch pad, vent and dome sounds. The text uses project OFL fonts.
+1280x720 H.264 High, AAC stereo, 30 seconds. No external footage.

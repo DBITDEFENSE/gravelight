@@ -2,6 +2,25 @@
   "_comment": "The launcher reads this file from the branch of the channel the player is on (origin/<branch>:launcher/feed.json), so news goes live with a push, no launcher rebuild. Images: 'art/<file>' = bundled with the launcher (launcher/assets/art); 'repo:<path>' = a file in the game repo (shown once installed); 'repo:launcher/assets/news/<file>' = both (a launcher built after the picture shows it at once, an older one after UPDATE). 'images' adds a gallery to the article ({src, caption} or a plain path). Items with 'channels' only show on those channels. 'hero': true puts it in the big carousel. 'upcoming' is the Upcoming tab: proposals, no dates. How to add things: launcher/README.md.",
   "news": [
     {
+      "id": "moon-line",
+      "type": "video",
+      "hero": true,
+      "channels": ["stable"],
+      "date": "2026-12-27",
+      "tag": "UPDATE",
+      "title": "The Moon Line",
+      "headline": "The Moon Line",
+      "backdrop": "repo:launcher/assets/news/merge_T-585.jpg",
+      "summary": "From round 38, send the Express up the launch ramp at Kaltenbrunn and take the squad to the Moon.",
+      "body": "On One Front the Express now runs a full circle: Crossroads Inn, Kaltenbrunn, the Totenhafen quay and a new halt at the airfield. It has an engine at each end, and the conductor in the second coach calls the stops and tells jokes.\n\nWhen round 38 starts, the gate at the end of Kaltenbrunn's track goes up and both engines carry boosters. Get the Express to Kaltenbrunn and let it stand. Every living player then holds the lever at the east end of the platform, under the MONDLINIE board.\n\nThe train runs up the ramp north of the airstrip and off its end. The squad lands on Mondlicht with its guns, tonics and Scrip, and the next round starts there. There is no way back.",
+      "image": "repo:launcher/assets/news/merge_T-585.jpg",
+      "video": {
+        "src": "repo:launcher/media/merge/T-585.mp4",
+        "label": "Watch The Moon Line",
+        "duration": "0:30"
+      }
+    },
+    {
       "id": "station-square",
       "type": "video",
       "hero": true,

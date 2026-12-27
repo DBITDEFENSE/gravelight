@@ -10,7 +10,8 @@ extends Node
 ##   4. Mondlicht loads: a campaign run, the end of round 38 with round 39 next, every player's weapons, ammo,
 ##      Scrip and perks are back, input is free
 ## Usage: godot --headless --fixed-fps 60 --audio-driver Dummy --path . res://gravelight/tools_src/smoke_front_moon.tscn
-## Prints "[moon] ..." lines and RESULT PASS/FAIL (exit code 0/1).
+## Prints "[moon] ..." lines and RESULT PASS/FAIL (exit code 0/1). With -- --film, in a window, it records the
+## launcher's film instead (see _film at the end of this file).
 const MoonLine := preload("res://gravelight/world/front_moon_line.gd")
 const TIMEOUT: float = 480.0
 
@@ -19,6 +20,7 @@ var _t: float = 0.0
 var _done: bool = false
 var _expect: Dictionary = {}
 var _rounds: Array[int] = []
+var _film_run := "--film" in OS.get_cmdline_user_args()
 
 
 func _ready() -> void:
@@ -29,10 +31,13 @@ func _ready() -> void:
 	GLSettings.values["homage_bosses"] = false
 	Campaign.reset()
 	GameState.character_id = &"peg"
-	GameState.bot_count = 2
+	GameState.bot_count = 3 if _film_run else 2
 	GameState.bot_skill = "regular"
 	GameState.god_mode = true
-	MoonLine.speed = 6.0
+	MoonLine.speed = 1.0 if _film_run else 6.0
+	if _film_run:
+		LoadingComic.disabled = true
+		GLSettings.set_preset("high")
 	GLBus.round_started.connect(func(r: int, _s: bool) -> void:
 		_rounds.append(r)
 		print("[moon] round %d started on %s t=%.0f" % [r, GameState.map_id, _t]))
@@ -44,7 +49,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if not _done and _t > TIMEOUT:
+	if not _done and _t > (TIMEOUT * 3.0 if _film_run else TIMEOUT):
 		_fail("timeout")
 		_finish()
 
@@ -160,6 +165,10 @@ func _run() -> void:
 	if lever == null:
 		_finish()
 		return
+	if _film_run:
+		await _film(map, ex, lever)
+		_finish()
+		return
 	var words: Dictionary = lever.spec.text
 	var after: int = int(lever.spec.after_round)
 	var lift: float = float(lever.spec.gate.lift_m)
@@ -262,3 +271,161 @@ func _run() -> void:
 	var r39: bool = await _until(func() -> bool: return RoundManager.current_round == 39 and RoundManager.state == RoundManager.State.ROUND, 12.0)
 	_check(r39, "round 39 began on the Moon")
 	_finish()
+
+
+# ================================================================== --film
+## The launcher's film of the Moon line (tools/trailer/moon_line.py cuts it): five pictures, each a folder of 24 fps
+## JPEGs under .smoke_logs/film/. Run it in a window, never headless:
+##   godot --fixed-fps 60 --resolution 1920x1080 --audio-driver Dummy --path . res://gravelight/tools_src/smoke_front_moon.tscn -- --film
+## moon_ring: the Express leaves the Totenhafen quay; moon_conductor: the conductor in his coach at Kaltenbrunn;
+## moon_gate: round 38 starts and the gate's beam is hoisted; moon_launch: the game's own launch from the lever to
+## the white; moon_arrival: the squad on Mondlicht. The horde is held back: these are pictures of the line.
+const FILM := "res://.smoke_logs/film/"
+
+var _eye: Camera3D
+
+
+## Everything a film must not show. The root draws only canvas layer 2 from here on, so the whole HUD is gone and
+## nothing new can pop up (a rank, a banner, the loading card); the launch's white is put on that layer when it
+## comes. The marks in the world and the squad's pings are 3D and are put away one by one.
+const FILM_LAYER := 2
+
+func _clear_screen() -> void:
+	get_tree().root.canvas_cull_mask = FILM_LAYER
+	if MapState.current() != null:
+		MapState.current().clear_markers()
+	for node: Node in get_tree().root.find_children("*", "Node3D", true, false):
+		if node is WorldMarks or node is BotPings:
+			(node as Node3D).visible = false
+
+
+## The film's camera on `map`, in the lens the other launcher films use.
+func _film_eye(map: MapRoot) -> void:
+	_eye = Camera3D.new()
+	_eye.fov = 58.0
+	_eye.far = 3000.0
+	_eye.cull_mask &= ~WeaponHolder.VM_LAYER
+	map.add_child(_eye)
+
+
+## Stands the film's camera at `from` looking at `to` and lets the map draw what is round it (the districts and
+## the cells are streamed to whoever looks).
+func _frame_up(map: MapRoot, from: Vector3, to: Vector3) -> void:
+	_eye.global_position = from
+	_eye.look_at(to)
+	_eye.make_current()
+	_eye.reset_physics_interpolation()
+	await get_tree().process_frame
+	var stream: Node = map.get_node_or_null("FrontStream")
+	if stream != null:
+		stream.call("_refresh")
+		for i: int in 400:
+			stream.call("_stream_step")
+	for i2: int in 40:
+		await get_tree().process_frame
+
+
+## Records `seconds` of the picture as 24 fps JPEGs in .smoke_logs/film/<tag>/. `each` is called with every tick's
+## number (60 a second) before that tick is drawn; with `own` the film's own camera is kept on.
+func _roll(tag: String, seconds: float, each: Callable, own: bool = true) -> void:
+	var dir := FILM + tag
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	for old: String in DirAccess.get_files_at(dir):
+		if old.ends_with(".jpg"):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(dir.path_join(old)))
+	var want := int(round(seconds * 24.0))
+	var frame := 0
+	for i: int in int(round(seconds * 60.0)):
+		await get_tree().physics_frame
+		each.call(i)
+		if own:
+			_eye.make_current()
+		if i == floori(frame * 2.5) and frame < want:
+			await RenderingServer.frame_post_draw
+			var pic := get_viewport().get_texture().get_image()
+			if pic == null or pic.save_jpg(dir.path_join("%04d.jpg" % frame), 0.95) != OK:
+				_fail("could not save a frame of " + tag)
+				return
+			frame += 1
+	_check(frame == want, "filmed %s: %d frames" % [tag, frame])
+
+
+## The point of the ring `u` metres round it.
+func _on_line(ex: Node, u: float) -> Vector3:
+	var at: Array = ex.call("place", fposmod(u, float(ex.get("lap_m"))))
+	return (ex.call("_spot", at[0], at[1]) as Transform3D).origin
+
+
+func _film(map: MapRoot, ex: Node, lever: Variant) -> void:
+	var human: Player = map.player
+	map.director.set_physics_process(false)
+	_clear_screen()
+	_film_eye(map)
+	var lap: float = float(ex.get("lap_m"))
+
+	# ---- the Express leaves the Totenhafen quay and passes the camera
+	var from_u: float = float(ex.call("stop_u", 2)) - 21.0
+	var by: Array = ex.call("place", from_u + 44.0)
+	var beside: Transform3D = ex.call("_spot", by[0], by[1])
+	ex.set("u_at", from_u)
+	ex.call("_update_cars")
+	await _frame_up(map, beside.origin + beside.basis.z * 8.5 + Vector3.UP * 1.7, _on_line(ex, from_u + 16.0) + Vector3.UP * 2.4)
+	await _roll("moon_ring", 4.0, func(i: int) -> void:
+		var k: float = float(i) / 239.0
+		ex.set("u_at", fposmod(from_u + 62.0 * pow(k, 1.5), lap))
+		ex.call("_update_cars")
+		_eye.look_at(_on_line(ex, from_u + lerpf(16.0, 40.0, k)) + Vector3.UP * 2.5))
+
+	# ---- the conductor in his coach, the train back at Kaltenbrunn
+	ex.set("u_at", float(ex.call("stop_u", 1)))
+	ex.call("_update_cars")
+	var man: Node3D = ex.get("conductor")
+	var head: Vector3 = man.global_position + Vector3.UP * 1.45
+	var c0: Vector3 = man.global_position + man.global_basis * Vector3(0.9, 1.5, -3.6)
+	var c1: Vector3 = man.global_position + man.global_basis * Vector3(0.45, 1.6, -2.4)
+	await _frame_up(map, c0, head)
+	await _roll("moon_conductor", 4.0, func(i: int) -> void:
+		_eye.global_position = c0.lerp(c1, float(i) / 239.0)
+		_eye.look_at(head))
+
+	# ---- round 38 starts: the gate's beam goes up and the engines carry their boosters
+	var g0 := Vector3(258.0, 7.2, 148.2)
+	var g1 := Vector3(256.4, 7.5, 147.3)
+	var gate := Vector3(246, 9.4, 145)
+	await _frame_up(map, g0, gate)
+	RoundManager.debug_set_round(38)
+	await _roll("moon_gate", 4.5, func(i: int) -> void:
+		_eye.global_position = g0.lerp(g1, float(i) / 269.0)
+		_eye.look_at(gate))
+	_check(bool(lever.open), "round 38 opened the line on film")
+
+	# ---- the launch, as the game plays it
+	human.global_position = (lever.global_position as Vector3) + (lever.global_basis as Basis) * Vector3(0, 0.1, -1.2)
+	human.velocity = Vector3.ZERO
+	await _frames(4)
+	human.use_interactable(lever)
+	await _frames(1)
+	_check(bool(lever.departing), "the hold sent the train on film")
+	var keep_white := func(_i: int) -> void:
+		if is_instance_valid(lever) and lever.get("_white") != null:
+			(lever.get("_white") as CanvasItem).visibility_layer = FILM_LAYER
+	await _roll("moon_launch", 13.3, keep_white, false)
+
+	# ---- Mondlicht
+	var landed: bool = await _until(func() -> bool:
+		var m: MapRoot = _map()
+		return m != null and m.map_id == &"map04d_mondlicht" and m.is_node_ready() and is_instance_valid(m.player), 600.0)
+	_check(landed, "Mondlicht loaded for the film")
+	if not landed:
+		return
+	await _secs(2.5)
+	map = _map()
+	_clear_screen()
+	_film_eye(map)
+	var p: Vector3 = map.player.global_position   # the squad stands round here, the landing dome's capsule behind it
+	var a0: Vector3 = p + Vector3(5.8, 3.0, -5.8)
+	var a1: Vector3 = p + Vector3(4.4, 2.3, -4.4)
+	await _frame_up(map, a0, p + Vector3.UP * 1.3)
+	await _roll("moon_arrival", 4.0, func(i: int) -> void:
+		_eye.global_position = a0.lerp(a1, float(i) / 239.0)
+		_eye.look_at(p + Vector3.UP * 1.3))
