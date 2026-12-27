@@ -270,8 +270,17 @@ func _run() -> void:
 	await _pad(JOY_BUTTON_B)
 	await _secs(0.3)
 	_check(str(_menu.get("column")) == "main", "B goes back to the main column")
+	# T-583: ARMORY > LOADOUT / COLLECTION (they were rows of the main column)
+	var in_armory: bool = await _focus("Armory")
+	_check(in_armory, "the D-pad reaches ARMORY")
+	await _pad(JOY_BUTTON_A)
+	await _secs(0.3)
+	_check(str(_menu.get("column")) == "armory", "A on ARMORY opens its column")
 	await _open_close("Loadout", MenuMuster)
 	await _open_close("Collection", MenuArchive)
+	await _pad(JOY_BUTTON_B)
+	await _secs(0.3)
+	_check(str(_menu.get("column")) == "main", "B goes back to the main column from the Armory")
 
 	# ---- SETTINGS: tabs with RB, the rebinding wait left without a keyboard
 	var st: MenuSettings = await _open("Settings", MenuSettings) as MenuSettings

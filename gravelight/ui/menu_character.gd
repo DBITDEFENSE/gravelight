@@ -69,7 +69,20 @@ func _ready() -> void:
 		subtitle = "Start at %s. Take the express, ride the freight road or fly across." % ("Crossroads Inn" if start_on_front == "front_inn" else "Kaltenbrunn")
 		if start_on_front == "front_harbour":   # T-565
 			subtitle = "Start at Totenhafen. Ride the ropeway from the quay or walk the coast road to the Inn."
+	if not campaign_only and _picked == "":
+		_picked = last_pick(str(ProfileSave.profile.get("last_character", "")))
+		if _picked != "":
+			GameState.character_id = StringName(_picked)
 	super._ready()
+
+
+## T-583 (the owner: "make the map selection process better"): the survivor picked last time is picked again, so the
+## page opens on the map; the survivor's own button on that page changes it. "" when `id` is not a survivor (pure).
+static func last_pick(id: String) -> String:
+	for c: Array in CHARACTERS:
+		if str(c[0]) == id:
+			return id
+	return ""
 
 
 func build_header() -> void:
@@ -173,6 +186,9 @@ func show_character(id: String) -> void:
 func _pick(id: String) -> void:
 	_picked = id
 	GameState.character_id = StringName(id)
+	if str(ProfileSave.profile.get("last_character", "")) != id:   # T-583: remembered for the next visit
+		ProfileSave.profile["last_character"] = id
+		ProfileSave.save_profile()
 	rebuild(false, true)
 
 

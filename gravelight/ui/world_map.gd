@@ -35,6 +35,8 @@ const LEG_WORDS: Dictionary = {"road": "by road and rail", "air": "by air", "roc
 const FLIGHT_CTRL: Vector2 = Vector2(0.39, 0.26)
 const ROCKET_CTRL: Vector2 = Vector2(0.21, 0.40)
 const PLATE: Vector2 = Vector2(276.0, 74.0)
+## T-583: the first places of the route are one map while the joined map is on (`joined`): the Inn, Kaltenbrunn, Totenhafen.
+const FRONT_STARTS: int = 3
 const PLATE_GAP: float = 28.0
 const NODE_R: float = 15.0
 const EGG_R: float = 9.5   # T-433: the "egg done" badge on a place's mark
@@ -417,6 +419,7 @@ func build(on_start: Callable) -> void:
 		var id: String = str(PLACES[i][0])
 		var st: Dictionary = profile_state(id)
 		st["link"] = link_text(id, bool(st["locked"])) if joined else ""   # T-558
+		st["front"] = joined and i < FRONT_STARTS   # T-583: one of the joined map's places to start
 		_states.append(st)
 		var b: Button = Button.new()
 		b.name = "Place_" + id
@@ -617,6 +620,8 @@ func _draw_paper() -> void:
 	p.draw_line(Vector2(0.0, s.y * 0.5 + 1.0), Vector2(s.x, s.y * 0.5 + 1.0), Color(0.2, 0.14, 0.08, 0.16), 2.0)
 	for _k: int in 26:
 		p.draw_circle(Vector2(rng.randf() * s.x, rng.randf() * s.y), rng.randf_range(18.0, 70.0), Color(0.35, 0.24, 0.12, 0.035))
+	if joined:
+		_draw_front(s)
 	# names
 	var serif: Font = MenuKit.spaced(MenuKit.type_font(), 5)
 	for nm: Array in NAMES:
@@ -632,6 +637,51 @@ func _draw_paper() -> void:
 		p.draw_rect(Rect2(Vector2.ZERO, s).grow(-float(k) * 5.0), Color(0.22, 0.15, 0.08, 0.05), false, 10.0)
 	p.draw_rect(Rect2(Vector2(1.0, 1.0), s - Vector2(2.0, 2.0)), MenuKit.BRASS_DARK, false, 2.0)
 	p.draw_rect(Rect2(Vector2(7.0, 7.0), s - Vector2(14.0, 14.0)), Color(INK_BROWN.r, INK_BROWN.g, INK_BROWN.b, 0.6), false, 1.0)
+
+
+## T-583: the outline round the joined map's places on a sheet of `size_px` (pure): their triangle, pushed out from
+## its middle and rounded.
+static func front_outline(size_px: Vector2 = REF) -> PackedVector2Array:
+	var mid: Vector2 = Vector2.ZERO
+	for i: int in FRONT_STARTS:
+		mid += point(i, size_px)
+	mid /= float(FRONT_STARTS)
+	var pad: float = 64.0 * size_px.x / REF.x
+	var out: PackedVector2Array = PackedVector2Array()
+	for i: int in FRONT_STARTS:
+		var a: Vector2 = point(i, size_px)
+		var m: Vector2 = (a + point((i + 1) % FRONT_STARTS, size_px)) * 0.5
+		out.append(a + (a - mid).normalized() * pad)
+		out.append(m + (m - mid).normalized() * pad * 0.55)
+	return smooth(out, 3)
+
+
+## T-583: where the joined map's name stands on the sheet: in the open sea above the Inn, clear of every plate.
+static func front_label_rect(size_px: Vector2 = REF) -> Rect2:
+	var k: float = size_px.x / REF.x
+	return Rect2(Vector2(size_px.x - 204.0 * k, 108.0 * size_px.y / REF.y), Vector2(190.0, 58.0) * k)
+
+
+## T-583 (the owner: "make sure the map makes sense after One Front"): while the Inn, Kaltenbrunn and Totenhafen
+## are one map the sheet says so: one tinted, dashed outline round the three of them, and the map's name beside it.
+func _draw_front(s: Vector2) -> void:
+	var p: Control = _paper
+	var red: Color = MenuKit.INK
+	var hull: PackedVector2Array = front_outline(s)
+	p.draw_colored_polygon(hull, Color(red.r, red.g, red.b, 0.07))
+	var ring: PackedVector2Array = hull.duplicate()
+	ring.append(hull[0])
+	for d: PackedVector2Array in dashes(ring, 14.0, 9.0):
+		if d.size() >= 2:
+			p.draw_polyline(d, Color(red.r, red.g, red.b, 0.7), 2.5, true)
+	var r: Rect2 = front_label_rect(s)
+	var k: float = r.size.x / 190.0
+	p.draw_rect(r, Color(PAPER_C.r, PAPER_C.g, PAPER_C.b, 0.9))
+	p.draw_rect(r, Color(red.r, red.g, red.b, 0.8), false, 2.0)
+	p.draw_string(MenuKit.stamp_font(), r.position + Vector2(12.0, 27.0) * k, "ONE FRONT", HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 20.0 * k, int(22.0 * k),
+		Color(red.r, red.g, red.b, 0.95))
+	p.draw_string(MenuKit.body_font(), r.position + Vector2(12.0, 46.0) * k, "one map, three places to start", HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 20.0 * k,
+		int(12.0 * k), Color(INK_BROWN.r, INK_BROWN.g, INK_BROWN.b, 0.9))
 
 
 func _draw_compass(c: Vector2, r: float) -> void:
@@ -930,7 +980,11 @@ static func fill_panel(panel: PanelContainer, st: Dictionary) -> void:
 		return
 	var locked: bool = bool(st["locked"])
 	var i: int = int(st["stop"]) - 1
-	(panel.find_child("PlaceKicker", true, false) as Label).text = "STOP %d OF %d   ·   %s" % [i + 1, PLACES.size(), str(st["kicker"])]
+	var front: bool = bool(st.get("front", false))   # T-583: a place of the joined map
+	var kick: String = "STOP %d OF %d   \u00b7   %s" % [i + 1, PLACES.size(), str(st["kicker"])]
+	if front:
+		kick = "ONE FRONT   \u00b7   START %d OF %d" % [i + 1, FRONT_STARTS]
+	(panel.find_child("PlaceKicker", true, false) as Label).text = kick
 	var pic: TextureRect = panel.find_child("Preview", true, false) as TextureRect
 	pic.texture = MapCards.preview(str(st["id"]))
 	pic.modulate = Color(0.32, 0.32, 0.36) if locked else Color.WHITE
@@ -961,7 +1015,7 @@ static func fill_panel(panel: PanelContainer, st: Dictionary) -> void:
 		link.text = "" if locked else link_line
 		link.visible = link_line != "" and not locked
 	var hint: Label = panel.find_child("PlaceHint", true, false) as Label
-	hint.text = "Press to start the match here."
+	hint.text = "Press to start One Front here." if front else "Press to start the match here."
 	if locked:   # a locked joined place says how to reach it from the Inn instead
 		hint.text = link_line if link_line != "" else "Locked. You can look, but the road does not reach it yet."
 	hint.add_theme_color_override("font_color", MenuKit.DIM if locked else MenuKit.GOLD)

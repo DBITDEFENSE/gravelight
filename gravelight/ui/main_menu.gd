@@ -1,6 +1,10 @@
 extends Control
 ## The CLAUDE ZOMBIES main menu (UPDATE 09 section 7, DECISIONS T-144) over the live Crossroads Inn scene.
-##   a column of large letter-spaced buttons behind a thin violet rule:
+## T-583 (the owner: "improve all the menus, condense things"): the first column is PLAY, ARMORY, EXTRAS, SETTINGS,
+## QUIT. PLAY > SOLO, CO-OP, CAMPAIGN, FRIENDS. ARMORY > LOADOUT, CUSTOMIZE, STORE, COLLECTION. EXTRAS > CUTSCENES,
+## CHARACTERS, STATS, CHALLENGES, PRACTICE (the shooting range and the single drills), CREDITS. Behind it plays the
+## reel (MenuReel) when its clips are there; the live scene below is what a build without them shows.
+##   (as first built) a column of large letter-spaced buttons behind a thin violet rule:
 ##     PLAY      > SOLO (character, then the map cards), CO-OP (the lobby screens, menu_lobby.gd), CAMPAIGN
 ##     LOADOUT (MenuMuster), CUSTOMIZE (MenuCustomize: the Player Card, UPDATE 22 T-301), COLLECTION (MenuArchive)
 ##     EXTRAS    > CUTSCENES, CHARACTERS (MenuDossiers), STATS (MenuStats), CHALLENGES, CREDITS, SHOOTING RANGE
@@ -46,6 +50,8 @@ const TAGLINES: PackedStringArray = [
 ## T-267: what each link opens, shown under the column while it has the focus (keyed by the link's label).
 const LINK_HINTS: Dictionary = {
 	"Play": "Start a match: on your own, with friends, or the story campaign.",
+	"Armory": "Your starting kit, your Player Card, the Canteen store and everything you have found.",
+	"Practice": "The shooting range and single drills: a bell boss, a tank, the express, the aircraft. No progress is saved.",
 	"One Front": "Drive, board the express or fly between the Inn and Kaltenbrunn.",
 	"Train & road test": "Start at the station or on the freight road. Practice only.",
 	"Bell boss gallery": "Practice a single duel at its altar. No profile progress.",
@@ -61,7 +67,7 @@ const LINK_HINTS: Dictionary = {
 	"Friends": "Your friend code, who is online and what they are playing. Join a friend's lobby or invite them to yours.",
 	"Store": "The Canteen: spend the Coupons you earn by playing on new camos, outfits, kill stamps and chalk marks. Nothing costs money.",
 	"Collection": "The documents, recordings and photographs you have found, and the cutscenes.",
-	"Extras": "Cutscenes, character files, your stats, challenges, credits and the shooting range.",
+	"Extras": "Cutscenes, character files, your stats, challenges, practice and credits.",
 	"Settings": "Controls, sound, video, gameplay and accessibility.",
 	"Quit": "Leave the game.",
 	"Solo": "Survive the rounds on your own, or with up to three bots.",
@@ -81,6 +87,8 @@ const LINK_HINTS: Dictionary = {
 const JOINED_SOLO_HINT: String = "Crossroads Inn, Kaltenbrunn and Totenhafen are one map, joined by the express, the roads, the ropeway and the airfields."
 
 var scene: MenuScene = null
+## T-583: the reel behind the menu (null where the live scene plays instead).
+var reel: MenuReel = null
 var column: String = "main"
 var _shortcuts := not OS.has_feature("web") and "--one-front" in OS.get_cmdline_user_args()
 var _top: VBoxContainer
@@ -111,8 +119,14 @@ func _ready() -> void:
 	AudioDirector.stop_all_music()
 	AudioDirector.play_music("music_menu")
 	get_window().title = Game.GAME_MODE_NAME + " — " + Game.GAME_TITLE
-	scene = MenuScene.new()
-	add_child(scene)
+	# T-583: the reel plays behind the menu wherever it can (a desktop window, the clips on disk); the live scene is
+	# built only where it cannot, so the menu no longer waits for that scene to be made
+	if MenuReel.want():
+		reel = MenuReel.new()
+		add_child(reel)
+	else:
+		scene = MenuScene.new()
+		add_child(scene)
 	dread = MenuDread.new()
 	dread.scene = scene
 	add_child(dread)
@@ -375,32 +389,46 @@ func column_rows(which: String) -> Array:
 			var options := []
 			for entry: Array in FrontPractice.LESSONS[which]:
 				options.append([entry[0], FrontPractice.launch.bind(get_tree(), entry[1])])
-			options.append(["Back", show_column.bind("One Front")])
+			options.append(["Back", show_column.bind(lessons_home())])
 			return options
 		"play":
-			var modes := [["Solo", open_screen.bind(MenuCharacter)], ["Co-op", open_screen.bind(MenuLobby)],
-				["Campaign", _open_campaign], ["Back", show_column.bind("main", true)]]
-			if not OS.has_feature("web"):
-				modes.insert(3, ["One Front", show_column.bind("One Front")])
-			return modes
+			# T-583: the joined map is Solo's and Co-op's own first map now (MenuCharacter's page), so it has no row of
+			# its own here; Friends sits with the modes it serves
+			return [["Solo", open_screen.bind(MenuCharacter)], ["Co-op", open_screen.bind(MenuLobby)],
+				["Campaign", _open_campaign], ["Friends", open_screen.bind(MenuFriends)], ["Back", show_column.bind("main", true)]]
+		"armory":
+			return [["Loadout", open_screen.bind(MenuMuster)], ["Customize", open_screen.bind(MenuCustomize)],
+				["Store", open_screen.bind(MenuStore)], ["Collection", open_screen.bind(MenuArchive)], ["Back", show_column.bind("main", true)]]
 		"extras":
 			return [["Cutscenes", _open_cutscenes], ["Characters", open_screen.bind(MenuDossiers)], ["Stats", open_screen.bind(MenuStats)],
-				["Challenges", open_screen.bind(MenuChallenges)], ["Credits", open_screen.bind(MenuCredits)],
-				["Shooting Range", func() -> void: get_tree().change_scene_to_file(TEST_RANGE)], ["Back", show_column.bind("main", true)]]
+				["Challenges", open_screen.bind(MenuChallenges)], ["Practice", show_column.bind("practice", true)],
+				["Credits", open_screen.bind(MenuCredits)], ["Back", show_column.bind("main", true)]]
+		"practice":
+			var drills: Array = [["Shooting Range", func() -> void: get_tree().change_scene_to_file(TEST_RANGE)]]
+			if not OS.has_feature("web"):
+				for lesson: String in ["Bell boss gallery", "Tank test", "Train & road test", "Air travel test"]:
+					drills.append([lesson, show_column.bind(lesson)])
+			drills.append(["Back", show_column.bind("extras", true)])
+			return drills
 		"quit":
 			var rows: Array = []
 			if not OS.has_feature("web"):
 				rows.append(["Quit to Desktop", func() -> void: get_tree().quit()])
 			rows.append(["Back", show_column.bind("main", true)])
 			return rows
-	# T-396 (UPDATE 30): Friends (T-398) under Play, the Store (T-399) beside Customize, where a player looks for each.
-	var main_rows: Array = [["Play", show_column.bind("play", true)], ["Friends", open_screen.bind(MenuFriends)], ["Loadout", open_screen.bind(MenuMuster)],
-		["Customize", open_screen.bind(MenuCustomize)], ["Store", open_screen.bind(MenuStore)], ["Collection", open_screen.bind(MenuArchive)],
+	# T-583 (the owner: "improve all the menus, condense things"): five rows where there were nine. Friends is in the
+	# Play column (and on the plate top right); Loadout, Customize, the Store and the Collection are the Armory.
+	var main_rows: Array = [["Play", show_column.bind("play", true)], ["Armory", show_column.bind("armory", true)],
 		["Extras", show_column.bind("extras", true)],
 		["Settings", open_screen.bind(MenuSettings)]]
 	if not OS.has_feature("web"):
 		main_rows.append(["Quit", show_column.bind("quit", true)])
 	return main_rows
+
+
+## T-583: the column a practice lesson's list goes back to: Play.bat's own column in its session, else Extras > Practice.
+func lessons_home() -> String:
+	return "One Front" if _shortcuts else "practice"
 
 
 func show_column(which: String, animate: bool = true) -> void:
@@ -585,7 +613,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		AudioDirector.play_2d("ui_back", 0.0, 0.0)
 		if FrontPractice.LESSONS.has(column):
-			show_column("One Front")
+			show_column(lessons_home())
+		elif column == "practice":
+			show_column("extras", true)
 		elif column != "main" or not OS.has_feature("web"):
 			show_column("quit" if column == "main" else "main", true)
 
