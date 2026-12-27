@@ -129,7 +129,7 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.match(calls[0], /^fetch origin /);
     assert.equal(calls[1], 'show origin/master:launcher/feed.json');
     assert.equal(mgr.feed._source, 'origin/master');
-    assert.equal(Feed.visibleNews(mgr.feed, 'stable')[0].id, 'station-square');
+    assert.equal(Feed.visibleNews(mgr.feed, 'stable')[0].id, 'moon-line');
     assert.ok(calls.every(command => /^(fetch|show|rev-parse) /.test(command)));
   });
   await t('feed.json parses and every image resolves', () => {
@@ -219,7 +219,7 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.deepStrictEqual(Feed.visibleNews({ news: 'x' }, 'stable'), []);
     // the real feed leads with today's work on the stable channel
     const real = Feed.visibleNews(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'feed.json'), 'utf8')), 'stable');
-    assert.deepStrictEqual(real.slice(0, 13).map((n) => n.id), ['station-square', 'all-aboard', 'one-front', 'last-call', 'crossroads-aftershock', 'winter-skies', 'crossroads-crash-trail', 'crossroads-gameplay', 'u36-deep', 'u35-church', 'u34-dead', 'u33-anime-trailer', 'u32-moments']);
+    assert.deepStrictEqual(real.slice(0, 14).map((n) => n.id), ['moon-line', 'station-square', 'all-aboard', 'one-front', 'last-call', 'crossroads-aftershock', 'winter-skies', 'crossroads-crash-trail', 'crossroads-gameplay', 'u36-deep', 'u35-church', 'u34-dead', 'u33-anime-trailer', 'u32-moments']);
     assert.equal(real[0].hero, true);
     assert.equal(Feed.gallery(real.find(n => n.id === 'crossroads-aftershock')).length, 2);
     assert.ok(real.filter((n) => n.hero).length >= 3, 'a carousel of three or more');
@@ -590,14 +590,14 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     const pre = fs.readFileSync(path.join(__dirname, '..', 'preload.js'), 'utf8');
     for (const c of ["'prepare'", "'gameAction'", "'game'"]) assert.ok(pre.includes(c), 'preload lacks ' + c);
   });
-  await t('the bundled Station Square trailer works without a game install and the original remains playable after install', () => {
+  await t('the bundled Moon Line trailer works without a game install and the original remains playable after install', () => {
     const pkg = require('../package.json');
     const pathInRepo = 'launcher/' + pkg.build.extraResources[0].from;
     const trailers = Feed.trailers(require('../feed.json'), 'stable');
     const feature = trailers[0];
-    assert.equal(feature.id, 'station-square');
-    assert.equal(feature.video.duration, '0:24');
-    for (const id of ['last-call', 'one-front', 'all-aboard', 'station-square']) {
+    assert.equal(feature.id, 'moon-line');
+    assert.equal(feature.video.duration, '0:30');
+    for (const id of ['last-call', 'one-front', 'all-aboard', 'station-square', 'moon-line']) {
       const film = trailers.find(n => n.id === id);
       const src = path.join(__dirname, '../..', Feed.video(film).src.slice(5));
       const bytes = fs.statSync(src).size;

@@ -130,3 +130,7 @@ The surface service reuses RailStock, project materials, lettering, lamps, ticke
 ## T-552 | Station Square
 
 In-house railway buildings, clock, signwork and mine entrance geometry use project materials and existing meshes. The waiting area reuses PropLibrary's bench_painted, suitcase_set and crate_wood_a. No new downloads. The 24-second gameplay film, poster and documentation stills come from the Godot station smoke. See launcher/media/merge, launcher/assets/news and morning/screenshots/u39/stations for their source and license records.
+
+## T-585 | The Moon line
+
+The launch ramp, its gate, the lever, the boosters, their jets and the Moon's disc are original Godot geometry built in gravelight/world/front_moon_art.gd. The launch plays sounds the project already had. No new downloads. The 30-second launcher film and its poster are filmed in the game by smoke_front_moon --film and cut by tools/trailer/moon_line.py, with a score the script makes and project sound effects. See launcher/assets/news and launcher/media for the records. winter_night.png and winter_enamel.png in launcher/assets/news were saved again without loss to stay under the launcher's picture limit.
