@@ -264,6 +264,9 @@ func texture(i: int) -> Texture2D:
 			var branch: Array = [service.points[int(service.branch.junction)]] + (service.branch.points as Array)
 			for knot: Array in service.branch.harbour_points:
 				branch.append([knot[0] + part.offset.x, knot[1], knot[2] + part.offset.z])
+			if service.has("ring"):   # T-584: and on round to the Inn's station (the world's own frame)
+				branch.append_array(service.ring.points)
+				branch.append(service.points[0])
 			lines.append(branch)
 		for line: Array in lines:
 			_stroke(canvas,line,int(cfg.chart.stroke),Color("d4b877"))

@@ -487,6 +487,10 @@ func _build_forests() -> void:
 	for xf2: Transform3D in tr["cards"]:
 		if preload("res://gravelight/world/c47/impact_detail.gd").in_cut(xf2.origin) or (rails != null and rails.on_track(xf2.origin)):
 			continue
+		if rails != null and rails.beside_track(xf2.origin):   # T-584: beside a train's line a far tree is a tree, not a card
+			var sec2: int = int(LandscapeTerrain.bearing(xf2.origin.x, xf2.origin.z) / (360.0 / sectors)) % sectors
+			(mid_by[sec2] as Array[Transform3D]).append(xf2)
+			continue
 		var hgt: float = xf2.basis.get_scale().y
 		cards.append(Transform3D(Basis.from_scale(Vector3(hgt * 0.42, hgt, 1.0)), xf2.origin))
 	cards.append_array(LandscapeTerrain.ridge_tree_transforms(2600, 17))

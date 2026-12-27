@@ -13,7 +13,8 @@ func test_signs_and_map_follow_the_actual_ticket_and_platform() -> void:
 	var sites: Array = GLData.load_json(Sites.DATA).sites
 	var express := GLData.load_json("res://data/gravelight/front_express.json")
 	# T-568: the Express's third stop, the quay halt on the branch, stands on Totenhafen's own quay and has no square.
-	var halts := 1 if express.has("branch") else 0
+	# T-584: nor has the fourth, the airfield halt on the ring.
+	var halts := (1 if express.has("branch") else 0) + (1 if express.has("ring") else 0)
 	assert_eq(sites.size(), express.stations.size() - halts)
 	assert_eq(express.stages.size(), express.stations.size())
 	for i in sites.size():

@@ -38,19 +38,33 @@ static func mount(root: Node3D, cfg: Dictionary) -> Node3D:
 	return valley
 
 
+static func _rows(node: Node, out: Array[NatureRows]) -> void:
+	for child: Node in node.get_children():
+		if child is NatureRows:
+			out.append(child as NatureRows)
+		_rows(child, out)
+
+
 ## The packed tree rows build before Landscape._ready. Trim their authored
 ## transform lists on this instance only. No reseeding or mutation of the scene.
 static func _clear_road(root: Node3D, cfg: Dictionary) -> void:
 	var cut := LandscapeTerrain.FrontRelief.new(cfg, GLData.load_json("res://data/gravelight/front_landscape.json"))
+	var by_road: Array[Node] = []
 	for path: String in ["Dressing/Grounds/EdgeTrees", "Dressing/RocketSite/RocketForest"]:
-		var trees := root.get_node_or_null(path) as NatureRows
-		if trees == null:
-			continue
+		by_road.append(root.get_node_or_null(path))
+	# T-584: every packed row of the Inn's (the airfield's forest too) leaves the Express's line clear; the two
+	# beside the road leave the road clear as well, as before
+	var all_rows: Array[NatureRows] = []
+	_rows(root, all_rows)
+	for trees: NatureRows in all_rows:
+		var at := trees.transform   # (the rows sit at the map's origin; a row that does not is still measured where it is)
 		for key: String in NatureRows.MODELS:
 			var kept: Array[Transform3D] = []
 			for xf: Transform3D in trees.get(key):
-				if not cut.by_road(xf.origin):
-					kept.append(xf)
+				var here := at * xf.origin
+				if (trees in by_road and cut.by_road(here)) or cut.on_track(here):
+					continue
+				kept.append(xf)
 			trees.set(key, kept)
 
 

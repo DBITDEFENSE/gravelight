@@ -81,8 +81,9 @@ func _match(scene: String, region: int, place: String) -> void:
 		await _wait(0.3)
 		return
 	_check(map.get_node_or_null("Kaltenbrunn") != null and map.get_node_or_null("FrontRoad") != null, "Kaltenbrunn and its freight road as before")
-	# T-568: the express has a stop in each district (0 the Inn, 1 Kaltenbrunn, 2 the quay halt)
-	_check(rope.dock == int(region == HARBOUR) and express.dock == (2 if region == HARBOUR else int(region == Regions.MINE)) and express.platforms.size() == 3,
+	# T-568: the express has a stop in each district (0 the Inn, 1 Kaltenbrunn, 2 the quay halt); T-584: and 3, the
+	# airfield halt on the ring
+	_check(rope.dock == int(region == HARBOUR) and express.dock == (2 if region == HARBOUR else int(region == Regions.MINE)) and express.platforms.size() == 4,
 		"each ride waits at the start's own stop (express at %d)" % express.dock)
 	var th := Totenhafen.of(get_tree())
 	_check(th != null and map.get_path_to(th) == NodePath("Totenhafen/Systems") and map.has_node("Totenhafen/Gameplay/Tide"),

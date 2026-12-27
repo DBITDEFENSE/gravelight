@@ -39,7 +39,7 @@ func _run() -> void:
 			print("[route] FAIL missing sites")
 			get_tree().quit(1)
 			return
-	await _ride(map.get_node("FrontExpress"), 3, 0)
+	await _ride(map.get_node("FrontExpress"), 4, 0)   # T-584: four legs round the ring
 	await _ride(map.get_node("FrontCoastLine"), 1, 1)
 	print("[route] ", args, " RESULT FAIL" if failed else " RESULT PASS")
 	get_tree().quit(int(failed))
@@ -74,7 +74,7 @@ func _ride(train: Train, legs: int, destination: int) -> void:
 		if p.carry != train:
 			failed = true
 		var u := train.elapsed / train.seconds()
-		p.rotation.y = [PI, -PI/2, PI/2][leg] if express else -PI/2
+		p.rotation.y = [PI, -PI/2, PI/2, -PI/2][leg] if express else -PI/2
 		p.set_look_pitch(-0.22 if express else -0.58)
 		if not taken and u > 0.45 and args.size() > 1 and args[0] == "high" and DisplayServer.get_name() != "headless":
 			taken = true

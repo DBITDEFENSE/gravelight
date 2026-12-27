@@ -37,6 +37,8 @@ var _near_m := 0.0
 var _near_lines: Array[PackedVector2Array] = []
 var _tree_lines: Array[PackedVector2Array] = []
 var _tree_line_m := 0.0
+## T-584: within this of a train's line the far forest's trees are drawn as trees (front_landscape.json tree_mesh_m).
+var tree_mesh_m := 0.0
 
 
 func _init(links: Dictionary, cfg: Dictionary) -> void:
@@ -64,6 +66,7 @@ func _init(links: Dictionary, cfg: Dictionary) -> void:
 			track.append(Vector2(pt[0], pt[1]))
 		_near_lines.append(track)
 	_tree_line_m = float(cfg.get("tree_line_m", 0.0))
+	tree_mesh_m = float(cfg.get("tree_mesh_m", 0.0))
 	for line: Array in cfg.get("tree_lines", []):
 		var rails := PackedVector2Array()
 		for pt: Array in line:
@@ -195,6 +198,18 @@ func on_track(p: Vector3) -> bool:
 	var xz := Vector2(p.x, p.z)
 	for rails: PackedVector2Array in _tree_lines:
 		if _line_distance(rails, xz) < _tree_line_m:
+			return true
+	return false
+
+
+## T-584: true within tree_mesh_m of a train's line. Past 225 m from the Inn the forest is impostor cards, which a
+## rider on the ring would pass at ten metres; there they are drawn as the trees they stand for.
+func beside_track(p: Vector3) -> bool:
+	if tree_mesh_m <= 0.0:
+		return false
+	var xz := Vector2(p.x, p.z)
+	for rails: PackedVector2Array in _tree_lines:
+		if _line_distance(rails, xz) < tree_mesh_m:
 			return true
 	return false
 
