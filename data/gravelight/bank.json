@@ -1,12 +1,22 @@
 {
-  "_doc": "T-136: the savings bank (BankAccount, BankLedger, BankBranch, BankCounter, BankCard). Deposit Scrip at a branch; the balance is kept in your profile between matches and earns interest_per_round (1%) at the start of every round you play, on any map (rounded down, at least min_interest while there is anything in it), up to max_balance. Withdraw it at a branch in any later match. Off in Classic Rules and online (the counter is shut, no interest). Moving Scrip in or out is no earning: it never counts toward stats, challenges or power-up drops (Economy.bank_move). T-141 (UPDATE 09 contract C6): a branch on every map and a teller per map. Ledger Lager II adds bank_interest_bonus to the rate, Ledger Lager IV pays a severance out of the balance when its holder goes down (BankAccount.pay_severance). Branches: the Crossroads' woodshed, now the village Darlehenskasse (gen_map00 build_bank_shed), the pay office in Kaltenbrunn's administration block, Totenhafen's pay window on the crane office's south wall (the Marinekasse), Werk Thalbach's Lohnkasse in the yardmaster's hut, the Kranich's Bordkasse (the quartermaster's locker in the centre body), Groom Lake's Range Finance Office at Dee's supply cage, and Darkmatter's Accounts window on the relay's concourse (a construct: the brass speaking-tube window with the Operator's voice for a teller). A branch is set in its own frame: at = the counter's centre on the floor, yaw = where the customers' side faces (deg: 0 = +z, 90 = +x, 180 = -z, 270 = -x); local x along the counter. sign = [x, y, z] in that frame (the signboard over the teller); construct = true builds the speaking-tube window instead of a teller and a safe; nav_block = [[min x,y,z],[max x,y,z]] in world metres is the footprint the map generator cuts out of the navmesh (informational: the generators carry the same numbers). tellers: per map (a map id prefix), {id (people.json), speaker (VO), display (subtitle name), name}; a map without a row uses `teller`.",
+  "_doc": "T-136: the savings bank (BankAccount, BankLedger, BankBranch, BankCounter, BankCard). Deposit Scrip at a branch; the balance is kept in your profile between matches and earns interest_per_round (1%) at the start of every round you play, on any map (rounded down, at least min_interest while there is anything in it), up to max_balance. Withdraw it at a branch in any later match. Off in Classic Rules and online (the counter is shut, no interest). Moving Scrip in or out is no earning: it never counts toward stats, challenges or power-up drops (Economy.bank_move). T-141 (UPDATE 09 contract C6): a branch on every map and a teller per map. Ledger Lager II adds bank_interest_bonus to the rate, Ledger Lager IV pays a severance out of the balance when its holder goes down (BankAccount.pay_severance). Branches: the Crossroads' woodshed, now the village Darlehenskasse (gen_map00 build_bank_shed), the pay office in Kaltenbrunn's administration block, Totenhafen's pay window on the crane office's south wall (the Marinekasse), Werk Thalbach's Lohnkasse in the yardmaster's hut, the Kranich's Bordkasse (the quartermaster's locker in the centre body), Groom Lake's Range Finance Office at Dee's supply cage, and Darkmatter's Accounts window on the relay's concourse (a construct: the brass speaking-tube window with the Operator's voice for a teller). A branch is set in its own frame: at = the counter's centre on the floor, yaw = where the customers' side faces (deg: 0 = +z, 90 = +x, 180 = -z, 270 = -x); local x along the counter. sign = [x, y, z] in that frame (the signboard over the teller); construct = true builds the speaking-tube window instead of a teller and a safe; nav_block = [[min x,y,z],[max x,y,z]] in world metres is the footprint the map generator cuts out of the navmesh (informational: the generators carry the same numbers). tellers: per map (a map id prefix), {id (people.json), speaker (VO), display (subtitle name), name}; a map without a row uses `teller`. T-586 (the owner: \"every new player to start with at least 5,000\"; \"the ledger perk to always be by the bank\"): starting_balance is what an account opens with (BankAccount.open_account: a profile that was never given it is brought up to it once, at its next match). ledger_perk is the tonic whose machine always stands by the branch; a branch's ledger row names the perk spot it is pinned to there (PerkLayout.rules_for): spot alone is one of the map's own spots, with at [x, z] / yaw / flush / zone (the branch's frame; PerkSpot) the branch builds that spot itself before the deal (BankBranch.perk_spot). Kaltenbrunn has no row: its cabinet is bolted down in the pay office already. dress \"shed\" with room {x [left, right], z [the wall behind the teller, the door wall], wall (its thickness), h}: a branch that is a house of its own is dressed as one (BankBranch._build_shed: the runner, the slip desk, the pigeonholes, the clock, the door lantern, the brass disc outside).",
   "interest_per_round": 0.01,
   "min_interest": 1,
   "max_balance": 1000000,
+  "starting_balance": 5000,
+  "ledger_perk": "ledger_lager",
   "step": 1000,
   "card_idle_close_s": 25.0,
   "teller_scared_m": 12.0,
-  "line_cooldown_s": {"BANK_GREET": 40.0, "BANK_GREET_M1": 40.0, "BANK_GREET_M2": 40.0, "BANK_GREET_M4A": 40.0, "BANK_GREET_M4B": 40.0, "BANK_GREET_M4C": 40.0, "BANK_GREET_M4D": 40.0, "BANK_DEPOSIT": 6.0, "BANK_WITHDRAW": 6.0, "BANK_BROKE": 6.0, "BANK_SCARED": 14.0, "BANK_CLOSED": 10.0},
+  "guard": {
+    "_doc": "T-586 (the owner: the teller \"can have a pack-a-punch revolver in which he will shoot zombies behind you while you're depositing money. Make him a little bit more badass\"): every teller of flesh and blood (BankTeller; not Darkmatter's speaking tube) carries weapon in its Crucible form and covers his customers. A customer is a living player within cover_m of the window. He draws on the dead within threat_m of a customer and range_m of himself that he can see (bosses only if bosses), takes aim_s over the first shot, fires every interval_s, shots to the cylinder, reload_s to load it again, and keeps the revolver out keep_out_s after the last of them. A shot hits with hit_chance, a head with head_chance (head_mult times the upgraded weapon's own damage, weapons.json), and what it does not kill staggers stagger_s. Nothing he kills pays Scrip or counts as anybody's kill. stand_m: how far behind the counter's inner edge he stands; turn_deg: how far he turns from the window; line_chance: a line when he opens up and when he drops one; watch_hear_m: with the dead near and nobody at the window he has a word for them only while a player is this near. His lines are the BANKER_ categories (BankBranch.steady_of); a teller with none in a category keeps the BANK_ ones.",
+    "weapon": "webley", "upgraded": true,
+    "cover_m": 4.0, "threat_m": 10.0, "range_m": 16.0,
+    "aim_s": 0.45, "interval_s": 0.6, "shots": 6, "reload_s": 3.0, "keep_out_s": 3.0,
+    "hit_chance": 0.9, "head_chance": 0.35, "head_mult": 2.0, "stagger_s": 0.7, "bosses": false,
+    "stand_m": 0.3, "turn_deg": 75.0, "line_chance": 0.6, "watch_hear_m": 22.0
+  },
+  "line_cooldown_s": {"BANK_GREET": 40.0, "BANK_GREET_M1": 40.0, "BANK_GREET_M2": 40.0, "BANK_GREET_M4A": 40.0, "BANK_GREET_M4B": 40.0, "BANK_GREET_M4C": 40.0, "BANK_GREET_M4D": 40.0, "BANK_DEPOSIT": 6.0, "BANK_WITHDRAW": 6.0, "BANK_BROKE": 6.0, "BANK_SCARED": 14.0, "BANK_CLOSED": 10.0, "BANK_COVER": 10.0, "BANK_KILL": 7.0, "BANK_WATCH": 18.0},
   "teller": {"id": "teller", "speaker": "TEL", "display": "LASSMANN", "name": "Erwin Lassmann"},
   "tellers": {
     "map00": {"id": "teller", "speaker": "TEL", "display": "LASSMANN", "name": "Erwin Lassmann"},
@@ -25,7 +35,10 @@
       "width": 4.72,
       "teller_z": -0.72,
       "safe": [1.75, -0.95],
-      "greet": "BANK_GREET"
+      "greet": "BANK_GREET",
+      "ledger": {"spot": "bank", "at": [1.76, 1.08], "yaw": 90.0, "flush": -1, "zone": "GROUNDS"},
+      "dress": "shed",
+      "room": {"x": [-2.36, 2.36], "z": [-1.31, 1.91], "wall": 0.14, "h": 2.35}
     },
     "map01": {
       "title": "BERGMANNSKASSE KALTENBRUNN  ·  LOHNBÜRO",
@@ -47,6 +60,7 @@
       "sign": [0.0, 2.4, -1.28],
       "sign_width": 2.2,
       "greet": "BANK_GREET_M2",
+      "ledger": {"spot": "crane_office"},
       "nav_block": [[43.6, 0.0, 57.0], [46.2, 1.6, 58.6]]
     },
     "map04a": {
@@ -58,6 +72,7 @@
       "safe": [1.75, -0.95],
       "sign": [0.0, 2.45, -1.78],
       "greet": "BANK_GREET_M4A",
+      "ledger": {"spot": "yardmaster"},
       "nav_block": [[0.6, 0.0, 50.15], [5.4, 1.6, 52.3]]
     },
     "map04b": {
@@ -70,6 +85,7 @@
       "sign": [0.0, 2.7, -1.3],
       "sign_width": 2.1,
       "greet": "BANK_GREET_M4B",
+      "ledger": {"spot": "bordkasse"},
       "nav_block": [[-1.6, 0.0, 52.2], [1.6, 1.6, 53.85]]
     },
     "map04c": {
@@ -81,6 +97,7 @@
       "safe": [1.4, -1.0],
       "sign": [0.0, 2.72, -1.05],
       "greet": "BANK_GREET_M4C",
+      "ledger": {"spot": "finance"},
       "nav_block": [[62.0, 0.0, 90.55], [66.0, 1.6, 92.0]]
     },
     "map04d": {
@@ -92,6 +109,7 @@
       "construct": true,
       "sign": [0.0, 2.55, -0.72],
       "greet": "BANK_GREET_M4D",
+      "ledger": {"spot": "concourse_w"},
       "nav_block": [[-11.85, 0.0, 33.6], [-10.7, 1.6, 36.8]]
     }
   }

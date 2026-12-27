@@ -1,3 +1,11 @@
+# The bank: 5,000 to start, an armed teller, Ledger Lager beside it; the conductor has a face and a voice (T-586) | 27 December
+- **What changed.** Every account opens with 5,000 Scrip in the bank. The teller faces you now (he used to stand with his back to the window), wears a gun belt and a cross strap, and keeps an upgraded revolver on the counter: when the dead come at you while you bank, he shoots them. The Ledger Lager machine stands by the bank on every map. The counter is panelled, the teller has a proper window and a banker's lamp, and the Crossroads' shed is furnished.
+- **The conductor.** He is a modelled old railwayman with a ticket satchel, a whistle and a hand lamp, and he calls each stop as the train draws in.
+- **Voices.** 94 new takes from ElevenLabs. The Crossroads teller has a new, steady set of lines, the other three tellers have lines for covering you, and the conductor says every joke and call aloud. 6,345 characters of your 969,458 were used.
+- **Checked on the PC, RTX 5090.** The unit suite (4,197 of 4,197), the bank's smoke on all seven maps, the train's and the Moon line's smokes, the script check, and pictures of every branch and the conductor before and after. A speech recogniser confirmed the words of all 94 takes. All off-screen; nobody has played it or listened.
+- **Not merged.** It is on the branch `bank-rework`. Say "push and merge".
+- **What needs you.** NEEDS_DEVIN.
+
 # The Moon Line trailer: 30 seconds for the launcher, filmed in the game | 27 December
 - **What it is.** A 30-second film, first on the launcher's News page: the ring, the conductor, the gate going up at round 38, the launch, and the landing dome on Mondlicht. Every picture is the game itself, filmed on the PC with the HUD off.
 - **Where it is.** `launcher/media/merge/T-585.mp4` and its poster `launcher/assets/news/merge_T-585.jpg`; the launcher carries it as its built-in trailer. A 1080p copy and an upright copy for phones are in `build/trailers/merge/` on the PC, not in git.

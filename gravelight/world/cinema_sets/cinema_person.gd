@@ -11,10 +11,11 @@ extends PatronBody
 ## A look (cutscenes_lazarus.json "cast"): base (a ZombieBody kit), build, female, height, tone [sRGB], palette
 ## {cloth, cloth2, hair, leather, ...: sRGB}, headgear (a ZombieBody.gear_mesh piece) and headgear_color, extras
 ## (our own small pieces hung on the rig: beard, skufia, peaked_cap, budenovka, ushanka, kerchief, cassock, coat_long,
-## armband_red, cape, mask, white_coat), or person (a people.json id). Presentation only: no collider, no hitboxes.
+## armband_red, cape, mask, white_coat, satchel, whistle), or person (a people.json id: the extras hang on a modelled
+## person too). Presentation only: no collider, no hitboxes.
 
 const EXTRAS: PackedStringArray = ["beard", "skufia", "peaked_cap", "budenovka", "ushanka", "kerchief", "cassock", "coat_long",
-	"armband_red", "cape", "mask", "white_coat", "leather_cap"]
+	"armband_red", "cape", "mask", "white_coat", "leather_cap", "satchel", "whistle"]
 
 var look_row: Dictionary = {}
 var gear: Array[MeshInstance3D] = []
@@ -181,6 +182,19 @@ func _extra(x: String, cloth: Color) -> void:
 			_piece("Head", cy, Vector3(0, 0.0, -0.17), Vector3(0.08, 0.09, 0.08), Color(0.2, 0.2, 0.19), Vector3(PI * 0.5, 0, 0), 0.4)
 			_piece("Head", cy, Vector3(-0.045, 0.12, -0.155), Vector3(0.05, 0.015, 0.05), Color(0.5, 0.55, 0.55), Vector3(PI * 0.5, 0, 0), 0.2)
 			_piece("Head", cy, Vector3(0.045, 0.12, -0.155), Vector3(0.05, 0.015, 0.05), Color(0.5, 0.55, 0.55), Vector3(PI * 0.5, 0, 0), 0.2)
+		"satchel":   # T-586: a conductor's ticket bag at the left hip, its strap over the right shoulder, a brass clasp
+			var lc: Color = _c3(look_row.get("satchel_color", [0.2, 0.12, 0.07]))
+			var sz: float = float(look_row.get("strap_z", 0.135))
+			_piece("Chest", bx, Vector3(0.0, 0.07, -sz), Vector3(0.042, 0.6, 0.012), lc, Vector3(0, 0, -0.56), 0.6)
+			_piece("Chest", bx, Vector3(0.0, 0.09, sz * 0.8), Vector3(0.042, 0.5, 0.012), lc, Vector3(0, 0, -0.56), 0.6)
+			_piece("Hips", bx, Vector3(-0.215, -0.03, -0.02), Vector3(0.075, 0.18, 0.23), lc, Vector3.ZERO, 0.6)
+			_piece("Hips", bx, Vector3(-0.256, 0.02, -0.02), Vector3(0.012, 0.1, 0.236), lc.lightened(0.1), Vector3.ZERO, 0.55)
+			_piece("Hips", bx, Vector3(-0.264, -0.025, -0.02), Vector3(0.008, 0.032, 0.036), Color(0.74, 0.57, 0.24), Vector3.ZERO, 0.35)
+		"whistle":   # T-586: a brass whistle on its chain from a coat button
+			var wb: Color = Color(0.74, 0.57, 0.24)
+			var wz: float = -float(look_row.get("strap_z", 0.135)) - 0.008
+			_piece("Chest", bx, Vector3(0.07, 0.2, wz), Vector3(0.004, 0.085, 0.004), wb, Vector3(0, 0, 0.3), 0.3)
+			_piece("Chest", cy, Vector3(0.085, 0.152, wz - 0.004), Vector3(0.018, 0.046, 0.018), wb, Vector3(0, 0, PI * 0.5), 0.3)
 
 
 # ================================================================== the poses
@@ -394,6 +408,12 @@ func _pose_body(delta: float) -> void:
 
 func _hand_world(chest_local: Vector3) -> Vector3:
 	return _pivot.to_local(_chest.global_transform * chest_local)
+
+
+## T-586: where a hand is in the world: for something carried that must hang plumb (the conductor's lamp) instead
+## of turning with the wrist as `in_hand` does.
+func hand_point(right: bool = true) -> Vector3:
+	return _pivot.global_transform * (_hr_s if right else _hl_s)
 
 
 ## Something in a hand (the keys, a lantern, the board): parented to the hand bone.

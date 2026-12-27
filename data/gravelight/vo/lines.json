@@ -30959,6 +30959,176 @@
     "category": "BANK_CLOSED",
     "text": "[sheepish] The counter is closed, sir. I know, I know. I'm only following the rules."
   },
+  "TEL_BANKER_GREET_01": {
+    "speaker": "TEL",
+    "category": "BANKER_GREET",
+    "text": "[calmly] Darlehenskasse Kreuzweg. Open for business. Mind the door. I keep it covered."
+  },
+  "TEL_BANKER_GREET_02": {
+    "speaker": "TEL",
+    "category": "BANKER_GREET",
+    "text": "[dry] Good evening. Deposits, withdrawals, and I shoot whatever follows you in."
+  },
+  "TEL_BANKER_GREET_03": {
+    "speaker": "TEL",
+    "category": "BANKER_GREET",
+    "text": "[calmly] Step up to the window. Take your time. I have the door."
+  },
+  "TEL_BANKER_GREET_04": {
+    "speaker": "TEL",
+    "category": "BANKER_GREET",
+    "text": "[wry] Herr Direktor left me the keys and the revolver. I have grown fond of both."
+  },
+  "TEL_BANKER_GREET_05": {
+    "speaker": "TEL",
+    "category": "BANKER_GREET",
+    "text": "[firm] The bank is open. It stays open. I have seen to that."
+  },
+  "TEL_BANKER_GREET_M1_01": {
+    "speaker": "TEL",
+    "category": "BANKER_GREET_M1",
+    "text": "[dry] You again. I walked the cash box up from the crossroads. Nothing stopped me twice."
+  },
+  "TEL_BANKER_GREET_M1_02": {
+    "speaker": "TEL",
+    "category": "BANKER_GREET_M1",
+    "text": "[calmly] Pay office, bank, it is all one. Your savings came with me. So did the revolver."
+  },
+  "TEL_BANKER_GREET_M1_03": {
+    "speaker": "TEL",
+    "category": "BANKER_GREET_M1",
+    "text": "[wry] Same bank, different building, same rules. Step up."
+  },
+  "TEL_BANKER_DEPOSIT_01": {
+    "speaker": "TEL",
+    "category": "BANKER_DEPOSIT",
+    "text": "[calmly] Entered. One per cent a round. Nobody touches the safe while I am standing."
+  },
+  "TEL_BANKER_DEPOSIT_02": {
+    "speaker": "TEL",
+    "category": "BANKER_DEPOSIT",
+    "text": "[dry] Into the safe. It is the second safest thing in this room."
+  },
+  "TEL_BANKER_DEPOSIT_03": {
+    "speaker": "TEL",
+    "category": "BANKER_DEPOSIT",
+    "text": "[calmly] Received with thanks. My hand used to shake. It stopped."
+  },
+  "TEL_BANKER_DEPOSIT_04": {
+    "speaker": "TEL",
+    "category": "BANKER_DEPOSIT",
+    "text": "[warm] A deposit. Good. That means you plan on coming back."
+  },
+  "TEL_BANKER_WITHDRAW_01": {
+    "speaker": "TEL",
+    "category": "BANKER_WITHDRAW",
+    "text": "[calmly] Your money. Counted once. I do not miss, at the till or anywhere else."
+  },
+  "TEL_BANKER_WITHDRAW_02": {
+    "speaker": "TEL",
+    "category": "BANKER_WITHDRAW",
+    "text": "[dry] Withdrawal. Spend it on bullets. I buy my own."
+  },
+  "TEL_BANKER_WITHDRAW_03": {
+    "speaker": "TEL",
+    "category": "BANKER_WITHDRAW",
+    "text": "[firm] All there. Go on. I will hold the door until you are clear."
+  },
+  "TEL_BANKER_WITHDRAW_04": {
+    "speaker": "TEL",
+    "category": "BANKER_WITHDRAW",
+    "text": "[wry] Paid in full. Come back alive. The other kind I do not serve."
+  },
+  "TEL_BANKER_BROKE_01": {
+    "speaker": "TEL",
+    "category": "BANKER_BROKE",
+    "text": "[deadpan] Nothing there. The ledger does not lie, and neither do I."
+  },
+  "TEL_BANKER_BROKE_02": {
+    "speaker": "TEL",
+    "category": "BANKER_BROKE",
+    "text": "[dry] An empty account. I can shoot a great many things. I cannot shoot you a balance."
+  },
+  "TEL_BANKER_BROKE_03": {
+    "speaker": "TEL",
+    "category": "BANKER_BROKE",
+    "text": "[calmly] Zero. Earn something and come back. I will keep the window."
+  },
+  "TEL_BANKER_CLOSED_01": {
+    "speaker": "TEL",
+    "category": "BANKER_CLOSED",
+    "text": "[firm] Closed. Rules are rules. These days I enforce them myself."
+  },
+  "TEL_BANKER_CLOSED_02": {
+    "speaker": "TEL",
+    "category": "BANKER_CLOSED",
+    "text": "[dry] The counter is closed. Kindly do not rattle the grille. I startle badly."
+  },
+  "TEL_BANKER_COVER_01": {
+    "speaker": "TEL",
+    "category": "BANKER_COVER",
+    "text": "[calmly] Keep counting. I have the door."
+  },
+  "TEL_BANKER_COVER_02": {
+    "speaker": "TEL",
+    "category": "BANKER_COVER",
+    "text": "[firm] Behind you. Stand still."
+  },
+  "TEL_BANKER_COVER_03": {
+    "speaker": "TEL",
+    "category": "BANKER_COVER",
+    "text": "[dry] One moment. There is a queue jumper."
+  },
+  "TEL_BANKER_COVER_04": {
+    "speaker": "TEL",
+    "category": "BANKER_COVER",
+    "text": "[calmly] Do not turn round. This one is mine."
+  },
+  "TEL_BANKER_COVER_05": {
+    "speaker": "TEL",
+    "category": "BANKER_COVER",
+    "text": "[firm] Head down. Bank business."
+  },
+  "TEL_BANKER_KILL_01": {
+    "speaker": "TEL",
+    "category": "BANKER_KILL",
+    "text": "[dry] Account closed."
+  },
+  "TEL_BANKER_KILL_02": {
+    "speaker": "TEL",
+    "category": "BANKER_KILL",
+    "text": "[deadpan] Overdrawn."
+  },
+  "TEL_BANKER_KILL_03": {
+    "speaker": "TEL",
+    "category": "BANKER_KILL",
+    "text": "[calmly] Next, please."
+  },
+  "TEL_BANKER_KILL_04": {
+    "speaker": "TEL",
+    "category": "BANKER_KILL",
+    "text": "[wry] No account with us. No entry."
+  },
+  "TEL_BANKER_KILL_05": {
+    "speaker": "TEL",
+    "category": "BANKER_KILL",
+    "text": "[dry] Withdrawn. Permanently."
+  },
+  "TEL_BANKER_WATCH_01": {
+    "speaker": "TEL",
+    "category": "BANKER_WATCH",
+    "text": "[calmly] Six in the cylinder. Form a queue."
+  },
+  "TEL_BANKER_WATCH_02": {
+    "speaker": "TEL",
+    "category": "BANKER_WATCH",
+    "text": "[gruff] Come to the window, then. One at a time."
+  },
+  "TEL_BANKER_WATCH_03": {
+    "speaker": "TEL",
+    "category": "BANKER_WATCH",
+    "text": "[dry] I was the junior clerk. I have been promoted."
+  },
   "DEA_MARKE_KILL_04": {
     "speaker": "DEA",
     "category": "MARKE_KILL",
@@ -32214,6 +32384,46 @@
     "category": "BANK_CLOSED",
     "text": "[dry] Finance is closed for the duration. Whatever the duration is."
   },
+  "PRU_BANKER_COVER_01": {
+    "speaker": "PRU",
+    "category": "BANKER_COVER",
+    "text": "[nervous] Behind you, sir! Hold still, I qualified with this! Barely!"
+  },
+  "PRU_BANKER_COVER_02": {
+    "speaker": "PRU",
+    "category": "BANKER_COVER",
+    "text": "[firm] Stay at the window, sir. Finance has you covered."
+  },
+  "PRU_BANKER_COVER_03": {
+    "speaker": "PRU",
+    "category": "BANKER_COVER",
+    "text": "[shaky] Don't turn around. I got him. I got him."
+  },
+  "PRU_BANKER_KILL_01": {
+    "speaker": "PRU",
+    "category": "BANKER_KILL",
+    "text": "[excited] Got him! Sarge, did you see that?"
+  },
+  "PRU_BANKER_KILL_02": {
+    "speaker": "PRU",
+    "category": "BANKER_KILL",
+    "text": "[dry] Account closed, sir."
+  },
+  "PRU_BANKER_KILL_03": {
+    "speaker": "PRU",
+    "category": "BANKER_KILL",
+    "text": "[relieved] One down. There's a form for that. I'll fill it out later."
+  },
+  "PRU_BANKER_WATCH_01": {
+    "speaker": "PRU",
+    "category": "BANKER_WATCH",
+    "text": "[nervous] They're on the salt again. Okay. Six rounds. Okay."
+  },
+  "PRU_BANKER_WATCH_02": {
+    "speaker": "PRU",
+    "category": "BANKER_WATCH",
+    "text": "[cocky] Come on up to the window. Finance is open for business."
+  },
   "DUT_BONUS_LEDGER_02": {
     "speaker": "DUT",
     "category": "BONUS_LEDGER",
@@ -32358,6 +32568,46 @@
     "speaker": "RUH",
     "category": "PEOPLE_DOWN",
     "text": "[scared] Someone is hurt! Quickly, please, {quickly}!"
+  },
+  "RUH_BANKER_COVER_01": {
+    "speaker": "RUH",
+    "category": "BANKER_COVER",
+    "text": "[nervous] Behind you! Please keep still, I am aiming!"
+  },
+  "RUH_BANKER_COVER_02": {
+    "speaker": "RUH",
+    "category": "BANKER_COVER",
+    "text": "[firm] Stay at the window. I have this one."
+  },
+  "RUH_BANKER_COVER_03": {
+    "speaker": "RUH",
+    "category": "BANKER_COVER",
+    "text": "[shaky] Do not look round. I am counting to one."
+  },
+  "RUH_BANKER_KILL_01": {
+    "speaker": "RUH",
+    "category": "BANKER_KILL",
+    "text": "[relieved] Got it. Oh. I got it."
+  },
+  "RUH_BANKER_KILL_02": {
+    "speaker": "RUH",
+    "category": "BANKER_KILL",
+    "text": "[wry] Paid in full."
+  },
+  "RUH_BANKER_KILL_03": {
+    "speaker": "RUH",
+    "category": "BANKER_KILL",
+    "text": "[shaky] That one is off the wage list. Next, please."
+  },
+  "RUH_BANKER_WATCH_01": {
+    "speaker": "RUH",
+    "category": "BANKER_WATCH",
+    "text": "[nervous] They are coming. I only do the wages. And, lately, this."
+  },
+  "RUH_BANKER_WATCH_02": {
+    "speaker": "RUH",
+    "category": "BANKER_WATCH",
+    "text": "[firm] Keep away from my counter. I mean it. I have six reasons."
   },
   "RDL_PEOPLE_TALK_04": {
     "speaker": "RDL",
@@ -32578,6 +32828,46 @@
     "speaker": "JES",
     "category": "PEOPLE_REACT",
     "text": "[solemn] I have entered it. The hour, and what was done, in the Navy's own hand. Tonight, at least one thing in this port will be written down properly."
+  },
+  "JES_BANKER_COVER_01": {
+    "speaker": "JES",
+    "category": "BANKER_COVER",
+    "text": "[stern] Stand fast at the window. The Navy covers its customers."
+  },
+  "JES_BANKER_COVER_02": {
+    "speaker": "JES",
+    "category": "BANKER_COVER",
+    "text": "[shaky] Behind you! I have it. I believe I have it."
+  },
+  "JES_BANKER_COVER_03": {
+    "speaker": "JES",
+    "category": "BANKER_COVER",
+    "text": "[firm] Do not move. I signed for this revolver. I intend to use what I signed for."
+  },
+  "JES_BANKER_KILL_01": {
+    "speaker": "JES",
+    "category": "BANKER_KILL",
+    "text": "[dry] Struck off the pay list."
+  },
+  "JES_BANKER_KILL_02": {
+    "speaker": "JES",
+    "category": "BANKER_KILL",
+    "text": "[relieved] A hit. I shall enter one round expended."
+  },
+  "JES_BANKER_KILL_03": {
+    "speaker": "JES",
+    "category": "BANKER_KILL",
+    "text": "[stern] No pay book, no service. Next."
+  },
+  "JES_BANKER_WATCH_01": {
+    "speaker": "JES",
+    "category": "BANKER_WATCH",
+    "text": "[stern] They are on the quay again. The window stays open. So does the holster."
+  },
+  "JES_BANKER_WATCH_02": {
+    "speaker": "JES",
+    "category": "BANKER_WATCH",
+    "text": "[nervous] Six rounds, signed for. I would rather not sign for more."
   },
   "HRM_PEOPLE_TALK_03": {
     "speaker": "HRM",
@@ -34096,5 +34386,185 @@
     "zones": [
       "SCHMUGGLERGANG"
     ]
+  },
+  "CND_EXPRESS_JOKE_01": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[dry] This is the only express in the valley. It is also the slowest express in the valley. We are proud of both."
+  },
+  "CND_EXPRESS_JOKE_02": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[wry] A gentleman asked me if this train stops at the harbour. I told him it had better. The track does."
+  },
+  "CND_EXPRESS_JOKE_03": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[deadpan] We run exactly on time. Whose time, I am not permitted to say."
+  },
+  "CND_EXPRESS_JOKE_04": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[amused] I asked the driver why we have an engine at each end. He said: so that one of them is always at the front."
+  },
+  "CND_EXPRESS_JOKE_05": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[wry] The timetable is a work of fiction. A fine one. I cry at the ending every time."
+  },
+  "CND_EXPRESS_JOKE_06": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[deadpan] Mind the gap, please. It was not there yesterday."
+  },
+  "CND_EXPRESS_JOKE_07": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[dry] Those fellows outside never buy a ticket. They say they are only passing. I tell them: you passed some time ago."
+  },
+  "CND_EXPRESS_JOKE_08": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[cheerfully] First class is the coach in front. Second class is the coach behind. On the way back we swap, so everyone gets a turn."
+  },
+  "CND_EXPRESS_JOKE_09": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[proud] Thirty years on this line and I have never lost a passenger. Misplaced, yes. Lost, never."
+  },
+  "CND_EXPRESS_JOKE_10": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[dry] Please keep your arms and legs inside the coach. Yours, I mean. I cannot speak for the ones outside."
+  },
+  "CND_EXPRESS_JOKE_11": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[quietly] The van is carrying turnips. If anybody asks, it has always been carrying turnips."
+  },
+  "CND_EXPRESS_JOKE_12": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[wry] My wife says I talk about trains too much. I promised her I would stop. At Kaltenbrunn, at Totenhafen and at the airfield."
+  },
+  "CND_EXPRESS_JOKE_13": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[amused] What is the difference between a teacher and a conductor? One trains the mind. The other minds the train."
+  },
+  "CND_EXPRESS_JOKE_14": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[dry] A man asked me for a return ticket. Where to, I said. Back here, he said. Where else?"
+  },
+  "CND_EXPRESS_JOKE_15": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[deadpan] The stove in the van has two settings: off, and regret."
+  },
+  "CND_EXPRESS_JOKE_16": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[dry] We do not serve refreshments. We do serve the airfield, which nobody has ever called refreshing."
+  },
+  "CND_EXPRESS_JOKE_17": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[calmly] If you see something running after the train, please do not wave. It only encourages them."
+  },
+  "CND_EXPRESS_JOKE_18": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[proud] I have punched ten thousand tickets in my life. Not one of them ever hit back."
+  },
+  "CND_EXPRESS_JOKE_19": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[quietly] The engine is called Number Three. Kindly do not ask about One and Two."
+  },
+  "CND_EXPRESS_JOKE_20": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[dry] There is a brake wheel on the van. It is mostly there for my peace of mind."
+  },
+  "CND_EXPRESS_JOKE_21": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[wry] Round and round we go. The company calls it a ring line. I call it steady work."
+  },
+  "CND_EXPRESS_JOKE_22": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[calmly] People ask what happens at the end of the line. At Kaltenbrunn, I turn my cap around. That is all."
+  },
+  "CND_EXPRESS_JOKE_23": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[warm] You may notice we lean a little on the curves. That is the train bowing to the scenery."
+  },
+  "CND_EXPRESS_JOKE_24": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[deadpan] The dead have one thing in common with our passengers. Neither of them reads the notices."
+  },
+  "CND_EXPRESS_JOKE_25": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[wry] I was told to watch my step on this job. I have watched it for thirty years. It has never once done anything."
+  },
+  "CND_EXPRESS_JOKE_26": {
+    "speaker": "CND",
+    "category": "EXPRESS_JOKE",
+    "text": "[dry] We are now passing nothing in particular. On your left, more of it."
+  },
+  "CND_EXPRESS_STOP_01": {
+    "speaker": "CND",
+    "category": "EXPRESS_STOP",
+    "text": "[firm] Next stop: Crossroads Inn. Tickets ready, please."
+  },
+  "CND_EXPRESS_STOP_02": {
+    "speaker": "CND",
+    "category": "EXPRESS_STOP",
+    "text": "[firm] Next stop: Kaltenbrunn. Tickets ready, please."
+  },
+  "CND_EXPRESS_STOP_03": {
+    "speaker": "CND",
+    "category": "EXPRESS_STOP",
+    "text": "[firm] Next stop: Totenhafen. Tickets ready, please."
+  },
+  "CND_EXPRESS_STOP_04": {
+    "speaker": "CND",
+    "category": "EXPRESS_STOP",
+    "text": "[firm] Next stop: Airfield. Tickets ready, please."
+  },
+  "CND_EXPRESS_ARRIVE_01": {
+    "speaker": "CND",
+    "category": "EXPRESS_ARRIVE",
+    "text": "[warm] Crossroads Inn. A roof, a fire and a bar. Mind the step."
+  },
+  "CND_EXPRESS_ARRIVE_02": {
+    "speaker": "CND",
+    "category": "EXPRESS_ARRIVE",
+    "text": "[dry] Kaltenbrunn. All change for the mine. Mind the step. Mind the mine."
+  },
+  "CND_EXPRESS_ARRIVE_03": {
+    "speaker": "CND",
+    "category": "EXPRESS_ARRIVE",
+    "text": "[calmly] Totenhafen, harbour side. Watch your feet on the quay."
+  },
+  "CND_EXPRESS_ARRIVE_04": {
+    "speaker": "CND",
+    "category": "EXPRESS_ARRIVE",
+    "text": "[dry] Airfield halt. No flights today. Mind the step."
+  },
+  "CND_EXPRESS_MOON_01": {
+    "speaker": "CND",
+    "category": "EXPRESS_MOON",
+    "text": "[wry] Change at Kaltenbrunn for the Moon. Yes, that one."
+  },
+  "CND_EXPRESS_MOON_02": {
+    "speaker": "CND",
+    "category": "EXPRESS_MOON",
+    "text": "[cheerfully] Next stop: the Moon. Tickets ready, please. Hold on to your hats."
   }
 }

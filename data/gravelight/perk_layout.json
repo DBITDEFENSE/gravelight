@@ -6,7 +6,7 @@
   "not_in_start": ["second_wind"],
   "near_start": ["second_wind"],
   "fixed_seed": null,
-  "_one_front_doc": "Fixed pairs for the joined map only. Each name is a PerkSpot id except for the three valley Perk_ nodes whose existing integral mounts are retained. The same perk id is used at both counters.",
+  "_one_front_doc": "Fixed pairs for the joined map only. Each name is a PerkSpot id except for the three valley Perk_ nodes whose existing integral mounts are retained. The same perk id is used at both counters. T-586: the Inn's Ledger Lager stands on the bank's own spot (bank.json branches.map00.ledger), beside the Darlehenskasse's counter.",
   "one_front": {
     "ironhide_stout":    { "inn": "stable",           "valley": "mess_west" },
     "second_wind":       { "inn": "guest_hall",       "valley": "pay_office" },
@@ -19,7 +19,7 @@
     "overclock_cordial": { "inn": "dynamo",           "valley": "Perk_overclock_cordial" },
     "skyhook_sekt":      { "inn": "hayloft",          "valley": "Perk_skyhook_sekt" },
     "magpie_mead":       { "inn": "vault_south",      "valley": "lab_hall_west" },
-    "ledger_lager":      { "inn": "old_vault_north",  "valley": "Perk_ledger_lager" },
+    "ledger_lager":      { "inn": "bank",             "valley": "Perk_ledger_lager" },
     "rocket_man":        { "inn": "launch_bunker",    "valley": "stairs_foot" },
     "cutthroat_kirsch":  { "inn": "Church",           "valley": "chapel_nw" },
     "mole_rat_rum":      { "inn": "chapel",           "valley": "chapel_ne" }

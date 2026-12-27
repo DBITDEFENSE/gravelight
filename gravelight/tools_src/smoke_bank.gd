@@ -3,7 +3,10 @@ extends Node
 ##   Map 0: the Darlehenskasse in the old woodshed: the branch, its teller and counter are there; the navmesh goes in
 ##     through the doorway to the counter (a path from the start, every door open); walking up, the teller greets
 ##     you (a TEL line); the counter's prompt; the card opens, DEPOSIT 1000 and DEPOSIT ALL move Scrip into the
-##     profile's balance; a round start adds 1%; a zombie by the counter makes him cower.
+##     profile's balance; a round start adds 1%.
+##   T-586 (the owner's order): a new profile's account opens with the starting balance; the teller stands at his
+##     window facing it, armed (a BankTeller), does not cower at a shot, and shoots the dead that come at a customer
+##     at his counter (nothing he kills pays the customer); Ledger Lager's machine stands by the branch on every map.
 ##   Kaltenbrunn: the pay office; the balance is still there (from the saved profile); WITHDRAW ALL brings it back
 ##     into your pocket, and none of it counted as earned Scrip.
 ##   T-141 (UPDATE 09 contract C6), every other map: Totenhafen's Marinekasse, Werk Thalbach's Lohnkasse, the Kranich's
@@ -31,7 +34,7 @@ func _ready() -> void:
 	GameState.bot_count = 0
 	Campaign.reset()
 	GLBus.vo_line_started.connect(func(id: StringName, _who: StringName, _text: String, _d: float) -> void:
-		if String(id).contains("_BANK_"):
+		if String(id).contains("_BANK"):   # (BANK_ and the armed teller's BANKER_ lines, T-586)
 			_tel_lines.append(String(id))
 			print("[bank-smoke] teller: %s" % id))
 	_run.call_deferred()
@@ -114,6 +117,10 @@ func _run() -> void:
 	if b == null:
 		_finish()
 		return
+	var open0: int = BankAccount.balance()
+	_check(open0 == int(BankAccount.cfg()["starting_balance"]) and open0 >= 5000, "map00: a new profile's account opens with %d in it" % open0)
+	_armed(b, "map00")
+	_ledger_near(b, "map00")
 	var h: Player = _root().player
 	var front: Vector3 = b.counter.global_position + b.global_basis.z * 0.5
 	var nav: RID = h.get_world_3d().navigation_map
@@ -125,7 +132,7 @@ func _run() -> void:
 	h.global_position = front + b.global_basis.z * 0.4
 	h.velocity = Vector3.ZERO
 	await _until(func() -> bool: return _tel_lines.size() > 0, 5.0)
-	_check(_tel_lines.size() > 0 and _tel_lines[0].begins_with("TEL_BANK_GREET_"), "map00: he greets you (%s)" % (_tel_lines[0] if _tel_lines.size() > 0 else "-"))
+	_check(_tel_lines.size() > 0 and _tel_lines[0].begins_with("TEL_BANKER_GREET_"), "map00: he greets you, in the voice he has now (%s)" % (_tel_lines[0] if _tel_lines.size() > 0 else "-"))
 	_check(b.counter.get_prompt(h).begins_with("Bank:"), "map00: the counter's prompt: \"%s\"" % b.counter.get_prompt(h))
 	Economy.grant(1, 4500)
 	var pocket0: int = Economy.get_scrip(1)
@@ -138,7 +145,7 @@ func _run() -> void:
 		_check(card.move("deposit") == 1000, "map00: DEPOSIT 1000")
 		var rest: int = Economy.get_scrip(1)
 		_check(card.move("deposit_all") == rest, "map00: DEPOSIT ALL (%d)" % rest)
-		_check(Economy.get_scrip(1) == 0 and BankAccount.balance() == pocket0, "map00: all %d in the bank, nothing in the pocket" % pocket0)
+		_check(Economy.get_scrip(1) == 0 and BankAccount.balance() == open0 + pocket0, "map00: all %d in the bank on top of the opening %d, nothing in the pocket" % [pocket0, open0])
 		card.close()
 		await _secs(0.2)
 	_check(not GameState.input_blocked, "map00: input free again")
@@ -146,13 +153,22 @@ func _run() -> void:
 	RoundManager.advance_round()
 	await _secs(0.2)
 	_check(BankAccount.balance() == bal0 + int(floor(bal0 * 0.01)), "map00: a round start adds 1%% (%d -> %d)" % [bal0, BankAccount.balance()])
-	# a shot fired in the bank: he flinches and cowers behind the counter, then gets back up
-	_check(b.teller.pose == &"clutch", "map00: he clutches the counter (%s)" % b.teller.pose)
+	# T-586: a shot fired in the bank no longer makes him cower; the dead that come at his customer are shot
+	_check(b.teller.pose == &"stand", "map00: he stands at his window (%s)" % b.teller.pose)
 	GLBus.weapon_fired.emit(1, &"m1911", false, front + Vector3(0, 1.5, 0), b.global_basis.z)
 	await _secs(0.6)
-	_check(b.teller.pose == &"cower", "map00: a shot in the bank: he cowers (%s)" % b.teller.pose)
-	await _secs(3.5)
-	_check(b.teller.pose == &"clutch" or b._dead_near(12.0), "map00: and gets back up (%s)" % b.teller.pose)
+	_check(b.teller.pose == &"stand", "map00: a shot in the bank: he stays where he is (%s)" % b.teller.pose)
+	h.global_position = front + b.global_basis.z * 0.4
+	h.velocity = Vector3.ZERO
+	var pocket1: int = Economy.get_scrip(1)
+	var kills0: int = b.kills
+	var x: Transform3D = b.global_transform
+	var sent: int = _root().director.spawn_burst([x * Vector3(0.4, 0.05, 5.5), x * Vector3(-0.5, 0.05, 6.5)], 2) if _root().director != null else 0
+	_check(sent > 0, "map00: the dead at the bank's door (%d)" % sent)
+	await _until(func() -> bool: return b.kills > kills0, 14.0)
+	_check(b.shots_fired > 0 and b.kills > kills0, "map00: he shoots what comes at his customer (%d shots, %d down)" % [b.shots_fired, b.kills - kills0])
+	_check((b.teller as BankTeller).shots > 0, "map00: and the shots are seen and heard (%d)" % (b.teller as BankTeller).shots)
+	_check(Economy.get_scrip(1) == pocket1, "map00: his kills pay the customer nothing (%d -> %d)" % [pocket1, Economy.get_scrip(1)])
 	var saved: int = BankAccount.balance()
 	# Kaltenbrunn: the pay office, the same account
 	ProfileSave.profile = {}
@@ -163,6 +179,8 @@ func _run() -> void:
 	b = _branch()
 	_check(b != null and b.teller != null, "map01: the pay office, its teller")
 	if b != null:
+		_armed(b, "map01")
+		_ledger_near(b, "map01")
 		h = _root().player
 		front = b.counter.global_position + b.global_basis.z * 0.5
 		path = NavigationServer3D.map_get_path(h.get_world_3d().navigation_map, _root().spawn_transform(1).origin, front, true, 0xFFFFFFFF)
@@ -171,7 +189,7 @@ func _run() -> void:
 		h.global_position = front + b.global_basis.z * 0.4
 		h.velocity = Vector3.ZERO
 		await _until(func() -> bool: return _tel_lines.size() > 0, 5.0)
-		_check(_tel_lines.size() > 0 and _tel_lines[0].begins_with("TEL_BANK_GREET_M1_"), "map01: he remembers you (%s)" % (_tel_lines[0] if _tel_lines.size() > 0 else "-"))
+		_check(_tel_lines.size() > 0 and _tel_lines[0].begins_with("TEL_BANKER_GREET_M1_"), "map01: he remembers you (%s)" % (_tel_lines[0] if _tel_lines.size() > 0 else "-"))
 		var p0: int = Economy.get_scrip(1)
 		b.counter.interact(h)
 		await _secs(0.3)
@@ -182,6 +200,27 @@ func _run() -> void:
 		_check(int(GameState.stats.get(&"scrip_earned", 0)) - earned0 <= 4500 + 50000, "no bank move counted as earned (only the test's grant)")
 	await _other_maps()
 	_finish()
+
+
+## T-586: a teller of flesh and blood is a BankTeller with the house revolver, standing to face his customers.
+func _armed(b: BankBranch, tag: String) -> void:
+	if b.construct:
+		_check(b.teller == null and not b.armed(), "%s: the speaking tube carries no revolver" % tag)
+		return
+	var bt: BankTeller = b.teller as BankTeller
+	_check(bt != null and b.armed() and bt.gun != null and bt.gun_rest != null, "%s: the teller is armed (the revolver on the counter, one for his hand)" % tag)
+	if bt != null:
+		var facing: float = (-bt.global_basis.z).dot(b.global_basis.z)
+		_check(facing > 0.9, "%s: he faces his customers (%.2f)" % [tag, facing])
+
+
+## T-586: Ledger Lager's machine stands by the branch (bank.json branches.<map>.ledger; Kaltenbrunn's in the pay office).
+func _ledger_near(b: BankBranch, tag: String) -> void:
+	var best: float = INF
+	for n: Node in get_tree().get_nodes_in_group(&"perk_machines"):
+		if n is PerkMachine and (n as PerkMachine).perk_id == &"ledger_lager":
+			best = minf(best, (n as PerkMachine).global_position.distance_to(b.global_position))
+	_check(best < 14.0, "%s: Ledger Lager's machine stands by the bank (%.1f m)" % [tag, best])
 
 
 ## The five branches of UPDATE 09 (T-141) and Ledger Lager's machine on each (and on Map 0 / Kaltenbrunn).
@@ -201,6 +240,8 @@ func _other_maps() -> void:
 		_check(b != null and b.counter != null and (b.teller != null or b.construct), "%s: the branch, its teller or window, its counter" % tag)
 		if b == null:
 			continue
+		_armed(b, tag)
+		_ledger_near(b, tag)
 		var h: Player = _root().player
 		var front: Vector3 = b.counter.global_position + b.global_basis.z * 0.5
 		var nav: RID = h.get_world_3d().navigation_map

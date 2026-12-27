@@ -156,6 +156,122 @@ func test_the_interest_rate_follows_the_savers_tonic() -> void:
 	PerkManager.meta_gate_override = -1
 
 
+## T-586 (the owner: "every new player to start with at least 5,000 ... in there").
+func test_a_new_account_opens_with_the_starting_balance() -> void:
+	var start: int = int(BankAccount.cfg()["starting_balance"])
+	assert_eq(start, 5000, "the owner's number")
+	assert_eq(BankAccount.balance(), 0, "nothing before the bank has opened it")
+	assert_eq(BankAccount.open_account(), start, "a new profile gets all of it")
+	assert_eq(BankAccount.balance(), start)
+	assert_eq(BankAccount.open_account(), 0, "once")
+	assert_eq(BankAccount.withdraw(1, start), start, "it comes out like any savings")
+	assert_eq(Economy.get_scrip(1), start)
+	assert_eq(BankAccount.open_account(), 0, "and spending it does not bring it back")
+	assert_eq(BankAccount.balance(), 0)
+	ProfileSave.profile = {}
+	ProfileSave.load_profile()
+	assert_eq(int((ProfileSave.profile["bank"] as Dictionary)["opening"]), start, "what the bank put in is in the saved file")
+
+
+func test_an_older_account_is_brought_up_to_the_starting_balance_once() -> void:
+	var start: int = int(BankAccount.cfg()["starting_balance"])
+	ProfileSave.profile["bank"] = {"balance": 1200, "deposited": 1200, "withdrawn": 0, "interest": 0}
+	assert_eq(BankAccount.open_account(), start - 1200, "the difference")
+	assert_eq(BankAccount.balance(), start)
+	ProfileSave.profile = ProfileSave.new_profile()
+	ProfileSave.profile["bank"] = {"balance": 9000, "deposited": 9000, "withdrawn": 0, "interest": 0}
+	assert_eq(BankAccount.open_account(), 0, "an account over it gets nothing")
+	assert_eq(BankAccount.balance(), 9000)
+	assert_eq(BankAccount.open_account(), 0)
+
+
+## T-586 (the owner: "I want the ledger perk to always be by the bank").
+func test_ledger_lager_is_pinned_to_the_banks_spot_on_every_map() -> void:
+	var perk: String = str(BankAccount.cfg()["ledger_perk"])
+	assert_eq(perk, "ledger_lager")
+	var scenes: Dictionary = {"map00": "res://gravelight/maps/map00_crossroads/map00.tscn", "map02": "res://gravelight/maps/map02_totenhafen/map02.tscn",
+		"map04a": "res://gravelight/maps/map04_fernflug/map04a.tscn", "map04b": "res://gravelight/maps/map04_fernflug/map04b.tscn",
+		"map04c": "res://gravelight/maps/map04_fernflug/map04c.tscn", "map04d": "res://gravelight/maps/map04_fernflug/map04d.tscn"}
+	for key: String in scenes.keys():
+		var want: String = BankBranch.ledger_spot(key)
+		assert_ne(want, "", "%s: the branch names a spot" % key)
+		var rules: Dictionary = PerkLayout.rules_for(key)
+		assert_eq(str((rules["fixed"] as Dictionary)[perk]), want, "%s: pinned in the deal's rules" % key)
+		var spots: Array = PerkLayout.scene_spot_rows(str(scenes[key]))
+		var own: Dictionary = BankBranch.ledger_row(key)
+		if not own.is_empty():
+			spots.append(own)
+		var sid: String = PerkShuffle.fixed_spot(want, spots)
+		assert_ne(sid, "", "%s: the map has the spot %s" % [key, want])
+		var perks: Array = PerkLayout.map_perk_rows(key)
+		for seed_v: int in [0, 1, 7, 1944, 40503]:
+			var deal: Dictionary = PerkShuffle.assign(seed_v, spots, perks, rules)
+			assert_eq(deal.size(), perks.size(), "%s seed %d: every machine is dealt" % [key, seed_v])
+			assert_eq(str(deal.get(perk, "")), sid, "%s seed %d: Ledger Lager by the bank" % [key, seed_v])
+	assert_eq(BankBranch.ledger_spot("map01"), "", "Kaltenbrunn's cabinet is bolted down in the pay office")
+	assert_false((PerkLayout.rules()["fixed"] as Dictionary).has(perk), "the file's own rules are not changed")
+	assert_eq(str(PerkLayout.rules()["one_front"][perk]["inn"]), "bank", "the joined map: the Inn's stands in the Darlehenskasse")
+
+
+## T-586 (the owner: the teller "can have a pack-a-punch revolver in which he will shoot zombies behind you while
+## you're depositing money ... Add some voice quotes as well to him").
+func test_the_tellers_revolver_and_his_lines() -> void:
+	var g: Dictionary = BankAccount.cfg()["guard"]
+	var weapons: Dictionary = GLData.table("weapons")
+	var id: String = str(g["weapon"])
+	assert_true((weapons["weapons"] as Dictionary).has(id), "his weapon is one of the game's")
+	assert_true(bool(g["upgraded"]), "in its Crucible form")
+	var up: Dictionary = (weapons["upgraded"] as Dictionary)[str(weapons["weapons"][id]["upgraded"])]
+	assert_almost_eq(BankBranch.shot_damage(g, false), float(up["damage"]), 0.01, "a shot does the upgraded weapon's own damage")
+	assert_almost_eq(BankBranch.shot_damage(g, true), float(up["damage"]) * float(g["head_mult"]), 0.01, "a head more")
+	assert_gt(BankBranch.shot_damage(g, false), float(weapons["weapons"][id]["damage"]), "more than the plain one")
+	assert_gt(float(g["threat_m"]), float(g["cover_m"]), "he sees them before they reach the customer")
+	assert_gt(float(g["range_m"]), float(g["threat_m"]))
+	assert_between(float(g["hit_chance"]), 0.5, 1.0)
+	assert_false(bool(g["bosses"]), "a boss is the squad's to deal with")
+	assert_eq(BankBranch.steady_of("BANK_GREET_M1"), "BANKER_GREET_M1")
+	assert_eq(BankBranch.steady_of("PEOPLE_TALK"), "PEOPLE_TALK", "only the bank's own categories")
+	var lines: Dictionary = GLData.load_json("res://data/gravelight/vo/lines.json")
+	var cds: Dictionary = BankAccount.cfg()["line_cooldown_s"]
+	for spk: String in ["TEL", "JES", "RUH", "PRU"]:
+		for c: String in ["BANK_COVER", "BANK_KILL", "BANK_WATCH"]:
+			assert_true(lines.has("%s_%s_01" % [spk, BankBranch.steady_of(c)]), "%s has a line for %s" % [spk, c])
+			assert_true(cds.has(c), "%s has a cooldown" % c)
+	for c2: String in ["BANK_GREET", "BANK_GREET_M1", "BANK_DEPOSIT", "BANK_WITHDRAW", "BANK_BROKE", "BANK_CLOSED"]:
+		assert_true(lines.has("TEL_%s_01" % BankBranch.steady_of(c2)), "Lassmann has his own %s lines" % c2)
+
+
+## T-586: the teller's body: the revolver lies on the counter, comes up when he is shown something and goes back.
+func test_the_teller_takes_the_revolver_up_and_lays_it_down() -> void:
+	var g: Dictionary = BankAccount.cfg()["guard"]
+	var holder: Node3D = add_child_autofree(Node3D.new())
+	var bt: BankTeller = BankTeller.new()
+	holder.add_child(bt)
+	bt.build("teller", PI, g)
+	bt.lay_gun(holder, Vector3(-0.24, 1.08, 0.42), 0.0)
+	assert_not_null(bt.person, "a modelled body")
+	assert_not_null(bt.gun, "the revolver for his hand")
+	assert_not_null(bt.gun_rest, "and the one on the counter")
+	assert_almost_eq(bt.rotation.y, PI, 0.001, "facing the way he was built to")
+	for i: int in 8:
+		bt._process(0.05)   # (a frame of his: the pose weights, then the body)
+	assert_false(bt.drawn)
+	assert_true(bt.gun_rest.visible and not bt.gun.visible, "at rest it lies on the counter")
+	bt.aim_at(holder.global_position + Vector3(2.0, 1.2, 5.0))
+	assert_true(bt.drawn)
+	for i2: int in 30:
+		bt._process(0.05)   # (a frame of his: the pose weights, then the body)
+	assert_true(bt.gun.visible and not bt.gun_rest.visible, "shown something, it is in his hand")
+	assert_ne(bt.rotation.y, PI, "and he has turned to it")
+	assert_lte(absf(wrapf(bt.rotation.y - PI, -PI, PI)), deg_to_rad(float(g["turn_deg"])) + 0.001, "as far as the window lets him")
+	assert_gt(bt.muzzle().distance_to(bt.global_position), 0.5, "the muzzle is out in front of him")
+	bt.stand_down()
+	for i3: int in 40:
+		bt._process(0.05)   # (a frame of his: the pose weights, then the body)
+	assert_true(bt.gun_rest.visible and not bt.gun.visible, "and back on the counter")
+	assert_almost_eq(bt.rotation.y, PI, 0.02, "facing the window again")
+
+
 func test_the_bank_poi_is_in_the_scan() -> void:
 	var ps: PackedScene = load("res://gravelight/maps/map02_totenhafen/map02.tscn") as PackedScene
 	var root: Node = ps.instantiate()
