@@ -2,7 +2,7 @@
 
 ## The train's ring, the airfield stop and the conductor (T-584) | 27 December
 
-- [ ] **Say "push and merge"** when you want it in the game. It is committed on branch `train-loop` only.
+- [x] **Say "push and merge"** when you want it in the game. Done on 27 December: master ae58d1173.
 - [ ] **Ride a lap** and say if anything still feels glitchy, and where.
 - [ ] **The airfield stop opens the airfield for free.** Getting off there opens the airfield's gate to the Inn without its price, as landing a flight does. Say if it should stay shut until it is bought.
 - [ ] **The runway's east end.** The new curve into the Inn stands near the runway's line, 33 m past its east end and 6 m up. Say if a low approach from that side clips it.

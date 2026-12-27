@@ -3,7 +3,7 @@
 - **Trees and the glitchy feel.** No tree stands within 9 m of the rails anywhere, and the forest beside the new stretch is real trees. The sharp kink into Kaltenbrunn is a smooth curve, and the train no longer backs out of the quay: it only turns at Kaltenbrunn.
 - **The airfield stop.** Its platform stands at the airfield's north-east corner and the stair comes down by the flak gun. Getting off there opens the airfield's gate to the Inn.
 - **What to try.** Buy a ride at the Inn and stay on for a whole lap, then get off at Airfield.
-- **Checked on the PC, RTX 5090.** The train posed round two laps with no jump and nothing in its way, pictures every 40 m, the unit suite (4,181 of 4,181), the script check and 24 train, airfield, landscape and start smokes. All off-screen. It is on branch `train-loop`, not merged or pushed.
+- **Checked on the PC, RTX 5090.** The train posed round two laps with no jump and nothing in its way, pictures every 40 m, the unit suite (4,181 of 4,181), the script check and 24 train, airfield, landscape and start smokes. All off-screen. Merged into master and pushed (ae58d1173).
 - **What does not work.** Kaltenbrunn is on a spur, so the train reverses there. The conductor has no voice, subtitles only.
 - **What needs you.** NEEDS_DEVIN.
 
