@@ -11,7 +11,8 @@ const EXEMPT_DIRS: PackedStringArray = ["res://assets/user_supplied"]
 const CHECKED_DIRS: PackedStringArray = ["res://assets/user_supplied/cutscenes"]
 ## T-209: the only folders whose SOURCE.txt may name the owner-generated Higgsfield licence (T-581: and the loading
 ## cards' comic panels, made on the owner's order "use Higgsfield to make art").
-const HIGGSFIELD_DIRS: PackedStringArray = ["res://assets/user_supplied/cutscenes/", "res://assets/cutscene_reels/", "res://assets/comics/"]
+const HIGGSFIELD_DIRS: PackedStringArray = ["res://assets/user_supplied/cutscenes/", "res://assets/cutscene_reels/", "res://assets/comics/",
+	"res://assets/video/menu/"]   # T-583: the main menu's reel (the owner: "use Higgsfield")
 ## Mirrors tools/assets_manifest.py LICENSES (regex on the lowercased License line -> canonical name).
 const ALLOWED: Array = [
 	["cc0|public domain", "CC0"],

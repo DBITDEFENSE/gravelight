@@ -91,16 +91,16 @@ func test_every_main_menu_link_has_a_plain_line() -> void:
 	add_child_autofree(mm)
 	await wait_physics_frames(3)
 	var hints: Dictionary = mm.get("LINK_HINTS")
-	for col: String in ["main", "play", "extras", "quit"]:
+	for col: String in ["main", "play", "armory", "extras", "practice", "quit"]:   # T-583: the Armory and Practice columns
 		for r: Array in mm.call("column_rows", col):
 			assert_true(hints.has(str(r[0])), "%s > %s has a hint line" % [col, r[0]])
 			for w: String in OLD_WORDS:
 				assert_false(str(r[0]).contains(w), "the link %s" % r[0])
 	var hint: Label = mm.find_child("LinkHint", true, false) as Label
 	assert_not_null(hint, "the hint line under the column")
-	(mm.call("link", "Loadout") as Button).grab_focus()
+	(mm.call("link", "Armory") as Button).grab_focus()
 	await wait_physics_frames(1)
-	assert_eq(hint.text, str(hints["Loadout"]), "it follows the focus")
+	assert_eq(hint.text, str(hints["Armory"]), "it follows the focus")
 
 
 func test_unlock_lines_use_the_new_names() -> void:

@@ -203,8 +203,18 @@ static func map_name(map_id: String) -> String:
 ## T-558: the maps the lobby's lists offer (Host a Game, the room's Map selector, the LAN list, the vote's pool). While
 ## the host's joined map is on (MenuCharacter.joined_on), Crossroads Inn and Kaltenbrunn start it, so the two One Front
 ## rows would only repeat them: they are left out. Off, both are listed as before.
+## T-583 (the owner: "make sure the map makes sense after One Front"): while joined, those places are listed as what
+## they are, places to start the one map ("One Front: start at Kaltenbrunn"); the ids stay the places' own.
 static func map_rows(joined: bool) -> Array:
-	return MenuCharacter.MAPS + ([] if joined else MenuCharacter.FRONTS)
+	if not joined:
+		return MenuCharacter.MAPS + MenuCharacter.FRONTS
+	var out: Array = []
+	for m: Array in MenuCharacter.MAPS:
+		var row: Array = m.duplicate()
+		if MenuCharacter.start_id(str(m[0]), true) != str(m[0]):
+			row[1] = "One Front: start at " + str(m[1])
+		out.append(row)
+	return out
 
 
 ## A player-facing sentence for a backend error key.

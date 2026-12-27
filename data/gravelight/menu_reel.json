@@ -1,0 +1,10 @@
+{
+  "_doc": "The reel behind the main menu (MenuReel, T-583). show: false keeps the live 3D scene (MenuScene) instead. clip_s: a clip's length when its file cannot say. fade_s: the cross-fade from one clip to the next. dim: how much black lies over the footage so the menu reads (0..0.9). grain, flicker, scratch: the film layer drawn over the clips (0 = none); flicker also follows the Camera Sway comfort setting. The clips are assets/video/menu/reel_NN.ogv; every one in the folder plays, in a shuffled order.",
+  "show": true,
+  "clip_s": 6.0,
+  "fade_s": 0.8,
+  "dim": 0.1,
+  "grain": 0.12,
+  "flicker": 0.07,
+  "scratch": 0.3
+}

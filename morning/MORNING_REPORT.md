@@ -1,3 +1,11 @@
+# Menus, map select and the footage behind the menu (T-583) | 26 December
+- **What changed.** The main menu is five rows: Play, Armory, Extras, Settings, Quit. Loadout, Customize, Store and Collection are under Armory; Friends is under Play; the practice drills are under Extras. Behind it plays a new reel: twelve black-and-white newsreel clips with violet glows, made with Higgsfield, of the rockets and the bosses.
+- **Map select.** The war map now circles the Inn, Kaltenbrunn and Totenhafen as ONE FRONT, one map with three places to start. Solo remembers your last survivor and opens straight on the map. The Co-op map list reads "One Front: start at ...".
+- **What to try.** Open the game and watch a minute of the reel. Play > Solo should open on the map with your survivor already picked.
+- **Checked on the PC, RTX 5090.** A 15 second recording of the menu with the reel, stills of each column and the map page, the unit suite (4,179 of 4,179), the script check and five menu and start smokes. All off-screen.
+- **What does not work.** The inner pages (Settings, lobby, Loadout, Store) look as they did. The reel is silent. The live inn scene only shows now where the reel cannot play.
+- **What needs you.** NEEDS_DEVIN.
+
 # Comic pages you find in matches (T-582) | 26 December
 - **What changed.** Each map's comic now starts with its first page. The rest are found while you play that map: in round 2 and every second round after it a page turns up near you under a shaft of violet light, three a match at most. Picking it up adds it to that map's comic on the loading screen.
 - **What to try.** Play Totenhafen into round 2. A banner says a page has turned up. Find the violet light, hold Use on the page, then load the map again and click through: the page is there, and the corner says PAGES FOUND 2 / 6.

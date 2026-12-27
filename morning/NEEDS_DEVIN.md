@@ -1,5 +1,12 @@
 # NEEDS DEVIN
 
+## Menus and the reel behind them (T-583) | 26 December
+
+- [ ] **Watch the reel on your screen.** Say which of the twelve clips to cut or remake, and whether it is too dark, too grainy or too fast (`data/gravelight/menu_reel.json`). `"show": false` there brings the live inn scene back.
+- [ ] **The five rows.** Say if a row is in the wrong place (Friends under Play, the Store under Armory, the drills under Extras > Practice).
+- [ ] **Which inner pages to redo next.** Settings, the Co-op lobby, the Loadout and the Store were not redesigned.
+- [ ] **Higgsfield commercial terms** now cover the menu clips too: `assets/video/menu/LICENSE.txt` waits for the same check as the comics. 504 credits were spent on the clips.
+
 ## Comic pages found in matches (T-582) | 26 December
 
 - [ ] **The pace.** A page in round 2 and every second round after, three a match at most: a six-page comic takes two matches. Say if that is too slow or too fast. The numbers are `collect` in `data/gravelight/loading_comics.json`.
