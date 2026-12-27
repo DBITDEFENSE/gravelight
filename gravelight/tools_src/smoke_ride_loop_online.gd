@@ -65,7 +65,7 @@ func _host_tick(dt: float) -> void:
 		legs[train.dock] = true
 	if train.state == &"cooldown" and not arrived:
 		arrived = true
-		if train.dock != 0 or train.raid.boarded < 1 or legs.size() != 3 or (late and not joined):
+		if train.dock != 0 or train.raid.boarded < 1 or legs.size() != 4 or (late and not joined):
 			_fail("loop, reserve or boarding missing %s" % [legs])
 		_goto("report")
 	if not _client_result.is_empty():
@@ -89,6 +89,6 @@ func _client_tick(dt: float) -> void:
 	if train.state == &"cooldown" and _step != "report":
 		_goto("report")
 	if _step == "report" and _step_t > 2.0:
-		if legs.size() < (1 if late else 3) or not saw_attack or train.dock != 0 or map.player.carry != null:
+		if legs.size() < (1 if late else 4) or not saw_attack or train.dock != 0 or map.player.carry != null:
 			_fail("client loop %s attack %s" % [legs,saw_attack])
 		_client_finish()

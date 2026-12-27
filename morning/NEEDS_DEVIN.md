@@ -1,5 +1,14 @@
 # NEEDS DEVIN
 
+## The train's ring, the airfield stop and the conductor (T-584) | 27 December
+
+- [ ] **Say "push and merge"** when you want it in the game. It is committed on branch `train-loop` only.
+- [ ] **Ride a lap** and say if anything still feels glitchy, and where.
+- [ ] **The airfield stop opens the airfield for free.** Getting off there opens the airfield's gate to the Inn without its price, as landing a flight does. Say if it should stay shut until it is bought.
+- [ ] **The runway's east end.** The new curve into the Inn stands near the runway's line, 33 m past its east end and 6 m up. Say if a low approach from that side clips it.
+- [ ] **The jokes.** 26 of them, in `data/gravelight/front_conductor.json`. Cut or rewrite any, and say if the conductor should have a voice.
+- [ ] **Kaltenbrunn.** The train turns there because the station is on a spur. Say if you want the station moved onto the ring.
+
 ## Menus and the reel behind them (T-583) | 26 December
 
 - [ ] **Watch the reel on your screen.** Say which of the twelve clips to cut or remake, and whether it is too dark, too grainy or too fast (`data/gravelight/menu_reel.json`). `"show": false` there brings the live inn scene back.

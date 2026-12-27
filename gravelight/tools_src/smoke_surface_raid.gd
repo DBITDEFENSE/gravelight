@@ -36,7 +36,7 @@ func _ride(train: Train, legs: int, destination: int) -> void:
 	if riders_peak != GameState.bot_count + 1 or RoundManager.remaining() != before_round:
 		print("[raid] FAIL party or round count ",riders_peak," / ",RoundManager.remaining()," vs ",before_round)
 		failed = true
-	if legs == 3 and "--normal" in args and not moved:
+	if legs == 4 and "--normal" in args and not moved:
 		print("[raid] FAIL did not cross gangway")
 		failed = true
 	if "--watch" in args:

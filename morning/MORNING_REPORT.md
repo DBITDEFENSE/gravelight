@@ -1,3 +1,12 @@
+# The train: a full circle, an airfield stop, a longer train, a conductor (T-584) | 27 December
+- **What changed.** The Express runs a full ring now: Inn, Kaltenbrunn, the Totenhafen quay, a new stop at the airfield, and back into the Inn, 1,167 m round. The train is six vehicles: an engine at each end with headlamps, a goods van, the two coaches and a flat wagon with a load. A conductor in the second coach calls the stops and tells jokes; hold use on him for another.
+- **Trees and the glitchy feel.** No tree stands within 9 m of the rails anywhere, and the forest beside the new stretch is real trees. The sharp kink into Kaltenbrunn is a smooth curve, and the train no longer backs out of the quay: it only turns at Kaltenbrunn.
+- **The airfield stop.** Its platform stands at the airfield's north-east corner and the stair comes down by the flak gun. Getting off there opens the airfield's gate to the Inn.
+- **What to try.** Buy a ride at the Inn and stay on for a whole lap, then get off at Airfield.
+- **Checked on the PC, RTX 5090.** The train posed round two laps with no jump and nothing in its way, pictures every 40 m, the unit suite (4,181 of 4,181), the script check and 24 train, airfield, landscape and start smokes. All off-screen. It is on branch `train-loop`, not merged or pushed.
+- **What does not work.** Kaltenbrunn is on a spur, so the train reverses there. The conductor has no voice, subtitles only.
+- **What needs you.** NEEDS_DEVIN.
+
 # Menus, map select and the footage behind the menu (T-583) | 26 December
 - **What changed.** The main menu is five rows: Play, Armory, Extras, Settings, Quit. Loadout, Customize, Store and Collection are under Armory; Friends is under Play; the practice drills are under Extras. Behind it plays a new reel: twelve black-and-white newsreel clips with violet glows, made with Higgsfield, of the rockets and the bosses.
 - **Map select.** The war map now circles the Inn, Kaltenbrunn and Totenhafen as ONE FRONT, one map with three places to start. Solo remembers your last survivor and opens straight on the map. The Co-op map list reads "One Front: start at ...".

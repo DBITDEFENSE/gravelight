@@ -7,13 +7,14 @@ const NAMES: Dictionary = {
 	&"UBR": "U-BOAT RADIO",   # T-154: Totenhafen's radios, German traffic subtitled
 	# T-191 (UPDATE 11): the LAZARUS speakers; Russian, Church Slavonic and German spoken, the English `text` shown
 	&"SER": "FATHER SERAFIM", &"VOL": "VOLKOV", &"BRG": "THE BRIGADE", &"SVR": "SOVIET RADIO", &"RTN": "THE RETURNED",
+	&"CND": "THE CONDUCTOR",   # T-584: the Express's conductor (front_conductor.gd)
 }
 const COLORS: Dictionary = {
 	&"OPR": Color(1.0, 0.78, 0.35), &"FAS": Color(0.62, 0.9, 0.62), &"REI": Color(0.72, 0.5, 1.0),
 	&"LSL": Color(1.0, 0.7, 0.78), &"DUT": Color(0.55, 0.7, 0.9), &"PEG": Color(0.86, 0.22, 0.25),
 	&"DEA": Color(0.85, 0.68, 0.3), &"WRN": Color(1.0, 1.0, 1.0), &"JAK": Color(0.72, 0.8, 0.62),
 	&"SER": Color(0.93, 0.89, 0.8), &"VOL": Color(0.78, 0.74, 0.7), &"BRG": Color(0.8, 0.45, 0.4),
-	&"SVR": Color(0.7, 0.78, 0.7), &"RTN": Color(0.72, 0.8, 0.9),
+	&"SVR": Color(0.7, 0.78, 0.7), &"RTN": Color(0.72, 0.8, 0.9), &"CND": Color(0.56, 0.84, 0.8),
 }
 const CHUNK_CHARS: int = 84
 const MIN_CHUNK_SECONDS: float = 1.2
