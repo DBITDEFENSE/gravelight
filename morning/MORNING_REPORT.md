@@ -1,3 +1,10 @@
+# Overnight run: test runs can no longer change your game settings | 28 December
+- **What changed.** One fix, in a pull request (branch `claude/settings-headless-guard`), not merged. A run without a window now keeps its settings in its own file and can never write yours. Until now every full unit run saved the tests' values over `gravelight_settings.cfg`: in my reproduction a settings file with gore on full came back with gore off. It is the same guard your save file has had since T-389.
+- **Measured on the cloud box (Linux, no screen).** Before: a planted settings file was rewritten by one test alone. After: the same file is byte-identical after the whole suite. Unit suite 4,213 of 4,214 before and 4,216 of 4,217 after (three new tests); script check 0 failed; three smokes pass.
+- **What does not work.** One unit test fails here before and after the change, and passes on your PC: `test_joined_solo`, a war-map panel 4 pixels taller than its sheet. Nothing was run on a real screen or on the PC.
+- **What needs you.** NEEDS_DEVIN: merge the pull request, and look at your own settings once.
+- **What is next.** The two older settings files have no such guard, and the bot-mode Crossroads quest still fails about one run in four.
+
 # Bots on every section of One Front, and bot mode's key on a Mac (T-587) | 27 December
 - **The squad already worked everywhere.** I ran matches with three bots from each of the three starts: the Inn, Kaltenbrunn and Totenhafen. In all three they fought, bought doors, guns and tonics, turned the power on and did egg steps, and none of them went down.
 - **Bot mode was broken outside the Inn, and is fixed.** It used the Inn's shopping plan everywhere. Started in Kaltenbrunn it never bought a gun, and started in Totenhafen the match was lost on round 8. It now uses the plan and the training loop of the section it stands in, and the same matches reach round 9 with nobody going down.

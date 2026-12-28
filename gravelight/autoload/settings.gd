@@ -211,6 +211,11 @@ var values: Dictionary = {
 ## User binding overrides: action -> {"kb": spec, "pad": spec}. A spec is a plain Dictionary (see event_to_spec).
 var overrides: Dictionary = {}
 var path: String = PATH   # tests point this elsewhere
+## Where a HEADLESS run keeps its settings unless it names its own file: the settings' twin of
+## ProfileSave.HEADLESS_PATH (T-389). Every unattended run (unit tests, smokes, probes, tools) is headless and the
+## real game never is, so a test or tool that forgets to point `path` elsewhere can no longer rewrite the player's
+## settings. The full unit suite did on every run: on a clean machine it left a gravelight_settings.cfg with gore off.
+const HEADLESS_PATH: String = "user://_headless_settings.cfg"
 ## True when the last input came from a controller (prompts switch to pad glyphs).
 var using_pad: bool = false
 
@@ -222,6 +227,8 @@ var _grain_rect: ColorRect
 
 func _ready() -> void:
 	ensure_pad_ui_actions()
+	if path == PATH and is_headless_run():
+		path = HEADLESS_PATH   # an unattended run never starts on the player's settings (see HEADLESS_PATH)
 	load_settings()
 	if not _had_preset and DisplayServer.get_name() != "headless":
 		var picked: String = auto_detect_preset()   # T-139: first launch picks low / medium / high / web from the GPU
@@ -330,7 +337,16 @@ func load_settings() -> void:
 		values["jet_controls"] = "mouse_aim"
 
 
+## An unattended run (no window). The player's settings are only ever those of a game with a screen.
+static func is_headless_run() -> bool:
+	return DisplayServer.get_name() == "headless"
+
+
 func save_settings() -> void:
+	if path == PATH and is_headless_run():
+		# a test or tool put the real path back: never write the player's settings from a run without a window
+		push_warning("GLSettings: a headless run tried to save the real settings; saved to %s instead" % HEADLESS_PATH)
+		path = HEADLESS_PATH
 	var cfg: ConfigFile = ConfigFile.new()
 	for key: String in values.keys():
 		cfg.set_value("settings", key, values[key])
