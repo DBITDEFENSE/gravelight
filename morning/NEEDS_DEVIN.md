@@ -1,5 +1,15 @@
 # NEEDS DEVIN
 
+## The snow gallery and the light (T-592) | 28 December
+
+- [ ] **Ride from Totenhafen to the airfield by day.** Say if the dark under the gallery is too dark or too little, and if the bright moment after it is too much. Each is one number in `data/gravelight/front_express.json` ("feel", "eye": `dark`, `gain`, `dark_s`, `light_s`).
+- [ ] **The posts flicker past 2.7 times a second.** I kept it under three a second on purpose. Say if it bothers you; fewer posts is one number (`gallery.post_every`).
+- [ ] **Do you want a longer gallery, or a second one?** It is 86 m and 4.5 seconds. Its two ends are two numbers (`gallery.from_m`, `to_m`); the hill beside the line is the limit.
+- [ ] **Do you want a real tunnel as well?** The line is on piers, so a tunnel needs a hill built for it. Say so and where.
+- [ ] **Listen under the roof.** The wheels are 2.5 dB louder there and the knocks echo. I measured it but cannot hear it.
+- [ ] **Still open from before:** rooftop combat for players, and walking freely aboard with physics. Say if you want them before I build anything.
+- [ ] **What is left of your brief:** blasts that rock the cars, and moving gangways. I take these next unless you say otherwise. After them, the performance pass you asked for.
+
 ## The ride's sound (T-591) | 28 December
 
 - [ ] **Listen to a ride.** I measured it but cannot hear it. Say if the knock sounds like a wheel on a rail joint, if the rush sounds like a mast going by, and if the whole is too loud or too quiet. Every level is one number in `data/gravelight/front_express.json` ("sound").

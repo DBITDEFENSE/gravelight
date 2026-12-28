@@ -21,6 +21,9 @@ extends Node3D
 ## the ear played at max_db whatever its volume said (a recorded ride measured -20 LUFS where the numbers said
 ## -25); here max_db is set to the level with it. A one-shot is at its level at its profile's unit distance (5 m)
 ## and louder nearer, as everywhere in the game.
+## T-592, under a roof over the line (the Express's snow gallery; `hall`, 0 in the open to 1 well under it): a
+## loop that has a hall_db is that much louder (the roll comes back off the wall and the roof), and a knock is
+## heard again off the wall echo_s later, echo_db quieter. The gallery's posts go by as the masts do.
 ## `levels`, `crossings` and `passed` are pure (test_ride_sound).
 
 const SILENT := -80.0
@@ -36,7 +39,9 @@ var masts := PackedVector3Array()   # where the line's masts stand, at the rails
 var loops := {}                     # "roll" / "wind" -> AudioStreamPlayer3D
 ## What this node has played since it was made (the tools and the tests read it): knocks and masts counted, each
 ## loop's loudest level in dB as the data gives it.
-var heard := {"knocks": 0, "masts": 0, "roll": SILENT, "wind": SILENT}
+var heard := {"knocks": 0, "masts": 0, "echoes": 0, "roll": SILENT, "wind": SILENT}
+## T-592: how far the listener is under a roof over the line (Train.shelter), set by the train before `step`.
+var hall := 0.0
 var passes := PackedInt32Array()    # how often each mast has been heard going by
 var _trim := {}                     # each loop's own volume in the bank
 var _last := {}                     # each loop's level at its last frame under way (dB, the bank's own in it)
@@ -46,11 +51,12 @@ var _offsets := PackedFloat32Array()
 var _offsets_of := [0, NAN, 0.0]    # what `_offsets` was worked out for: wheelsets, the lead's place, the way
 var _ahead := PackedFloat32Array()  # each mast: metres ahead of the listener at the last frame (NAN: not yet seen; -INF: gone by on this run)
 var _ahead_live := false
+var _echoes: Array = []             # knocks on their way back off the wall: [seconds left, the car, the place in it, dB]
 
 
 ## Each loop's [volume_db, pitch] at `v` m/s (the service's "sound"): silent up to its from_mps, its full level
-## and pitch from full_mps. Pure.
-static func levels(v: float, c: Dictionary) -> Dictionary:
+## and pitch from full_mps. `under`: 0..1, how far the listener is under a roof (a loop's hall_db). Pure.
+static func levels(v: float, c: Dictionary, under := 0.0) -> Dictionary:
 	var out := {}
 	for key: String in LOOPS:
 		if not c.has(key):
@@ -58,7 +64,8 @@ static func levels(v: float, c: Dictionary) -> Dictionary:
 		var l: Dictionary = c[key]
 		var from := float(l.get("from_mps", c.from_mps))
 		var k := clampf((v - from) / maxf(0.1, float(c.full_mps) - from), 0.0, 1.0)
-		out[key] = [SILENT if v <= from else lerpf(float(l.db[0]), float(l.db[1]), sqrt(k)), lerpf(float(l.pitch[0]), float(l.pitch[1]), k)]
+		var db := lerpf(float(l.db[0]), float(l.db[1]), sqrt(k)) + float(l.get("hall_db", 0.0)) * clampf(under, 0.0, 1.0)
+		out[key] = [SILENT if v <= from else db, lerpf(float(l.pitch[0]), float(l.pitch[1]), k)]
 	return out
 
 
@@ -115,7 +122,16 @@ func setup(sound: Dictionary, joint: float, mast_feet: PackedVector3Array) -> vo
 func step(at: Vector3, axles: Array, lead_at: float, way: float, along: Vector3, m: float, v: float, dt: float, ear: Vector3, aboard: bool) -> void:
 	global_position = at
 	_share = minf(1.0, _share + dt / maxf(0.01, float(spec.get("fade_s", 0.4))))
-	_set_loops(levels(v, spec))
+	_set_loops(levels(v, spec, hall))
+	for i in range(_echoes.size() - 1, -1, -1):
+		var e: Array = _echoes[i]
+		e[0] = float(e[0]) - dt
+		if float(e[0]) > 0.0:
+			continue
+		_echoes.remove_at(i)
+		if is_instance_valid(e[1]):
+			AudioDirector.play_3d(str(spec.knock.key), (e[1] as Node3D).to_global(e[2]), float(e[3]))
+			heard.echoes += 1
 	if m < _was_m - 1.0:   # a new run (a frame a hair behind the last one is not)
 		_was_m = -1.0
 		_ahead_live = false
@@ -132,8 +148,12 @@ func step(at: Vector3, axles: Array, lead_at: float, way: float, along: Vector3,
 				var car := axles[i][0] as Node3D
 				if not is_instance_valid(car):
 					continue
-				AudioDirector.play_3d(str(k.key), car.to_global(Vector3(float(axles[i][1]), float(k.get("up_m", 0.3)), 0.0)), lerpf(float(k.db[0]), float(k.db[1]), full))
+				var where := Vector3(float(axles[i][1]), float(k.get("up_m", 0.3)), 0.0)
+				var db := lerpf(float(k.db[0]), float(k.db[1]), full)
+				AudioDirector.play_3d(str(k.key), car.to_global(where), db)
 				heard.knocks += 1
+				if hall > 0.5 and k.has("echo_s"):
+					_echoes.append([float(k.echo_s), car, where, db + float(k.get("echo_db", -6.0))])
 	_was_m = maxf(_was_m, m)
 	if not aboard or not spec.has("mast") or masts.is_empty():
 		_ahead_live = false
@@ -169,6 +189,7 @@ func step(at: Vector3, axles: Array, lead_at: float, way: float, along: Vector3,
 func rest(dt: float) -> void:
 	_was_m = -1.0
 	_ahead_live = false
+	_echoes.clear()
 	if _share <= 0.0:
 		return
 	_share = maxf(0.0, _share - dt / maxf(0.01, float(spec.get("fade_s", 0.4))))

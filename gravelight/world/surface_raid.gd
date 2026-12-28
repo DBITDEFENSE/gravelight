@@ -85,7 +85,8 @@ func tick(dt: float) -> void:
 				passed[i] = true
 				_wave(i)
 				wave += 1
-	elif wave < rules.attack_windows.size() and train.elapsed >= float(rules.attack_windows[wave]) * train.ride_s():
+	elif wave < rules.attack_windows.size() and train.elapsed >= float(rules.attack_windows[wave]) * train.ride_s() \
+			and not train.sheltered(float(rules.get("shelter_ahead_s", 0.0))):   # (T-592) not at a coach under the gallery
 		_wave(wave)
 		wave += 1
 	for i in range(slots.size()-1,-1,-1):

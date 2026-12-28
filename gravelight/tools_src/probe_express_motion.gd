@@ -22,6 +22,18 @@ extends Node
 ## the rider hears it, and what the train's sound played on each leg (RideSound.heard). The Dummy audio driver
 ## mixes without a sound card, so nothing is heard on the machine; run it at the clock's pace (no --fixed-fps).
 ## With --quiet the train's own sound is off, so the two files say what the train adds to the mix of a ride.
+## T-592, the snow gallery and the rider's eye. Every leg also says how long the rider was under a roof, how far
+## the day cycle took him for indoors and what the picture's exposure did (with --feel: the eye is one of the
+## ride's view effects). --hour=<0..24> holds the day there for any run. --ground: the land along the line (see
+## `_ground`) and how near the navigation meshes come to the gallery (`_gallery_nav`). --stills: pictures of the
+## gallery itself from seven places, in .smoke_logs/ride/, and no ride; then the still along it again from a camera
+## with attributes of its own at exposure 1, which must be the same picture (the eye is
+## shown through them). --lamps-off: any run with the gallery's six lights hidden.
+## --pictures takes two more views under the gallery's roof (ahead along it, out at the valley); --views=a,b picks
+## which are taken and --gallery takes them only near it. Each picture's line says how bright it came out (the
+## mean of its pixels, 0..1) and at what exposure; the views from the coach are drawn with the rider's own.
+## With --frames, the leg through the gallery also says how fast its frames were drawn under the roof against the
+## leg's others, and the most draw calls in one of them.
 const Train := preload("res://gravelight/world/front_train.gd")
 const Stock := preload("res://gravelight/world/front_express_art.gd")
 const RIDE := "res://.smoke_logs/ride/"
@@ -38,6 +50,7 @@ var _ticks: Array = []      # [{t, v: [Transform3D per vehicle]}]
 var _frames: Array = []     # [Vector3: the camera in the rider's coach's frame]
 var _views: Array = []      # (T-590, with --feel) [[Vector3 head, float pitch, float roll]: what the ride's feel gives the view]
 var _frame_dt: Array = []
+var _drawn := [[0, 0.0, 0.0, 0.0], [0, 0.0, 0.0, 0.0]]   # (T-592) the frames under the gallery's roof, then the others: [frames, seconds, the slowest, the most draw calls]
 var _last_frame_us := 0
 var _worst := {}            # figure -> [value, leg]
 var pictures := 0.0         # --pictures=<seconds>
@@ -52,6 +65,15 @@ var tape_path := ""         # --sound=<file.wav>
 var _tape: AudioEffectRecord
 var _heard_was := {}
 var _passes_was := PackedInt32Array()
+var views_on := PackedStringArray()   # --views=seat,across,... (empty: all)
+var near_gallery := "--gallery" in OS.get_cmdline_user_args()
+var _under_s := 0.0         # this leg: seconds the rider's camera was under the gallery's roof
+var _indoor_hi := 0.0       # the day cycle's indoor share, at its most
+var _gain := Vector2(1, 1)  # the picture's exposure: least, most
+var _gain_out := 1.0        # and its most in the three seconds after he came out from under the roof
+var _out_s := 99.0
+var _tape_us := 0            # when the recording began (--sound)
+var _roof_tape := Vector2(-1, -1)   # this leg: when on the tape the rider went under the gallery's roof and when he came out
 
 
 func _ready() -> void:
@@ -72,6 +94,8 @@ func _ready() -> void:
 			hour = float(arg.trim_prefix("--hour="))
 		elif arg.begins_with("--sound="):
 			tape_path = arg.trim_prefix("--sound=")
+		elif arg.begins_with("--views="):
+			views_on = arg.trim_prefix("--views=").split(",", false)
 	process_physics_priority = 100   # after the train and the player
 	_run.call_deferred()
 
@@ -112,6 +136,7 @@ func _spacing() -> Array:
 func _physics_process(dt: float) -> void:
 	if _leg != "" and train != null:
 		_snapshot()
+		_watch_light(dt)
 		if pictures > 0.0 and train.state == &"ride" and not _shooting:
 			_since += dt
 			if _since >= pictures:
@@ -137,13 +162,28 @@ func _picture() -> void:
 			if absf((foot - at).dot(side)) > 0.5:
 				side = side * signf((foot - at).dot(side))
 	var floor_y := float(train.cfg.deck_m)
+	var wall := train.shelter(at + Vector3.UP * (floor_y + 1.6))
+	var under := wall.length()
+	if under > 0.01 and side.dot(wall) < 0.0:   # no mast stands in the gallery: there the wall's side is the masts' side
+		side = -side
+	if near_gallery and not _near_gallery(at, 60.0):
+		_shooting = false
+		return
 	var views := [
 		["seat", at + Vector3.UP * (floor_y + 1.6) - side * 0.4 - fwd * 0.5, at + Vector3.UP * (floor_y + 1.9) + fwd * 7.5 + side * 4.1, 78.0],
 		["across", at - side * 13.0 + Vector3.UP * 5.5 - fwd * 6.0, at + Vector3.UP * 3.0 + fwd * 4.0, 62.0],
 		["back", at + fwd * 26.0 + side * 5.5 + Vector3.UP * 8.5, at + Vector3.UP * 2.5, 58.0]]
+	if _near_gallery(at, 60.0):   # (T-592) along the gallery from the coach, and out at the valley between its posts
+		views.append(["ahead", at + Vector3.UP * (floor_y + 1.65) - side * 0.3 + fwd * 1.2, at + Vector3.UP * (floor_y + 1.9) + fwd * 40.0, 78.0])
+		views.append(["valley", at + Vector3.UP * (floor_y + 1.6) + side * 0.3, at + Vector3.UP * (floor_y + 1.2) - side * 9.0 + fwd * 7.0, 78.0])
 	for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		(layer as CanvasLayer).visible = false
+	var said: Array[String] = []
 	for view: Array in views:
+		if not views_on.is_empty() and not views_on.has(str(view[0])):
+			continue
+		# the views from the coach are the rider's: with his eye (Player.carry_exposure, on his camera's attributes)
+		_eye.attributes = p.camera.attributes if str(view[0]) in ["seat", "ahead", "valley"] else null
 		# the train has moved on a frame: follow it
 		var moved := car.global_position - at
 		_eye.fov = float(view[3])
@@ -156,11 +196,251 @@ func _picture() -> void:
 		if pic == null or pic.save_jpg(RIDE.path_join("%03d_%s.jpg" % [_shot, view[0]]), 0.9) != OK:
 			print(TAG, "could not save a picture")
 			fails += 1
+		else:
+			said.append("%s %.3f" % [view[0], _mean(pic)])
 	p.camera.make_current()
-	print(TAG, "pictures %03d: %s, at (%.0f, %.1f, %.0f), nearest mast %.0f m, %d flakes in the coach" % [_shot, _leg, at.x, at.y, at.z, near,
-		_drift_count(car)])
+	var cycle := _cycle()
+	print(TAG, "pictures %03d: %s, at (%.0f, %.1f, %.0f), nearest mast %.0f m, %d flakes in the coach | under the roof %.2f, indoors %.2f, exposure x%.3f | how bright: %s" % [_shot,
+		_leg, at.x, at.y, at.z, near, _drift_count(car), under, cycle.indoor if cycle != null else 0.0, p.carry_exposure, ", ".join(said)])
 	_shot += 1
 	_shooting = false
+
+
+## T-592, --ground: the land along the line, every 7.5 m of each track: the rail, how far the ground lies under it,
+## and the ground 4, 8 and 14 m out on the masts' side and on the other (metres over or under the rail), and what a
+## ray from the rail's height finds within 20 m on either side. For choosing where something stands by the line.
+func _ground() -> void:
+	var side := float((train.cfg.get("masts", {}) as Dictionary).get("side", 1.0))
+	var space := train.get_world_3d().direct_space_state
+	for row: Array in [["main", train.path], ["north", train.get("north")]]:
+		var track := row[1] as Curve3D
+		if track == null:
+			continue
+		print(TAG, "ground along %s (%.0f m): at | rail x y z | under | masts' side +4 +8 +14 | other side +4 +8 +14 | first thing within 20 m: masts' side, other side" % [row[0], track.get_baked_length()])
+		var at := 0.0
+		while at <= track.get_baked_length():
+			var pose := Stock.Track.pose(track, at)
+			var rail := pose.origin
+			var out := Vector3(pose.basis.z.x, 0, pose.basis.z.z).normalized() * side
+			var cells: Array[String] = []
+			for sign_: float in [1.0, -1.0]:
+				for reach: float in [4.0, 8.0, 14.0]:
+					var q := rail + out * sign_ * reach
+					cells.append("%+5.1f" % (LandscapeTerrain.ground_height(q.x, q.z) - rail.y))
+			var hits: Array[String] = []
+			for sign_: float in [1.0, -1.0]:
+				var from := rail + Vector3.UP * 2.0 + out * sign_ * 2.2
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + out * sign_ * 20.0, 1))
+				hits.append("-" if hit.is_empty() else "%.0f m %s" % [from.distance_to(hit.position) + 2.2, (hit.collider as Node).name])
+			print(TAG, "%5.1f | %7.1f %5.2f %7.1f | %5.1f | %s %s %s | %s %s %s | %s, %s" % [at, rail.x, rail.y, rail.z,
+				rail.y - LandscapeTerrain.ground_height(rail.x, rail.z), cells[0], cells[1], cells[2], cells[3], cells[4], cells[5], hits[0], hits[1]])
+			at += 7.5
+
+
+## T-592: is the snow gallery in anyone's way? For each of its lines across the track, how far (level) the game's
+## navigation meshes are from seven places on it: the foot of the snow bank on the hill's side, the wall, the
+## track, the posts, and 6, 10 and 14 m out on the valley's side; each asked from the ground there, with the height
+## of what was found against the rails. The run fails when someone's ground comes within 2 m of the wall, which
+## stands in the ground, or lies within the footprint less than 3 m under the rails (the roof and the posts are up
+## on the deck: a walk that passes well below them is not in their way).
+func _gallery_nav() -> void:
+	var line: PackedVector3Array = train.get("gallery_line")
+	var walls: PackedVector3Array = train.get("gallery_wall")
+	if line.is_empty():
+		return
+	var g: Dictionary = train.cfg.gallery
+	var nav := train.get_world_3d().navigation_map
+	var wall_at := float(g.in_m) + float(g.wall_m) * 0.5
+	var post_at := -(float(g.in_m) + float((g.post as Array)[1]) * 0.5)
+	var reaches: Array[float] = [float((g.bank as Array)[0]), wall_at, 0.0, post_at, -6.0, -10.0, -14.0]
+	var by_wall := INF     # level metres from the wall's line to the nearest mesh
+	var on_deck := INF     # the same from the track and the posts, of meshes less than 3 m under the rails
+	var below := Vector2(INF, 0.0)   # the nearest mesh to the track and the posts that passes underneath: [level metres, metres under the rails]
+	print(TAG, "navigation by the gallery: line | bank's foot | wall | track | posts | valley 6 m | 10 m | 14 m  (metres to the nearest mesh, level; its height against the rails)")
+	for i in line.size():
+		var cells: Array[String] = []
+		for k in reaches.size():
+			var q := line[i] + walls[i].normalized() * reaches[k]
+			var from := Vector3(q.x, LandscapeTerrain.ground_height(q.x, q.z), q.z)
+			var found := NavigationServer3D.map_get_closest_point(nav, from)
+			var flat := Vector2(found.x - q.x, found.z - q.z).length()
+			var under := line[i].y - found.y
+			if k == 1:
+				by_wall = minf(by_wall, flat)
+			elif k == 2 or k == 3:
+				if under < 3.0:
+					on_deck = minf(on_deck, flat)
+				elif flat < below.x:
+					below = Vector2(flat, under)
+			cells.append("%5.1f (%+5.1f)" % [flat, -under])
+		print(TAG, "%3d | %s" % [i, " | ".join(cells)])
+	var clear := by_wall > 2.0 and on_deck > float(g.in_m) + float(g.wall_m) + 1.0
+	if not clear:
+		fails += 1
+	print(TAG, "the nearest navigation mesh to the wall is %.1f m off; none at the deck's height within %s of the track; the nearest that passes below is %.1f m from the posts' line and %.1f m under the rails (%s)" % [
+		by_wall, "%.1f m" % on_deck if on_deck < INF else "reach", below.x, below.y, "PASS" if clear else "FAIL: someone walks where it stands"])
+
+
+## The map's day cycle (none on a map without one).
+func _cycle() -> DayCycle:
+	var cycle := DayCycle.of(map)
+	return cycle if cycle != null else get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+
+
+## How bright a picture is: the mean of its pixels' luminance, 0..1.
+func _mean(pic: Image) -> float:
+	var small := pic.duplicate() as Image
+	small.resize(32, 18, Image.INTERPOLATE_BILINEAR)
+	var sum := 0.0
+	for y in small.get_height():
+		for x in small.get_width():
+			sum += small.get_pixel(x, y).get_luminance()
+	return sum / float(small.get_width() * small.get_height())
+
+
+## True within `reach` metres of the snow gallery's line (level).
+func _near_gallery(at: Vector3, reach: float) -> bool:
+	var line: PackedVector3Array = train.get("gallery_line") if train.get("gallery_line") != null else PackedVector3Array()
+	for q: Vector3 in line:
+		if Vector2(q.x - at.x, q.z - at.z).length() <= reach:
+			return true
+	return false
+
+
+## T-592: what the light does to the rider on this leg (see the header): once a tick.
+func _watch_light(dt: float) -> void:
+	if p == null or p.camera == null:
+		return
+	var under := train.shelter(p.camera.global_position).length() > 0.5
+	if under:
+		_under_s += dt
+		_out_s = 0.0
+		if _tape != null:
+			var now := float(Time.get_ticks_usec() - _tape_us) / 1000000.0
+			_roof_tape = Vector2(now if _roof_tape.x < 0.0 else _roof_tape.x, now)
+	else:
+		_out_s += dt
+		if _out_s < 3.0 and _under_s > 0.0:
+			_gain_out = maxf(_gain_out, p.carry_exposure)
+	var cycle := _cycle()
+	if cycle != null:
+		_indoor_hi = maxf(_indoor_hi, cycle.indoor)
+	_gain = Vector2(minf(_gain.x, p.carry_exposure), maxf(_gain.y, p.carry_exposure))
+
+
+func _say_light(leg: String) -> void:
+	var cycle := _cycle()
+	var day := float(cycle.now.get("day", 0.0)) if cycle != null else 0.0
+	print(TAG, "%s, its light: under the gallery's roof for %.1f s, the day cycle's indoors up to %.2f (the day %.2f); the picture's exposure x%.3f to x%.3f, x%.3f at its most in the 3 s after the roof" % [leg,
+		_under_s, _indoor_hi, day, _gain.x, _gain.y, _gain_out])
+	if _under_s > 0.5:
+		_note("under_roof_s", _under_s, leg)
+		_note("indoors", _indoor_hi, leg)
+		_note("exposure_after_roof", _gain_out, leg)
+		_note("exposure_dip", 1.0 - _gain.x, leg)
+	# --check: a ride between Totenhafen and the airfield goes through the gallery: seconds under its roof, the day
+	# cycle leaves it the day's air, and by day (with --feel) the rider's eye darkens the picture inside and
+	# brightens it after; no other leg has the gallery's roof over the track
+	if check and leg.begins_with("ride") and train.get_node_or_null("Gallery") != null:
+		var through := leg.contains(str(train.cfg.names[2])) and leg.contains(str(train.cfg.names[3]))
+		var rows := [["under its roof for seconds", _under_s >= 3.0], ["the day cycle keeps the day's air under it (indoors %.2f)" % _indoor_hi, _indoor_hi <= 0.2]] if through \
+			else [["no roof over this leg's track", _under_s <= 0.0]]
+		if through and Train.feel_on and day > 0.5:
+			rows.append(["the picture darker inside (x%.2f)" % _gain.x, _gain.x < 0.9])
+			rows.append(["and brighter after (x%.2f)" % _gain_out, _gain_out > 1.1])
+		elif not Train.feel_on:
+			rows.append(["the eye is off with the ride's other view effects", is_equal_approx(_gain.x, 1.0) and is_equal_approx(_gain.y, 1.0)])
+		for row: Array in rows:
+			if not bool(row[1]):
+				fails += 1
+			print(TAG, "   %s (%s)" % [row[0], "PASS" if bool(row[1]) else "FAIL"])
+	if _roof_tape.x >= 0.0:
+		print(TAG, "   on the recording he is under the roof from %.2f s to %.2f s" % [_roof_tape.x, _roof_tape.y])
+	_roof_tape = Vector2(-1, -1)
+	_under_s = 0.0
+	_indoor_hi = 0.0
+	_gain = Vector2(1, 1)
+	_gain_out = 1.0
+	_out_s = 99.0
+
+
+## T-592, --stills: the gallery itself from six places (no ride): from the valley, at each portal, from over it,
+## from the hillside and along its inside. Each view is held a second and a half before its picture, so the day
+## cycle has taken the camera's place for what it is (a roof over it or the open).
+func _stills() -> void:
+	var line: PackedVector3Array = train.get("gallery_line")
+	var walls: PackedVector3Array = train.get("gallery_wall")
+	var n := line.size()
+	var mid := line[n / 2]
+	var wall := walls[n / 2]
+	var north := (line[1] - line[0]).normalized()
+	var south := (line[n - 1] - line[n - 2]).normalized()
+	var shots := [
+		["g_valley", line[n / 4] - walls[n / 4] * 19.0 + Vector3.UP * 3.0 + north * 4.0, line[n / 2 + 2] + Vector3.UP * 3.0, 70.0],
+		["g_north", line[0] - north * 24.0 - walls[0] * 5.0 + Vector3.UP * 4.5, line[0] + Vector3.UP * 3.0, 62.0],
+		["g_south", line[n - 1] + south * 24.0 - walls[n - 1] * 5.0 + Vector3.UP * 4.5, line[n - 1] + Vector3.UP * 3.0, 62.0],
+		["g_above", mid - wall * 10.0 + Vector3.UP * 46.0, mid + wall * 2.0, 70.0],
+		["g_hill", line[n - 1] + south * 14.0 + walls[n - 1] * 16.0 + Vector3.UP * 17.0, line[n / 2 + 4] + Vector3.UP * 6.0, 62.0],
+		["g_inside", line[3] + Vector3.UP * 2.7, line[n / 2 + 4] + Vector3.UP * 2.7, 78.0],
+		["g_inside_valley", line[n / 2] + Vector3.UP * 2.7 + wall * 0.6, line[n / 2 + 3] + Vector3.UP * 2.0 - wall * 9.0, 78.0]]
+	for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		(layer as CanvasLayer).visible = false
+	var cycle := _cycle()
+	for shot: Array in shots:
+		_eye.fov = float(shot[3])
+		_eye.global_position = shot[1]
+		_eye.look_at(shot[2])
+		_eye.make_current()
+		_eye.reset_physics_interpolation()
+		await _wait(1.5)
+		await RenderingServer.frame_post_draw
+		var pic := get_viewport().get_texture().get_image()
+		if pic == null or pic.save_jpg(RIDE.path_join("%s.jpg" % shot[0]), 0.9) != OK:
+			print(TAG, "could not save a picture")
+			fails += 1
+			continue
+		_shot += 1
+		print(TAG, "still %s: from (%.0f, %.1f, %.0f), under the roof %.2f, indoors %.2f, how bright %.3f" % [shot[0], _eye.global_position.x, _eye.global_position.y,
+			_eye.global_position.z, train.shelter(_eye.global_position).length(), cycle.indoor if cycle != null else 0.0, _mean(pic)])
+	# What do a camera's own attributes do to a picture when they ask for nothing (exposure 1)? The rider's eye is
+	# shown through them (Player._show_exposure), so they must leave the picture alone. The still along the gallery
+	# three times: without them, with them, without them again (what the scene changes by itself in that time).
+	var inside: Array = shots[5]
+	_eye.fov = float(inside[3])
+	_eye.global_position = inside[1]
+	_eye.look_at(inside[2])
+	_eye.make_current()
+	var trio: Array[Image] = []
+	for own: bool in [false, true, false]:
+		_eye.attributes = CameraAttributesPractical.new() if own else null
+		await _wait(0.5)
+		await RenderingServer.frame_post_draw
+		trio.append(get_viewport().get_texture().get_image())
+	_eye.attributes = null
+	trio[1].save_jpg(RIDE.path_join("g_inside_own.jpg"), 0.9)
+	var own_off := _differ(trio[0], trio[1])
+	var scene_off := _differ(trio[0], trio[2])
+	var same := own_off < maxf(0.004, scene_off * 3.0)
+	print(TAG, "a camera's own attributes at exposure 1, on %s: the still is %.3f bright without them and %.3f with them; a pixel differs by %.4f with them and by %.4f between two stills without (%s)" % [
+		RenderingServer.get_current_rendering_method(), _mean(trio[0]), _mean(trio[1]), own_off, scene_off, "the same picture" if same else "ANOTHER PICTURE"])
+	if not same:
+		fails += 1
+
+
+## How far two pictures of the same size are apart: the mean difference of a pixel's channels, 0..1 (both taken down
+## to 64 by 36 first, so a snowflake counts for little).
+func _differ(a: Image, b: Image) -> float:
+	var x := a.duplicate() as Image
+	var y := b.duplicate() as Image
+	x.resize(64, 36, Image.INTERPOLATE_BILINEAR)
+	y.resize(64, 36, Image.INTERPOLATE_BILINEAR)
+	var sum := 0.0
+	for j in 36:
+		for i in 64:
+			var p0 := x.get_pixel(i, j)
+			var p1 := y.get_pixel(i, j)
+			sum += (absf(p0.r - p1.r) + absf(p0.g - p1.g) + absf(p0.b - p1.b)) / 3.0
+	return sum / (64.0 * 36.0)
 
 
 func _drift_count(car: Node3D) -> int:
@@ -190,7 +470,13 @@ func _pre_draw() -> void:
 		_views.append([p.carry_head, p.carry_pitch, p.carry_roll])
 	var now := Time.get_ticks_usec()
 	if _last_frame_us > 0:
-		_frame_dt.append(float(now - _last_frame_us) / 1000000.0)
+		var took := float(now - _last_frame_us) / 1000000.0
+		_frame_dt.append(took)
+		var row: Array = _drawn[0 if train.shelter(p.camera.global_position).length() > 0.5 else 1]
+		row[0] = int(row[0]) + 1
+		row[1] = float(row[1]) + took
+		row[2] = maxf(float(row[2]), took)
+		row[3] = maxf(float(row[3]), float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
 	_last_frame_us = now
 
 
@@ -207,6 +493,12 @@ func _run() -> void:
 		opening.cancel()
 	p = map.player
 	train = map.get_node("FrontExpress")
+	if "--ground" in OS.get_cmdline_user_args():
+		_ground()
+		_gallery_nav()
+		print("RESULT probe_express_motion ", "FAIL" if fails else "PASS")
+		get_tree().quit(1 if fails else 0)
+		return
 	if frames_on:
 		RenderingServer.frame_pre_draw.connect(_pre_draw)
 	var masts := 0
@@ -218,7 +510,21 @@ func _run() -> void:
 			for mark: Transform3D in Stock.mast_marks(run[0], train.cfg, float(run[1]), float(run[2]), run[3], bounds[0], bounds[1]):
 				_feet.append(Stock.mast_foot(mark, train.cfg.masts))
 	print(TAG, "%d masts along the line (%d by their marks), snow at %d open sides" % [masts, _feet.size(), train.art.drifts.size()])
-	if pictures > 0.0:
+	var gallery := train.get_node_or_null("Gallery")
+	if gallery != null:
+		var line: PackedVector3Array = train.get("gallery_line")
+		print(TAG, "the gallery: %d lines over %.1f m, from (%.1f, %.2f, %.1f) to (%.1f, %.2f, %.1f); %d posts, %d lamps" % [line.size(), float(train.get("gallery_m")),
+			line[0].x, line[0].y, line[0].z, line[line.size() - 1].x, line[line.size() - 1].y, line[line.size() - 1].z,
+			(gallery.get_meta("posts") as PackedVector3Array).size(), int(gallery.get_meta("lamps"))])
+	if gallery != null and "--lamps-off" in OS.get_cmdline_user_args():   # the gallery's lights out, to see what they cost a picture
+		for lamp: Node in gallery.find_children("GalleryLamp*", "OmniLight3D", false, false):
+			(lamp as OmniLight3D).visible = false
+		print(TAG, "the gallery's lamps are out")
+	var stills := "--stills" in OS.get_cmdline_user_args()
+	var day := _cycle()
+	if hour >= 0.0 and day != null:
+		day.hold_hour(hour)
+	if pictures > 0.0 or stills:
 		_eye = Camera3D.new()
 		_eye.far = 3000.0
 		_eye.cull_mask &= ~WeaponHolder.VM_LAYER
@@ -227,13 +533,21 @@ func _run() -> void:
 		for old: String in DirAccess.get_files_at(RIDE):
 			if old.ends_with(".jpg"):
 				DirAccess.remove_absolute(ProjectSettings.globalize_path(RIDE.path_join(old)))
-		var day := get_tree().get_first_node_in_group(&"day_cycle")
-		if hour >= 0.0 and day != null:
-			day.call("hold_hour", hour)
+	if stills:
+		if gallery == null:
+			print(TAG, "no gallery on this line")
+			fails += 1
+		else:
+			await _wait(2.0)   # the hour's light
+			await _stills()
+		print("RESULT probe_express_motion ", "FAIL" if fails or _shot == 0 else "PASS")
+		get_tree().quit(1 if fails or _shot == 0 else 0)
+		return
 	if tape_path != "":
 		_tape = AudioEffectRecord.new()
 		AudioServer.add_bus_effect(0, _tape)   # the Master bus: everything the rider hears
 		_tape.set_recording_active(true)
+		_tape_us = Time.get_ticks_usec()
 		print(TAG, "recording the mix at %d Hz" % int(AudioServer.get_mix_rate()))
 	print(TAG, "physics %d Hz, screen %.0f Hz, smooth view %s, window %s, %d stops" % [Engine.physics_ticks_per_second,
 		DisplayServer.screen_get_refresh_rate(), p.smooth_view, DisplayServer.get_name(), train.platforms.size()])
@@ -249,6 +563,7 @@ func _run() -> void:
 		var leg := "ride %s > %s" % [train.cfg.names[train.dock], train.cfg.names[train.goal]]
 		await _record(leg)
 		_say_sound(leg)
+		_say_light(leg)
 		legs += 1
 	print(TAG, "the round: %d legs, the train stands at %s (%s)" % [legs, train.cfg.names[train.dock], train.state])
 	if pictures > 0.0:
@@ -287,6 +602,7 @@ func _run() -> void:
 				print(TAG, "no call from %s to %s (%s)" % [train.cfg.names[from], train.cfg.names[stop], train.state])
 				continue
 			await _record("call %s > %s" % [train.cfg.names[from], train.cfg.names[stop]])
+			_say_light("call %s > %s" % [train.cfg.names[from], train.cfg.names[stop]])
 			await _until(func() -> bool: return train.state == &"idle", 5.0)
 	print(TAG, "worst: ", _worst)
 	if check:
@@ -306,8 +622,9 @@ func _say_sound(leg: String) -> void:
 	if train.sound == null:
 		return
 	var heard: Dictionary = train.sound.heard
-	print(TAG, "%s, its sound: %d knocks, %d masts gone by; the roll up to %.1f dB and the wind up to %.1f dB so far" % [leg,
-		int(heard.knocks) - int(_heard_was.get("knocks", 0)), int(heard.masts) - int(_heard_was.get("masts", 0)), float(heard.roll), float(heard.wind)])
+	print(TAG, "%s, its sound: %d knocks, %d of them back off the gallery's wall, %d masts gone by; the roll up to %.1f dB and the wind up to %.1f dB so far" % [leg,
+		int(heard.knocks) - int(_heard_was.get("knocks", 0)), int(heard.get("echoes", 0)) - int(_heard_was.get("echoes", 0)),
+		int(heard.masts) - int(_heard_was.get("masts", 0)), float(heard.roll), float(heard.wind)])
 	_heard_was = heard.duplicate()
 	# each mast goes by once on a leg: one heard twice is a fault in the count
 	var passes: PackedInt32Array = train.sound.passes
@@ -349,6 +666,7 @@ func _record(leg: String) -> void:
 	_ticks.clear()
 	_frames.clear()
 	_frame_dt.clear()
+	_drawn = [[0, 0.0, 0.0, 0.0], [0, 0.0, 0.0, 0.0]]
 	_views.clear()
 	_last_frame_us = 0
 	_snapshot()   # where it stands before its first tick
@@ -492,6 +810,13 @@ func _report(leg: String, planned: float) -> void:
 		print(TAG, "%s, seen from the seat: %d frames at %.0f a second | the coach moves against the camera by up to %.2f cm from one frame to the next (rms %.3f cm, over 1 mm in %d frames), over a range of %.1f cm along the coach, %.1f cm across, %.1f cm up | the shake in that: up to %.2f cm (rms %.3f cm)" % [
 			leg, _frames.size(), 1.0 / maxf(mean_dt, 0.0001), step_max * 100.0, rms * 100.0, over, (hi.x - lo.x) * 100.0, (hi.z - lo.z) * 100.0, (hi.y - lo.y) * 100.0,
 			shake_max * 100.0, shake_rms * 100.0])
+		if int((_drawn[0] as Array)[0]) > 10:   # (T-592) what the gallery costs: its frames against the leg's others
+			var roof: Array = _drawn[0]
+			var others: Array = _drawn[1]
+			print(TAG, "%s, the gallery's frames: %d under its roof at %.0f a second (the slowest %.1f ms, %d draw calls at most); the leg's other %d at %.0f a second (the slowest %.1f ms, %d draw calls at most)" % [
+				leg, int(roof[0]), float(roof[0]) / maxf(float(roof[1]), 0.0001), float(roof[2]) * 1000.0, int(roof[3]),
+				int(others[0]), float(others[0]) / maxf(float(others[1]), 0.0001), float(others[2]) * 1000.0, int(others[3])])
+			_note("gallery_draw_calls", float(roof[3]), leg)
 		if Train.feel_on:   # (T-590) the view moves on purpose: how much, by the feel's own numbers
 			var far := 0.0
 			var hop := 0.0

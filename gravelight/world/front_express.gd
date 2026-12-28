@@ -63,7 +63,16 @@ class Service extends Train:
 	var u_at := 0.0
 	var _u_dock := 0
 	## T-591: where the line's masts stand, at the rails' height (`_raise_masts`; the sound of each going by).
+	## T-592: and the posts of the snow gallery, which go by the same way.
 	var mast_feet := PackedVector3Array()
+	## T-592: the snow gallery (Stock.gallery): its lines across the track from one portal to the other (the
+	## world), the way to its wall at each, how long it is, and where on `north` it begins and ends (`lay_gallery`;
+	## all empty or 0 without one).
+	var gallery_line := PackedVector3Array()
+	var gallery_wall := PackedVector3Array()
+	var gallery_m := 0.0
+	var gallery_from := 0.0
+	var gallery_to := 0.0
 	## T-584: the engine at the other end, and the goods wagons: [node, metres from the train's middle].
 	var tail: Node3D
 	var wagons: Array = []
@@ -101,6 +110,8 @@ class Service extends Train:
 			raise_stage(self, i, cfg.stages[i], harbour.position if i == 2 else Vector3.ZERO, STAGES[i])
 		if north != null:
 			_raise_halt()
+		if not gallery_line.is_empty():
+			_raise_gallery()
 		if cfg.has("masts"):
 			_raise_masts()
 		for i in 2:
@@ -171,6 +182,7 @@ class Service extends Train:
 		quay_q = quay_end - float(spec.stand_m)
 		halt_q = north.get_closest_offset(ClimbLink._v3(cfg.ring.halt.at) + Vector3.UP * path.get_point_position(0).y)
 		lap_m = stop_u(1) + north.get_baked_length() - mine
+		lay_gallery()
 
 	## The branch and the ring: `north`'s curve, where the stops are on it, and its two trestles (the branch's, to
 	## where its buffer stood on the quay, with its piers where they always were; and the ring's, on from there).
@@ -411,7 +423,9 @@ class Service extends Train:
 		if north != null:
 			var from := north.get_closest_offset(path.get_point_position(int(cfg.branch.junction)))
 			runs.append([north, from, quay_end, cfg.branch.clear, "MastsBranch"])
-			runs.append([north, quay_end, -1.0, cfg.ring.clear, "MastsRing"])
+			var ring: Array = (cfg.ring.clear as Array).duplicate()
+			ring.append_array(gallery_clear())   # (T-592) none inside the gallery: the feeders hang from its roof
+			runs.append([north, quay_end, -1.0, ring, "MastsRing"])
 		return runs
 
 	## T-590: the stops' middles (no mast stands near a platform) and every track a train of this service runs on
@@ -437,6 +451,91 @@ class Service extends Train:
 
 	func _mast_feet() -> PackedVector3Array:
 		return mast_feet
+
+	## T-592: where the snow gallery stands: Stock.gallery_marks on the ring's deck, which begins at the quay
+	## (`measure` calls this; nothing without a "gallery" or a ring).
+	func lay_gallery() -> void:
+		gallery_line.clear()
+		gallery_wall.clear()
+		gallery_m = 0.0
+		if north == null or not cfg.has("gallery"):
+			return
+		var span := Stock.gallery_span(north, cfg, quay_end)
+		gallery_from = span[0]
+		gallery_to = span[1]
+		for mark: Transform3D in Stock.gallery_marks(north, cfg, quay_end):
+			if not gallery_line.is_empty():
+				gallery_m += Vector2(mark.origin.x - gallery_line[gallery_line.size() - 1].x, mark.origin.z - gallery_line[gallery_line.size() - 1].z).length()
+			gallery_line.append(mark.origin)
+			gallery_wall.append(Stock.gallery_wall(mark, cfg))
+
+	## The ground the gallery stands over, as a mast's `clear` ([x0, z0, x1, z1], world): none without one.
+	func gallery_clear() -> Array:
+		if gallery_line.is_empty():
+			return []
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for p: Vector3 in gallery_line:
+			lo = lo.min(Vector2(p.x, p.z))
+			hi = hi.max(Vector2(p.x, p.z))
+		return [[lo.x - 0.5, lo.y - 0.5, hi.x + 0.5, hi.y + 0.5]]
+
+	## T-592: the gallery itself, on the ring's deck: the ground under it is the land's.
+	func _raise_gallery() -> void:
+		var foot := func(p: Vector3) -> float: return LandscapeTerrain.ground_height(p.x, p.z)
+		var body := Stock.gallery(self, north, cfg, quay_end, -1.0, foot)
+		mast_feet.append_array(body.get_meta("posts", PackedVector3Array()))
+
+	## T-592 (Train.shelter): how far `at` is under the gallery's roof and which way its wall lies from there: a
+	## level vector toward the wall, nothing long outside, 1 long from gallery.portal_m/2 inside a portal on (it
+	## grows across each portal over portal_m, half at the portal's own line). Inside means between the wall and
+	## the posts and between the ground under the deck and the roof.
+	func shelter(at: Vector3) -> Vector3:
+		var n := gallery_line.size()
+		if n < 2:
+			return Vector3.ZERO
+		var g: Dictionary = cfg.gallery
+		var half := float(g.in_m) + 0.3
+		var ramp := maxf(0.5, float(g.get("portal_m", 6.0)))
+		var run := 0.0
+		for i in n - 1:
+			var a := gallery_line[i]
+			var b := gallery_line[i + 1]
+			var d := Vector2(b.x - a.x, b.z - a.z)
+			var length := d.length()
+			var rel := Vector2(at.x - a.x, at.z - a.z)
+			var t := rel.dot(d) / maxf(length * length, 0.0001)
+			# a place on the outside of a bend lies past the end of one stretch and before the start of the next:
+			# each stretch reaches a little over its ends (the first to take it has it), the outer two half a
+			# portal's length
+			var lap := half * 0.12 / length
+			var before := -ramp * 0.5 / length if i == 0 else -lap
+			var past := 1.0 + ramp * 0.5 / length if i == n - 2 else 1.0 + lap
+			if t >= before and t <= past and (rel - d * t).length() <= half:
+				var rail := lerpf(a.y, b.y, clampf(t, 0.0, 1.0))
+				if at.y < rail - 3.0 or at.y > rail + float(g.clear_m):
+					return Vector3.ZERO
+				var along := run + clampf(t, 0.0 if i > 0 else before, 1.0 if i < n - 2 else past) * length
+				var wall := gallery_wall[i].lerp(gallery_wall[i + 1], clampf(t, 0.0, 1.0)).normalized()
+				return wall * clampf(minf(along, gallery_m - along) / ramp + 0.5, 0.0, 1.0)
+			run += length
+		return Vector3.ZERO
+
+	## T-592 (Train.sheltered): true while a coach is in the gallery, or will be within `ahead_s` seconds on the
+	## run it is on.
+	func sheltered(ahead_s := 0.0) -> bool:
+		if gallery_line.is_empty() or not _under_way() or goal == dock:
+			return false
+		var total := maxf(seconds(), 0.01)
+		var reach := float(cfg.seat_spacing_m)
+		var lo := INF
+		var hi := -INF
+		for t: float in [elapsed, elapsed + maxf(ahead_s, 0.0)]:
+			var at := place(u_at + way(dock, goal) * ease_run(t / total))
+			if bool(at[0]):
+				lo = minf(lo, float(at[1]))
+				hi = maxf(hi, float(at[1]))
+		return hi + reach >= gallery_from and lo - reach <= gallery_to
 
 	## T-591: the set's wheelsets (see Train.axles). The coaches, the wagons and the engines stand on bogies they
 	## share with their neighbours (T-588), so the set has seven: each is named once, with the first vehicle that

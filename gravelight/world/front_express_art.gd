@@ -366,6 +366,210 @@ static func masts(parent: Node3D, path: Curve3D, cfg: Dictionary, from := 0.0, t
 	return holder
 
 
+## T-592 (the owner's brief: "Passing tunnels / Dynamic exposure and lighting"): where the snow gallery stands on
+## the deck that `bridge` lays on `path` from `from` (to `to`, -1: the curve's end): [metres along the curve of its
+## first frame, of its last, how many bays], from the pier nearest gallery.from_m metres along that deck to the pier
+## nearest gallery.to_m, an even number of bays (so a post stands in both portals). Empty without a "gallery". Pure.
+static func gallery_span(path: Curve3D, cfg: Dictionary, from := 0.0, to := -1.0) -> Array[float]:
+	var out: Array[float] = []
+	if not cfg.has("gallery"):
+		return out
+	var g: Dictionary = cfg.gallery
+	var length := (path.get_baked_length() if to < 0.0 else to) - from
+	var piers := ceili(length / float(cfg.pier_spacing_m))
+	var bay := length / float(piers)
+	var first := clampi(roundi(float(g.from_m) / bay), 0, piers - 2)
+	var last := clampi(roundi(float(g.to_m) / bay), first + 2, piers)
+	if (last - first) % 2 == 1:
+		last -= 1
+	out = [from + bay * first, from + bay * last, float(last - first)]
+	return out
+
+
+## T-592: the gallery's lines across the track, one every gallery.per_bay-th of a bay from its first frame to its
+## last (`gallery_span`), each the track's own pose there. A post stands on every gallery.post_every-th (and in
+## both portals), a lamp hangs on every gallery.lamp_every-th from half that in. Pure.
+static func gallery_marks(path: Curve3D, cfg: Dictionary, from := 0.0, to := -1.0) -> Array[Transform3D]:
+	var marks: Array[Transform3D] = []
+	var span := gallery_span(path, cfg, from, to)
+	if span.is_empty():
+		return marks
+	var n := int(span[2]) * maxi(1, int(cfg.gallery.get("per_bay", 3)))
+	for i in n + 1:
+		marks.append(Track.pose(path, lerpf(span[0], span[1], float(i) / float(n))))
+	return marks
+
+
+## Which side of the track the gallery's wall is on at `pose` (a unit vector, level): the masts' side, which is the
+## hillside's all along it.
+static func gallery_wall(pose: Transform3D, cfg: Dictionary) -> Vector3:
+	return Vector3(pose.basis.z.x, 0, pose.basis.z.z).normalized() * float((cfg.get("masts", {}) as Dictionary).get("side", 1.0))
+
+
+## T-592: the snow gallery (an avalanche shed) where the ring runs along the hillside above the coast road: a
+## concrete wall on the hill's side from under the ground to the roof, posts on the valley's side with a parapet
+## between them, a roof slab on beams with the snow lying on it and a bank of slid snow from its edge down into the
+## hillside, a walkway each side of the deck on cross girders at the piers, the feeders hung under the roof (no
+## mast stands inside), and lamps on the wall that light the coaches as they pass. The wall and the roof collide
+## (a shot stops at them, and no snow falls round a camera under the roof: VfxAtmosphere); the posts, the parapet
+## and the walkways do not. The day cycle does not take it for a room (its meta "open_air"): what darkens it for a
+## rider is his own eye (RideLight). `foot`: the ground's height at a place (Callable(Vector3) -> float).
+## Its metas: "marks" (`gallery_marks`), "posts" (where each post stands, at the rails' height: RideSound plays
+## each one's passing as a mast's), "lamps" (how many are lit).
+static func gallery(parent: Node3D, path: Curve3D, cfg: Dictionary, from := 0.0, to := -1.0, foot := Callable()) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "Gallery"
+	body.set_meta(&"open_air", true)   # (a roof, but no room: DayCycle keeps the day's air under it)
+	parent.add_child(body)
+	var g: Dictionary = cfg.gallery
+	var heavy := Batch.new()   # what throws a shadow
+	var fine := Batch.new()    # the wires, the lamps, the cable run
+	var marks := gallery_marks(path, cfg, from, to)
+	var per_bay := maxi(1, int(g.get("per_bay", 3)))
+	var post_every := maxi(1, int(g.get("post_every", 2)))
+	var lamp_every := maxi(1, int(g.get("lamp_every", 4)))
+	var inner := float(g.in_m)                    # the wall's and the posts' inner faces from the track's middle
+	var wall := float(g.wall_m)
+	var clear := float(g.clear_m)                 # the roof slab's underside over the rails
+	var roof := float(g.roof_m)
+	var post := Vector2(float(g.post[0]), float(g.post[1]))   # along the line, across it
+	var beam := Vector2(float(g.beam[0]), float(g.beam[1]))   # wide, deep
+	var eave := float(g.eave_m)
+	var deck_half := float(cfg.track_span_m) * 0.5 - 0.1
+	var valley := inner + post.y + eave           # the roof's edge on the valley's side
+	var hill := inner + wall + 0.3                # and on the hill's
+	var roof_mid := (hill - valley) * 0.5
+	var roof_wide := hill + valley
+	var bank_out := float(g.bank[0])
+	var bank_thick := float(g.bank[1])
+	var finish := str(g.finish)
+	var dark := str(g.dark)
+	var steel := str(g.steel)
+	var lamp: Dictionary = g.lamp
+	var posts := PackedVector3Array()
+	var lamps := 0
+	var m: Dictionary = cfg.get("masts", {})
+	for i in marks.size():
+		var pose := marks[i]
+		var at := pose.origin
+		var out := gallery_wall(pose, cfg)
+		var on := out.cross(Vector3.UP).normalized() * -1.0
+		var turn := Basis(on, Vector3.UP, on.cross(Vector3.UP))
+		var end := i == 0 or i == marks.size() - 1
+		if i < marks.size() - 1:
+			var next := marks[i + 1]
+			var b := next.origin
+			var out_b := gallery_wall(next, cfg)
+			# the wall, down into the hillside
+			var low := minf(at.y, b.y) - float(g.wall_foot_m)
+			if foot.is_valid():
+				low = minf(low, minf(float(foot.call(at + out * (inner + wall))), float(foot.call(b + out_b * (inner + wall)))) - 0.3)
+			var top := clear + roof
+			var wa := at + out * (inner + wall * 0.5)
+			var wb := b + out_b * (inner + wall * 0.5)
+			var mid_y := ((at.y + b.y) * 0.5 + top + low) * 0.5
+			var tall := (at.y + b.y) * 0.5 + top - low
+			heavy.span(Vector3(wa.x, mid_y - (b.y - at.y) * 0.5, wa.z), Vector3(wb.x, mid_y + (b.y - at.y) * 0.5, wb.z), tall, wall, finish)
+			_gallery_solid(body, Vector3(wa.x, mid_y - (b.y - at.y) * 0.5, wa.z), Vector3(wb.x, mid_y + (b.y - at.y) * 0.5, wb.z), tall, wall)
+			heavy.span(at + out * (inner + 0.01) + Vector3.UP * 0.55, b + out_b * (inner + 0.01) + Vector3.UP * 0.55, 1.3, 0.06, dark)
+			fine.span(at + out * (inner - 0.11) + Vector3.UP * 3.2, b + out_b * (inner - 0.11) + Vector3.UP * 3.2, 0.1, 0.2, steel)
+			# the roof with the snow on it, and the beam along its valley edge
+			var ra := at + out * roof_mid + Vector3.UP * (clear + roof * 0.5)
+			var rb := b + out_b * roof_mid + Vector3.UP * (clear + roof * 0.5)
+			_gallery_solid(body, ra, rb, roof, roof_wide)
+			# (in a bend the slabs are straight: each reaches on at its ends by what the bend opens at the roof's outer edge)
+			var run := (rb - ra).normalized()
+			ra -= run * roof_wide * 0.5 * tan(_gallery_bend(marks, i) * 0.5)
+			rb += run * roof_wide * 0.5 * tan(_gallery_bend(marks, i + 1) * 0.5)
+			heavy.span(ra, rb, roof, roof_wide, finish)
+			heavy.span(ra + Vector3.UP * (roof + float(g.snow_m)) * 0.5, rb + Vector3.UP * (roof + float(g.snow_m)) * 0.5, float(g.snow_m), roof_wide - 0.3, str(g.snow))
+			heavy.span(at - out * (inner + post.y * 0.5) + Vector3.UP * (clear - 0.3), b - out_b * (inner + post.y * 0.5) + Vector3.UP * (clear - 0.3), 0.6, post.y, finish)
+			# the snow that has slid down against it: from the roof's edge into the hillside
+			var ta := at + out * hill + Vector3.UP * (clear + roof)
+			var tb := b + out_b * hill + Vector3.UP * (clear + roof)
+			var fa := at + out * bank_out
+			var fb := b + out_b * bank_out
+			var along := ((ta + fa) - (tb + fb)).normalized() * -1.0
+			var down := ((fa + fb) - (ta + tb)).normalized()
+			down = (down - along * down.dot(along)).normalized()
+			var slope := (ta + tb).distance_to(fa + fb) * 0.5
+			var over := down.cross(along)            # off the bank's face, up and out
+			if over.y < 0.0:
+				over = -over
+			heavy.box((ta + tb + fa + fb) * 0.25 + over * (float(g.snow_m) - bank_thick * 0.5), Vector3((ta + fa).distance_to(tb + fb) * 0.5 + 0.15, bank_thick, slope),
+				str(g.snow), Basis(along, down.cross(along), down))
+			# the walkways each side of the deck, the valley's on its edge beam under the parapet
+			var walk_v := (deck_half + inner + post.y) * 0.5
+			heavy.span(at - out * walk_v - Vector3.UP * 0.225, b - out_b * walk_v - Vector3.UP * 0.225, 0.25, inner + post.y - deck_half, finish)
+			heavy.span(at + out * (deck_half + inner) * 0.5 - Vector3.UP * 0.225, b + out_b * (deck_half + inner) * 0.5 - Vector3.UP * 0.225, 0.25, inner - deck_half, finish)
+			heavy.span(at - out * (inner + post.y * 0.5) - Vector3.UP * 0.65, b - out_b * (inner + post.y * 0.5) - Vector3.UP * 0.65, 0.6, post.y, dark)
+			var rail_y := float(g.parapet_m) * 0.5 - 0.1
+			heavy.span(at - out * (inner + post.y - 0.1) + Vector3.UP * rail_y, b - out_b * (inner + post.y - 0.1) + Vector3.UP * rail_y, float(g.parapet_m), 0.2, finish)
+			# the feeders, hung under the roof where the masts' arms hold them outside
+			if not m.is_empty():
+				for hang: float in m.feeders_in_m:
+					var reach := float(m.out_m) - float(m.arm_in_m) + hang
+					fine.span(at + out * reach + Vector3.UP * (float(m.arm_m) - 0.36), b + out_b * reach + Vector3.UP * (float(m.arm_m) - 0.36), 0.025, 0.025, str(m.steel))
+		if i % post_every == 0 or end:
+			# a frame: the post on the valley's side, the beam across under the roof, the rib on the wall
+			var wide := 1.35 if end else 1.0
+			posts.append(at - out * (inner + post.y * 0.5))
+			heavy.box(at - out * (inner + post.y * wide * 0.5) + Vector3.UP * (clear - 0.1) * 0.5, Vector3(post.x * wide, clear + 0.1, post.y * wide), finish, turn)
+			heavy.span(at - out * (inner + post.y) + Vector3.UP * (clear - beam.y * wide * 0.5), at + out * (inner + wall) + Vector3.UP * (clear - beam.y * wide * 0.5),
+				beam.y * wide, beam.x * wide * (1.6 if end else 1.0), finish)
+			heavy.span(at - out * (inner + 0.05) + Vector3.UP * (clear - beam.y - 0.75), at - out * (inner - 0.7) + Vector3.UP * (clear - beam.y * 0.5), 0.3, beam.x, finish)
+			heavy.box(at + out * (inner - 0.06) + Vector3.UP * (clear - 0.1) * 0.5, Vector3(0.9 if end else 0.5, clear + 0.1, 0.12), finish, turn)
+			if not m.is_empty():
+				for hang: float in m.feeders_in_m:
+					fine.box(at + out * (float(m.out_m) - float(m.arm_in_m) + hang) + Vector3.UP * (float(m.arm_m) - 0.36 + (clear - beam.y - float(m.arm_m) + 0.36) * 0.5),
+						Vector3(0.06, clear - beam.y - float(m.arm_m) + 0.36, 0.06), str(m.pot), turn)
+		if i % per_bay == 0:
+			# the cross girder on the pier's head that carries the walkways and the posts' edge beam
+			heavy.span(at - out * (inner + post.y) - Vector3.UP * 0.8, at + out * (inner + wall) - Vector3.UP * 0.8, 0.9, 0.55, dark)
+		if i % lamp_every == lamp_every / 2 and not end:
+			var up := Vector3.UP * float(lamp.up_m)
+			fine.box(at + out * (inner - 0.09) + up + Vector3.UP * 0.2, Vector3(0.22, 0.05, 0.2), steel, turn)
+			fine.box(at + out * (inner - 0.12) + up, Vector3(0.16, 0.3, 0.16), str(lamp.glow), turn)
+			var glow := OmniLight3D.new()
+			glow.name = "GalleryLamp%d" % lamps
+			glow.position = at + out * (inner - 0.7) + up - Vector3.UP * 0.1
+			glow.light_color = Color(str(lamp.color))
+			glow.light_energy = float(lamp.energy)
+			glow.omni_range = float(lamp.range_m)
+			glow.omni_attenuation = 1.2
+			glow.shadow_enabled = false
+			glow.distance_fade_enabled = true
+			glow.distance_fade_begin = float(lamp.fade_begin_m)
+			glow.distance_fade_length = float(lamp.fade_length_m)
+			body.add_child(glow)
+			lamps += 1
+	heavy.emit(body, float(cfg.bridge_draw_m))
+	for view: Node in body.get_children():
+		if view is GeometryInstance3D:
+			(view as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	fine.emit(body, float(g.fine_draw_m))
+	body.set_meta("marks", marks)
+	body.set_meta("posts", posts)
+	body.set_meta("lamps", lamps)
+	return body
+
+
+## How far the gallery's line turns at its mark `i` (radians, level): nothing at either end.
+static func _gallery_bend(marks: Array[Transform3D], i: int) -> float:
+	if i <= 0 or i >= marks.size() - 1:
+		return 0.0
+	var a := marks[i].origin - marks[i - 1].origin
+	var b := marks[i + 1].origin - marks[i].origin
+	return absf(Vector2(a.x, a.z).angle_to(Vector2(b.x, b.z)))
+
+
+## One box of the gallery that stops a shot and counts as a roof: as Batch.span lays its picture.
+static func _gallery_solid(body: StaticBody3D, a: Vector3, b: Vector3, height: float, depth: float) -> void:
+	var x := (b - a).normalized()
+	var z := x.cross(Vector3.UP).normalized()
+	Track._collision(body, Transform3D(Basis(x, z.cross(x), z), (a + b) * 0.5), Vector3(a.distance_to(b) + 0.05, height, depth))
+
+
 ## T-590 (the owner's brief: "Directional wind and debris"): the snow that streams in at one open side of a coach
 ## under way (`side`: 1 its +Z side, -1 the other). Short soft streaks in the coach's own frame, each laid along
 ## the coach, which is the way they fly (`streak`); each comes and goes softly and none is drawn near the lens.

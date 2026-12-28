@@ -49,6 +49,8 @@
     "callout_s": 1.7,
     "side_penalty_m": 5.5,
     "ground_pad_m": 0.14,
+    "_shelter_ahead_s": "T-592: no wave starts at a coach that is under the Express's snow gallery or will be within this many seconds (a boarder runs, leaps and clings for about 4.4 s); it starts as soon as the train is clear of it.",
+    "shelter_ahead_s": 4.5,
     "patterns": [
       "window",
       "door",
