@@ -1,3 +1,17 @@
+# Blasts rock the Express (T-594) | 28 December
+- **From your brief.** "Explosions / Reactive suspension and environmental damage".
+- **Before.** A blast beside the train did nothing to it.
+- **Now.** Each car sits on springs. A blast shoves it away: it rolls, lifts a little, and swings back in under 3 seconds.
+- **How much.** A grenade at the platform's edge rolls the nearest coach about 1.4 degrees. Several at once can take it to 3.6 degrees, and no further.
+- **What else happens.** The coach's lamps blink out and flutter back. Dust falls from the ceiling. Snow jumps off the roofs. The car creaks and keeps a scorch mark on the side that faced the blast.
+- **New in the coaches.** A rack with bottles and glasses over each bench. A shot breaks one. A blast breaks what it reaches.
+- **Every blast counts.** Grenades, rockets, tank shells, the air raid's bombs.
+- **What did not change.** The train's times, the doors, where you can walk, the raid.
+- **Two bugs my tests caught before you could see them.** Only one of a coach's two lamps went out. Several blasts in a row could roll a car past its limit.
+- **Checked on the PC, RTX 5090.** The unit suite (4,276 of 4,276), the script check, the measuring tool with blasts at a stand and under way, pictures of a blast by day, at night and on the browser build's renderer, the ride's frame rates, and nine smokes (three of them with a host and a guest). All headless or in windows off the screen; nothing was played aloud on your PC.
+- **I have not seen it move.** I looked at pictures taken at six moments after a blast, by day and at night. I sent you some in the chat.
+- **Merged and pushed** on your word ("push and merge when done", 27 December, 23:49). What needs you: NEEDS_DEVIN.
+
 # The Express's gangways bend with the train (T-593) | 28 December
 - **From your brief.** "Connecting carriages / Articulated moving gangways".
 - **Before.** Each car had a stiff rubber frame at its end. On a curve the two halves just stood at an angle.

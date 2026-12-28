@@ -78,6 +78,21 @@ class Service extends Train:
 	var wagons: Array = []
 	## T-593: the bellows between the set's vehicles, from the head to the tail (Stock.gangways).
 	var gangways: Array[RideGangway] = []
+	## T-594: the set's springs (RideRock: a blast near the train rocks its cars), and what a blast marks: the
+	## vehicles' bodies along their own X (Stock.spans), the coaches' lamps ([the light, its energy, which coach]),
+	## the glow of their dishes ([the coach's own material, its energy, which coach]) and how long ago each
+	## coach's were shaken (under 0: they burn), the dust in the coaches' ceilings, the soot marks (the oldest is
+	## used again) and the racks of glass over the benches.
+	var rock: RideRock
+	var racks: Array[ShatterSet] = []
+	var soot: Array[MeshInstance3D] = []
+	var _spans: Array = []
+	var _lamps: Array = []
+	var _glows: Array = []
+	var _lamp_t: Array[float] = [-1.0, -1.0]
+	var _dust: Array[CPUParticles3D] = []
+	var _soot_next := 0
+	var _rock_shown := false
 	var conductor: Node3D
 	## T-585: the Moon line that runs on from Kaltenbrunn's buffer (front_moon_line.gd: its lever); null without
 	## the ring. While it launches the train it poses the stock on its own path.
@@ -127,6 +142,8 @@ class Service extends Train:
 		var out := float(cfg.wagon_offset_m)
 		wagons = [[Stock.wagon(self, "van", cfg), out], [Stock.wagon(self, "flat", cfg), -out]]
 		gangways = Stock.gangways(cfg, [engine, wagons[0][0], art.cars[0], art.cars[1], wagons[1][0], tail])
+		if cfg.has("rock"):
+			_raise_rock()
 		conductor = Conductor.board(self, art.cars[1])
 		if north != null and cfg.has("moon"):
 			moon = MoonLine.raise(self)
@@ -395,6 +412,10 @@ class Service extends Train:
 		for end: float in [1.0, -1.0]:
 			var faces := Basis.IDENTITY if dir * end > 0.0 else Basis(Vector3.UP, PI)
 			(engine if end > 0.0 else tail).transform = ride(rail, mid + dir * end * float(cfg.engine_offset_m), float(cfg.engine_wheelbase_m), faces)
+		if rock != null and not rock.settled():   # (T-594) the bodies on their springs after a blast
+			var cars := stock()
+			for i in cars.size():
+				cars[i].transform *= rock.lean(i)
 		for g: RideGangway in gangways:   # (T-593) the bellows follow the two cars they join
 			g.pose()
 
@@ -541,6 +562,136 @@ class Service extends Train:
 				lo = minf(lo, float(at[1]))
 				hi = maxf(hi, float(at[1]))
 		return hi + reach >= gallery_from and lo - reach <= gallery_to
+
+	## The set's six vehicles from the head to the tail (as Stock.gangway_rows and Stock.spans count them).
+	func stock() -> Array[Node3D]:
+		return [engine, wagons[0][0] as Node3D, art.cars[0] as Node3D, art.cars[1] as Node3D, wagons[1][0] as Node3D, tail]
+
+	## T-594: the springs under the set, and the things on it that a blast marks (see `blast`).
+	func _raise_rock() -> void:
+		var c: Dictionary = cfg.rock
+		_spans = Stock.spans(cfg)
+		rock = RideRock.new(c, _spans.size())
+		for i in 2:
+			var car: Node3D = art.cars[i]
+			for lamp: OmniLight3D in Stock.lanterns(car):
+				_lamps.append([lamp, lamp.light_energy, i])
+			var glow := Stock.dish_glow(car, cfg)
+			if glow != null:
+				_glows.append([glow, glow.emission_energy_multiplier, i])
+			if c.has("dust"):
+				_dust.append(Stock.dust(car, i, cfg))
+			if c.has("rack"):
+				racks.append(Stock.rack(car, i, cfg))
+		if c.has("soot"):
+			for j in int(c.soot.count):
+				# (kept under the service, out of sight, until `_mark` hangs one on a vehicle)
+				var mark := Stock.soot(7.3 * j, c.soot, float(cfg.sign_distance_m))
+				add_child(mark)
+				soot.append(mark)
+		if not Effects.exploded.is_connected(_on_blast):
+			Effects.exploded.connect(_on_blast)
+
+	func _on_blast(at: Vector3, radius: float) -> void:
+		blast(at, radius)
+
+	## T-594 (the owner's brief: "Explosions / Reactive suspension and environmental damage"): a blast at `at` (the
+	## world) of `radius`. Every vehicle in its reach is shoved on its springs (RideRock). One that feels it
+	## enough throws the snow off its roof; a coach's lamps go out for a moment and flutter back, and dust falls
+	## from its ceiling; the one that feels it the most creaks, and keeps a soot mark on the flank toward the
+	## blast; and what the blast reaches of the glass in the racks breaks. Only what is seen and heard: the
+	## train's run, its riders' places and the raid do not read any of it. Returns how hard each vehicle felt it
+	## (0..1, from the head to the tail; nothing without springs).
+	func blast(at: Vector3, radius: float) -> Array[float]:
+		var out: Array[float] = []
+		if rock == null or engine == null or not engine.is_inside_tree():
+			return out
+		var c: Dictionary = cfg.rock
+		var cars := stock()
+		var most := 0.0
+		var hit := -1
+		for i in cars.size():
+			var span := Vector2(float(_spans[i][0]), float(_spans[i][1]))
+			var place := cars[i].global_transform * rock.lean(i).affine_inverse()   # where it stands on the rails
+			var k := RideRock.felt(at, radius, place, span, c)
+			out.append(k)
+			if k <= 0.0:
+				continue
+			rock.shove(i, at, radius, place, span)
+			if k > most:
+				most = k
+				hit = i
+			if c.has("snow") and k >= float(c.snow.from):
+				Effects.dirt_burst(place * Vector3((span.x + span.y) * 0.5, float(cfg.stock.crown_m) + 0.1, 0.0), "snow", float(c.snow.strength) * k, Vector3.UP, int(c.snow.amount))
+			var coach := i - 2
+			if coach < 0 or coach > 1:
+				continue
+			if c.has("lamps") and k >= float(c.lamps.from):
+				_lamp_t[coach] = 0.0
+			if coach < _dust.size() and k >= float(c.dust.from):
+				_dust[coach].restart()
+				_dust[coach].emitting = true
+		for glass: ShatterSet in racks:
+			glass._on_explosion(at, radius)
+		if hit < 0:
+			return out
+		if c.has("creak") and most >= float(c.creak.from) and AudioDirector.has_sound(str(c.creak.key)):
+			AudioDirector.play_3d(str(c.creak.key), cars[hit].global_position + Vector3.UP * float(c.body_m), lerpf(float(c.creak.db[0]), float(c.creak.db[1]), most))
+		if c.has("soot") and most >= float(c.soot.from):
+			_mark(hit, cars[hit], at, most)
+		return out
+
+	## A soot mark on vehicle `i`'s flank toward a blast at `at` that it felt `k` hard: on the panel under its
+	## waist, on the flat stretch of the flank nearest the blast. None when the blast was over it or under it.
+	func _mark(i: int, car: Node3D, at: Vector3, k: float) -> void:
+		var c: Dictionary = cfg.rock.soot
+		var here := car.global_transform.affine_inverse() * at
+		if soot.is_empty() or absf(here.z) < float(c.beside_m):
+			return
+		var run: Array = []
+		for flat: Array in _spans[i][2]:   # the stretch its place along the car is in, or the nearest one
+			if run.is_empty() or absf(clampf(here.x, float(flat[0]), float(flat[1])) - here.x) < absf(clampf(here.x, float(run[0]), float(run[1])) - here.x):
+				run = flat
+		var s: Dictionary = cfg.stock
+		var wide := minf(lerpf(float(c.size_m[0]), float(c.size_m[1]), k), float(run[1]) - float(run[0]))
+		var low := float(s.sill[0])
+		var high := float(cfg.deck_m) + float(s.waist_m)
+		var side := signf(here.z)
+		var mark := soot[_soot_next]
+		_soot_next = (_soot_next + 1) % soot.size()
+		if mark.get_parent() != car:
+			if mark.get_parent() != null:
+				mark.get_parent().remove_child(mark)
+			car.add_child(mark)
+		mark.transform = Transform3D(
+			Basis(Vector3.UP, 0.0 if side > 0.0 else PI) * Basis.from_scale(Vector3(wide, minf(wide, high - low), 1.0)),
+			Vector3(clampf(here.x, float(run[0]) + wide * 0.5, float(run[1]) - wide * 0.5), (low + high) * 0.5, side * (float(s.sill[1]) + float(c.off_m))))
+		mark.visible = true
+
+	## T-594: one drawn frame of the springs and of the lamps a blast shook (Train._process, before the stock is
+	## stood for the frame). While the train stands, the swinging cars are stood for the frame here, and once
+	## more when they have come to rest. A rider who has Reduce camera motion on is not rocked.
+	func _ride_rock(mine: Player, dt: float) -> void:
+		if rock == null:
+			return
+		rock.share = mine.camera_motion_scale() if mine != null and mine.carry == self else 1.0
+		var moving := rock.step(dt)
+		for coach in _lamp_t.size():
+			if _lamp_t[coach] < 0.0:
+				continue
+			_lamp_t[coach] += dt
+			var left := RideRock.lamp(_lamp_t[coach], cfg.rock.lamps)
+			if _lamp_t[coach] >= float(cfg.rock.lamps.dark_s) + float(cfg.rock.lamps.flicker_s):
+				_lamp_t[coach] = -1.0
+			for row: Array in _lamps:
+				if int(row[2]) == coach:
+					(row[0] as OmniLight3D).light_energy = float(row[1]) * left
+			for row: Array in _glows:
+				if int(row[2]) == coach:
+					(row[0] as StandardMaterial3D).emission_energy_multiplier = float(row[1]) * left
+		if (moving or _rock_shown) and not _under_way():
+			_stand_cars(elapsed)
+		_rock_shown = moving
 
 	## T-593: the gangways over the rails this drawn frame (RideGangway.ride): each is knocked as the bogie under
 	## it crosses a rail joint, the joints counted as the local rider's view and the train's sound count them (from

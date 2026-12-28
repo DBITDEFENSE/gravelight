@@ -72,6 +72,11 @@ void fragment() {
 }
 """
 
+## T-594: every blast that is shown (`explosion`): where, and its damage radius. What the world does about a
+## blast beyond drawing it listens here (the Express's cars rock on their springs: RideRock); it is given on every
+## machine that draws the blast, whoever made it.
+signal exploded(pos: Vector3, radius: float)
+
 var _impacts: Array[MeshInstance3D] = []
 var _decal_mats: Dictionary = {}       # surface -> material (DECALS); "" = the plain dark mark
 var _impact_life: Array[float] = []
@@ -604,6 +609,7 @@ func _tick_tracers(delta: float) -> void:
 ## pooled and prewarmed. `kind` picks the look: "small" (a pop), "grenade", "shell", "bomb" (vfx.json blast.kinds);
 ## "" (the old two-argument call) picks it from the radius. A blast big enough leaves a scorch mark.
 func explosion(pos: Vector3, radius: float, kind: String = "") -> void:
+	exploded.emit(pos, radius)
 	if radius >= SCORCH_MIN_RADIUS:
 		scorch(pos, radius)
 	if blast != null:
