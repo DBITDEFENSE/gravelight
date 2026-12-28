@@ -8,6 +8,8 @@ var signals: Array[MeshInstance3D] = []
 ## T-567: the cars' sliding doors: [leaf, the dock whose platform it faces (-1: both)]. A leaf carries the same
 ## "shut" and "slide" metas as a platform gate (TransitStage.slide).
 var door_leaves: Array = []
+## T-590: the snow streaming in at the open sides of each coach (the Express: Stock.drift; Train._blow drives them).
+var drifts: Array = []
 var _distance := 0.0
 
 

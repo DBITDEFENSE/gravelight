@@ -1,5 +1,13 @@
 # NEEDS DEVIN
 
+## The ride's feel (T-590) | 28 December
+
+- [ ] **Ride a full round and say how it feels.** Too much shake, too little, or about right? The same for the lean on braking and in curves. Each is one number in `data/gravelight/front_express.json` ("feel").
+- [ ] **Look at the masts.** One at every pier, posts 2.3 m from the track. Say if they are too close, too many, or should be on both sides.
+- [ ] **Look at the snow in the coaches.** By day it shows little against the snow outside; at night more. Say if you want more of it.
+- [ ] **Rooftop combat for players, and walking freely aboard with physics.** These two change how the ride plays (today you can walk the aisle of the two coaches during a ride, but not jump, climb out or stand on the roof). Say if you want them before I build anything.
+- [ ] **What is left of your brief:** sound (wind, wheels on the joints, masts going by), a tunnel with its change of light, blasts that rock the cars, moving gangways. I take these next unless you say otherwise.
+
 ## The flight to the Moon (T-589) | 28 December
 
 - [ ] **Watch it in a match.** Round 38 at Kaltenbrunn, pull the lever, watch to the Moon. Say if the film fits the game: its look, its length (13 s), its sound.

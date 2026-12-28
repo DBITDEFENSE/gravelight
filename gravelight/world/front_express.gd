@@ -99,8 +99,13 @@ class Service extends Train:
 			raise_stage(self, i, cfg.stages[i], harbour.position if i == 2 else Vector3.ZERO, STAGES[i])
 		if north != null:
 			_raise_halt()
+		if cfg.has("masts"):
+			_raise_masts()
 		for i in 2:
 			art.cars.append(Stock.coach(self, i, cfg, art))
+			if (cfg.get("feel", {}) as Dictionary).has("drift"):
+				for side: float in [-1.0, 1.0]:
+					art.drifts.append(Stock.drift(art.cars[i], cfg, side))
 		engine = Stock.locomotive(self, cfg)
 		tail = Stock.locomotive(self, cfg)
 		tail.name = "ExpressEngineTail"
@@ -386,6 +391,52 @@ class Service extends Train:
 		var on_north: bool = ref[0]
 		var rail := func(m: float) -> Vector3: return _rail(on_north, m)
 		stand_stock(rail, float(ref[1]), float(ref[2]))
+
+	## Which way the stock goes `run_s` seconds into this run, in its own frame (see Train._way_sign). `place` says
+	## which way its +X lies along the track where it is; the run, which way along the track it goes.
+	func _way_sign(run_s: float) -> float:
+		var along := way(dock, goal)
+		return float(place(u_at + along * ease_run(run_s / maxf(seconds(), 0.01)))[2]) * (-1.0 if along < 0.0 else 1.0)
+
+	## T-590: the stretches of the line that carry masts, as `bridge` laid their decks, so that a mast stands at a
+	## pier: [curve, from, to, the ground its piers keep off, a name].
+	func mast_runs() -> Array:
+		var clear: Array = []
+		for span: Array in cfg.clear_spans_x:
+			clear.append([span[0], -INF, span[1], INF])
+		var old_end := path.get_closest_offset(ClimbLink._v3(cfg.viaduct_end))
+		var runs: Array = [[path, 0.0, old_end, clear, "MastsMain"], [path, old_end, -1.0, clear, "MastsEnd"]]
+		if north != null:
+			var from := north.get_closest_offset(path.get_point_position(int(cfg.branch.junction)))
+			runs.append([north, from, quay_end, cfg.branch.clear, "MastsBranch"])
+			runs.append([north, quay_end, -1.0, cfg.ring.clear, "MastsRing"])
+		return runs
+
+	## T-590: the stops' middles (no mast stands near a platform) and every track a train of this service runs on
+	## (no mast stands in one's way): [stops, tracks].
+	func mast_bounds() -> Array:
+		var stops: Array = []
+		for i in stop_count():
+			var at: Array = place(stop_u(i))
+			stops.append(_spot(at[0], at[1]).origin)
+		var tracks: Array = [path]
+		if north != null:
+			tracks.append(north)
+		if cfg.has("moon"):
+			tracks.append(MoonLine.lay(path.sample_baked(path.get_baked_length()), cfg.moon, path.bake_interval).flight)
+		return [stops, tracks]
+
+	## T-590: the masts along the whole line (Stock.masts).
+	func _raise_masts() -> void:
+		var bounds := mast_bounds()
+		for run: Array in mast_runs():
+			Stock.masts(self, run[0], cfg, float(run[1]), float(run[2]), run[3], bounds[0], bounds[1], str(run[4]))
+
+	## Metres along the ring the train has run `run_s` seconds into the run it is on (see Train._run_m).
+	func _run_m(run_s: float) -> float:
+		if not (state in [&"ride", &"call"]) or goal == dock:
+			return 0.0
+		return absf(way(dock, goal)) * ease_run(run_s / maxf(seconds(), 0.01))
 
 	func seat_position(i: int) -> Vector3:
 		return art.cars[car_of(i)].to_global(Vector3(0.0, cfg.deck_m, (0.5 - i % 2)*float(cfg.seat_width_m)))

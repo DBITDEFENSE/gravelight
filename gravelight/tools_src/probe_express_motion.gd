@@ -12,7 +12,15 @@ extends Node
 ##   --headless --fixed-fps 60 --audio-driver Dummy res://gravelight/tools_src/probe_express_motion.tscn
 ##   --position -4000,-4000 --audio-driver Dummy res://gravelight/tools_src/probe_express_motion.tscn -- --frames
 ## --check: fail when a figure is over the limits in data/gravelight/front_express.json "motion_limits".
+## T-590: the view also moves on purpose now (the rails, the train's pull: RideFeel). This tool turns that off, so
+## the frames still measure the carrier itself; with --feel it is left on, and the frames then say how far the view
+## moves in one frame and how far it ever leaves its place (motion_limits view_step_cm, view_range_cm).
+## --pictures=<seconds> [--hour=<0..24>]: in a window, three pictures of the ride every so many seconds, in
+## .smoke_logs/ride/ (from a seat looking out past the masts, across the train from the inside of the ring, and
+## back along it from ahead on the masts' side), at that hour of the day; the round only, no free calls.
 const Train := preload("res://gravelight/world/front_train.gd")
+const Stock := preload("res://gravelight/world/front_express_art.gd")
+const RIDE := "res://.smoke_logs/ride/"
 const TAG := "[express-motion] "
 
 var map: MapRoot
@@ -24,9 +32,18 @@ var fails := 0
 var _leg := ""              # the leg being recorded ("" between legs)
 var _ticks: Array = []      # [{t, v: [Transform3D per vehicle]}]
 var _frames: Array = []     # [Vector3: the camera in the rider's coach's frame]
+var _views: Array = []      # (T-590, with --feel) [[Vector3 head, float pitch, float roll]: what the ride's feel gives the view]
 var _frame_dt: Array = []
 var _last_frame_us := 0
 var _worst := {}            # figure -> [value, leg]
+var pictures := 0.0         # --pictures=<seconds>
+var hour := -1.0            # --hour=<0..24>
+var _eye: Camera3D
+var _feet: Array[Vector3] = []   # where the line's masts stand
+var _since := 0.0
+var _shot := 0
+var _shooting := false
+var _car_was := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -38,6 +55,12 @@ func _ready() -> void:
 	Campaign.reset()
 	GameState.bot_count = 0
 	GameState.bot_ai_mode = "off"
+	Train.feel_on = "--feel" in OS.get_cmdline_user_args()
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--pictures="):
+			pictures = maxf(0.2, float(arg.trim_prefix("--pictures=")))
+		elif arg.begins_with("--hour="):
+			hour = float(arg.trim_prefix("--hour="))
 	process_physics_priority = 100   # after the train and the player
 	_run.call_deferred()
 
@@ -75,9 +98,66 @@ func _spacing() -> Array:
 	return [[e, w], [w, c], [c, c], [c, w], [w, e]]
 
 
-func _physics_process(_dt: float) -> void:
+func _physics_process(dt: float) -> void:
 	if _leg != "" and train != null:
 		_snapshot()
+		if pictures > 0.0 and train.state == &"ride" and not _shooting:
+			_since += dt
+			if _since >= pictures:
+				_since = 0.0
+				_picture()
+		_car_was = (train.art.cars[0] as Node3D).global_position
+
+
+## Three pictures of the ride as it is at this moment (see the header).
+func _picture() -> void:
+	_shooting = true
+	var seat := train.riders.find(p.player_id)
+	var car: Node3D = train.art.cars[train.car_of(maxi(seat, 0))]
+	var at := car.global_position
+	var lie := Vector3(car.global_basis.x.x, 0.0, car.global_basis.x.z).normalized()
+	var fwd := lie if lie.dot((train.art.cars[0] as Node3D).global_position - _car_was) >= 0.0 else -lie
+	var side := fwd.cross(Vector3.UP).normalized()
+	var near := INF
+	for foot: Vector3 in _feet:   # the side the masts are on here
+		var d := Vector2(foot.x - at.x, foot.z - at.z).length()
+		if d < near:
+			near = d
+			if absf((foot - at).dot(side)) > 0.5:
+				side = side * signf((foot - at).dot(side))
+	var floor_y := float(train.cfg.deck_m)
+	var views := [
+		["seat", at + Vector3.UP * (floor_y + 1.6) - side * 0.4 - fwd * 0.5, at + Vector3.UP * (floor_y + 1.9) + fwd * 7.5 + side * 4.1, 78.0],
+		["across", at - side * 13.0 + Vector3.UP * 5.5 - fwd * 6.0, at + Vector3.UP * 3.0 + fwd * 4.0, 62.0],
+		["back", at + fwd * 26.0 + side * 5.5 + Vector3.UP * 8.5, at + Vector3.UP * 2.5, 58.0]]
+	for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		(layer as CanvasLayer).visible = false
+	for view: Array in views:
+		# the train has moved on a frame: follow it
+		var moved := car.global_position - at
+		_eye.fov = float(view[3])
+		_eye.global_position = (view[1] as Vector3) + moved
+		_eye.look_at((view[2] as Vector3) + moved)
+		_eye.make_current()
+		_eye.reset_physics_interpolation()
+		await RenderingServer.frame_post_draw
+		var pic := get_viewport().get_texture().get_image()
+		if pic == null or pic.save_jpg(RIDE.path_join("%03d_%s.jpg" % [_shot, view[0]]), 0.9) != OK:
+			print(TAG, "could not save a picture")
+			fails += 1
+	p.camera.make_current()
+	print(TAG, "pictures %03d: %s, at (%.0f, %.1f, %.0f), nearest mast %.0f m, %d flakes in the coach" % [_shot, _leg, at.x, at.y, at.z, near,
+		_drift_count(car)])
+	_shot += 1
+	_shooting = false
+
+
+func _drift_count(car: Node3D) -> int:
+	var flakes := 0
+	for drift: Node in car.find_children("Drift*", "GPUParticles3D", false, false):
+		if (drift as GPUParticles3D).emitting:
+			flakes += int(round((drift as GPUParticles3D).amount * (drift as GPUParticles3D).amount_ratio))
+	return flakes
 
 
 func _snapshot() -> void:
@@ -95,6 +175,8 @@ func _pre_draw() -> void:
 		return
 	var car: Node3D = train.art.cars[train.car_of(seat)]
 	_frames.append(car.global_transform.affine_inverse() * p.camera.global_position)
+	if Train.feel_on:
+		_views.append([p.carry_head, p.carry_pitch, p.carry_roll])
 	var now := Time.get_ticks_usec()
 	if _last_frame_us > 0:
 		_frame_dt.append(float(now - _last_frame_us) / 1000000.0)
@@ -116,6 +198,27 @@ func _run() -> void:
 	train = map.get_node("FrontExpress")
 	if frames_on:
 		RenderingServer.frame_pre_draw.connect(_pre_draw)
+	var masts := 0
+	for holder: Node in train.find_children("Masts*", "Node3D", false, false):
+		masts += int(holder.get_meta("masts", 0))
+	if train.cfg.has("masts") and train.has_method("mast_runs"):
+		var bounds: Array = train.call("mast_bounds")
+		for run: Array in train.call("mast_runs"):
+			for mark: Transform3D in Stock.mast_marks(run[0], train.cfg, float(run[1]), float(run[2]), run[3], bounds[0], bounds[1]):
+				_feet.append(Stock.mast_foot(mark, train.cfg.masts))
+	print(TAG, "%d masts along the line (%d by their marks), snow at %d open sides" % [masts, _feet.size(), train.art.drifts.size()])
+	if pictures > 0.0:
+		_eye = Camera3D.new()
+		_eye.far = 3000.0
+		_eye.cull_mask &= ~WeaponHolder.VM_LAYER
+		map.add_child(_eye)
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(RIDE))
+		for old: String in DirAccess.get_files_at(RIDE):
+			if old.ends_with(".jpg"):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(RIDE.path_join(old)))
+		var day := get_tree().get_first_node_in_group(&"day_cycle")
+		if hour >= 0.0 and day != null:
+			day.call("hold_hour", hour)
 	print(TAG, "physics %d Hz, screen %.0f Hz, smooth view %s, window %s, %d stops" % [Engine.physics_ticks_per_second,
 		DisplayServer.screen_get_refresh_rate(), p.smooth_view, DisplayServer.get_name(), train.platforms.size()])
 	Economy.grant_raw(p.player_id, int(train.link.cost) * 6)
@@ -130,6 +233,13 @@ func _run() -> void:
 		await _record("ride %s > %s" % [train.cfg.names[train.dock], train.cfg.names[train.goal]])
 		legs += 1
 	print(TAG, "the round: %d legs, the train stands at %s (%s)" % [legs, train.cfg.names[train.dock], train.state])
+	if pictures > 0.0:
+		while _shooting:
+			await get_tree().process_frame
+		print(TAG, "%d sets of pictures in %s" % [_shot, RIDE])
+		print("RESULT probe_express_motion ", "FAIL" if fails or _shot == 0 else "PASS")
+		get_tree().quit(1 if fails or _shot == 0 else 0)
+		return
 	await _until(func() -> bool: return train.state == &"idle", float(train.link.cooldown) + float(train.cfg.step_max_s) + 3.0)
 	# ---- free calls between stops that are not neighbours on the ring (and one that is)
 	if train.platforms.size() >= 4:
@@ -169,6 +279,7 @@ func _record(leg: String) -> void:
 	_ticks.clear()
 	_frames.clear()
 	_frame_dt.clear()
+	_views.clear()
 	_last_frame_us = 0
 	_snapshot()   # where it stands before its first tick
 	_leg = leg
@@ -311,6 +422,22 @@ func _report(leg: String, planned: float) -> void:
 		print(TAG, "%s, seen from the seat: %d frames at %.0f a second | the coach moves against the camera by up to %.2f cm from one frame to the next (rms %.3f cm, over 1 mm in %d frames), over a range of %.1f cm along the coach, %.1f cm across, %.1f cm up | the shake in that: up to %.2f cm (rms %.3f cm)" % [
 			leg, _frames.size(), 1.0 / maxf(mean_dt, 0.0001), step_max * 100.0, rms * 100.0, over, (hi.x - lo.x) * 100.0, (hi.z - lo.z) * 100.0, (hi.y - lo.y) * 100.0,
 			shake_max * 100.0, shake_rms * 100.0])
-		_note("seat_shake_cm", shake_max * 100.0, leg)
-		_note("seat_slip_cm", step_max * 100.0, leg)
-		_note("seat_slip_rms_cm", rms * 100.0, leg)
+		if Train.feel_on:   # (T-590) the view moves on purpose: how much, by the feel's own numbers
+			var far := 0.0
+			var hop := 0.0
+			var tilt := 0.0
+			for i in _views.size():
+				var view: Array = _views[i]
+				far = maxf(far, (view[0] as Vector3).length())
+				tilt = maxf(tilt, maxf(absf(float(view[1])), absf(float(view[2]))))
+				if i > 0:
+					hop = maxf(hop, (view[0] as Vector3).distance_to((_views[i - 1] as Array)[0]))
+			print(TAG, "%s, the ride's feel: the view leaves its place by up to %.2f cm and tilts by up to %.2f degrees; it moves %.2f cm at most from one frame to the next" % [
+				leg, far * 100.0, rad_to_deg(tilt), hop * 100.0])
+			_note("view_step_cm", hop * 100.0, leg)
+			_note("view_range_cm", far * 100.0, leg)
+			_note("view_tilt_deg", rad_to_deg(tilt), leg)
+		else:
+			_note("seat_shake_cm", shake_max * 100.0, leg)
+			_note("seat_slip_cm", step_max * 100.0, leg)
+			_note("seat_slip_rms_cm", rms * 100.0, leg)
