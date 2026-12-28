@@ -1,5 +1,14 @@
 # NEEDS DEVIN
 
+## The flight to the Moon (T-589) | 28 December
+
+- [ ] **Watch it in a match.** Round 38 at Kaltenbrunn, pull the lever, watch to the Moon. Say if the film fits the game: its look, its length (13 s), its sound.
+- [ ] **The train in the film is not the game's model.** Higgsfield drew it from the game's pictures. Say if it is close enough, or which shot to redo (about 80 credits a shot).
+- [ ] **The licence.** `assets/video/cutscenes/LICENSE.txt` says NOT CONFIRMED for commercial use, as the menu reel's does. Check what your Higgsfield plan allows before the game is sold. The repo's licence check only lets Higgsfield footage live in listed folders; I added this film's folder to that list, as was done for the menu reel and the comics.
+- [ ] **Co-op cannot skip it.** Say if the host should be able to.
+- [ ] **The launcher's Moon film and the 30-second trailer still show the old steam train.** Say if I should record them again with the new one.
+- [ ] **The download grows by 12.6 MB** (the film).
+
 ## The Express: movement, the new train, the new line (T-588) | 27 December
 
 - [ ] **Ride it.** A full round from the Inn, and one free call. Say if anything still feels jerky, and where: which leg, and whether at the start, the stop or in a curve. Nobody has ridden it; every number is from a measuring tool.

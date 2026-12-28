@@ -218,8 +218,20 @@ func test_the_cameras_come_in_order() -> void:
 		if i > 0:
 			assert_gt(float(shot.t), float((shots[i - 1] as Dictionary).t), "shot %d comes after the one before" % i)
 		assert_lt(float(shot.t), float(moon.launch.seconds) - float(moon.launch.white_s), "and before the white")
-		assert_true(shot.has("at") and (shot.at as Array).size() == 3, "shot %d has a place" % i)
-		assert_true(shot.has("aim") or shot.has("lead_m"), "shot %d looks at a place or at the train" % i)
+		if shot.has("ride"):   # (T-589) a camera the train carries
+			assert_true((shot.ride as Array).size() == 3 and (shot.ride_aim as Array).size() == 3, "shot %d rides and looks, in the car's frame" % i)
+			assert_true(not shot.has("ride_to") or (shot.ride_to as Array).size() == 3, "shot %d's second place is a place" % i)
+			var gate: Dictionary = moon.gate
+			for place: Array in [shot.ride, shot.get("ride_to", shot.ride)]:
+				# it rides ahead of the nose (or behind the tail), where the track's own room is: between the gate's masts
+				# and under its hoisted beam, whose boxes hang from 0.63 m over its node
+				assert_gt(absf(float(place[0])), float(_cfg().power.tip_m) + 3.0, "shot %d rides clear of the power car's nose" % i)
+				assert_lt(absf(float(place[2])), float(gate.half_m) - 0.8, "between the gate's masts")
+				assert_between(float(place[1]), 1.0, float(gate.lift_m) + 0.63 - 0.3, "over the deck and under the hoisted beam")
+				assert_gt(Vector3(place[0], place[1], place[2]).distance_to(Vector3(shot.ride_aim[0], shot.ride_aim[1], shot.ride_aim[2])), 5.0, "and looks at something a way off")
+		else:
+			assert_true(shot.has("at") and (shot.at as Array).size() == 3, "shot %d has a place" % i)
+			assert_true(shot.has("aim") or shot.has("lead_m"), "shot %d looks at a place or at the train" % i)
 		assert_true(str(shot.get("title", "")) == "" or (moon.text as Dictionary).has(str(shot.title)), "shot %d's title is one of the words" % i)
 		assert_between(float(shot.fov), 20.0, 90.0)
 		assert_eq(MoonLine.shot_at(float(shot.t), shots), i)
@@ -253,7 +265,7 @@ func test_the_boosters_fit_past_the_stations_and_under_the_gate() -> void:
 func test_the_words_are_all_there() -> void:
 	var moon: Dictionary = _cfg().moon
 	var words: Dictionary = moon.text
-	for key: String in ["sign", "sign_shut", "sign_open", "shut", "away", "ready", "opened", "aboard", "gone", "marker", "conductor_open", "conductor_go"]:
+	for key: String in ["sign", "sign_shut", "sign_open", "shut", "away", "ready", "opened", "aboard", "gone", "crossing", "arrive", "skip", "marker", "conductor_open", "conductor_go"]:
 		assert_true(words.has(key) and str(words[key]).strip_edges() != "", "words for '%s'" % key)
 	assert_string_contains(str(words.shut) % int(moon.after_round), "37")
 	var ready := str(words.ready) % ["F", 1, 3]
@@ -261,3 +273,81 @@ func test_the_words_are_all_there() -> void:
 	assert_string_contains(ready, "1 of 3")
 	for key: String in ["whistle", "bang", "roar"]:
 		assert_true(str(moon.launch[key]) != "", "a sound for the %s" % key)
+	assert_string_contains(str(words.skip) % "E", "[E]")
+
+
+# ---------------------------------------------------------------- T-589: the carried camera, the flight's film
+
+func test_a_carried_camera_keeps_its_place_by_the_leading_car() -> void:
+	var car := Transform3D(Basis.IDENTITY, Vector3(10, 5, 3))
+	# running the way the car's +X points: ahead is +X, up +Y, right +Z
+	assert_lt(MoonLine.ride_point(car, Vector3.RIGHT, [2.0, 1.0, -3.0]).distance_to(Vector3(12, 6, 0)), 0.001)
+	# a car that faces the other way round carries it the same: ahead is the way the train goes
+	assert_lt(MoonLine.ride_point(car, Vector3.LEFT, [2.0, 1.0, -3.0]).distance_to(Vector3(8, 6, 6)), 0.001)
+	# a car nose-up on the ramp carries the camera up with it
+	var climbing := Transform3D(Basis(Vector3.BACK, deg_to_rad(30.0)), Vector3.ZERO)
+	var up_the_ramp := MoonLine.ride_point(climbing, climbing.basis.x, [10.0, 0.0, 0.0])
+	assert_lt(up_the_ramp.distance_to(Vector3(10.0 * cos(deg_to_rad(30.0)), 5.0, 0.0)), 0.001)
+
+
+func test_the_flight_comes_out_of_the_white_and_ends_in_black() -> void:
+	var flight: Dictionary = _cfg().moon.flight
+	var total := float(flight.seconds)
+	assert_between(total, 6.0, 30.0, "a film, not a blink and not a wait")
+	assert_lt(float(flight.in_s) + float(flight.out_s), total * 0.5)
+	assert_gt(float(flight.roar_out_s), 0.0)
+	assert_true(str(flight.clip).begins_with("res://assets/video/cutscenes/") and str(flight.clip).ends_with(".ogv"), "an Ogg Theora clip with the game's other films")
+	var cover := func(t: float) -> Array:   # [white, black] to the thousandth
+		var c := MoonLine.flight_cover(t, flight)
+		return [snappedf(c[0], 0.001), snappedf(c[1], 0.001)]
+	assert_eq(cover.call(0.0), [1.0, 0.0], "it starts under the launch's white")
+	assert_eq(cover.call(float(flight.in_s) * 0.5), [0.5, 0.0])
+	assert_eq(cover.call(float(flight.in_s)), [0.0, 0.0], "which clears")
+	assert_eq(cover.call(total * 0.5), [0.0, 0.0], "the film is seen")
+	assert_eq(cover.call(total - float(flight.out_s) * 0.5), [0.0, 0.5])
+	assert_eq(cover.call(total), [0.0, 1.0], "and it ends in black")
+	assert_eq(cover.call(total + 60.0), [0.0, 1.0], "which stays until the map has changed")
+
+
+func test_the_flights_words_come_in_order() -> void:
+	var moon: Dictionary = _cfg().moon
+	var titles: Array = moon.flight.titles
+	assert_gt(titles.size(), 0)
+	assert_eq(MoonLine.flight_title(-1.0, titles), "")
+	assert_eq(MoonLine.flight_title(0.0, titles), "", "the film opens without words")
+	var shown := 0
+	for i in titles.size():
+		var title: Dictionary = titles[i]
+		if i > 0:
+			assert_gt(float(title.t), float((titles[i - 1] as Dictionary).t), "title %d comes after the one before" % i)
+		assert_between(float(title.t), 0.0, float(moon.flight.seconds) - float(moon.flight.out_s))
+		assert_true(str(title.title) == "" or (moon.text as Dictionary).has(str(title.title)), "title %d is one of the words" % i)
+		assert_eq(MoonLine.flight_title(float(title.t) + 0.01, titles), str(title.title))
+		shown += 1 if str(title.title) != "" else 0
+	assert_gt(shown, 0)
+	assert_lt(float(moon.flight.skip_after_s), float(moon.flight.seconds))
+	assert_gt(float(moon.flight.skip_hold_s), 0.3, "a hold, not a tap")
+
+
+func test_a_clip_is_only_played_when_it_is_a_real_film() -> void:
+	var dir := "user://_qa_moon_clip/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	assert_false(MoonLine.clip_ready(""), "no path")
+	assert_false(MoonLine.clip_ready(dir + "missing.ogv"), "no file")
+	var pointer := FileAccess.open(dir + "pointer.ogv", FileAccess.WRITE)   # what a checkout without the large files holds
+	pointer.store_string("version https://git-lfs.github.com/spec/v1\noid sha256:0000\nsize 12345678\n")
+	pointer.close()
+	assert_false(MoonLine.clip_ready(dir + "pointer.ogv"), "a pointer is not a film")
+	var stub := FileAccess.open(dir + "stub.ogv", FileAccess.WRITE)
+	stub.store_buffer("OggS".to_ascii_buffer())
+	stub.close()
+	assert_false(MoonLine.clip_ready(dir + "stub.ogv"), "nor are four bytes")
+	var film := PackedByteArray("OggS".to_ascii_buffer())
+	film.resize(5000)
+	var whole := FileAccess.open(dir + "film.ogv", FileAccess.WRITE)
+	whole.store_buffer(film)
+	whole.close()
+	assert_true(MoonLine.clip_ready(dir + "film.ogv"), "an Ogg file of some size is")
+	for name: String in ["pointer.ogv", "stub.ogv", "film.ogv"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(dir + name))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(dir))

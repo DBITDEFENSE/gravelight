@@ -10,6 +10,11 @@ extends Interactable
 ## This node is the lever. The host decides (the votes, the departure, the change of map); every machine plays the
 ## launch for itself from the one call that starts it. The rails, the numbers, the cameras and the words are
 ## data/gravelight/front_express.json "moon"; the shapes are front_moon_art.gd.
+## T-589 (the owner: "make a cutscene with Higgsfield if needed"): the launch ends in white, and out of the white
+## comes the flight: a film of the train above the cloud, crossing to the Moon and running in at the landing dome
+## (assets/video/cutscenes/moon_flight.ogv, cut by tools/trailer/moon_flight.py; "flight" in the data), played by
+## CinemaVideo on this node's own clock. The map changes when it ends, in black. A machine without the clip (a
+## checkout without the large files, the browser build) goes straight from the white to the Moon, as before.
 const Art := preload("res://gravelight/world/front_moon_art.gd")
 const Stock := preload("res://gravelight/world/front_express_art.gd")
 const Track := preload("res://gravelight/world/front_train_art.gd")
@@ -50,6 +55,10 @@ var _hidden: Dictionary = {}
 var _marks: Array[Node3D] = []
 var _was: Dictionary = {}
 var _said: Dictionary = {}
+var _clip := ""   # the flight's film, when this machine has it
+var _film: CinemaVideo
+var _skip: Label
+var _held := 0.0
 
 
 ## The Moon line for the Express `service`, whose main line and buffer are laid: the lever, added under it.
@@ -109,6 +118,41 @@ static func shot_at(t: float, shots: Array) -> int:
 		if t >= float((shots[i] as Dictionary).t):
 			on = i
 	return on
+
+
+## Is `path` a film this machine can play: an Ogg file of some size? (A checkout without the large files has a
+## few lines of text under the clip's name; a build may leave the clip out.)
+static func clip_ready(path: String) -> bool:
+	if path == "" or not FileAccess.file_exists(path):
+		return false
+	var f := FileAccess.open(path, FileAccess.READ)
+	return f != null and f.get_length() >= 4096 and f.get_buffer(4).get_string_from_ascii() == "OggS"
+
+
+## The words under the flight's film `t` seconds into it: the key in `text` of the last title whose `t` has
+## come ("" before the first).
+static func flight_title(t: float, titles: Array) -> String:
+	var key := ""
+	for title: Dictionary in titles:
+		if t >= float(title.t):
+			key = str(title.title)
+	return key
+
+
+## What lies over the flight's film `t` seconds into it: [white, black], each 0..1. The film comes out of the
+## launch's white over in_s and goes to black over its last out_s; the black then stays until the map changes.
+static func flight_cover(t: float, flight: Dictionary) -> Array[float]:
+	var into := clampf(t / maxf(0.01, float(flight.in_s)), 0.0, 1.0)
+	var out := clampf((t - (float(flight.seconds) - float(flight.out_s))) / maxf(0.01, float(flight.out_s)), 0.0, 1.0)
+	return [(1.0 - into) if out <= 0.0 else 0.0, out]
+
+
+## A camera carried by the train: `ride` is [metres ahead of the car's middle, metres above its rails, metres to
+## the right of its way], in the frame of `car` as it runs toward `ahead`.
+static func ride_point(car: Transform3D, ahead: Vector3, ride: Array) -> Vector3:
+	var fwd := car.basis.x.normalized() * (1.0 if car.basis.x.dot(ahead) >= 0.0 else -1.0)
+	var up := car.basis.y.normalized()
+	return car.origin + fwd * float(ride[0]) + up * float(ride[1]) + fwd.cross(up).normalized() * float(ride[2])
 
 
 func _ready() -> void:
@@ -311,6 +355,25 @@ func _blast(payload: Dictionary) -> void:
 	_white.color = Color(1, 1, 1, 0)
 	_white.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_white)
+	var fl: Dictionary = spec.get("flight", {})
+	_clip = str(fl.get("clip", ""))
+	if OS.has_feature("web") or not clip_ready(_clip):
+		_clip = ""
+	_film = null
+	_held = 0.0
+	_skip = Label.new()
+	_skip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_skip.offset_left = -520.0
+	_skip.offset_right = -44.0
+	_skip.offset_top = -74.0
+	_skip.offset_bottom = -40.0
+	_skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_skip.add_theme_font_size_override("font_size", 20)
+	_skip.add_theme_color_override("font_color", Color(1.0, 0.95, 0.86, 0.82))
+	_skip.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_skip.add_theme_constant_override("shadow_offset_y", 2)
+	_skip.visible = false
+	_layer.add_child(_skip)
 	_t = 0.0
 	run_m = 0.0
 	_shot = -1
@@ -345,6 +408,9 @@ func _physics_process(dt: float) -> void:
 func _step(dt: float) -> void:
 	var launch: Dictionary = spec.launch
 	_t += dt
+	if _film != null:
+		_fly(_t - float(launch.seconds), dt)
+		return
 	var burn := burn_at(_t, launch)
 	run_m = run_at(_t, launch)
 	service._update_cars()
@@ -362,9 +428,19 @@ func _step(dt: float) -> void:
 	var shot: Dictionary = shots[on]
 	var until := float((shots[on + 1] as Dictionary).t) if on + 1 < shots.size() else float(launch.seconds)
 	var k := clampf((_t - float(shot.t)) / maxf(0.01, until - float(shot.t)), 0.0, 1.0)
-	var from := ClimbLink._v3(shot.at)
-	var eye := from.lerp(ClimbLink._v3(shot.to), k) if shot.has("to") else from
-	var look := ClimbLink._v3(shot.aim) if shot.has("aim") else spot(stand_m + run_m + float(shot.get("lead_m", 0.0))).origin
+	var eye: Vector3
+	var look: Vector3
+	if shot.has("ride"):   # (T-589) a camera the train carries: beside its leading car, looking up the line
+		var ahead := (rail_at(stand_m + run_m + 2.0) - rail_at(stand_m + run_m)).normalized()
+		var lead := leading_car(ahead).global_transform
+		var a: Array = shot.ride
+		var b: Array = shot.get("ride_to", a)
+		eye = ride_point(lead, ahead, [lerpf(float(a[0]), float(b[0]), k), lerpf(float(a[1]), float(b[1]), k), lerpf(float(a[2]), float(b[2]), k)])
+		look = ride_point(lead, ahead, shot.ride_aim)
+	else:
+		var from := ClimbLink._v3(shot.at)
+		eye = from.lerp(ClimbLink._v3(shot.to), k) if shot.has("to") else from
+		look = ClimbLink._v3(shot.aim) if shot.has("aim") else spot(stand_m + run_m + float(shot.get("lead_m", 0.0))).origin
 	var shake := float(launch.shake_m) * burn
 	eye += Vector3(sin(_t * 47.0), sin(_t * 61.0 + 1.3), sin(_t * 53.0 + 2.1)) * shake
 	_cam.global_position = eye
@@ -380,7 +456,60 @@ func _step(dt: float) -> void:
 	_white.color.a = clampf((_t - (float(launch.seconds) - float(launch.white_s))) / maxf(0.01, float(launch.white_s)), 0.0, 1.0)
 	if _t >= float(launch.seconds) and not _said.has("gone"):
 		_said["gone"] = true
+		if _clip != "":
+			_begin_flight()
+		else:
+			_finish()
+
+
+## Which of the two power cars runs first toward `ahead`.
+func leading_car(ahead: Vector3) -> Node3D:
+	var a := service.engine as Node3D
+	var b := service.tail as Node3D
+	return a if a.global_position.dot(ahead) >= b.global_position.dot(ahead) else b
+
+
+## T-589: the launch has gone white; the flight's film takes the picture. The boosters' roar dies away under the
+## film's own sound, and the train, out of sight, is left where it is.
+func _begin_flight() -> void:
+	var fl: Dictionary = spec.flight
+	var from := float(spec.launch.seconds)
+	# its span is left open: the film's last picture (black) stays under our own black until the map changes
+	_film = CinemaVideo.make(self, [{"t0": from, "t1": from + float(fl.seconds) + 3600.0, "path": _clip, "offset": 0.0, "id": "moon_flight", "graded": true}], speed)
+	if _roar != null and is_instance_valid(_roar):
+		var fade := create_tween()
+		fade.tween_property(_roar, "volume_db", -60.0, float(fl.roar_out_s) / maxf(0.01, speed))
+		fade.tween_callback(_roar.stop)
+	_title.text = ""
+	_fly(_t - from, 0.0)
+
+
+## The flight `t` seconds in (`dt` since the last look): the clip kept on our clock, its words, the white going
+## and the black coming, the hold that skips it, and at its end the change of map.
+func _fly(t: float, dt: float) -> void:
+	var fl: Dictionary = spec.flight
+	_film.at(float(spec.launch.seconds) + t)
+	var cover := flight_cover(t, fl)
+	_white.color = Color(0, 0, 0, cover[1]) if cover[1] > 0.0 else Color(1, 1, 1, cover[0])
+	_title.text = str((spec.text as Dictionary).get(flight_title(t, fl.titles), ""))
+	_title.modulate.a = 1.0 - cover[1]
+	var over := t >= float(fl.seconds) or not _film.failed.is_empty()
+	if can_skip() and not over and t >= float(fl.skip_after_s):
+		_skip.visible = true
+		_skip.text = str(spec.text.skip) % prompt_key(&"interact")
+		_held = (_held + dt / maxf(0.01, speed)) if Input.is_action_pressed(&"interact") else 0.0   # real seconds held
+		over = _held >= float(fl.skip_hold_s)
+	if over and not _said.has("landed"):
+		_said["landed"] = true
+		_skip.visible = false
+		_title.text = ""
+		_white.color = Color(0, 0, 0, 1)
 		_finish()
+
+
+## Only someone playing alone may cut the flight short (a squad of people sees it through together).
+func can_skip() -> bool:
+	return Net.is_authority() and GameState.human_ids().size() <= 1
 
 
 ## The host: the squad's map changes (Campaign.travel takes every machine along).
