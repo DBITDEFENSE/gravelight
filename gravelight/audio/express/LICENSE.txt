@@ -1,0 +1,5 @@
+Ours (original work)
+
+These sounds were made for GRAVELIGHT by the project itself: gravelight/tools_src/gen_audio_express.py
+synthesizes every one from oscillators and filtered noise, with no recording, sample or third-party
+sound. They may be used, changed and shipped with the game like the rest of the project's own code.

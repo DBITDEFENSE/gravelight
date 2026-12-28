@@ -69,6 +69,10 @@
       "joint_m": 6.0, "bogies_m": 2.0, "joint_mm": 2.8, "joint_fade_m": 0.8, "joint_wave_m": 1.1},
     "pull": {"hz": 1.7, "most_mps2": 4.0, "head_m_per_mps2": 0.008, "bank_deg_per_mps2": 0.3, "nod_deg_per_mps2": 0.35}
   },
+  "_sound": "T-591: what the train sounds like under way (front_express.json \"_sound\" has the whole of it). The ore cars' own rumble is the roll (that key measures -23.1 LUFS, so its db counts from there: -21.1 at its most, where it played at -18 before), and their wheels knock on a joint every 6 m; the galleries have no wind and no masts.",
+  "sound": {"from_mps": 0.3, "full_mps": 8.0, "fade_s": 0.4,
+    "roll": {"key": "ore_cart_rumble", "db": [-12.0, 2.0], "pitch": [0.8, 1.1], "near_m": 8.0},
+    "knock": {"key": "ride_knock", "from_mps": 0.8, "db": [-17.0, -10.0], "within_m": 40.0, "up_m": 0.2}},
   "call_s": 10.0,
   "clearance_m": 4.4,
   "car_spacing_m": 3.56,

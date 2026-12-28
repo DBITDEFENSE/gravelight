@@ -62,6 +62,8 @@ class Service extends Train:
 	## which way its stock faces follows from how many laps this number holds (`place`).
 	var u_at := 0.0
 	var _u_dock := 0
+	## T-591: where the line's masts stand, at the rails' height (`_raise_masts`; the sound of each going by).
+	var mast_feet := PackedVector3Array()
 	## T-584: the engine at the other end, and the goods wagons: [node, metres from the train's middle].
 	var tail: Node3D
 	var wagons: Array = []
@@ -114,7 +116,7 @@ class Service extends Train:
 		conductor = Conductor.board(self, art.cars[1])
 		if north != null and cfg.has("moon"):
 			moon = MoonLine.raise(self)
-		_rumble = AudioDirector.make_loop_3d("ore_cart_rumble", art.cars[0])
+		_raise_sound()
 		u_at = stop_u(dock)
 		_u_dock = dock
 		goal = next_stop(dock)
@@ -426,11 +428,41 @@ class Service extends Train:
 			tracks.append(MoonLine.lay(path.sample_baked(path.get_baked_length()), cfg.moon, path.bake_interval).flight)
 		return [stops, tracks]
 
-	## T-590: the masts along the whole line (Stock.masts).
+	## T-590: the masts along the whole line (Stock.masts). T-591: where each stands, for the sound of its passing.
 	func _raise_masts() -> void:
 		var bounds := mast_bounds()
 		for run: Array in mast_runs():
-			Stock.masts(self, run[0], cfg, float(run[1]), float(run[2]), run[3], bounds[0], bounds[1], str(run[4]))
+			var holder := Stock.masts(self, run[0], cfg, float(run[1]), float(run[2]), run[3], bounds[0], bounds[1], str(run[4]))
+			mast_feet.append_array(holder.get_meta("feet", PackedVector3Array()))
+
+	func _mast_feet() -> PackedVector3Array:
+		return mast_feet
+
+	## T-591: the set's wheelsets (see Train.axles). The coaches, the wagons and the engines stand on bogies they
+	## share with their neighbours (T-588), so the set has seven: each is named once, with the first vehicle that
+	## stands on it. An engine at the tail faces away from the coaches, so its +X is the train's -X.
+	func axles() -> Array:
+		var rows: Array = []   # [vehicle, its middle along the train, half its wheelbase, 1 when its +X is the train's]
+		for i in art.cars.size():
+			rows.append([art.cars[i], (0.5 - i) * float(cfg.seat_spacing_m), float(cfg.get("coach_wheelbase_m", 4.2)) * 0.5, 1.0])
+		for w: Array in wagons:
+			rows.append([w[0], float(w[1]), float(cfg.get("wagon_wheelbase_m", 3.4)) * 0.5, 1.0])
+		rows.append([engine, float(cfg.engine_offset_m), float(cfg.engine_wheelbase_m) * 0.5, 1.0])
+		rows.append([tail, -float(cfg.engine_offset_m), float(cfg.engine_wheelbase_m) * 0.5, -1.0])
+		var out: Array = []
+		for row: Array in rows:
+			for end: float in [1.0, -1.0]:
+				var at := float(row[1]) + end * float(row[2])
+				var shared := false
+				for other: Array in out:
+					if absf(float(other[2]) - at) < 0.5:
+						shared = true
+				if not shared:
+					out.append([row[0], end * float(row[2]) * float(row[3]), at])
+		return out
+
+	func _lead_axle(c: int, way: float) -> float:
+		return (0.5 - c) * float(cfg.seat_spacing_m) + way * float(cfg.get("coach_wheelbase_m", 4.2)) * 0.5
 
 	## Metres along the ring the train has run `run_s` seconds into the run it is on (see Train._run_m).
 	func _run_m(run_s: float) -> float:
