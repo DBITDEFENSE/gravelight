@@ -76,6 +76,8 @@ class Service extends Train:
 	## T-584: the engine at the other end, and the goods wagons: [node, metres from the train's middle].
 	var tail: Node3D
 	var wagons: Array = []
+	## T-593: the bellows between the set's vehicles, from the head to the tail (Stock.gangways).
+	var gangways: Array[RideGangway] = []
 	var conductor: Node3D
 	## T-585: the Moon line that runs on from Kaltenbrunn's buffer (front_moon_line.gd: its lever); null without
 	## the ring. While it launches the train it poses the stock on its own path.
@@ -124,6 +126,7 @@ class Service extends Train:
 		tail.name = "ExpressEngineTail"
 		var out := float(cfg.wagon_offset_m)
 		wagons = [[Stock.wagon(self, "van", cfg), out], [Stock.wagon(self, "flat", cfg), -out]]
+		gangways = Stock.gangways(cfg, [engine, wagons[0][0], art.cars[0], art.cars[1], wagons[1][0], tail])
 		conductor = Conductor.board(self, art.cars[1])
 		if north != null and cfg.has("moon"):
 			moon = MoonLine.raise(self)
@@ -392,6 +395,8 @@ class Service extends Train:
 		for end: float in [1.0, -1.0]:
 			var faces := Basis.IDENTITY if dir * end > 0.0 else Basis(Vector3.UP, PI)
 			(engine if end > 0.0 else tail).transform = ride(rail, mid + dir * end * float(cfg.engine_offset_m), float(cfg.engine_wheelbase_m), faces)
+		for g: RideGangway in gangways:   # (T-593) the bellows follow the two cars they join
+			g.pose()
 
 	## The stock `run_s` seconds into the run it is on (see Train._process: once a tick and once a drawn frame).
 	func _stand_cars(run_s: float) -> void:
@@ -536,6 +541,23 @@ class Service extends Train:
 				lo = minf(lo, float(at[1]))
 				hi = maxf(hi, float(at[1]))
 		return hi + reach >= gallery_from and lo - reach <= gallery_to
+
+	## T-593: the gangways over the rails this drawn frame (RideGangway.ride): each is knocked as the bogie under
+	## it crosses a rail joint, the joints counted as the local rider's view and the train's sound count them (from
+	## the leading wheelset of the coach he rides in), so he sees the knock he feels and hears.
+	func _ride_gangways(mine: Player, run_s: float) -> void:
+		if gangways.is_empty():
+			return
+		var h := 1.0 / 120.0
+		var v := absf(_run_m(run_s + h) - _run_m(run_s - h)) / (2.0 * h)
+		var way := _way_sign(run_s)
+		var c := 0
+		if mine != null and mine.carry == self:
+			c = maxi(0, art.cars.find(_car_of_rider(mine)))
+		var lead := _lead_axle(c, way)
+		var m := _run_m(run_s)
+		for g: RideGangway in gangways:
+			g.ride(m + (g.along - lead) * way, v)
 
 	## T-591: the set's wheelsets (see Train.axles). The coaches, the wagons and the engines stand on bogies they
 	## share with their neighbours (T-588), so the set has seven: each is named once, with the first vehicle that

@@ -1,3 +1,15 @@
+# The Express's gangways bend with the train (T-593) | 28 December
+- **From your brief.** "Connecting carriages / Articulated moving gangways".
+- **Before.** Each car had a stiff rubber frame at its end. On a curve the two halves just stood at an angle.
+- **Now.** Between every two cars there is one rubber bellows. On a curve it opens on the outside and squeezes shut on the inside. It follows the cars up and down a gradient too.
+- **Between the two coaches** the bellows is as wide as the coach, with a steel plate to walk on. The roof hatch the boarders drop through is still open above it.
+- **Over the rails** each bellows shakes a little as the wheels under it cross a rail joint. It is the same joint you feel and hear.
+- **What did not change.** Where you can walk, where the boarders come in, the train's times.
+- **Guarded.** A test and the measuring tool fail if a curve ever folds a bellows further than it can go. On this line they have room to spare.
+- **Checked on the PC, RTX 5090.** The unit suite (4,267 of 4,267), the script check, the measuring tool by the tick and by the drawn frame, pictures of a ride at noon and at night and on the browser build's renderer, and nine smokes (three of them with a host and a guest). All headless or in windows off the screen; nothing was played aloud on your PC.
+- **I have not seen it move.** I looked at pictures of a ride taken every second and a half. I sent you three in the chat.
+- **Merged and pushed** on your word ("push and merge when done", 27 December, 23:49). What needs you: NEEDS_DEVIN.
+
 # The Express runs through a snow gallery, and the light changes with it (T-592) | 28 December
 - **From your brief.** "Passing tunnels" and "Dynamic exposure and lighting".
 - **A gallery, not a tunnel.** The line is on piers and no hill stands in its way. Between Totenhafen and the airfield the hill climbs beside it, so that is where it stands: 86 m, a wall against the hill, a roof with snow on it, posts open to the valley. The train goes through at full speed in 4.5 seconds.

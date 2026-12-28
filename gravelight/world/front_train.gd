@@ -703,6 +703,7 @@ func _process(dt: float) -> void:
 	_ride_view(mine, run_s, dt)
 	_blow(run_s)
 	_ride_sound(mine, run_s, dt)
+	_ride_gangways(mine, run_s)
 
 
 ## Which way the cars go `run_s` seconds into this run, in their own frame: 1 when their +X leads, -1 when it
@@ -787,6 +788,11 @@ func _ride_sound(mine: Player, run_s: float, dt: float) -> void:
 	var ear := view.global_position if view != null else (mine.global_position if mine != null else middle)
 	sound.hall = shelter(ear).length()
 	sound.step(middle, _axles, _lead_axle(c, way), way, car.global_basis.x * way, _run_m(run_s), v, dt, ear, aboard)
+
+
+## T-593: what the bellows between a set's cars do over the rails this drawn frame (the Express has them).
+func _ride_gangways(_mine: Player, _run_s: float) -> void:
+	pass
 
 
 ## T-592: a roof over part of the line (the Express's snow gallery): a level vector toward its wall from `at`,

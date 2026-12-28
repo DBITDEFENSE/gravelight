@@ -34,6 +34,12 @@ extends Node
 ## mean of its pixels, 0..1) and at what exposure; the views from the coach are drawn with the rider's own.
 ## With --frames, the leg through the gallery also says how fast its frames were drawn under the roof against the
 ## leg's others, and the most draw calls in one of them.
+## T-593, the gangways. Every leg also says how far two neighbours bend against one another at the bogie they
+## share (level, for each of the five pairs, and up and down) and how much room the two end walls keep where they
+## are nearest (RideGangway.room); --check fails a pair that bends further than its sleeve is made for or ends
+## that come nearer than they may ("stock" "collar": bend_deg, room_m). --views=joint,hinge,over (with
+## --pictures) adds three pictures: through the gangway between the coaches from the rider's own, the van's from
+## outside, and the room's from over the roofs.
 const Train := preload("res://gravelight/world/front_train.gd")
 const Stock := preload("res://gravelight/world/front_express_art.gd")
 const RIDE := "res://.smoke_logs/ride/"
@@ -53,6 +59,7 @@ var _frame_dt: Array = []
 var _drawn := [[0, 0.0, 0.0, 0.0], [0, 0.0, 0.0, 0.0]]   # (T-592) the frames under the gallery's roof, then the others: [frames, seconds, the slowest, the most draw calls]
 var _last_frame_us := 0
 var _worst := {}            # figure -> [value, leg]
+var _room: Array = []       # (T-593) [the least room two end walls kept at a gangway (m), which gangway on which leg]
 var pictures := 0.0         # --pictures=<seconds>
 var hour := -1.0            # --hour=<0..24>
 var _eye: Camera3D
@@ -176,6 +183,20 @@ func _picture() -> void:
 	if _near_gallery(at, 60.0):   # (T-592) along the gallery from the coach, and out at the valley between its posts
 		views.append(["ahead", at + Vector3.UP * (floor_y + 1.65) - side * 0.3 + fwd * 1.2, at + Vector3.UP * (floor_y + 1.9) + fwd * 40.0, 78.0])
 		views.append(["valley", at + Vector3.UP * (floor_y + 1.6) + side * 0.3, at + Vector3.UP * (floor_y + 1.2) - side * 9.0 + fwd * 7.0, 78.0])
+	var gangs: Array = train.get("gangways") if train.get("gangways") != null else []
+	if gangs.size() == 5 and (views_on.has("joint") or views_on.has("hinge") or views_on.has("over")):   # (T-593) only when asked for
+		# through the gangway between the coaches from the rider's own, at one of its sides and its plate
+		var room: RideGangway = gangs[2]
+		var mid := room.global_transform * Vector3(room.gap * 0.5, 0.0, 0.0)
+		var into := (mid - at)
+		into = Vector3(into.x, 0.0, into.z).normalized()
+		var right := into.cross(Vector3.UP).normalized()
+		views.append(["joint", mid - into * 1.9 + Vector3.UP * (floor_y + 1.55) + right * 0.45, mid + Vector3.UP * (floor_y + 1.0) - right * 1.0, 78.0])
+		# the van's gangway to the first coach from outside, and the room's from over the roofs
+		var hinge: RideGangway = gangs[1]
+		var joint := hinge.global_transform * Vector3(hinge.gap * 0.5, 0.0, 0.0)
+		views.append(["hinge", joint - side * 5.2 + Vector3.UP * 3.4 + fwd * 1.6, joint + Vector3.UP * 2.1, 58.0])
+		views.append(["over", mid + Vector3.UP * 8.5 - fwd * 0.4, mid + Vector3.UP * 3.0, 62.0])
 	for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		(layer as CanvasLayer).visible = false
 	var said: Array[String] = []
@@ -183,7 +204,7 @@ func _picture() -> void:
 		if not views_on.is_empty() and not views_on.has(str(view[0])):
 			continue
 		# the views from the coach are the rider's: with his eye (Player.carry_exposure, on his camera's attributes)
-		_eye.attributes = p.camera.attributes if str(view[0]) in ["seat", "ahead", "valley"] else null
+		_eye.attributes = p.camera.attributes if str(view[0]) in ["seat", "ahead", "valley", "joint"] else null
 		# the train has moved on a frame: follow it
 		var moved := car.global_position - at
 		_eye.fov = float(view[3])
@@ -605,6 +626,20 @@ func _run() -> void:
 			_say_light("call %s > %s" % [train.cfg.names[from], train.cfg.names[stop]])
 			await _until(func() -> bool: return train.state == &"idle", 5.0)
 	print(TAG, "worst: ", _worst)
+	if check and (train.cfg.get("stock", {}) as Dictionary).has("collar") and _worst.has("bend_0_deg"):   # (T-593) what its gangways are made for
+		var collar: Dictionary = train.cfg.stock.collar
+		var rows := Stock.gangway_rows(train.cfg)
+		for c in rows.size():
+			var made := float((collar.bend_deg as Array)[int(rows[c][3])])
+			var bent := float((_worst["bend_%d_deg" % c] as Array)[0])
+			if bent > made:
+				fails += 1
+			print(TAG, "PASS " if bent <= made else "FAIL ", "gangway %d bends by %.1f degrees at the most (made for %.1f) on %s" % [c + 1, bent, made, (_worst["bend_%d_deg" % c] as Array)[1]])
+		if _room.size() == 2:
+			var tight := float(_room[0]) >= float(collar.room_m)
+			if not tight:
+				fails += 1
+			print(TAG, "PASS " if tight else "FAIL ", "the cars' ends keep %.3f m of room at a gangway's tightest corner (at least %.3f wanted): %s" % [float(_room[0]), float(collar.room_m), _room[1]])
 	if check:
 		var limits: Dictionary = train.cfg.get("motion_limits", {})
 		for key: String in limits:
@@ -775,6 +810,48 @@ func _report(leg: String, planned: float) -> void:
 	_note("heading_shake_dps", shake, leg)
 	_note("coupling_gap_m", gap, leg)
 	_note("reversals", float(reversals), leg)
+	# ---- (T-593) how far two neighbours bend against one another at the bogie they share (a gangway's hinge):
+	# level and up and down, the most on the leg for every pair from the head to the tail, and how fast the level
+	# angle changes at its most
+	var bends: Array[float] = []
+	var bend_up := 0.0
+	var bend_rate := 0.0
+	for c in stock - 1:
+		var most := 0.0
+		var was := 0.0
+		for i in n:
+			var a4: Transform3D = _ticks[i][c]
+			var b4: Transform3D = _ticks[i][c + 1]
+			var toward4 := (b4.origin - a4.origin).normalized()
+			var ax4 := a4.basis.x.normalized() * (1.0 if a4.basis.x.dot(toward4) > 0.0 else -1.0)
+			var bx4 := b4.basis.x.normalized() * (1.0 if b4.basis.x.dot(toward4) > 0.0 else -1.0)
+			var level := rad_to_deg(wrapf(atan2(-bx4.z, bx4.x) - atan2(-ax4.z, ax4.x), -PI, PI))
+			most = maxf(most, absf(level))
+			bend_up = maxf(bend_up, absf(rad_to_deg(asin(clampf(bx4.y, -1.0, 1.0)) - asin(clampf(ax4.y, -1.0, 1.0)))))
+			if i > 0:
+				bend_rate = maxf(bend_rate, absf(level - was) / dt)
+			was = level
+		bends.append(most)
+		_note("bend_%d_deg" % c, most, leg)
+	# and the room the two end walls keep where they are nearest (RideGangway.room, the sleeve's own section): on
+	# a curve the inside of a gangway closes, and where the gradient changes its top or its foot does
+	var rooms: Array[float] = []
+	var gangs: Array = train.get("gangways") if train.get("gangways") != null else []
+	for c in mini(gangs.size(), stock - 1):
+		var g: RideGangway = gangs[c]
+		var hung := g.transform   # the wall it hangs on, in its car
+		var least := INF
+		for i in n:
+			var a5: Transform3D = _ticks[i][c]
+			var b5: Transform3D = _ticks[i][c + 1]
+			least = minf(least, RideGangway.room(g.outline, (a5 * hung).affine_inverse() * (b5 * g.far_wall)))
+		rooms.append(least)
+		if _room.is_empty() or least < float(_room[0]):
+			_room = [least, "gangway %d on %s" % [c + 1, leg]]
+	print(TAG, "%s, the gangways: neighbours bend against one another by up to %s degrees level (from the head to the tail) and %.2f degrees up and down; the level angle changes by up to %.1f degrees a second; the end walls keep %s m of room at the least" % [
+		leg, ", ".join(bends.map(func(b: float) -> String: return "%.1f" % b)), bend_up, bend_rate,
+		", ".join(rooms.map(func(r: float) -> String: return "%.3f" % r)) if not rooms.is_empty() else "?"])
+	_note("bend_up_deg", bend_up, leg)
 	# ---- what the rider sees: the coach against the camera, frame by frame
 	if frames_on and _frames.size() > 20:
 		var step_max := 0.0
