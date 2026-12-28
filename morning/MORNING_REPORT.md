@@ -1,3 +1,14 @@
+# The ride has its sound now (T-591) | 28 December
+- **From your brief.** The sound of it: rail vibration, passing poles, wind. Before, the train played one rumble at one level from start to stop.
+- **The roll and the wind.** Two loops that come up and go down with the train's speed. You hear the train from the ground too when it goes by.
+- **The joints.** A knock every 12.5 m as the wheels cross a rail joint, where the wheel is. It is the same joint your view knocks at, so you hear the knock you feel.
+- **The masts.** A short rush of air each time a mast goes by the open side. Only for someone aboard.
+- **The mine train** has the same: its old rumble by its speed, and a knock every 6 m.
+- **How loud.** At full speed the whole train is about as loud as the old rumble was, and quieter when it is slow. The loudest thing on a ride is still the whistle at each stop, which was there before.
+- **Checked on the PC, RTX 5090.** The unit suite (4,247 of 4,247), the script check, the measuring tool by the tick and by the drawn frame, eight smokes (three of them with a host and a guest), and six recorded rides whose mix I measured. All headless or in windows off the screen; nothing was played aloud on your PC.
+- **I cannot hear.** I recorded the game's mix on a ride and measured it, and I counted the knocks and the masts. What the sounds are like is yours to judge: I sent you a recording of a ride in the chat (42 seconds, the leg from Kaltenbrunn to Totenhafen).
+- **Merged and pushed** on your word ("push and merge when done", 27 December, 23:49). What needs you: NEEDS_DEVIN.
+
 # The ride has a feel now (T-590) | 28 December
 - **From your brief.** Four of your ten points, the ones that change no rule of play: rail vibration, the pull of braking and curves, passing poles, and wind through the coaches.
 - **The rails.** Under way your view shakes by a millimetre or two with the track, with a double knock at each rail joint. Nothing at a stand, more with speed.

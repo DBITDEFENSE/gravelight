@@ -1,5 +1,14 @@
 # NEEDS DEVIN
 
+## The ride's sound (T-591) | 28 December
+
+- [ ] **Listen to a ride.** I measured it but cannot hear it. Say if the knock sounds like a wheel on a rail joint, if the rush sounds like a mast going by, and if the whole is too loud or too quiet. Every level is one number in `data/gravelight/front_express.json` ("sound").
+- [ ] **Is it too busy?** At full speed there are about ten knocks a second along the train (three of them under your own coach, and those are the loud ones) and a mast every 11 m, which is nearly two a second. Say if you want fewer masts heard, or only your own coach's wheels.
+- [ ] **How loud the train should be.** At full speed it is about as loud as the old rumble was, and quieter when it is slow. Say if you want the train louder, or lower so that voices are clearer on a ride.
+- [ ] **The whistle is the loudest thing on a ride**, about 4 dB over the train at full speed, for four seconds at every stop. It was there before this work. Say if you want it lower.
+- [ ] **Still open from before:** rooftop combat for players, and walking freely aboard with physics. Say if you want them before I build anything.
+- [ ] **What is left of your brief:** a tunnel with its change of light, blasts that rock the cars, moving gangways. I take these next unless you say otherwise.
+
 ## The ride's feel (T-590) | 28 December
 
 - [ ] **Ride a full round and say how it feels.** Too much shake, too little, or about right? The same for the lean on braking and in curves. Each is one number in `data/gravelight/front_express.json` ("feel").

@@ -18,6 +18,10 @@ extends Node
 ## --pictures=<seconds> [--hour=<0..24>]: in a window, three pictures of the ride every so many seconds, in
 ## .smoke_logs/ride/ (from a seat looking out past the masts, across the train from the inside of the ring, and
 ## back along it from ahead on the masts' side), at that hour of the day; the round only, no free calls.
+## T-591, --sound=<file.wav>: the round only, with the game's whole mix (the Master bus) recorded into that file as
+## the rider hears it, and what the train's sound played on each leg (RideSound.heard). The Dummy audio driver
+## mixes without a sound card, so nothing is heard on the machine; run it at the clock's pace (no --fixed-fps).
+## With --quiet the train's own sound is off, so the two files say what the train adds to the mix of a ride.
 const Train := preload("res://gravelight/world/front_train.gd")
 const Stock := preload("res://gravelight/world/front_express_art.gd")
 const RIDE := "res://.smoke_logs/ride/"
@@ -44,6 +48,10 @@ var _since := 0.0
 var _shot := 0
 var _shooting := false
 var _car_was := Vector3.ZERO
+var tape_path := ""         # --sound=<file.wav>
+var _tape: AudioEffectRecord
+var _heard_was := {}
+var _passes_was := PackedInt32Array()
 
 
 func _ready() -> void:
@@ -56,11 +64,14 @@ func _ready() -> void:
 	GameState.bot_count = 0
 	GameState.bot_ai_mode = "off"
 	Train.feel_on = "--feel" in OS.get_cmdline_user_args()
+	RideSound.on = not ("--quiet" in OS.get_cmdline_user_args())
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--pictures="):
 			pictures = maxf(0.2, float(arg.trim_prefix("--pictures=")))
 		elif arg.begins_with("--hour="):
 			hour = float(arg.trim_prefix("--hour="))
+		elif arg.begins_with("--sound="):
+			tape_path = arg.trim_prefix("--sound=")
 	process_physics_priority = 100   # after the train and the player
 	_run.call_deferred()
 
@@ -219,6 +230,11 @@ func _run() -> void:
 		var day := get_tree().get_first_node_in_group(&"day_cycle")
 		if hour >= 0.0 and day != null:
 			day.call("hold_hour", hour)
+	if tape_path != "":
+		_tape = AudioEffectRecord.new()
+		AudioServer.add_bus_effect(0, _tape)   # the Master bus: everything the rider hears
+		_tape.set_recording_active(true)
+		print(TAG, "recording the mix at %d Hz" % int(AudioServer.get_mix_rate()))
 	print(TAG, "physics %d Hz, screen %.0f Hz, smooth view %s, window %s, %d stops" % [Engine.physics_ticks_per_second,
 		DisplayServer.screen_get_refresh_rate(), p.smooth_view, DisplayServer.get_name(), train.platforms.size()])
 	Economy.grant_raw(p.player_id, int(train.link.cost) * 6)
@@ -230,7 +246,9 @@ func _run() -> void:
 		var off: bool = await _until(func() -> bool: return train.state in [&"ride", &"cooldown", &"idle"], float(train.cfg.boarding_s) + float(train.cfg.get("dwell_s", 0.0)) + 3.0)
 		if not off or train.state != &"ride":
 			break
-		await _record("ride %s > %s" % [train.cfg.names[train.dock], train.cfg.names[train.goal]])
+		var leg := "ride %s > %s" % [train.cfg.names[train.dock], train.cfg.names[train.goal]]
+		await _record(leg)
+		_say_sound(leg)
 		legs += 1
 	print(TAG, "the round: %d legs, the train stands at %s (%s)" % [legs, train.cfg.names[train.dock], train.state])
 	if pictures > 0.0:
@@ -239,6 +257,22 @@ func _run() -> void:
 		print(TAG, "%d sets of pictures in %s" % [_shot, RIDE])
 		print("RESULT probe_express_motion ", "FAIL" if fails or _shot == 0 else "PASS")
 		get_tree().quit(1 if fails or _shot == 0 else 0)
+		return
+	if _tape != null:
+		await _wait(1.5)   # the last stop's bell and the loops going out
+		_tape.set_recording_active(false)
+		var wav := _tape.get_recording()
+		var out := ProjectSettings.globalize_path(tape_path) if tape_path.begins_with("res://") else tape_path
+		DirAccess.make_dir_recursive_absolute(out.get_base_dir())
+		var saved := wav != null and wav.save_to_wav(out) == OK
+		var peak := _peak(wav)
+		var heard: Dictionary = train.sound.heard if train.sound != null else {}
+		print(TAG, "the mix of the round: %.1f s in %s, its peak %.3f of full scale; %d knocks and %d masts in all" % [wav.get_length() if wav != null else 0.0,
+			out, peak, int(heard.get("knocks", 0)), int(heard.get("masts", 0))])
+		var played := int(heard.get("knocks", 0)) > 0 and int(heard.get("masts", 0)) > 0
+		var good := saved and peak > 0.003 and played == RideSound.on and fails == 0
+		print("RESULT probe_express_motion ", "PASS" if good else "FAIL")
+		get_tree().quit(0 if good else 1)
 		return
 	await _until(func() -> bool: return train.state == &"idle", float(train.link.cooldown) + float(train.cfg.step_max_s) + 3.0)
 	# ---- free calls between stops that are not neighbours on the ring (and one that is)
@@ -265,6 +299,42 @@ func _run() -> void:
 			print(TAG, "PASS " if ok else "FAIL ", "%s %.3f (limit %.3f) on %s" % [key, got, float(limits[key]), (_worst.get(key, [0.0, "no leg"]) as Array)[1]])
 	print("RESULT probe_express_motion ", "FAIL" if fails else "PASS")
 	get_tree().quit(1 if fails else 0)
+
+
+## T-591: what the train's sound played on the leg just run (RideSound.heard counts on from leg to leg).
+func _say_sound(leg: String) -> void:
+	if train.sound == null:
+		return
+	var heard: Dictionary = train.sound.heard
+	print(TAG, "%s, its sound: %d knocks, %d masts gone by; the roll up to %.1f dB and the wind up to %.1f dB so far" % [leg,
+		int(heard.knocks) - int(_heard_was.get("knocks", 0)), int(heard.masts) - int(_heard_was.get("masts", 0)), float(heard.roll), float(heard.wind)])
+	_heard_was = heard.duplicate()
+	# each mast goes by once on a leg: one heard twice is a fault in the count
+	var passes: PackedInt32Array = train.sound.passes
+	var twice := 0
+	var once := 0
+	for i in passes.size():
+		var n := passes[i] - (_passes_was[i] if i < _passes_was.size() else 0)
+		once += 1 if n == 1 else 0
+		if n > 1:
+			twice += 1
+			if twice <= 4:
+				print(TAG, "   mast %d at %s was heard %d times" % [i, train.sound.masts[i], n])
+	_passes_was = passes.duplicate()
+	if twice > 0:
+		fails += 1
+	print(TAG, "   %d masts heard once, %d more than once (%s)" % [once, twice, "FAIL" if twice > 0 else "PASS"])
+
+
+## The largest sample of a recording, as a share of full scale (every 16th sample: enough to tell sound from none).
+func _peak(wav: AudioStreamWAV) -> float:
+	if wav == null or wav.format != AudioStreamWAV.FORMAT_16_BITS:
+		return 0.0
+	var data := wav.data
+	var most := 0
+	for i in range(0, data.size() - 1, 32):
+		most = maxi(most, absi(data.decode_s16(i)))
+	return most / 32768.0
 
 
 func _stand_at(stop: int) -> void:

@@ -62,6 +62,10 @@ var _behind := 0.0
 ## it off (`feel_on`).
 var feel: RideFeel
 static var feel_on := true
+## T-591: what it sounds like under way (RideSound; null when the service has no "sound": then `_rumble` plays),
+## and its wheelsets (`axles`).
+var sound: RideSound
+var _axles: Array = []
 
 class Terminal extends Interactable:
 	var train
@@ -178,7 +182,7 @@ func install() -> void:
 		terminals.append(t)
 	art.build(self)
 	raid.train = self
-	_rumble = AudioDirector.make_loop_3d("ore_cart_rumble", art.cars[0])
+	_raise_sound()
 	_update_cars()
 	if Net.is_authority():
 		_publish()
@@ -671,6 +675,8 @@ func _process(dt: float) -> void:
 		_rest_view(mine, dt)
 		for d: GPUParticles3D in art.drifts:
 			d.emitting = false
+		if sound != null:
+			sound.rest(dt)
 		return
 	var at_tick := mine != null and mine.carry == self and not mine.view_between_ticks()
 	var f := 1.0 if at_tick else clampf(Engine.get_physics_interpolation_fraction(), -1.0, 2.0)
@@ -693,6 +699,7 @@ func _process(dt: float) -> void:
 		_draw_guests(guests, run_s)
 	_ride_view(mine, run_s, dt)
 	_blow(run_s)
+	_ride_sound(mine, run_s, dt)
 
 
 ## Which way the cars go `run_s` seconds into this run, in their own frame: 1 when their +X leads, -1 when it
@@ -715,6 +722,64 @@ func _blow(run_s: float) -> void:
 		flight.direction = back
 		flight.initial_velocity_min = blown.y
 		flight.initial_velocity_max = blown.z
+
+
+## T-591: what the train sounds like under way (RideSound, the service's "sound"). A service without one keeps the
+## one loop it had, from the start of a run to its end.
+func _raise_sound() -> void:
+	if not cfg.has("sound"):
+		_rumble = AudioDirector.make_loop_3d("ore_cart_rumble", art.cars[0])
+		return
+	sound = RideSound.new()
+	add_child(sound)
+	sound.setup(cfg.sound, float(((cfg.get("feel", {}) as Dictionary).get("rattle", {}) as Dictionary).get("joint_m", 12.5)), _mast_feet())
+	_axles = axles()
+
+
+## Where the masts of the train's line stand, at the rails' height (the Express's line has them).
+func _mast_feet() -> PackedVector3Array:
+	return PackedVector3Array()
+
+
+## T-591: every wheelset of the train: [its vehicle, metres along the vehicle's +X, metres along the train from
+## its middle (toward its cars' +X)]. Vehicles that share a bogie name it once.
+func axles() -> Array:
+	var out: Array = []
+	var half := float(cfg.get("car_wheelbase_m", 2.0)) * 0.5
+	for i in art.cars.size():
+		var mid := (0.5 - i) * float(cfg.car_spacing_m)
+		for end: float in [1.0, -1.0]:
+			out.append([art.cars[i], end * half, mid + end * half])
+	return out
+
+
+## Where along the train (as `axles` counts) the leading wheelset of car `c` is when the train goes `way` (1:
+## its cars' +X leads): the wheelset the rail joints are counted from for someone in that car, as his view counts
+## them (RideFeel.rattle: the leading bogie at the joint, the trailing one `bogies_m` after it).
+func _lead_axle(c: int, way: float) -> float:
+	return (0.5 - c) * float(cfg.car_spacing_m) + way * float(cfg.get("car_wheelbase_m", 2.0)) * 0.5
+
+
+## T-591: the train's sound for this drawn frame: its loops by its speed, the knocks of the wheelsets that crossed
+## a joint since the last frame, and the masts that went by the local rider (RideSound.step).
+func _ride_sound(mine: Player, run_s: float, dt: float) -> void:
+	if sound == null or art.cars.is_empty() or not RideSound.on:
+		return
+	var h := 1.0 / 120.0
+	var v := absf(_run_m(run_s + h) - _run_m(run_s - h)) / (2.0 * h)
+	var way := _way_sign(run_s)
+	var aboard := mine != null and mine.carry == self
+	var c := 0
+	if aboard:
+		c = maxi(0, art.cars.find(_car_of_rider(mine)))
+	var car := art.cars[c] as Node3D
+	var middle := Vector3.ZERO
+	for each: Node3D in art.cars:
+		middle += each.global_position
+	middle = middle / art.cars.size() + Vector3.UP * 1.5
+	var view := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var ear := view.global_position if view != null else (mine.global_position if mine != null else middle)
+	sound.step(middle, _axles, _lead_axle(c, way), way, car.global_basis.x * way, _run_m(run_s), v, dt, ear, aboard)
 
 
 ## Metres the train has run `run_s` seconds into the run it is on (nothing at a stand).

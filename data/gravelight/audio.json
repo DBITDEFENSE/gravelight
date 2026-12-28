@@ -8284,6 +8284,67 @@
       "max_voices": 2,
       "priority": 23,
       "attenuation": "world"
+    },
+    "ride_knock": {
+      "files": [
+        "res://gravelight/audio/express/ride_knock_1.ogg",
+        "res://gravelight/audio/express/ride_knock_2.ogg",
+        "res://gravelight/audio/express/ride_knock_3.ogg",
+        "res://gravelight/audio/express/ride_knock_4.ogg"
+      ],
+      "bus": "SFX",
+      "max_voices": 6,
+      "pitch": [
+        0.95,
+        1.05
+      ],
+      "vol_jitter_db": 1.0,
+      "attenuation": "world",
+      "volume_db": 1.0
+    },
+    "ride_mast": {
+      "files": [
+        "res://gravelight/audio/express/ride_mast_1.ogg",
+        "res://gravelight/audio/express/ride_mast_2.ogg",
+        "res://gravelight/audio/express/ride_mast_3.ogg"
+      ],
+      "bus": "SFX",
+      "max_voices": 3,
+      "pitch": [
+        0.94,
+        1.06
+      ],
+      "vol_jitter_db": 1.0,
+      "attenuation": "world",
+      "volume_db": -1.5
+    },
+    "ride_roll": {
+      "files": [
+        "res://gravelight/audio/express/ride_roll.ogg"
+      ],
+      "bus": "SFX",
+      "max_voices": 2,
+      "pitch": [
+        1.0,
+        1.0
+      ],
+      "attenuation": "loud",
+      "loop": true,
+      "volume_db": 2.0
+    },
+    "ride_wind": {
+      "files": [
+        "res://gravelight/audio/express/ride_wind.ogg"
+      ],
+      "bus": "SFX",
+      "max_voices": 2,
+      "pitch": [
+        1.0,
+        1.0
+      ],
+      "attenuation": "world",
+      "loop": true,
+      "volume_db": -1.0
     }
   }
 }

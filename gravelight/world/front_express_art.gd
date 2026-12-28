@@ -326,6 +326,7 @@ static func masts(parent: Node3D, path: Curve3D, cfg: Dictionary, from := 0.0, t
 	var stub := float(m.arm_out_m)
 	var gap := float(cfg.pier_spacing_m) * 1.6
 	var last: Array[Vector3] = []
+	var feet := PackedVector3Array()
 	var marks := mast_marks(path, cfg, from, to, clear, quiet, tracks)
 	for i in marks.size():
 		var pose := marks[i]
@@ -334,6 +335,7 @@ static func masts(parent: Node3D, path: Curve3D, cfg: Dictionary, from := 0.0, t
 		var on := out.cross(Vector3.UP).normalized() * -1.0
 		var turn := Basis(on, Vector3.UP, on.cross(Vector3.UP))
 		var foot := rail + out * out_m
+		feet.append(foot)
 		posts.box(rail + out * (out_m * 0.5 + 0.4) + Vector3.DOWN * 0.62, Vector3(0.5, 0.36, out_m - 0.3), str(m.finish), turn)
 		posts.box(foot + Vector3.UP * (tall - 0.8) * 0.5, Vector3(post, tall + 0.8, post), str(m.finish), turn)
 		posts.box(foot + Vector3.UP * (tall + 0.03), Vector3(post + 0.08, 0.06, post + 0.08), str(m.steel), turn)
@@ -360,6 +362,7 @@ static func masts(parent: Node3D, path: Curve3D, cfg: Dictionary, from := 0.0, t
 		(view as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	fine.emit(holder, float(m.fine_draw_m))
 	holder.set_meta("masts", marks.size())
+	holder.set_meta("feet", feet)   # (T-591: RideSound plays each one's passing where it stands)
 	return holder
 
 
