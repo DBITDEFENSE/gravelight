@@ -2,8 +2,9 @@ extends RefCounted
 ## T-588: the Express is a streamlined set (the owner: "make it look like this train ... improve the track to work
 ## with this type of design"): a power car at each end with a long prow, a luggage van and a galley car, and the two
 ## open-sided coaches the squad rides in, all on one section and in one livery, joined by bellows over the bogies
-## they share. Every car is one mesh that carries its own textures (RideMesh); its skin is lofted over rings of the
-## section (`Shape`). The line it runs on is a concrete deck on blade piers (`bridge`), batched by finish.
+## they share (T-593: `gangways`, pleated sleeves that bend with the set: RideGangway). Every car is one mesh that
+## carries its own textures (RideMesh); its skin is lofted over rings of the section (`Shape`). The line it runs on
+## is a concrete deck on blade piers (`bridge`), batched by finish.
 ## The section, the finishes and the cars' lengths are data/gravelight/front_express.json "stock", "coach", "wagon"
 ## and "power"; what the service reads too (the floor's height, the cars' places on the train) is where it was.
 const Batch := preload("res://gravelight/world/detail_batch.gd")
@@ -90,6 +91,10 @@ class Shape:
 	func roof_span() -> Array[int]:
 		return [3, 3 + facets * 2]
 
+	## How many of the roof's facets a coach keeps each side of its hatch (its shoulders); the hatch is the rest.
+	func shoulder() -> int:
+		return facets - 2
+
 	## A strip of the skin between ring points `lo` and `hi` (on the -Z side; mirrored to the +Z side too unless
 	## `both` is off) over `rings`.
 	func strip(k: Ride, rings: Array, lo: int, hi: int, key: String, both: bool = true, inside: bool = false) -> void:
@@ -142,37 +147,6 @@ class Shape:
 		k.fan(mid, pts, skirt, Vector3(face, 0, 0))
 		k.fan(mid - Vector3(face * 0.02, 0, 0), pts, lining, Vector3(-face, 0, 0))
 
-	## The bellows at a car's end `x`, reaching `face` (+1/-1 along X) toward the bogie two cars share: a ribbed
-	## rubber frame round the way through. One car's is `big` and the other's fits inside it, so the two slide over
-	## one another as the train bends. `wide`: the coaches' own, where the two are one room: wider and open above
-	## (the boarders drop in there).
-	func bellows(k: Ride, x: float, face: float, big: bool, wide: bool = false) -> void:
-		var halves: Array = collar.wide_half_m if wide else collar.half_m
-		var hw := float(halves[1 if big else 0])
-		var top := floor_y + (2.22 if big else 2.16)
-		var low := floor_y - (0.16 if big else 0.1)
-		var reach := float(collar.reach_m)
-		var mid := x + face * reach * 0.5
-		for side: float in [-1.0, 1.0]:
-			k.box(Vector3(mid, (low + top) * 0.5, side * hw), Vector3(reach, top - low, 0.05), "rubber")
-		if not wide:
-			k.box(Vector3(mid, top, 0), Vector3(reach, 0.05, hw * 2.0 + 0.05), "rubber")
-		k.box(Vector3(mid, low + (0.11 if big else 0.07), 0), Vector3(reach, 0.05, hw * 2.0 + 0.05), "steel")
-		for j in 3:
-			var rib := x + face * (0.07 + j * 0.11)
-			for side: float in [-1.0, 1.0]:
-				k.box(Vector3(rib, (low + top) * 0.5, side * (hw + 0.03)), Vector3(0.03, top - low + 0.06, 0.03), skirt)
-			if not wide:
-				k.box(Vector3(rib, top + 0.03, 0), Vector3(0.03, 0.03, hw * 2.0 + 0.1), skirt)
-
-	## The sleeve over the gap at a closed end `x`, reaching `face` (+1/-1 along X) toward the next car: rubber, the
-	## whole section a little inside the skin, so the set reads as one body. Where the train bends its tip slides
-	## inside the next car's end, so only an end that faces a car nobody sees into carries one.
-	func fairing(k: Ride, x: float, face: float, reach: float) -> void:
-		var near: Array = ring(x, 0.975, 0.985, 0.975)
-		var far: Array = ring(x + face * reach, 0.965, 0.98, 0.965)
-		k.loft([near, far] if face > 0.0 else [far, near], "rubber")
-
 	## A bogie under `x`: its frame, two axles, four wheels (the skirts hide all but their feet).
 	func bogie(k: Ride, x: float) -> void:
 		k.box(Vector3(x, 0.5, 0), Vector3(2.5, 0.22, 1.9), skirt)
@@ -197,6 +171,80 @@ static func gaps(cfg: Dictionary) -> Array[float]:
 	var inner := float(cfg.wagon_offset_m) - float(cfg.wagon.half_m) - float(cfg.seat_spacing_m) * 0.5 - float(cfg.coach.out_m)
 	var outer := float(cfg.engine_offset_m) + float(cfg.power.rear_m) - float(cfg.wagon_offset_m) - float(cfg.wagon.half_m)
 	return [inner, outer]
+
+
+## T-593: where the set's five gangways are, from the head to the tail, as numbers: [the wall's x in the car it
+## hangs on (that wall faces its car's -X), the next car's wall's x, 1 when that wall faces its own car's +X (the
+## tail's faces its -X: it is turned round), which kind of joint it is (0: a power car and the van or the galley,
+## 1: one of those and a coach, 2: the two coaches), metres from wall to wall on straight track, where along the
+## train the bogie under it is]. The cars are, in order: the head, the van, the first coach, the second, the
+## galley, the tail. Pure.
+static func gangway_rows(cfg: Dictionary) -> Array:
+	var body: Dictionary = cfg.coach
+	var half := float(cfg.wagon.half_m)
+	var rear := float(cfg.power.rear_m)
+	var between := gaps(cfg)
+	var room := float(cfg.seat_spacing_m) - 2.0 * float(body.in_m)
+	var outer := float(cfg.engine_offset_m) - float(cfg.engine_wheelbase_m) * 0.5
+	var inner := float(cfg.wagon_offset_m) - float(cfg.wagon_wheelbase_m) * 0.5
+	return [
+		[rear, half, 1.0, 0.0, between[1], outer],
+		[-half, float(body.out_m), 1.0, 1.0, between[0], inner],
+		[-float(body.in_m), float(body.in_m), 1.0, 2.0, room, 0.0],
+		[-float(body.out_m), half, 1.0, 1.0, between[0], -inner],
+		[-half, rear, -1.0, 0.0, between[1], -outer]]
+
+
+## T-593: what a gangway between two closed ends is made of (RideGangway.hang's `parts`): the body's own section a
+## little inside the skin, so the set reads as one body and bends as one. "skin": [width, height above the waist]
+## as shares of the body's, in a fold and at a crest.
+static func collar_body(s: Shape) -> Array:
+	var sections: Array = []
+	for row: Array in s.collar.skin:
+		sections.append(PackedVector3Array(s.ring(0.0, float(row[0]), float(row[1]), float(row[0]))))
+	return [{"crest": sections[1], "fold": sections[0], "finish": str(s.collar.finish)}]
+
+
+## T-593: what the gangway between the two coaches is made of. They are one room, and each coach's roof is open
+## over its inner end but for its shoulders (the hatch the boarders drop in by: `coach`), so this one is the same
+## sleeve with the same hatch: a side from the skirt over the cantrail to the hatch's edge, the other, and between
+## them a steel plate to walk on, just under the coaches' floor ("plate": under_m below it, thick_m thick, inset_m
+## inside the sleeve's folds).
+static func collar_room(s: Shape) -> Array:
+	var whole: Dictionary = collar_body(s)[0]
+	var crest: PackedVector3Array = whole.crest
+	var fold: PackedVector3Array = whole.fold
+	var upto := s.roof_span()[0] + s.shoulder()
+	var last := crest.size() - 1
+	var parts: Array = []
+	for run: Array in [[0, upto], [last - upto, last]]:
+		parts.append({"crest": crest.slice(int(run[0]), int(run[1]) + 1), "fold": fold.slice(int(run[0]), int(run[1]) + 1), "finish": whole.finish})
+	var plate: Dictionary = s.collar.plate
+	var pw := s.side_z * float((s.collar.skin as Array)[0][0]) - float(plate.inset_m)
+	var y1 := s.floor_y - float(plate.under_m)
+	var y0 := y1 - float(plate.thick_m)
+	var slab := PackedVector3Array([Vector3(0.0, y1, -pw), Vector3(0.0, y1, pw), Vector3(0.0, y0, pw), Vector3(0.0, y0, -pw), Vector3(0.0, y1, -pw)])
+	parts.append({"crest": slab, "fold": slab, "finish": str(plate.finish)})
+	return parts
+
+
+## T-593 (the owner's brief: "Connecting carriages / Articulated moving gangways"): the set's gangways, each hung
+## on the car nearer the head and reaching the next car's end wall (RideGangway: a pleated sleeve that bends with
+## the two cars and is knocked by the bogie under it). `stock`: the set's six vehicles from the head to the tail
+## (see `gangway_rows`).
+static func gangways(cfg: Dictionary, stock: Array) -> Array[RideGangway]:
+	var s := Shape.new(cfg)
+	var turn := Basis(Vector3.UP, PI)
+	var joint := float(((cfg.get("feel", {}) as Dictionary).get("rattle", {}) as Dictionary).get("joint_m", 12.5))
+	var out: Array[RideGangway] = []
+	var rows := gangway_rows(cfg)
+	for i in rows.size():
+		var row: Array = rows[i]
+		var wall := Transform3D(turn, Vector3(float(row[0]), 0.0, 0.0))
+		var next_wall := Transform3D(turn if float(row[2]) > 0.0 else Basis.IDENTITY, Vector3(float(row[1]), 0.0, 0.0))
+		out.append(RideGangway.hang(stock[i], wall, stock[i + 1], next_wall, collar_room(s) if int(row[3]) == 2 else collar_body(s),
+			s.collar, float(row[4]), float(row[5]), joint, float(cfg.bridge_draw_m)))
+	return out
 
 
 ## The raised line under `path` from `from` metres along it to its end: a concrete deck (a slab with a kerb each
@@ -757,8 +805,6 @@ static func locomotive(parent: Node3D, cfg: Dictionary = {}) -> Node3D:
 		k.span(b, Vector3(tip - 2.6, 0.4, side * 1.3), 0.46, 0.05, s.skirt)
 	s.bogie(k, float(p.bogie_m))
 	s.end_wall(k, rear, -1.0)
-	s.bellows(k, rear, -1.0, false)
-	s.fairing(k, rear, -1.0, gaps(cfg)[1] * 0.5 - 0.02)
 	k.emit(engine, float(cfg.bridge_draw_m))
 	for side: float in [-1.0, 1.0]:
 		var plate := SurfaceText.make(engine, str(p.text), Vector3(-2.1, (s.sill_y + s.waist_y) * 0.5, side * (s.side_z + 0.012)), 30, Color("ffe1ae"), 0.006)
@@ -818,9 +864,9 @@ static func coach(parent: Node3D, i: int, cfg: Dictionary, art: Track = null) ->
 			k.tube(Vector3(x, top + 1.05, side * (s.side_z - 0.16)), Vector3(x, top + 1.9, side * (s.side_z - 0.16)), 0.018, s.trim, 6)
 		k.box(Vector3(0, top + 0.005, side * (s.side_z - 0.03)), Vector3(door * 2.0, 0.03, 0.1), "brass")
 		k.box(Vector3(door * 0.5 + 0.35, s.waist_y + 0.06, side * (s.side_z - 0.19)), Vector3(door * 3.0 + 0.5, 0.03, 0.03), "steel")
-		# where the body ends beside the bellows at the inner end
-		var cheek := float((s.collar.wide_half_m as Array)[1]) + 0.03
-		k.box(Vector3(x_in - inner * 0.025, (s.sill_y + s.cant_y) * 0.5, side * (cheek + s.cant_z) * 0.5), Vector3(0.05, s.cant_y - s.sill_y, s.cant_z - cheek), s.band)
+		# the inner end: the panel's end is capped where the gangway's sleeve meets it (T-593: the sleeve is as wide
+		# as the body, so nothing stands in the way from one coach into the other)
+		k.box(Vector3(x_in - inner * 0.025, (s.sill_y + s.waist_y + 0.05) * 0.5, side * (s.side_z - 0.05)), Vector3(0.05, s.waist_y + 0.05 - s.sill_y, 0.09), s.band)
 	# the roof and its lining, short of the inner end by the hatch; beside the hatch only its shoulders
 	var hatch := x_in - inner * float(raid.hatch_m)
 	var roof: Array[int] = s.roof_span()
@@ -828,7 +874,7 @@ static func coach(parent: Node3D, i: int, cfg: Dictionary, art: Track = null) ->
 	s.strip(k, [s.inner(minf(hatch, x_out)), s.inner(maxf(hatch, x_out))], roof[0], roof[1], s.lining, false, true)
 	var open: Array = [s.ring(minf(hatch, x_in)), s.ring(maxf(hatch, x_in))]
 	var open_in: Array = [s.inner(minf(hatch, x_in)), s.inner(maxf(hatch, x_in))]
-	var shoulder := s.facets - 2
+	var shoulder := s.shoulder()
 	s.strip(k, open, roof[0], roof[0] + shoulder, s.roof)
 	s.strip(k, open_in, roof[0], roof[0] + shoulder, s.lining, true, true)
 	for j: int in [roof[0] + shoulder, roof[1] - shoulder]:
@@ -849,11 +895,7 @@ static func coach(parent: Node3D, i: int, cfg: Dictionary, art: Track = null) ->
 	for x: float in cfg.lantern.x:
 		k.tube(Vector3(x, s.crown_y - 0.17, 0), Vector3(x, s.crown_y - 0.1, 0), 0.15, str(cfg.lantern.dish), 12)
 		k.tube(Vector3(x, s.crown_y - 0.19, 0), Vector3(x, s.crown_y - 0.165, 0), 0.17, s.trim, 12)
-	# the bellows: wide and open above toward the other coach, plain toward the van or the galley
-	s.bellows(k, x_in, inner, i == 0, true)
-	s.bellows(k, x_out, -inner, false)
-	s.fairing(k, x_out, -inner, gaps(cfg)[0] - 0.06)
-	k.emit(car, float(cfg.bridge_draw_m))
+	k.emit(car, float(cfg.bridge_draw_m))   # (the bellows at both ends are the set's: `gangways`)
 	for side: float in [-1.0, 1.0]:
 		var plate := SurfaceText.make(car, "KALTENBRUNN    /    0%d" % (i+1), Vector3(-inner * 1.6, (s.sill_y + s.waist_y) * 0.5, side * (s.side_z + 0.012)), 34, Color("ffe1ae"), 0.006)
 		plate.rotation.y = PI if side < 0 else 0.0
@@ -941,7 +983,7 @@ static func headlamp(engine: Node3D, lamp: Dictionary) -> void:
 ## "van" (mail and luggage: a pair of doors each side in a chrome frame, a lit window toward each end, two
 ## ventilators) or "flat" (the galley and the dynamo: two lit windows, a long grille, a fairing and a stove pipe on
 ## the roof). The origin is the rail under its middle, between the two bogies it shares with its neighbours; it
-## carries both of them and the bigger bellows at both ends. Nobody rides in it and nothing collides with it.
+## carries both of them. Nobody rides in it and nothing collides with it.
 static func wagon(parent: Node3D, kind: String, cfg: Dictionary) -> Node3D:
 	var car := Node3D.new()
 	car.name = "Wagon" + kind.capitalize()
@@ -984,10 +1026,7 @@ static func wagon(parent: Node3D, kind: String, cfg: Dictionary) -> Node3D:
 	var pivot := float(cfg.wagon_wheelbase_m) * 0.5
 	for end: float in [-1.0, 1.0]:
 		s.end_wall(k, end * half, end)
-		s.bellows(k, end * half, end, true)
 		s.bogie(k, end * pivot)
-	var power_end := 1.0 if kind == "van" else -1.0   # (the van rides ahead of the coaches, the galley behind them)
-	s.fairing(k, power_end * half, power_end, gaps(cfg)[1] * 0.5 - 0.02)
 	k.emit(car, float(cfg.bridge_draw_m))
 	for side: float in [-1.0, 1.0]:
 		var plate := SurfaceText.make(car, str(spec.van_text if kind == "van" else spec.galley_text), Vector3(-2.2 if kind == "van" else -0.9, (s.sill_y + s.waist_y) * 0.5, side * (s.side_z + 0.03)), 26, Color("ffe1ae"), 0.006)

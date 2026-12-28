@@ -1,5 +1,12 @@
 # NEEDS DEVIN
 
+## The Express's gangways (T-593) | 28 December
+
+- [ ] **Ride round a curve and look at the bellows between the coaches.** Say if they look right to you, and if the shake over the rail joints is too much or too little. That is two numbers in `data/gravelight/front_express.json` ("stock", "collar", "ride": `up_m`, `side_m`).
+- [ ] **Between the coaches you still cross near the middle.** The opening is as wide as the coach now. Say if you want to be able to cross anywhere across it. I left it because the same number also places the boarders who come in by a door (`express_raid.door_in_m`).
+- [ ] **Still open from before:** rooftop combat for players, and walking freely aboard with physics. Say if you want them before I build anything.
+- [ ] **What is left of your brief:** blasts that rock the cars. I take that next unless you say otherwise. After it, the performance pass you asked for.
+
 ## The snow gallery and the light (T-592) | 28 December
 
 - [ ] **Ride from Totenhafen to the airfield by day.** Say if the dark under the gallery is too dark or too little, and if the bright moment after it is too much. Each is one number in `data/gravelight/front_express.json` ("feel", "eye": `dark`, `gain`, `dark_s`, `light_s`).
