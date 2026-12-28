@@ -1,3 +1,14 @@
+# The flight to the Moon is a film now (T-589) | 28 December
+- **What was missing.** The launch was already a cutscene in the engine. The trip itself was not there: the screen went white and the Moon loaded.
+- **The film.** 13 seconds, straight out of the white: the train above the clouds with its boosters lit, the crossing with the Earth behind it, and the run in to a lit dome on the Moon. Then black, then Mondlicht. Two lines sit under it: "384,400 KM / NO STOPS" and "MONDLICHT / ALL CHANGE".
+- **How it was made.** Three Higgsfield shots, each started from a still drawn out of the game's own pictures of the new train, cut together with sound made from the game's own sounds and a few synthesised bells. It cost 242 credits. You have 1,592 left.
+- **The train in it** is Higgsfield's drawing of your train, not the game's model. It matches in colour and shape at a glance.
+- **Skipping.** Alone, hold Interact for a second once two seconds have played. In co-op nobody can skip it.
+- **The launch cameras.** Two of the five were framed for the old steam engine. One now sits low by the nose. One rides ahead of the train and looks back down it as it climbs.
+- **Without the film** (the browser build, or a copy without the large files) the game goes from white straight to the Moon, as before.
+- **Checked on the PC, RTX 5090.** The unit suite (4,221 of 4,222; the one failure was the licence check not knowing the film's new folder, fixed and run again), the script check, the Moon line's smoke alone and with a host and a guest in two processes, and the launch and the flight recorded as the game shows them, at 720p and at 1080p. I looked at the pictures. All headless or in windows off the screen. Nobody has watched it in a match. Nothing was run on a Mac.
+- **Merged and pushed** on your word ("push and merge when done", 27 December, 23:49). What needs you: NEEDS_DEVIN.
+
 # The Express: smooth movement, a streamlined train, a raised concrete line (T-588) | 27 December
 - **Why it was jerky.** The train was moved 60 times a second, and your view is drawn smoother than that, in between. So from a seat the coach jumped against your eye by about 20 cm on every drawn frame. It also started and stopped at full pull, and stepped 3 to 5 cm passing the Inn's west end.
 - **Fixed, and measured.** The train is now drawn where your eye is drawn, every frame. From a seat it moves against the eye by 0.15 cm at most (it was 19 to 22 cm). It pulls away and brakes gently: 1.1 m/s² at most in the first quarter second of a ride, where it was up to 6.2. The step at the Inn is gone. The gentle start costs time on the short hop: the airfield to the Inn takes 13 s (was 10), and two free calls take 2 to 3 s longer.

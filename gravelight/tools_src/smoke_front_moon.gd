@@ -236,7 +236,10 @@ func _run() -> void:
 	_check(lever.can_interact(human) and str(lever.get_prompt(human)).begins_with("Hold ["), "the lever answers: %s" % str(lever.get_prompt(human)))
 	_record(map)
 	var rail: float = float(lever.rail_m)
-	var seen: Dictionary = {"y": -INF, "run": 0.0, "start": (ex.get("engine") as Node3D).global_position}
+	var seen: Dictionary = {"y": -INF, "run": 0.0, "start": (ex.get("engine") as Node3D).global_position, "film": 0, "bad": 0, "black": 0.0, "words": {}}
+	var flight: Dictionary = lever.spec.flight
+	var flies: bool = MoonLine.clip_ready(str(flight.clip))
+	print("[moon] the flight's film %s on this machine (%s)" % ["is" if flies else "is not", str(flight.clip)])
 	human.use_interactable(lever)
 	await _frames(2)
 	_check(lever.departing, "the hold sends the train")
@@ -249,10 +252,23 @@ func _run() -> void:
 		if is_instance_valid(ex) and is_instance_valid(lever):
 			seen["y"] = maxf(float(seen["y"]), (ex.get("engine") as Node3D).global_position.y)
 			seen["run"] = maxf(float(seen["run"]), float(lever.run_m))
+			var film: CinemaVideo = lever.get("_film")
+			if film != null:
+				seen["film"] = film.played.size()
+				seen["bad"] = film.failed.size()
+				seen["black"] = (lever.get("_white") as ColorRect).color.a if (lever.get("_white") as ColorRect).color.r < 0.5 else 0.0
+				(seen["words"] as Dictionary)[(lever.get("_title") as Label).text] = true
 		var m: MapRoot = _map()
 		return m != null and m.map_id == &"map04d_mondlicht" and m.is_node_ready(), 240.0)
 	_check(float(seen["run"]) > rail + 100.0, "the train ran off the end of the rails (%.0f m of run, %.0f m of rail)" % [float(seen["run"]), rail])
 	_check(float(seen["y"]) > 80.0, "and climbed into the sky (%.0f m up)" % float(seen["y"]))
+	if flies:
+		_check(int(seen["film"]) == 1 and int(seen["bad"]) == 0, "the flight's film played after the white (%d clip, %d failed)" % [int(seen["film"]), int(seen["bad"])])
+		# (the last look before the map is gone comes a tick or two before the film's end, at six times its speed)
+		_check(float(seen["black"]) > 0.5, "and the picture was going to black when the map changed (%.2f at the last look)" % float(seen["black"]))
+		_check((seen["words"] as Dictionary).has(str(words.crossing)) and (seen["words"] as Dictionary).has(str(words.arrive)), "with its words under it: %s" % str((seen["words"] as Dictionary).keys()))
+	else:
+		_check(int(seen["film"]) == 0, "no clip on this machine: the launch went from the white straight to the Moon")
 	_check(swapped, "Mondlicht loaded after the launch")
 	if not swapped:
 		_finish()
@@ -280,6 +296,10 @@ func _run() -> void:
 ## moon_ring: the Express leaves the Totenhafen quay; moon_conductor: the conductor in his coach at Kaltenbrunn;
 ## moon_gate: round 38 starts and the gate's beam is hoisted; moon_launch: the game's own launch from the lever to
 ## the white; moon_arrival: the squad on Mondlicht. The horde is held back: these are pictures of the line.
+## T-589: a sixth, moon_flight, is the flight's film as the game shows it after the white (when the clip is on
+## disk). With --takes=launch,flight (any of ring, conductor, gate, launch, flight, arrival) only those are
+## recorded; the round still goes to 38 and the lever is still pulled. With --words the launch and the flight keep
+## the game's own words under them, as a player sees them (the launcher's cut has its own, so they are off without).
 const FILM := "res://.smoke_logs/film/"
 
 var _eye: Camera3D
@@ -356,6 +376,14 @@ func _on_line(ex: Node, u: float) -> Vector3:
 	return (ex.call("_spot", at[0], at[1]) as Transform3D).origin
 
 
+## Is the take `name` wanted (--takes=a,b; all of them without it)?
+func _take(name: String) -> bool:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--takes="):
+			return name in arg.trim_prefix("--takes=").split(",")
+	return true
+
+
 func _film(map: MapRoot, ex: Node, lever: Variant) -> void:
 	var human: Player = map.player
 	map.director.set_physics_process(false)
@@ -369,12 +397,13 @@ func _film(map: MapRoot, ex: Node, lever: Variant) -> void:
 	var beside: Transform3D = ex.call("_spot", by[0], by[1])
 	ex.set("u_at", from_u)
 	ex.call("_update_cars")
-	await _frame_up(map, beside.origin + beside.basis.z * 8.5 + Vector3.UP * 1.7, _on_line(ex, from_u + 16.0) + Vector3.UP * 2.4)
-	await _roll("moon_ring", 4.0, func(i: int) -> void:
-		var k: float = float(i) / 239.0
-		ex.set("u_at", fposmod(from_u + 62.0 * pow(k, 1.5), lap))
-		ex.call("_update_cars")
-		_eye.look_at(_on_line(ex, from_u + lerpf(16.0, 40.0, k)) + Vector3.UP * 2.5))
+	if _take("ring"):
+		await _frame_up(map, beside.origin + beside.basis.z * 8.5 + Vector3.UP * 1.7, _on_line(ex, from_u + 16.0) + Vector3.UP * 2.4)
+		await _roll("moon_ring", 4.0, func(i: int) -> void:
+			var k: float = float(i) / 239.0
+			ex.set("u_at", fposmod(from_u + 62.0 * pow(k, 1.5), lap))
+			ex.call("_update_cars")
+			_eye.look_at(_on_line(ex, from_u + lerpf(16.0, 40.0, k)) + Vector3.UP * 2.5))
 
 	# ---- the conductor in his coach, the train back at Kaltenbrunn
 	ex.set("u_at", float(ex.call("stop_u", 1)))
@@ -383,10 +412,11 @@ func _film(map: MapRoot, ex: Node, lever: Variant) -> void:
 	var head: Vector3 = man.global_position + Vector3.UP * 1.45
 	var c0: Vector3 = man.global_position + man.global_basis * Vector3(0.9, 1.5, -3.6)
 	var c1: Vector3 = man.global_position + man.global_basis * Vector3(0.45, 1.6, -2.4)
-	await _frame_up(map, c0, head)
-	await _roll("moon_conductor", 4.0, func(i: int) -> void:
-		_eye.global_position = c0.lerp(c1, float(i) / 239.0)
-		_eye.look_at(head))
+	if _take("conductor"):
+		await _frame_up(map, c0, head)
+		await _roll("moon_conductor", 4.0, func(i: int) -> void:
+			_eye.global_position = c0.lerp(c1, float(i) / 239.0)
+			_eye.look_at(head))
 
 	# ---- round 38 starts: the gate's beam goes up and the engines carry their boosters
 	var g0 := Vector3(258.0, 7.2, 148.2)
@@ -394,9 +424,12 @@ func _film(map: MapRoot, ex: Node, lever: Variant) -> void:
 	var gate := Vector3(246, 9.4, 145)
 	await _frame_up(map, g0, gate)
 	RoundManager.debug_set_round(38)
-	await _roll("moon_gate", 4.5, func(i: int) -> void:
-		_eye.global_position = g0.lerp(g1, float(i) / 269.0)
-		_eye.look_at(gate))
+	if _take("gate"):
+		await _roll("moon_gate", 4.5, func(i: int) -> void:
+			_eye.global_position = g0.lerp(g1, float(i) / 269.0)
+			_eye.look_at(gate))
+	else:
+		await _secs(float(lever.spec.gate.lift_s) + 1.0)
 	_check(bool(lever.open), "round 38 opened the line on film")
 
 	# ---- the launch, as the game plays it
@@ -406,10 +439,33 @@ func _film(map: MapRoot, ex: Node, lever: Variant) -> void:
 	human.use_interactable(lever)
 	await _frames(1)
 	_check(bool(lever.departing), "the hold sent the train on film")
+	# the launch's own layer (its white, and from T-589 the flight's film under it) is put on the film's layer;
+	# its words are left off, as the launcher's cut has its own, unless --words asks for them
+	var words_on: bool = "--words" in OS.get_cmdline_user_args()
 	var keep_white := func(_i: int) -> void:
-		if is_instance_valid(lever) and lever.get("_white") != null:
+		if not is_instance_valid(lever):
+			return
+		if lever.get("_white") != null:
 			(lever.get("_white") as CanvasItem).visibility_layer = FILM_LAYER
-	await _roll("moon_launch", 13.3, keep_white, false)
+		if words_on and lever.get("_title") != null:
+			(lever.get("_title") as CanvasItem).visibility_layer = FILM_LAYER
+		if lever.get("_film") != null:
+			for item: Node in (lever.get("_film") as Node).find_children("*", "CanvasItem", true, false):
+				(item as CanvasItem).visibility_layer = FILM_LAYER
+	var launch_s: float = float(lever.spec.launch.seconds)
+	var flight: Dictionary = lever.spec.get("flight", {})
+	var flies: bool = MoonLine.clip_ready(str(flight.get("clip", "")))
+	if _take("launch"):
+		await _roll("moon_launch", launch_s - 0.1, keep_white, false)
+	else:
+		await _secs(launch_s - 0.1)
+	if flies:
+		var on: bool = await _until(func() -> bool: return is_instance_valid(lever) and lever.get("_film") != null, 3.0)
+		_check(on, "the flight's film took the picture on film")
+		if on and _take("flight"):
+			await _roll("moon_flight", float(flight.seconds) - 0.4, keep_white, false)
+	if not _take("arrival"):
+		return
 
 	# ---- Mondlicht
 	var landed: bool = await _until(func() -> bool:
