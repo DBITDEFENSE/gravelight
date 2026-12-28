@@ -74,13 +74,13 @@ static func is_open(round_n: int, after: int) -> bool:
 
 
 ## The way on from `from` (the main line's last point): {flight, rail}: the curve (see `flight`) and how many
-## metres of it are rails.
-static func lay(from: Vector3, spec: Dictionary) -> Dictionary:
+## metres of it are rails. `bake_m`: as Train.curve takes it (the Express's stock rides this curve too).
+static func lay(from: Vector3, spec: Dictionary, bake_m := 0.35) -> Dictionary:
 	var knots: Array = [[from.x, from.y, from.z]]
 	knots.append_array(spec.track)
 	var lip := ClimbLink._v3(knots[knots.size() - 1])
 	knots.append_array(spec.sky)
-	var curve := Train.curve(knots)
+	var curve := Train.curve(knots, bake_m)
 	return {"flight": curve, "rail": curve.get_closest_offset(lip)}
 
 
@@ -115,7 +115,7 @@ func _ready() -> void:
 	super._ready()
 	end_m = service.path.get_baked_length()
 	stand_m = service.stop_u(1)
-	var laid := lay(service.path.sample_baked(end_m), spec)
+	var laid := lay(service.path.sample_baked(end_m), spec, service.path.bake_interval)
 	flight = laid.flight
 	rail_m = float(laid.rail)
 	# the ramp: the viaduct's own deck on the rails (its bents are ours), drawn from further off
@@ -319,9 +319,15 @@ func _blast(payload: Dictionary) -> void:
 		service.conductor.speak(str(spec.text.conductor_go))
 
 
-func _physics_process(dt: float) -> void:
+## T-588: the launch is a film, so it is played by the drawn frame: the train, the camera and the white move as
+## smoothly as the screen shows (stepped once a tick, a 144 Hz screen held each step for two frames, then three).
+func _process(dt: float) -> void:
 	if departing:
 		_step(dt * speed)
+
+
+func _physics_process(dt: float) -> void:
+	if departing:
 		return
 	_tick -= dt
 	if _tick > 0.0:
@@ -433,24 +439,14 @@ func spot(at: float) -> Transform3D:
 	return Track.pose(flight, at - end_m)
 
 
-## The Express's stock on the launch's path, its middle `run_m` metres past Kaltenbrunn's stand: the same places
-## on the train as Service._update_cars gives them on the ring.
+## The rails' place `at` metres from the main line's start: on the main line up to its end, on the way on past it.
+func rail_at(at: float) -> Vector3:
+	if at <= end_m:
+		return service.path.sample_baked(at)
+	return flight.sample_baked(at - end_m)
+
+
+## The Express's stock on the launch's path, its middle `run_m` metres past Kaltenbrunn's stand: every vehicle on
+## its two bogies, as Service.stand_stock stands them on the ring.
 func pose_stock() -> void:
-	var cfg: Dictionary = service.cfg
-	var mid := stand_m + maxf(0.0, run_m)
-	var dir := float(service.place(service.u_at)[2])
-	var about := Basis(Vector3.UP, PI) if dir < 0.0 else Basis.IDENTITY
-	for i in 2:
-		var pose := spot(mid + dir * (0.5 - i) * float(cfg.seat_spacing_m))
-		(service.art.cars[i] as Node3D).transform = Transform3D(pose.basis * about, pose.origin)
-	for w: Array in service.wagons:
-		var at := spot(mid + dir * float(w[1]))
-		(w[0] as Node3D).transform = Transform3D(at.basis * about, at.origin)
-	var half := float(cfg.engine_wheelbase_m) * 0.5
-	for end: float in [1.0, -1.0]:
-		var centre := mid + dir * end * float(cfg.engine_offset_m)
-		var rear := spot(centre - dir * end * half).origin
-		var fore := spot(centre + dir * end * half).origin
-		var x := (fore - rear).normalized()
-		var z := x.cross(Vector3.UP).normalized()
-		((service.engine if end > 0.0 else service.tail) as Node3D).transform = Transform3D(Basis(x, z.cross(x), z), (rear + fore) * 0.5)
+	service.stand_stock(rail_at, stand_m + maxf(0.0, run_m), float(service.place(service.u_at)[2]))

@@ -109,6 +109,69 @@ func tube(a: Vector3, b: Vector3, radius: float, key: String, sides: int = 8) ->
 				st.add_vertex(p[0])
 
 
+## T-588: a skin over `rings`: every ring an Array of Vector3 with the same count, the rings in order along the
+## body, each joined to the next by quads. Laid as a body's section from its -Z side over the top to its +Z side and
+## lofted toward +X, the skin is seen from outside; `inside` turns it to be seen from within (a lining). `closed`:
+## a ring's last point joins its first. The skin is smooth (for a hard edge, end one loft and begin the next).
+## UVs in metres: U along the body, V round the ring.
+func loft(rings: Array, key: String, closed: bool = false, inside: bool = false) -> void:
+	var st := _tool(key)
+	var count := (rings[0] as Array).size()
+	var last := count if closed else count - 1
+	var along: Array[float] = [0.0]   # how far along the body each ring lies
+	for i in range(1, rings.size()):
+		var step := 0.0
+		for j in count:
+			step += (rings[i][j] as Vector3).distance_to(rings[i - 1][j])
+		along.append(along[i - 1] + step / count)
+	var normals: Array = []
+	var girth: Array = []   # how far round its ring each point lies (one more than the points: a closed ring's seam)
+	for i in rings.size():
+		var ring: Array = rings[i]
+		var ns: Array[Vector3] = []
+		var vs: Array[float] = [0.0]
+		for j in count:
+			var ja := posmod(j - 1, count) if closed else maxi(0, j - 1)
+			var jb := posmod(j + 1, count) if closed else mini(count - 1, j + 1)
+			var before: Array = rings[maxi(0, i - 1)]
+			var after: Array = rings[mini(rings.size() - 1, i + 1)]
+			var n := ((ring[jb] as Vector3) - (ring[ja] as Vector3)).cross((after[j] as Vector3) - (before[j] as Vector3))
+			n = n.normalized() if n.length_squared() > 0.0000000001 else Vector3.UP   # literal-ok: an epsilon (points that meet), not a tunable
+			ns.append(-n if inside else n)
+			vs.append(vs[j] + (ring[(j + 1) % count] as Vector3).distance_to(ring[j]))
+		normals.append(ns)
+		girth.append(vs)
+	var order: Array = [0, 1, 2, 0, 2, 3] if inside else [0, 2, 1, 0, 3, 2]   # (clockwise seen from the side it faces)
+	for i in rings.size() - 1:
+		for j in last:
+			var k := (j + 1) % count
+			var corners: Array = [[i, j, j], [i, k, j + 1], [i + 1, k, j + 1], [i + 1, j, j]]   # ring, point, its place round the ring
+			for c: int in order:
+				var at: Array = corners[c]
+				st.set_normal(normals[at[0]][at[1]])
+				st.set_uv(Vector2(along[at[0]], girth[at[0]][at[2]]))
+				st.add_vertex(rings[at[0]][at[1]])
+
+
+## T-588: a flat cap: the points of `ring` (in a loft's order), each pair joined to `center`; seen from the side
+## `normal` points to.
+func fan(center: Vector3, ring: Array, key: String, normal: Vector3) -> void:
+	var st := _tool(key)
+	var u := normal.cross(Vector3.UP if absf(normal.y) < 0.99 else Vector3.RIGHT).normalized()
+	var v := normal.cross(u)
+	for j in ring.size() - 1:
+		var a: Vector3 = ring[j]
+		var b: Vector3 = ring[j + 1]
+		if (a - center).cross(b - center).dot(normal) > 0.0:   # clockwise seen from where `normal` points
+			var swap := a
+			a = b
+			b = swap
+		for p: Vector3 in [center, a, b]:
+			st.set_normal(normal)
+			st.set_uv(Vector2(p.dot(u), p.dot(v)))
+			st.add_vertex(p)
+
+
 ## The mesh: one surface per finish, tangents for the normal maps.
 func mesh(more: Dictionary = {}) -> ArrayMesh:
 	var out := ArrayMesh.new()

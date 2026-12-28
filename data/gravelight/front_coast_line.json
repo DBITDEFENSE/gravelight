@@ -96,6 +96,8 @@
   "gate_front_m": 0.7,
   "call_s": 18,
   "sync_s": 0.2,
+  "_motion": "T-588: how the cabins move (front_express.json \"_motion\" has the whole of it). glide_ramp: the share of a run's time they take to reach their speed, and again to brake (Train.glide). bake_m: how far apart the rope's baked points lie. resync_s / resync_share: a machine that joined another's game keeps its own clock for a run; it is set to the host's only when it is more than resync_s out, and otherwise runs up to this share faster or slower until the two agree (a clock set on every packet was a train that hopped by the packet's delay times its speed).",
+  "glide_ramp": 0.35, "bake_m": 0.1, "resync_s": 0.5, "resync_share": 0.1,
   "bot_call_m": 45,
   "bot_board_m": 2.4, "bot_board_rise_m": 0.35,
   "attack_windows": [],

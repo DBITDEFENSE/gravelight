@@ -7,6 +7,17 @@
 - [ ] **`test_joined_solo` fails on the cloud box** and not on your PC: the longer war-map panel is 604 high on a sheet of 600. It looks like a font measuring differently on Linux. Say if I should look into it.
 - [ ] **Two older files have no guard:** `user://settings.cfg` and `user://profile.json` (`core/`). The unit suite does not write them; I did not run every smoke. Say if they should get the same guard.
 
+## The Express: movement, the new train, the new line (T-588) | 27 December
+
+- [ ] **Ride it.** A full round from the Inn, and one free call. Say if anything still feels jerky, and where: which leg, and whether at the start, the stop or in a curve. Nobody has ridden it; every number is from a measuring tool.
+- [ ] **Ride it with a friend.** Say if he sits in his seat on your screen and you in yours on his. I measured it between two copies of the game on your PC, not over a real connection.
+- [ ] **Look at the new train.** Oxblood and cream with a graphite roof, a long nose, open-sided coaches. Say what to change: the colours, the nose, the coaches. It is my own design in the manner of your picture, not a copy of that train.
+- [ ] **The open coaches.** I kept them open above the waist because the zombies that board the Express climb in over the sides and drop through the roof, and the squad shoots out. Glazed coaches would need that fight redone. Say if you want them glazed anyway.
+- [ ] **Two hops are slower.** The airfield to the Inn takes 13 s (it was 10), and calling the train between those two takes 11 (8), and between the Inn and Kaltenbrunn 16 (14). A gentle start needs the time. Say if that is too slow.
+- [ ] **The bomber has the same fault.** Its plane is moved 60 times a second under the same smoothed view, so it should shake the way the train did. I found it by reading the code and did not measure or change it. Say if I should fix it too.
+- [ ] **The stations are still timber.** Say if they should be rebuilt to match the concrete line.
+- [ ] **Nothing on a Mac**, as before.
+
 ## Bots on One Front, bot mode on a Mac (T-587) | 27 December
 
 - [ ] **Try bot mode on the Mac.** Start a match and press 0, or fn + F6, or tick Bot mode on the pause menu's Settings page. Nothing was run on a Mac. Say what happens.

@@ -50,6 +50,13 @@ var home := 0
 var _seat_no := {}
 var _hold := 0.0
 var _use_released := false
+## T-588: `elapsed` as it was one tick ago. The cars are stood on the track once a tick (`_update_cars`) and again
+## for every drawn frame, at the moment between the last two ticks that frame shows (`_process`): the game's
+## camera is drawn that way (Player.smooth_view), and a car that only moved with the ticks shook against it.
+var _elapsed_was := 0.0
+## T-588 (a client): how far our clock for this run is behind the host's (ahead: negative). Worked off a little
+## every tick (`_advance`): a clock set to the host's five times a second was a train that hopped on every packet.
+var _behind := 0.0
 
 class Terminal extends Interactable:
 	var train
@@ -78,9 +85,11 @@ static func build(root: Node3D, cfg_link: Dictionary) -> Node3D:
 	return train
 
 
-static func curve(points: Array) -> Curve3D:
+## `bake_m`: how far apart the curve's baked points lie (T-588: a train's bogies stand on the straight between two
+## of them, so a line that carries one is baked finely: data "bake_m").
+static func curve(points: Array, bake_m := 0.35) -> Curve3D:
 	var track := Curve3D.new()
-	track.bake_interval = 0.35
+	track.bake_interval = bake_m
 	var knots: Array[Vector3] = []
 	for p: Array in points:
 		knots.append(Vector3(p[0], p[1], p[2]))
@@ -92,11 +101,60 @@ static func curve(points: Array) -> Curve3D:
 	return track
 
 
+## T-588: how far a run has got (0..1) when `t` (0..1) of its time has passed: it pulls away gently, runs at one
+## speed and brakes gently. `ramp` is the share of the time spent getting up to speed, and again the share spent
+## braking; the speed rises and falls on an S-curve, so the acceleration starts and ends at nothing (the old
+## smoothstep over the whole run began and ended at its hardest pull: a jolt at each end). Pure.
+static func glide(t: float, ramp: float) -> float:
+	t = clampf(t, 0.0, 1.0)
+	var r := clampf(ramp, 0.01, 0.5)
+	var cruise := 1.0 / (1.0 - r)
+	if t < r:
+		var x := t / r
+		return cruise * r * (x * x * x - 0.5 * x * x * x * x)
+	if t > 1.0 - r:
+		var x := (1.0 - t) / r
+		return 1.0 - cruise * r * (x * x * x - 0.5 * x * x * x * x)
+	return cruise * (t - r * 0.5)
+
+
+## The service's own run: `glide` with its `glide_ramp`.
+func ease_run(t: float) -> float:
+	return glide(t, float(cfg.get("glide_ramp", 0.35)))
+
+
+## T-588: a vehicle on its two bogies: the rails' places half a `wheelbase` either side of `centre` (`rail`:
+## Callable(float) -> Vector3) carry it, its middle halfway between them and its length along the line from one to
+## the other. So it turns into a curve over its own length, as a real one does, where a vehicle stood on one point
+## along the track's direction there swung its ends out and turned in steps. `about`: the vehicle's own turn on the
+## track (half a turn when its +X lies against the track's direction). Pure.
+static func ride(rail: Callable, centre: float, wheelbase: float, about: Basis = Basis.IDENTITY) -> Transform3D:
+	var rear: Vector3 = rail.call(centre - wheelbase * 0.5)
+	var fore: Vector3 = rail.call(centre + wheelbase * 0.5)
+	var x := (fore - rear).normalized()
+	var z := x.cross(Vector3.UP).normalized()
+	return Transform3D(Basis(x, z.cross(x), z) * about, (rear + fore) * 0.5)
+
+
+## The rails' place `at` metres along `track`: on the straight between its two baked points there (so the same
+## distance along the track is the same distance through space), and straight on past either end.
+static func rail_of(track: Curve3D, at: float) -> Vector3:
+	var end := track.get_baked_length()
+	if at < 0.0:
+		var first := track.sample_baked(0.0)
+		return first + (first - track.sample_baked(minf(end, 0.5))).normalized() * -at
+	if at > end:
+		var last := track.sample_baked(end)
+		return last + (last - track.sample_baked(maxf(0.0, end - 0.5))).normalized() * (at - end)
+	return track.sample_baked(at)
+
+
 func install() -> void:
 	add_to_group(&"front_train")
 	add_to_group(&"play_space")
 	process_physics_priority = -1
-	path = curve(link.points)
+	process_priority = -1   # (T-588) the cars are stood for the frame before the player's camera is
+	path = curve(link.points, float(cfg.get("bake_m", 0.1)))
 	for i in 2:
 		var point := path.get_point_position(0 if i == 0 else path.point_count - 1)
 		var off: Array = cfg.platform_offsets[i]
@@ -379,6 +437,8 @@ func _last_call() -> void:
 func _set_state(next: StringName) -> void:
 	state = next
 	elapsed = 0.0
+	_elapsed_was = 0.0
+	_behind = 0.0
 	_present()
 	_publish()
 
@@ -416,7 +476,7 @@ func _present() -> void:
 func _publish() -> void:
 	_serial += 1
 	_sync = float(cfg.sync_s)
-	GameState.flags[flag_key] = {"alert":raid.alert, "n":_serial, "d":dock, "s":state, "t":elapsed, "p":riders.duplicate(), "x":_exits.duplicate(), "f":lead, "g":goal, "h":home}
+	GameState.flags[flag_key] = {"alert":raid.alert, "n":_serial, "d":dock, "s":state, "t":elapsed, "p":riders.duplicate(), "x":_exits.duplicate(), "f":lead, "g":goal, "h":home, "c":_host_now()}
 
 
 func _read_host() -> void:
@@ -436,7 +496,7 @@ func _read_host() -> void:
 	goal = int(data.get("g", 1 - dock))
 	home = int(data.get("h", 0))
 	lead = int(data.get("f", 0))
-	elapsed = float(data.t)
+	_host_clock(minf(float(data.t) + _age(data), maxf(float(data.t), seconds())), changed)
 	riders.assign(data.p)
 	_exits = data.get("x", {})
 	if changed:
@@ -445,6 +505,47 @@ func _read_host() -> void:
 			_release()
 		_update_cars()
 	_release_gone()
+
+
+## The host's own clock in seconds as this machine reckons it (NetMatch.host_clock_seconds: the clock the snapshots
+## are stamped in); 0 with no session.
+func _host_now() -> float:
+	return Net.session.host_clock_seconds() if Net.session != null else 0.0
+
+
+## T-588: how long ago the host wrote `data`: its run has gone on since, and a client that took `t` as it came ran
+## its train behind the host's by the whole time the state took to arrive (0.17 s between two processes on one PC:
+## three metres at speed), so each machine saw the other's rider that far from its seat.
+func _age(data: Dictionary) -> float:
+	if not data.has("c") or Net.session == null or StringName(data.s) == &"idle":
+		return 0.0
+	if Net.is_client() and not Net.session._clock.has("h"):   # (no snapshot yet: the host's clock is not known)
+		return 0.0
+	# (less one tick: this tick's own step is taken after the state is read, and the host wrote its clock after its step)
+	return clampf(_host_now() - float(data.c) - 1.0 / float(Engine.physics_ticks_per_second), 0.0, float(cfg.get("resync_s", 0.5)))
+
+
+## T-588 (a client): the host says its clock for this run stands at `host_t`. Ours is set to it when the run has
+## only now begun (`restart`) or when we are more than `resync_s` out; otherwise the difference is kept in
+## `_behind` and `_advance` works it off. (A packet takes a different time on every trip: setting the clock on each
+## one moved the whole train by that difference times its speed, back or forth, five times a second.)
+func _host_clock(host_t: float, restart: bool) -> void:
+	if restart or absf(host_t - elapsed) > float(cfg.get("resync_s", 0.5)):
+		elapsed = host_t
+		_elapsed_was = host_t
+		_behind = 0.0
+	else:
+		_behind = host_t - elapsed
+
+
+## One tick of the run's clock. A client that is behind the host runs up to `resync_share` faster until it is not
+## (and as much slower when it is ahead): never backwards, never a hop.
+func _advance(dt: float) -> void:
+	_elapsed_was = elapsed
+	var share := clampf(float(cfg.get("resync_share", 0.1)), 0.0, 0.9)
+	var fix := clampf(_behind, -dt * share, dt * share)
+	_behind -= fix
+	elapsed = minf(seconds(), elapsed + dt + fix)
 
 
 func _physics_process(dt: float) -> void:
@@ -458,7 +559,7 @@ func _physics_process(dt: float) -> void:
 			_write_boards()
 	if state == &"idle":
 		return
-	elapsed = minf(seconds(), elapsed + dt)
+	_advance(dt)
 	if state == &"boarding":
 		_seat_riders(dt)
 		_last_call()
@@ -544,15 +645,83 @@ func _invite_bots() -> void:
 			bot.set_meta(&"front_board", self)
 
 
+## The cars where they are now (once a tick, and whenever the train's state changes).
 func _update_cars() -> void:
+	_stand_cars(elapsed)
+
+
+## True while the cars are under way: they are stood again for every drawn frame (`_process`).
+func _under_way() -> bool:
+	return state == &"ride" or state == &"call"
+
+
+## T-588: every drawn frame of a run, the cars at the moment that frame shows: between the last two ticks, where
+## the eye of the player is drawn (Player.view_between_ticks). When the player aboard is drawn at the tick itself
+## (smooth motion off, bot mode, a menu up), so are the cars. The bots aboard ride with what is drawn.
+## The share of the tick is the engine's own number, as Player._process takes it for the eye: it runs a little past
+## 1 on some frames (the engine's jitter fix), and a car held to 1 on those slipped 2 to 3 mm against the eye.
+func _process(_dt: float) -> void:
+	if not _under_way():
+		return
+	var mine := map.player if map != null and is_instance_valid(map.player) else null
+	var at_tick := mine != null and mine.carry == self and not mine.view_between_ticks()
+	var f := 1.0 if at_tick else clampf(Engine.get_physics_interpolation_fraction(), -1.0, 2.0)
+	var run_s := lerpf(_elapsed_was, elapsed, f)
+	_stand_cars(run_s)
+	if map == null:
+		return
+	var guests: Array[Player] = []
+	for i in riders.size():
+		var pid := riders[i]
+		var p := map.players.get(pid) as Player
+		if not is_instance_valid(p) or p.spectating:
+			continue
+		if p.is_bot:
+			if _aboard.get(pid) == p and not _step_in.has(pid):
+				p.global_position = seat_position(i)
+		elif not p.is_local and p.interp != null:
+			guests.append(p)
+	if not guests.is_empty() and Net.session != null:
+		_draw_guests(guests, run_s)
+
+
+## T-588: riders from other machines. A teammate's body comes from the network once a tick and shows where it
+## stood a moment ago (NetMatch.render_time_ms: a tenth of a second), which on a moving train is a metre or two
+## back along the car; and a body moved by the tick would tremble against a car drawn by the frame. So it is
+## drawn at the place in its car that it had at that moment: the car as it stood then is taken out and the car as
+## it is drawn now put in. Only what is drawn moves: the next tick takes the network's place again
+## (Player._remote_tick), and what the raid aims at is its own reckoning (SurfaceRaid._rider_position).
+func _draw_guests(guests: Array[Player], run_s: float) -> void:
+	var ago := maxf(0.0, (float(Time.get_ticks_msec()) - Net.session.render_time_ms()) * 0.001)
+	_stand_cars(maxf(0.0, elapsed - ago))
+	var then: Array[Transform3D] = []
+	for car: Node3D in art.cars:
+		then.append(car.global_transform)
+	_stand_cars(run_s)
+	var reach := float(cfg.get("guest_reach_m", 6.0))
+	for p: Player in guests:
+		var at: Vector3 = p.interp.pos
+		if p.global_position.distance_to(at) > reach:   # (nothing has come for this body yet, or it is not where the network says)
+			continue
+		var c := 0
+		for i in then.size():
+			if then[i].origin.distance_squared_to(at) < then[c].origin.distance_squared_to(at):
+				c = i
+		var local := then[c].affine_inverse() * at
+		if local.length() < reach:   # (aboard: a body the network has somewhere else is left there)
+			p.global_position = (art.cars[c] as Node3D).global_transform * local
+
+
+## The cars `run_s` seconds into the run they are on (at the stop they stand at otherwise).
+func _stand_cars(run_s: float) -> void:
 	var length := path.get_baked_length()
 	var u := 0.0
 	if state == &"ride" or state == &"call":
-		u = smoothstep(0.0, seconds(), elapsed)
+		u = ease_run(run_s / maxf(seconds(), 0.01))
 	var centre := lerpf(float(cfg.clearance_m), length - float(cfg.clearance_m), u if dock == 0 else 1.0 - u)
+	var rail := func(m: float) -> Vector3: return rail_of(path, m)
 	for i in 2:
-		var at := centre + (0.5 - i) * float(cfg.car_spacing_m)
-		art.cars[i].transform = Art.pose(path, at)
+		art.cars[i].transform = ride(rail, centre + (0.5 - i) * float(cfg.car_spacing_m), float(cfg.get("car_wheelbase_m", 2.0)))
 	art.turn_axles(centre - _last_distance)
 	_last_distance = centre
 

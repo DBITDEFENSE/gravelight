@@ -67,6 +67,12 @@ class Flight extends Train:
 		return state == &"ride" or state == &"call"
 
 
+	## T-588: the Fortress is flown by `plane.update` on its own clock, not stood on a track: Train._process has
+	## nothing of ours to place for a drawn frame.
+	func _under_way() -> bool:
+		return false
+
+
 	func seconds() -> float:
 		return float(link.duration) if state == &"call" else super.seconds()
 
