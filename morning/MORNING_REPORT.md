@@ -1,3 +1,13 @@
+# The ride has a feel now (T-590) | 28 December
+- **From your brief.** Four of your ten points, the ones that change no rule of play: rail vibration, the pull of braking and curves, passing poles, and wind through the coaches.
+- **The rails.** Under way your view shakes by a millimetre or two with the track, with a double knock at each rail joint. Nothing at a stand, more with speed.
+- **The pull.** Pulling away sits you back, braking tips you forward, a curve leans you in. About 3 cm and a degree and a half at most. Only your view moves; your body stays where it is in the coach.
+- **The masts.** 70 masts with wires along the whole line, on the outside of the ring, one at every pier. None at the stations, and none where the line runs under the west runway's approach.
+- **The snow.** Short streaks of snow blow in at the open sides of the coaches, faster as the train goes faster. The middle of the coach stays clear so you can see and shoot.
+- **Your settings.** "Reduce camera motion" turns the shake and the pull off.
+- **Checked on the PC, RTX 5090.** The unit suite (4,235 of 4,235), the script check, the measuring tool by the tick and by the drawn frame with the feel on and off, eight smokes (the Express, the mine train, the Moon line, the bomber, the three sections, and three with a host and a guest in two processes), and pictures of a whole round by day and by night, which I looked at. All headless or in windows off the screen. Nobody has ridden it, so whether it is too much or too little is yours to say. Nothing was run on a Mac.
+- **Merged and pushed** on your word ("push and merge when done", 27 December, 23:49). What needs you: NEEDS_DEVIN.
+
 # The flight to the Moon is a film now (T-589) | 28 December
 - **What was missing.** The launch was already a cutscene in the engine. The trip itself was not there: the screen went white and the Moon loaded.
 - **The film.** 13 seconds, straight out of the white: the train above the clouds with its boosters lit, the crossing with the Earth behind it, and the run in to a lit dome on the Moon. Then black, then Mondlicht. Two lines sit under it: "384,400 KM / NO STOPS" and "MONDLICHT / ALL CHANGE".

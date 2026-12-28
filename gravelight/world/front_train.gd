@@ -57,6 +57,11 @@ var _elapsed_was := 0.0
 ## T-588 (a client): how far our clock for this run is behind the host's (ahead: negative). Worked off a little
 ## every tick (`_advance`): a clock set to the host's five times a second was a train that hopped on every packet.
 var _behind := 0.0
+## T-590: what the local rider's view does under way (RideFeel): the rails under the wheels and the train's pull.
+## Made the first time someone rides a service whose file has "feel". Tools that measure the carrier itself turn
+## it off (`feel_on`).
+var feel: RideFeel
+static var feel_on := true
 
 class Terminal extends Interactable:
 	var train
@@ -660,10 +665,13 @@ func _under_way() -> bool:
 ## (smooth motion off, bot mode, a menu up), so are the cars. The bots aboard ride with what is drawn.
 ## The share of the tick is the engine's own number, as Player._process takes it for the eye: it runs a little past
 ## 1 on some frames (the engine's jitter fix), and a car held to 1 on those slipped 2 to 3 mm against the eye.
-func _process(_dt: float) -> void:
-	if not _under_way():
-		return
+func _process(dt: float) -> void:
 	var mine := map.player if map != null and is_instance_valid(map.player) else null
+	if not _under_way():
+		_rest_view(mine, dt)
+		for d: GPUParticles3D in art.drifts:
+			d.emitting = false
+		return
 	var at_tick := mine != null and mine.carry == self and not mine.view_between_ticks()
 	var f := 1.0 if at_tick else clampf(Engine.get_physics_interpolation_fraction(), -1.0, 2.0)
 	var run_s := lerpf(_elapsed_was, elapsed, f)
@@ -683,6 +691,76 @@ func _process(_dt: float) -> void:
 			guests.append(p)
 	if not guests.is_empty() and Net.session != null:
 		_draw_guests(guests, run_s)
+	_ride_view(mine, run_s, dt)
+	_blow(run_s)
+
+
+## Which way the cars go `run_s` seconds into this run, in their own frame: 1 when their +X leads, -1 when it
+## trails.
+func _way_sign(_run_s: float) -> float:
+	return 1.0 if dock == 0 else -1.0
+
+
+## T-590: the snow that streams through the open coaches, by the train's speed (the Express's: Stock.drift).
+func _blow(run_s: float) -> void:
+	if art.drifts.is_empty():
+		return
+	var h := 1.0 / 120.0
+	var blown := RideFeel.drift(absf(_run_m(run_s + h) - _run_m(run_s - h)) / (2.0 * h), cfg.feel.drift)
+	var back := Vector3(-_way_sign(run_s), 0.0, 0.0)
+	for d: GPUParticles3D in art.drifts:
+		d.emitting = blown.x > 0.0
+		d.amount_ratio = blown.x
+		var flight := d.process_material as ParticleProcessMaterial
+		flight.direction = back
+		flight.initial_velocity_min = blown.y
+		flight.initial_velocity_max = blown.z
+
+
+## Metres the train has run `run_s` seconds into the run it is on (nothing at a stand).
+func _run_m(run_s: float) -> float:
+	if not _under_way():
+		return 0.0
+	return (path.get_baked_length() - 2.0 * float(cfg.clearance_m)) * ease_run(run_s / maxf(seconds(), 0.01))
+
+
+## The coach the local rider `p` is in: the one of his seat, or the one he has walked into (a raid lets him).
+func _car_of_rider(p: Player) -> Node3D:
+	var seat := riders.find(p.player_id)
+	if seat < 0:
+		return null
+	var c := int((_walking.get(p.player_id, {}) as Dictionary).get("car", car_of(seat)))
+	return art.cars[c] as Node3D
+
+
+## T-590: the local rider's view under way: the rails and the pull, in the coach he rides in (RideFeel). Only the
+## view moves: his body stays at his place in the coach, as the frame draws it.
+func _ride_view(mine: Player, run_s: float, dt: float) -> void:
+	if mine == null or mine.carry != self or not feel_on or not cfg.has("feel"):
+		return
+	var car := _car_of_rider(mine)
+	if car == null:
+		return
+	if feel == null:
+		feel = RideFeel.new()
+		feel.spec = cfg.feel
+	_show_view(mine, feel.step(car.global_transform, run_s, _run_m, dt, mine.global_basis, mine.camera_motion_scale(), mine.shake_setting()))
+
+
+## The train stands: what is left of the run in the rider's body dies away, and is forgotten once he is off.
+func _rest_view(mine: Player, dt: float) -> void:
+	if feel == null:
+		return
+	if mine == null or mine.carry != self:
+		feel.clear()
+	elif not feel.settled():
+		_show_view(mine, feel.rest(dt, mine.global_basis, mine.camera_motion_scale()))
+
+
+func _show_view(mine: Player, view: Dictionary) -> void:
+	mine.carry_head = view.head
+	mine.carry_pitch = float(view.pitch)
+	mine.carry_roll = float(view.roll)
 
 
 ## T-588: riders from other machines. A teammate's body comes from the network once a tick and shows where it

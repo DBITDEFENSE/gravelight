@@ -267,6 +267,173 @@ static func bridge(parent: Node3D, path: Curve3D, cfg: Dictionary, from := 0.0, 
 	return deck
 
 
+## T-590 (the owner's brief: "Passing electrical poles / Rapid moving shadows"): where the line's masts stand on
+## `path` between `from` and `to` (-1: its end): one at every pier, as `bridge` spaces them. None on ground `clear`
+## keeps free of piers or the masts' own `clear` keeps free of masts ([x0, z0, x1, z1], world), none within the
+## masts' keep_m of a point of `quiet` (the stops' middles), and none whose post would stand nearer a track of
+## `tracks` than it stands to its own (a junction's other road). Each is the track's own pose there. Pure.
+static func mast_marks(path: Curve3D, cfg: Dictionary, from := 0.0, to := -1.0, clear: Array = [], quiet: Array = [], tracks: Array = []) -> Array[Transform3D]:
+	var marks: Array[Transform3D] = []
+	var m: Dictionary = cfg.masts
+	var length := (path.get_baked_length() if to < 0.0 else to) - from
+	var piers := ceili(length / float(cfg.pier_spacing_m))
+	var keep := float(m.keep_m)
+	var out_m := float(m.out_m)
+	var boxes: Array = clear.duplicate()
+	boxes.append_array(m.get("clear", []))
+	for i in range(1 if from > 0.0 else 0, piers + 1):
+		var pose := Track.pose(path, from + length * i / piers)
+		var at := pose.origin
+		var skip := false
+		for r: Array in boxes:
+			if at.x >= float(r[0]) and at.x <= float(r[2]) and at.z >= float(r[1]) and at.z <= float(r[3]):
+				skip = true
+		for stop: Vector3 in quiet:
+			if Vector2(at.x - stop.x, at.z - stop.z).length() < keep:
+				skip = true
+		var foot := mast_foot(pose, m)
+		for other: Curve3D in tracks:
+			var near := other.get_closest_point(foot)
+			if absf(near.y - at.y) < float(m.tall_m) + 4.0 and Vector2(near.x - foot.x, near.z - foot.z).length() < out_m - 0.15:
+				skip = true
+		if not skip:
+			marks.append(pose)
+	return marks
+
+
+## Where the post of the mast at `pose` (a mark of `mast_marks`) stands, at the rails' height. Pure.
+static func mast_foot(pose: Transform3D, m: Dictionary) -> Vector3:
+	return pose.origin + Vector3(pose.basis.z.x, 0, pose.basis.z.z).normalized() * float(m.side) * float(m.out_m)
+
+
+## T-590: the masts along a stretch of the line (`mast_marks`): at every pier a concrete post on a bracket off the
+## girder, outside the kerb on the masts' own side, with a steel arm that reaches in over the near rail above the
+## boosters. Two feeders hang from the arm on insulators and two more wires run on its outer end, from mast to
+## mast. Something near for the open coaches to pass, and the posts and arms throw their shadows across the train.
+## Nothing collides with them.
+static func masts(parent: Node3D, path: Curve3D, cfg: Dictionary, from := 0.0, to := -1.0, clear: Array = [], quiet: Array = [], tracks: Array = [], label := "Masts") -> Node3D:
+	var holder := Node3D.new()
+	holder.name = label
+	parent.add_child(holder)
+	var m: Dictionary = cfg.masts
+	var posts := Batch.new()   # what throws a shadow
+	var fine := Batch.new()    # the wires, the insulators, the lamps: too thin to
+	var out_m := float(m.out_m)
+	var post := float(m.post_m)
+	var tall := float(m.tall_m)
+	var arm := float(m.arm_m)
+	var reach := float(m.arm_in_m)
+	var stub := float(m.arm_out_m)
+	var gap := float(cfg.pier_spacing_m) * 1.6
+	var last: Array[Vector3] = []
+	var marks := mast_marks(path, cfg, from, to, clear, quiet, tracks)
+	for i in marks.size():
+		var pose := marks[i]
+		var rail := pose.origin
+		var out := Vector3(pose.basis.z.x, 0, pose.basis.z.z).normalized() * float(m.side)
+		var on := out.cross(Vector3.UP).normalized() * -1.0
+		var turn := Basis(on, Vector3.UP, on.cross(Vector3.UP))
+		var foot := rail + out * out_m
+		posts.box(rail + out * (out_m * 0.5 + 0.4) + Vector3.DOWN * 0.62, Vector3(0.5, 0.36, out_m - 0.3), str(m.finish), turn)
+		posts.box(foot + Vector3.UP * (tall - 0.8) * 0.5, Vector3(post, tall + 0.8, post), str(m.finish), turn)
+		posts.box(foot + Vector3.UP * (tall + 0.03), Vector3(post + 0.08, 0.06, post + 0.08), str(m.steel), turn)
+		posts.span(rail + out * (out_m - reach) + Vector3.UP * arm, rail + out * (out_m + stub) + Vector3.UP * arm, 0.12, 0.1, str(m.steel))
+		posts.span(foot + Vector3.UP * (arm - 0.95), rail + out * (out_m - reach * 0.8) + Vector3.UP * (arm - 0.06), 0.07, 0.07, str(m.steel))
+		if i % int(m.lamp_every) == 0:
+			fine.box(foot - out * (post * 0.5 + 0.07) + Vector3.UP * (arm - 0.55), Vector3(0.12, 0.2, 0.12), str(m.lamp), turn)
+			fine.box(foot - out * (post * 0.5 + 0.07) + Vector3.UP * (arm - 0.42), Vector3(0.2, 0.05, 0.2), str(m.steel), turn)
+		# where this mast holds its wires: the feeders under the arm, then the pair on its outer end
+		var holds: Array[Vector3] = []
+		for hang: float in m.feeders_in_m:
+			holds.append(rail + out * (out_m - reach + hang) + Vector3.UP * (arm - 0.36))
+			fine.box(holds[holds.size() - 1] + Vector3.UP * 0.16, Vector3(0.1, 0.28, 0.1), str(m.pot), turn)
+		for k in int(m.wires):
+			holds.append(rail + out * (out_m + stub - 0.05) + Vector3.UP * (arm + 0.1 - 0.3 * k))
+			fine.box(holds[holds.size() - 1] + Vector3.DOWN * 0.05, Vector3(0.07, 0.12, 0.07), str(m.pot), turn)
+		# they run on from the last mast when it stands at the next pier back (a stop or a road breaks the run)
+		if not last.is_empty() and last[0].distance_to(holds[0]) < gap:
+			for k in holds.size():
+				fine.span(last[k], holds[k], 0.025, 0.025, str(m.steel))
+		last = holds
+	posts.emit(holder, float(cfg.bridge_draw_m))
+	for view: Node in holder.get_children():
+		(view as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	fine.emit(holder, float(m.fine_draw_m))
+	holder.set_meta("masts", marks.size())
+	return holder
+
+
+## T-590 (the owner's brief: "Directional wind and debris"): the snow that streams in at one open side of a coach
+## under way (`side`: 1 its +Z side, -1 the other). Short soft streaks in the coach's own frame, each laid along
+## the coach, which is the way they fly (`streak`); each comes and goes softly and none is drawn near the lens.
+## The service sets how many and how fast by its speed (Train._blow); nothing at a stand.
+static func drift(car: Node3D, cfg: Dictionary, side: float) -> GPUParticles3D:
+	var spec: Dictionary = cfg.feel.drift
+	var p := GPUParticles3D.new()
+	p.name = "Drift%s" % ("Right" if side > 0.0 else "Left")
+	var k := 1.0
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and tree.root.has_node("Effects"):
+		k = clampf(float(tree.root.get_node("Effects").call("quality").get("near_snow", 1.0)), 0.3, 1.0)
+	p.amount = maxi(8, int(float(spec.amount) * k * Snowfall.density_scale))
+	p.lifetime = float(spec.life_s)
+	p.local_coords = true
+	p.emitting = false
+	p.amount_ratio = 0.0
+	var half := Vector3(float(spec.box[0]), float(spec.box[1]), float(spec.box[2])) * 0.5
+	p.position = Vector3(0.0, float(cfg.deck_m) + float(spec.up_m), side * float(spec.side_m))
+	p.visibility_aabb = AABB(-half - Vector3(12, 2, 2), half * 2.0 + Vector3(24, 4, 4))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = half
+	pm.direction = Vector3(-1, 0, 0)
+	pm.spread = float(spec.spread_deg)
+	pm.gravity = Vector3(0, -0.5, 0)
+	pm.scale_min = 0.7
+	pm.scale_max = 1.15
+	var life := Gradient.new()
+	life.offsets = PackedFloat32Array([0.0, 0.15, 0.7, 1.0])
+	life.colors = PackedColorArray([Color(1, 1, 1, 0), Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = life
+	pm.color_ramp = ramp
+	p.process_material = pm
+	var look := StandardMaterial3D.new()
+	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	look.cull_mode = BaseMaterial3D.CULL_DISABLED
+	look.vertex_color_use_as_albedo = true   # (the particle's ramp)
+	look.albedo_color = Color(str(spec.color))
+	look.albedo_texture = Snowfall.flake_texture()
+	look.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA   # nothing in the rider's face
+	look.distance_fade_min_distance = float(spec.fade[0])
+	look.distance_fade_max_distance = float(spec.fade[1])
+	p.draw_pass_1 = streak(float(spec.streak[1]), float(spec.streak[0]), look)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.visibility_range_end = float(spec.draw_m)
+	car.add_child(p)
+	return p
+
+
+## T-590: the mesh of one streak of blown snow: two quads crossed along +X, `length` by `width`, each with the
+## whole of the material's picture on it, so that a soft flake drawn out shows as a soft line from any side. (The
+## engine's own turning of a particle to its flight and to the eye laid quads at any angle in a coach that is
+## itself turned in the world, and edge-on on some headings; a plain bar showed on all of them but hard-edged.)
+static func streak(length: float, width: float, look: Material) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var uvs: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]
+	for across: Vector3 in [Vector3.UP, Vector3.BACK]:
+		var along := Vector3.RIGHT * length * 0.5
+		var out := across * width * 0.5
+		var corners: Array[Vector3] = [-along - out, along - out, along + out, -along - out, along + out, -along + out]
+		for i in 6:
+			st.set_uv(uvs[i])
+			st.add_vertex(corners[i])
+	st.set_material(look)
+	return st.commit()
+
+
 ## T-568: the buffer stop at the end of a line: two posts, a beam across them at the couplings' height and a red lamp.
 static func buffer(parent: Node3D, pose: Transform3D, cfg: Dictionary) -> void:
 	var stop := Node3D.new()
