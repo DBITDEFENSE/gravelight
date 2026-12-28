@@ -89,6 +89,22 @@ static func balance() -> int:
 	return int(_rec().get("balance", 0))
 
 
+## T-586 (the owner: "every new player to start with at least 5,000 ... in there"): the bank opens the account with
+## `starting_balance`. A profile that was never given it is brought up to it once: a new one from nothing, an older
+## one from whatever it holds (one that holds more gets nothing). What was added is kept in the record ("opening"),
+## so taking the money out does not bring it back. BankLedger calls this at the start of every match. The amount added.
+static func open_account() -> int:
+	var r: Dictionary = _rec()
+	if r.has("opening"):
+		return 0
+	var c: Dictionary = cfg()
+	var add: int = maxi(0, mini(int(c.get("starting_balance", 0)), int(c.get("max_balance", 1000000))) - balance())
+	r["opening"] = add
+	r["balance"] = balance() + add
+	ProfileSave.save_profile()
+	return add
+
+
 ## T-141: the teller of the branch on `map_id` (bank.json "tellers", matched by map id prefix; the default `teller`
 ## when the map has no row): {id (people.json), speaker (VO), display, name, construct (bool)}.
 static func teller_for(map_id: String) -> Dictionary:

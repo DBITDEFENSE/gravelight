@@ -280,3 +280,28 @@ func test_the_conductor_has_a_joke_for_every_leg_and_the_squad_hears_the_same_on
 				told[pick] = true
 	assert_gt(told.size(), 12, "three rounds do not hear the same few jokes over again (%d different)" % told.size())
 	assert_eq(Conductor.joke_at(PackedInt32Array(), 0.0, 0, 40.0), -1, "no jokes, nothing said")
+
+
+## T-586 (the owner: "add some voice quotes as well to him and the train station guy. And make the train station
+## guy look better too"): everything the conductor says has a take with the same words, and he has a modelled body.
+func test_every_line_of_the_conductor_has_a_take_and_he_has_a_modelled_body() -> void:
+	var cfg := GLData.load_json(Conductor.DATA)
+	var express := GLData.load_json("res://data/gravelight/front_express.json")
+	var takes: Dictionary = Conductor.takes()
+	var said: Array = (cfg.jokes as Array).duplicate()
+	for stop: String in express.names:
+		said.append(str(cfg.next_stop).format({"stop": stop}))
+	assert_eq((cfg.arrivals as Array).size(), (express.names as Array).size(), "a call for every stop he draws in at")
+	said.append_array(cfg.arrivals)
+	said.append(str(express.moon.text.conductor_open))
+	said.append(str(express.moon.text.conductor_go))
+	for text: String in said:
+		assert_true(takes.has(text), "a CND line says: %s" % text.left(50))
+		if takes.has(text):
+			assert_ne(GLVO.audio_path(StringName(str(takes[text]))), "", "%s is baked" % str(takes[text]))
+	assert_eq(takes.size(), said.size(), "and no CND line that the game never says")
+	var look: Dictionary = cfg.look
+	assert_true(PeopleBodies.available(str(look.person)), "his body is one of the cast's")
+	for extra: String in look.get("extras", []):
+		assert_true(CinemaPerson.EXTRAS.has(extra), "%s is a piece CinemaPerson makes" % extra)
+	assert_true((cfg.look_plain as Dictionary).has("base"), "the dressed body is kept for a machine without the cast")

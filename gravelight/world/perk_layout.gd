@@ -33,6 +33,22 @@ static func rules() -> Dictionary:
 	return GLData.load_json(PerkShuffle.RULES_PATH)
 
 
+## T-586 (the owner: "I want the ledger perk to always be by the bank"): the rules of the deal on one map (its key,
+## "map02", or its id): perk_layout.json, with the bank's tonic (bank.json ledger_perk) pinned to the spot that
+## map's branch names. The joined map's pin is in the file itself (one_front). The saved scenes and the generators
+## still hold the unpinned seed-0 deal; the match deals again from these rules as it starts.
+static func rules_for(map_key: String) -> Dictionary:
+	var r: Dictionary = rules()
+	var spot: String = BankBranch.ledger_spot(map_key)
+	if spot == "":
+		return r
+	r = r.duplicate(true)
+	var fixed: Dictionary = r["fixed"] if r.get("fixed") is Dictionary else {}
+	fixed[str(BankAccount.cfg().get("ledger_perk", "ledger_lager"))] = spot
+	r["fixed"] = fixed
+	return r
+
+
 ## The layout of the running map (null: this map deals nothing).
 static func current(tree: SceneTree) -> PerkLayout:
 	return tree.get_first_node_in_group(&"perk_layout") as PerkLayout if tree != null else null
@@ -150,7 +166,7 @@ func apply(seed_now: int) -> void:
 	if joined:
 		deal = preload("res://gravelight/world/front_perks.gd").mount(_map, rules().one_front, _stand)
 	else:
-		deal = PerkShuffle.assign(seed_now, spot_rows(), perk_rows(), rules())
+		deal = PerkShuffle.assign(seed_now, spot_rows(), perk_rows(), rules_for(str(_map.get("map_id")) if _map != null else ""))
 	for sid: String in _spots.keys():
 		(_spots[sid] as PerkSpot).set_machine(null)
 	for pid: String in deal.keys():
@@ -252,11 +268,15 @@ static func seed_where(scene_path: String, want: Callable, from: int = 0, tries:
 	# preview puts Mole Rat Rum on a free surface spot and rejects valid seeds.
 	if key == "map00" and not MapRoot.skip_deep and PerkShuffle.fixed_spot("chapel", spots).is_empty():
 		spots.append({"id":"chapel", "zone":"GALLERIES", "node":"PerkSpot_Chapel"})
+	# T-586: and the bank's own spot (BankBranch.perk_spot), where the match pins Ledger Lager.
+	var bank_row: Dictionary = BankBranch.ledger_row(key)
+	if not bank_row.is_empty() and PerkShuffle.fixed_spot(str(bank_row["id"]), spots).is_empty():
+		spots.append(bank_row)
 	var zone_of: Dictionary = {}
 	for s: Dictionary in spots:
 		zone_of[s["id"]] = s["zone"]
 	var perks: Array = map_perk_rows(key)
-	var r: Dictionary = rules()
+	var r: Dictionary = rules_for(key)
 	for seed_now: int in range(from, from + tries):
 		var d: Dictionary = PerkShuffle.assign(seed_now, spots, perks, r)
 		var zones: Dictionary = {}

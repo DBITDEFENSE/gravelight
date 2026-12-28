@@ -911,12 +911,17 @@
     "JET"
   ],
   "any_map_lines": {
-    "_doc": "Lines that name a place as the past or a destination, not as where the squad stands (T-059: Jakub escaped from Kaltenbrunn): test_vo_maps lets them play on any map.",
+    "_doc": "Lines that name a place as the past or a destination, not as where the squad stands (T-059: Jakub escaped from Kaltenbrunn; T-586: the Express's conductor names it as a stop on his line): test_vo_maps lets them play on any map.",
     "ids": [
       "JAK_CAGE_TALK_04",
       "JAK_PERK_REFUSE_02",
       "JAK_PERK_NEAR_01",
-      "BNT_PEG_JAK_01"
+      "BNT_PEG_JAK_01",
+      "CND_EXPRESS_JOKE_12",
+      "CND_EXPRESS_JOKE_22",
+      "CND_EXPRESS_STOP_02",
+      "CND_EXPRESS_ARRIVE_02",
+      "CND_EXPRESS_MOON_01"
     ]
   }
 }

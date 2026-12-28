@@ -1270,6 +1270,22 @@
      "why": "Potato - Earthy & Rooted (german, old, male, wise, en): an old German-accented man, earthy and dry: the gravelly old signalman."
     }
    },
+   "CND": {
+    "name": "The Express's conductor",
+    "who": "The conductor of the valley's Express (60s, T-584, voiced T-586): thirty years on the ring line, dry and unhurried, tells his jokes deadpan and enjoys them privately; a soft Austrian accent",
+    "voice_notes": "",
+    "actor": "[ACTOR]",
+    "eleven": {
+     "voice_id": "wohlYovhEoIM12Nor4g4",
+     "voice_name": "Michael Wogenburg",
+     "source": "library",
+     "design_prompt": "",
+     "language": "en",
+     "stability": 0.45,
+     "similarity_boost": 0.75,
+     "why": "Michael Wogenburg (german, middle_aged, male, calm, en): a calm man with a soft German-Austrian accent: the conductor's dry, unhurried jokes and calls. Shared with Petersen (PET), who is met only on Totenhafen's own map; the Express runs only on the joined map."
+    }
+   },
    "COU": {
     "name": "Lotte Hager",
     "who": "Lotte Hager, a district courier (25, T-143): brisk, practical, a little cheeky, out of breath from pushing a bicycle; a light German accent",

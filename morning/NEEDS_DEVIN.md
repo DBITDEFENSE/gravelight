@@ -1,5 +1,18 @@
 # NEEDS DEVIN
 
+## The bank, the teller and the conductor (T-586) | 27 December
+
+- [ ] **Say "push and merge"** when you want it in the game. It is on the branch `bank-rework`.
+- [ ] **Listen to the voices.** 94 new takes. A speech recogniser confirmed the words; nobody has heard how they sound. Say which to redo.
+- [ ] **Your own profile gets the 5,000 too.** An account that already exists with less is topped up to 5,000 once, at its next match. Say if only brand-new profiles should get it.
+- [ ] **The teller's kills pay nothing.** No Scrip and no kill credit for what he shoots. Say if the customer should be paid.
+- [ ] **How strong he is.** 210 a shot, six shots, three seconds to reload, no bosses, and only while a living player stands within 4 m of the window. The numbers are `guard` in `data/gravelight/bank.json`.
+- [ ] **One Front has one bank.** Only the Inn's Ledger machine stands by it; Kaltenbrunn's and Totenhafen's copies stay in their districts. Say if those districts should get their banks on the joined map.
+- [ ] **The other three tellers** got the revolver and lines for the shooting, and keep their old frightened lines at the counter. Say if they should get a steady set like Lassmann's.
+- [ ] **Groom Lake.** Its Ledger machine is 13 m from the counter, the nearest spot that map has. Say if it should move closer.
+- [ ] **The conductor's voice** is the one the harbour pilot Petersen has. They never meet. Say if he should have one of his own.
+- [ ] **Still open from the trailer:** a unit test (`test_u27_assist`) rewrites your game settings on every full test run. Say if I should fix it. This time the tests ran against a scratch folder, so your settings were not touched.
+
 ## The Moon Line trailer | 27 December
 
 - [ ] **Watch it with the sound on.** The music is made by the script and nobody has listened to it. Say if it sounds wrong, or too loud over the train.
@@ -14,7 +27,7 @@
 - [ ] **It is one way.** The match on the joined map ends and the run goes on as a campaign run on Mondlicht, from that act's first round. Say if the squad should be able to come back.
 - [ ] **The ramp is always there.** It stands north of the airstrip from round 1 with its gate shut. Say if it should only appear at round 38.
 - [ ] **Boosters from round 38.** Once the line is open both engines carry them all round the ring. Say if they should only appear at the launch.
-- [ ] **No voice.** The conductor's two new lines are subtitles only.
+- [x] **No voice.** The conductor's two new lines are subtitles only. Done in T-586: he is voiced.
 
 ## The train's ring, the airfield stop and the conductor (T-584) | 27 December
 
@@ -22,7 +35,7 @@
 - [ ] **Ride a lap** and say if anything still feels glitchy, and where.
 - [ ] **The airfield stop opens the airfield for free.** Getting off there opens the airfield's gate to the Inn without its price, as landing a flight does. Say if it should stay shut until it is bought.
 - [ ] **The runway's east end.** The new curve into the Inn stands near the runway's line, 33 m past its east end and 6 m up. Say if a low approach from that side clips it.
-- [ ] **The jokes.** 26 of them, in `data/gravelight/front_conductor.json`. Cut or rewrite any, and say if the conductor should have a voice.
+- [ ] **The jokes.** 26 of them, in `data/gravelight/front_conductor.json`. Cut or rewrite any. He has a voice since T-586: a changed joke needs its take baked again.
 - [ ] **Kaltenbrunn.** The train turns there because the station is on a spur. Say if you want the station moved onto the ring.
 
 ## Menus and the reel behind them (T-583) | 26 December

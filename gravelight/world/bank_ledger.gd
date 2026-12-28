@@ -5,11 +5,14 @@ extends Node
 
 var map: MapRoot
 var last_interest: int = 0
+## T-586: what the bank put into a new account as this match began (BankAccount.open_account); 0 in every later one.
+var opened: int = 0
 var _paid_round: int = -1
 
 
 func setup(m: MapRoot) -> void:
 	map = m
+	opened = BankAccount.open_account()
 	GLBus.round_started.connect(_on_round)
 
 
@@ -18,6 +21,10 @@ func _on_round(r: int, _special: bool) -> void:
 		return
 	_paid_round = r
 	var saver: int = map.player.player_id if map != null and map.player != null else -1
+	if opened > 0 and saver >= 0 and BankAccount.closed_reason() == "":
+		# (said before the round's interest: the slip shows what the bank put in, the next one what it earned)
+		GLBus.bonus_awarded.emit(saver, &"bank_interest", 0, "ACCOUNT OPENED  \u00b7  %d IN THE BANK" % BankAccount.balance())
+		opened = 0
 	last_interest = BankAccount.accrue(saver)   # (T-141: Ledger Lager II adds 2% for the saver who holds it)
 	BankAccount.accrue_bots()   # T-177: the squad's and the companions' own savings
 	if last_interest > 0 and map != null and map.player != null:

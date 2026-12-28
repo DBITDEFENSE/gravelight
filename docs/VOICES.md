@@ -244,3 +244,10 @@ a bake for this.
   speaker with a channel in fx.json must be added to `dry_speakers`.
 - Positional lines keep their 3D attenuation; the room is added on the bus after it.
 - Settings > Audio > Room acoustics (`vo_room_acoustics`, on by default) turns it off: every voice dry.
+
+## The conductor and the armed tellers (T-586, 2026-12-27)
+
+- `CND`, the Express's conductor: Michael Wogenburg, stability 0.45 (the voice Petersen has; they are never on one map). 36 lines: `CND_EXPRESS_JOKE_`, `_STOP_`, `_ARRIVE_`, `_MOON_`. Their words must stay the words in `data/gravelight/front_conductor.json` (jokes, next_stop, arrivals) and `front_express.json` (`moon.text`): the conductor finds a take by its words (`front_conductor.gd` `takes`), and `test_front_train` checks that everything he says has one. A changed joke needs its line changed and baked again.
+- The tellers' `BANKER_...` categories (`BankBranch.steady_of`): Lassmann's own counter lines (greet, deposit, withdraw, broke, closed) and every teller's covering, kill and watch lines. A teller with no line in a `BANKER_` category says the `BANK_` one.
+- Baked with `tools/voice.sh bake --game=gl --ids=CND,TEL_BANKER,JES_BANKER,RUH_BANKER,PRU_BANKER --limit-chars=7000`: 94 takes, 6,345 characters. Mouth cues: `tools/mocap.sh lipsync --amplitude --ids=...` (no Rhubarb download).
+- The words of all 94 takes were checked with the owner's Whisper (`tools/voice/transcribe_worker.py`, large-v3): none says its tag aloud and none drops a sentence. Nobody has listened to them.

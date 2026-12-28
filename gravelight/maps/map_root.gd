@@ -353,6 +353,7 @@ func _ready() -> void:
 		load(late)
 	GLBus.match_started.emit(map_id)
 	LoadPump.tick(&"session")
+	BankBranch.perk_spot(self)   # T-586: the bank's own perk spot, before the deal (Ledger Lager is pinned to it)
 	PerkLayout.attach(self)   # T-251: the tonic machines dealt onto the map's perk spots from the match seed (every peer the same)
 	Campaign.restore_flags(self)   # UPDATE 07 (T-114): the acts' carried flags (london_seen, bomb_*, ...)
 	BankBranch.attach(self)   # T-136: the savings bank's interest on every map, a branch on Map 0 and Kaltenbrunn

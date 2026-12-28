@@ -71,7 +71,7 @@ There is one of every tonic in each district. Your purchases follow you across t
 | Overclock Cordial | dynamo | Perk_overclock_cordial |
 | Skyhook Sekt | hayloft | Perk_skyhook_sekt |
 | Magpie Mead | vault_south | lab_hall_west |
-| Ledger Lager | old_vault_north | Perk_ledger_lager |
+| Ledger Lager | bank | Perk_ledger_lager |
 | Rocket Man | launch_bunker | stairs_foot |
 | Cutthroat Kirsch | Church | chapel_nw |
 | Mole Rat Rum | chapel | chapel_ne |
