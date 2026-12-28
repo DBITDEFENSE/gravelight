@@ -346,7 +346,7 @@ func ready_to_own() -> bool:
 		return true
 	if brain.squad == null or brain.squad.map == null:
 		return true
-	var order: Array = AgentPlan.plan_for(TrainingRoute.map_key_of(String(brain.squad.map.map_id))).get("train_at", [])
+	var order: Array = AgentPlan.plan_for(AgentPlan.key_for(brain)).get("train_at", [])   # (T-587: the district's own plan)
 	if order.is_empty():
 		return true
 	for r: TrainingRoute in _routes:
@@ -1272,9 +1272,23 @@ func _near_param(r: TrainingRoute, pos: Vector3, hint: float) -> float:
 
 # ================================================================== the loop
 
+## Pure (T-587): the routes written for the map key `key` (every route on a separate map: they all carry its key).
+static func in_district(routes: Array[TrainingRoute], key: String) -> Array[TrainingRoute]:
+	var out: Array[TrainingRoute] = []
+	for r: TrainingRoute in routes:
+		if r.map == key:
+			out.append(r)
+	return out
+
+
 func _refresh_routes(now: float) -> void:
 	_loop_t = now + _f("loop_every_s", 3.0)
 	_routes = TrainingRoute.for_map(String(brain.squad.map.map_id), true) if brain.squad.map != null else ([] as Array[TrainingRoute])
+	if brain.squad.map != null:
+		# T-587: on a joined map, the loops of the district the agent stands in. The Inn's taproom loop is always
+		# "open", so from Kaltenbrunn or the harbour the trainer took the round with a loop it could not reach and stood
+		# still in it; and with a gate open it must not set out for a loop two districts away
+		_routes = in_district(_routes, AgentPlan.key_for(brain))
 	if force_loop != "":
 		_routes = _routes.filter(func(r: TrainingRoute) -> bool: return r.id == force_loop)
 

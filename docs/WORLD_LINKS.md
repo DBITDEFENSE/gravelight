@@ -81,10 +81,11 @@ Run Godot from the worktree with the same imported assets as the original checko
 | smoke_front_session | valley start, both schedules and quest graphs, chart, residency, four slots and 24 walkers. Omit headless to record photos and frame samples |
 | shots_transit | rendered under WSL only: every platform from the ground and the deck, and one whole boarding of each service from the rider's eyes. --only=express or ropeway, --night, --no-ride |
 | smoke_front_three | starts at each of the three places, both coast gates, the walk both ways, the ropeway and the express, a bot along the coast road. --only=front_harbour for one start |
+| smoke_front_bots | each of the three starts with three bots: the squad's loop is the district's, the egg helper leaves a shut district alone, bot mode reads the district's plan and buys its first gun, a relief squad walks in from the district's own edge |
 | smoke_front_tide_online | host at the Inn, client in the lower pens through a tide: the client gets the banners, the lines and the water, the host nothing |
 | smoke_front_lf_online | Totenhafen start; the host sails U-1047 and dives, the client stands in Kaltenbrunn and keeps its world |
 
-The soak command is `--headless --audio-driver Dummy --fixed-fps 60 --path . res://tools_src/ai_soak.tscn -- --map=front --scenario=player3 --runs=1 --seed=39 --max-round=30 --skill=veteran --player-kit=realistic`. Use the same command for both runs. The front_soak log reports deaths to the downed state, gross incoming Scrip and wall-clock physics tick percentiles. Headless tick timing is not rendered frame rate.
+The soak command is `--headless --audio-driver Dummy --fixed-fps 60 --path . res://tools_src/ai_soak.tscn -- --map=front --scenario=player3 --runs=1 --seed=39 --max-round=30 --skill=veteran --player-kit=realistic`. Use the same command for both runs. Since T-587 `--map=front_valley` and `--map=front_harbour` start the same soak in Kaltenbrunn and in Totenhafen, and `--scenario=botmode --bots=3` hands the player to the agent. The front_soak log reports deaths to the downed state, gross incoming Scrip and wall-clock physics tick percentiles. Headless tick timing is not rendered frame rate.
 
 ## Airports
 

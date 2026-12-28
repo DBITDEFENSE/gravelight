@@ -32,6 +32,23 @@ static func plan_for(map_key: String) -> Dictionary:
 	return plans.get(map_key, {}) as Dictionary
 
 
+## T-587: does `node` stand in the district the agent stands in? Always true on a separate map. A plan is carried
+## out where it was written for: the door on the way to another district's tonic would be the district's own gate
+## and the freight road behind it.
+static func _in_district(brain: BotBrain, node: Node3D) -> bool:
+	if brain.squad == null or brain.squad.map == null:
+		return true
+	var id: String = String(brain.squad.map.map_id)
+	return TrainingRoute.key_at(id, node.global_position) == TrainingRoute.key_at(id, brain.player.global_position)
+
+
+## T-587: the map key this brain's plan is read by. On a joined map that is the district the agent stands in
+## (Kaltenbrunn's plan in Kaltenbrunn, Totenhafen's at the harbour): the Inn's plan there asked for the Inn's wall
+## guns, doors and tonics from behind two shut gates, and the agent bought nothing all match.
+static func key_for(brain: BotBrain) -> String:
+	return TrainingRoute.key_at(String(brain.squad.map.map_id), brain.player.global_position)
+
+
 ## Pure: is `step` done in state `st` {doors: {id: true}, power: bool, perks: [ids], guns: [{id, upgraded, tier}],
 ## round: int}?
 static func step_done(step: Dictionary, st: Dictionary) -> bool:
@@ -127,7 +144,7 @@ static func egg_full(egg: Dictionary, st: Dictionary) -> bool:
 static func egg_may_work_now(brain: BotBrain) -> bool:
 	if brain == null or brain.squad == null or brain.squad.map == null:
 		return true
-	var egg: Dictionary = egg_block(TrainingRoute.map_key_of(String(brain.squad.map.map_id)))
+	var egg: Dictionary = egg_block(key_for(brain))
 	if egg.is_empty() or egg_full(egg, state_with_eggs(brain)):
 		return true
 	return RoundManager.state != RoundManager.State.ROUND or brain.in_break()
@@ -199,7 +216,7 @@ static func state_with_eggs(brain: BotBrain) -> Dictionary:
 static func egg_pending(brain: BotBrain) -> bool:
 	if brain.ee == null or brain.squad == null or brain.squad.ee == null or brain.squad.map == null:
 		return false
-	var egg: Dictionary = egg_block(TrainingRoute.map_key_of(String(brain.squad.map.map_id)))
+	var egg: Dictionary = egg_block(key_for(brain))
 	if not egg_full(egg, state_with_eggs(brain)):
 		return false
 	return brain.ee.active() or not brain.squad.ee.pick_for(brain, {}, true).is_empty()
@@ -213,7 +230,7 @@ static func tick_egg(brain: BotBrain) -> void:
 		return
 	var pid: int = brain.player.player_id
 	var now: float = brain.squad.time()
-	var egg: Dictionary = egg_block(TrainingRoute.map_key_of(String(brain.squad.map.map_id)))
+	var egg: Dictionary = egg_block(key_for(brain))
 	var every: float = float(egg.get("every_s", 2.0))
 	var nxt: float = float(_egg_next_t.get(pid, -INF))
 	if now < nxt and nxt - now <= every * 2.0:
@@ -258,10 +275,21 @@ static func state_of(brain: BotBrain) -> Dictionary:
 	for p: Variant in PerkManager.owned(brain.player.player_id):
 		perks.append(str(p))
 	var never: Array = []
+	var here: Dictionary = {}   # T-587: the tonics sold in the agent's own district
+	var key: String = key_for(brain) if brain.squad != null and brain.squad.map != null else ""
 	for pm: Node in brain.get_tree().get_nodes_in_group(&"perk_machines"):
 		var pid2: StringName = StringName(str(pm.get("perk_id")))
 		if PerkManager.can_buy(brain.player.player_id, pid2) in [&"gone", &"cap"]:
 			never.append(String(pid2))
+		if pm is Node3D and key != "" and _in_district(brain, pm as Node3D):
+			here[String(pid2)] = true
+	if key != "" and not TrainingRoute.joined_places(String(brain.squad.map.map_id)).is_empty():
+		# T-587: on a joined map a plan's tonic that no machine of this district sells is not waited for (it stands
+		# in another district, behind the gates): the step is passed over, as one whose machine has retired is
+		for st: Variant in plan_for(key).get("steps", []):
+			var want: String = str((st as Dictionary).get("perk", ""))
+			if want != "" and not here.has(want) and not never.has(want):
+				never.append(want)
 	var guns: Array = []
 	var eco: Dictionary = BotAIData.table("economy")
 	for w: WeaponInstance in brain.player.weapons.slots:
@@ -274,7 +302,7 @@ static func state_of(brain: BotBrain) -> Dictionary:
 static func current_for(brain: BotBrain) -> Dictionary:
 	if brain.squad == null or brain.squad.map == null:
 		return {}
-	var plan: Dictionary = plan_for(TrainingRoute.map_key_of(String(brain.squad.map.map_id)))
+	var plan: Dictionary = plan_for(key_for(brain))
 	var steps: Array = plan.get("steps", [])
 	var rj: BotRocketJump = (brain.loco as BotLocomotion).rocket if brain.loco is BotLocomotion else null
 	if steps.is_empty() and rj == null:
@@ -375,8 +403,8 @@ static func _filter(cands: Array[Dictionary], brain: BotBrain) -> Array[Dictiona
 			out.append(own)
 			return out
 	# pass 3: the current step can't be done now: a cheaper later step may
-	var steps: Array = plan_for(TrainingRoute.map_key_of(String(brain.squad.map.map_id))).get("steps", [])
-	var n: int = int(plan_for(TrainingRoute.map_key_of(String(brain.squad.map.map_id))).get("skip_ahead",
+	var steps: Array = plan_for(key_for(brain)).get("steps", [])
+	var n: int = int(plan_for(key_for(brain)).get("skip_ahead",
 			(BotAIData.table("player_bot").get("plans", {}) as Dictionary).get("skip_ahead", 0)))
 	if n <= 0:
 		return out
@@ -445,6 +473,8 @@ static func errand_for(step: Dictionary, brain: BotBrain) -> Dictionary:
 			var pm: PerkMachine = n2 as PerkMachine
 			if pm == null or String(pm.perk_id) != str(step["perk"]) or not pm.can_interact(brain.player) or not pm.is_powered():
 				continue
+			if not _in_district(brain, pm):
+				continue   # T-587: the same tonic in another district of a joined map is not this plan's
 			if brain.shop_skipped(pm):
 				continue   # T-391: given up a moment ago (BotBrain.give_up_shop): the plan leaves it too, as the economy's list does
 			var price: int = PerkManager.price(pm.perk_id)
@@ -468,6 +498,8 @@ static func errand_for(step: Dictionary, brain: BotBrain) -> Dictionary:
 		for wb: WallBuy in brain.squad.wall_buys():
 			if not is_instance_valid(wb) or String(wb.weapon_id) != str(step["gun"]) or not wb.is_visible_in_tree():
 				continue
+			if not _in_district(brain, wb):
+				continue   # T-587: a chalk outline of the same gun in another district is a walk across the front
 			if scrip < wb.price() + keep or not brain.squad.can_claim(wb, pid) or brain.shop_skipped(wb):
 				continue
 			var wstand: Vector3 = brain.shop_stand(wb)   # T-391: on its own floor, in sight of its board (see the perk above)

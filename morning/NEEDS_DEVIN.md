@@ -1,10 +1,20 @@
 # NEEDS DEVIN
 
+## Bots on One Front, bot mode on a Mac (T-587) | 27 December
+
+- [ ] **Try bot mode on the Mac.** Start a match and press 0, or fn + F6, or tick Bot mode on the pause menu's Settings page. Nothing was run on a Mac. Say what happens.
+- [ ] **To have it tested on the Mac:** open this chat in the Claude desktop app on the Mac and add the game's folder.
+- [ ] **`DevLauncher.command` has never been run.** It is `Play.command` with the dev launcher's scene. Double-click it on the Mac and say if it opens.
+- [ ] **The 0 key.** On a Mac bot mode is on 0 as well as F6. Say if you want another key. A Mac that already has saved controls keeps them; set the key in Settings > Controls there.
+- [ ] **Bot mode stays in its section.** It shops and trains where it stands and does not travel by itself. Ride or walk to another section and it takes up that section's plan. Say if it should cross the front on its own.
+- [ ] **Nothing online was checked.** A guest's view of a relief squad in another section, and bots in a co-op match on One Front.
+- [ ] **Still open:** a unit test (`test_u27_assist`) rewrites your game settings on every full test run. Say if I should fix it. The tests ran against a scratch folder again.
+
 ## The bank, the teller and the conductor (T-586) | 27 December
 
-- [ ] **Say "push and merge"** when you want it in the game. It is on the branch `bank-rework`.
+- [x] **Say "push and merge"** when you want it in the game. Done on 27 December: master 36a75d3d8.
 - [ ] **Listen to the voices.** 94 new takes. A speech recogniser confirmed the words; nobody has heard how they sound. Say which to redo.
-- [ ] **Your own profile gets the 5,000 too.** An account that already exists with less is topped up to 5,000 once, at its next match. Say if only brand-new profiles should get it.
+- [ ] **Older profiles get the 5,000 too.** An account that already exists with less is topped up to 5,000 once, at its next match. Your profile on the PC already holds more, so it gets nothing. Say if only brand-new profiles should get it.
 - [ ] **The teller's kills pay nothing.** No Scrip and no kill credit for what he shoots. Say if the customer should be paid.
 - [ ] **How strong he is.** 210 a shot, six shots, three seconds to reload, no bosses, and only while a living player stands within 4 m of the window. The numbers are `guard` in `data/gravelight/bank.json`.
 - [ ] **One Front has one bank.** Only the Inn's Ledger machine stands by it; Kaltenbrunn's and Totenhafen's copies stay in their districts. Say if those districts should get their banks on the joined map.

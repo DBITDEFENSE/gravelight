@@ -171,8 +171,10 @@
   "visor": {
     "key": "H"
   },
+  "_t587_doc": "T-587: \"key_mac\" is the key an action starts with on a Mac, where the top row is brightness, volume and Do Not Disturb unless fn is held (GLSettings.default_keys). Bot mode is 0 there, and fn + F6 still works. Every letter is taken; 6 is a vote key of the extraction ballot.",
   "bot_mode": {
-    "key": "F6"
+    "key": "F6",
+    "key_mac": "0"
   },
   "gesture_wheel": {
     "key": "Y"

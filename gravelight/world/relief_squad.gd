@@ -74,6 +74,44 @@ static func faction_by_id(mkey: String, fid: String, tbl: Dictionary) -> Diction
 	return {}
 
 
+## T-587: the factions of the place that stands at `at`, each a copy that carries the key of its place ("map_key":
+## what a guest looks the faction up by) and its edge spawns in world metres. On a separate map (and at the joined
+## map's own ground, the Inn) these are the map's own rows. On a joined map a squad for players in Kaltenbrunn or at
+## the harbour used to walk in at the Inn's forest edge, behind two shut gates, and never arrived.
+static func factions_at(map_id: String, at: Vector3, tbl: Dictionary) -> Array[Dictionary]:
+	var key: String = map_key(map_id)
+	var origin: Vector3 = Vector3.ZERO
+	if at.is_finite():
+		var there: String = TrainingRoute.key_at(map_id, at)
+		for place: Dictionary in TrainingRoute.joined_places(map_id):
+			if str(place.key) == there:
+				key = there
+				origin = place.origin as Vector3
+	var out: Array[Dictionary] = []
+	for f: Dictionary in factions_for(key, tbl):
+		var row: Dictionary = f.duplicate()
+		row["map_key"] = key
+		var pts: Array = []
+		for e: Variant in f.get("edge_spawns", []):
+			var v: Vector3 = vec(e) + origin
+			pts.append([v.x, v.y, v.z])
+		row["edge_spawns"] = pts
+		out.append(row)
+	return out
+
+
+## Pure (T-587): of the players' place keys, the one most stand in; the first of them on a tie ("" for none).
+static func main_key(keys: Array) -> String:
+	var n: Dictionary = {}
+	var best: String = ""
+	for k: Variant in keys:
+		n[str(k)] = int(n.get(str(k), 0)) + 1
+	for k2: Variant in keys:
+		if best == "" or int(n[str(k2)]) > int(n[best]):
+			best = str(k2)
+	return best
+
+
 static func vec(a: Variant) -> Vector3:
 	if a is Array and (a as Array).size() >= 3:
 		return Vector3(float(a[0]), float(a[1]), float(a[2]))
@@ -191,8 +229,21 @@ func _warm_bodies() -> void:
 					ZombieBody.warm_pieces(str(base), str(b), female)
 
 
+## The factions that can come now: those of the district most of the living players stand in (T-587).
 func map_factions() -> Array[Dictionary]:
-	return factions_for(map_key(String(map.map_id)), table())
+	return factions_at(String(map.map_id), _players_place(), table())
+
+
+## T-587: a spot in the district most of the living players stand in (Vector3.INF with nobody up).
+func _players_place() -> Vector3:
+	var ps: Array[Player] = _players()
+	if ps.is_empty():
+		return Vector3.INF
+	var id: String = String(map.map_id)
+	var keys: Array = []
+	for p: Player in ps:
+		keys.append(TrainingRoute.key_at(id, p.global_position))
+	return ps[keys.find(main_key(keys))].global_position
 
 
 func active() -> bool:
@@ -273,7 +324,10 @@ func _plan_squad(fid: String) -> Dictionary:
 		events.append("no_factions")
 		return {}
 	var want: String = fid if fid != "" else force_faction
-	faction = faction_by_id(map_key(String(map.map_id)), want, table()) if want != "" else {}
+	faction = {}
+	for f: Dictionary in fs:
+		if want != "" and str(f.get("id", "")) == want:
+			faction = f
 	if faction.is_empty():
 		faction = pick_faction(fs, rng)
 	var at: Vector3 = _pick_edge(faction)
@@ -363,9 +417,21 @@ func _pick_edge(fac: Dictionary) -> Vector3:
 
 ## A path from `p` (snapped onto the navmesh) to the nearest living player on the open zones' layers.
 func reachable(p: Vector3) -> bool:
-	var pl: Player = _nearest_player(p)
-	if pl == null or map == null:
+	if map == null or _players().is_empty():
 		return true
+	# T-587: a player of the same district. The navigation mesh runs on under a shut road gate, so a path to a
+	# player two districts away was a way in, and the squad stood at the gate.
+	var id: String = String(map.map_id)
+	var here: String = TrainingRoute.key_at(id, p)
+	var pl: Player = null
+	var bd: float = INF
+	for cand: Player in _players():
+		var d: float = cand.global_position.distance_squared_to(p)
+		if d < bd and TrainingRoute.key_at(id, cand.global_position) == here:
+			bd = d
+			pl = cand
+	if pl == null:
+		return false
 	var nav: RID = map.get_world_3d().navigation_map
 	var a: Vector3 = NavigationServer3D.map_get_closest_point(nav, p)
 	if a.distance_to(p) > 3.0:

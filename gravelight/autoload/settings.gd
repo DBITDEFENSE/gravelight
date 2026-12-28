@@ -487,6 +487,19 @@ static func spec_to_event(spec: Dictionary) -> InputEvent:
 	return null
 
 
+## Pure (T-587): the keyboard keys an action starts with on `os_name` (OS.get_name()), the one its prompts name
+## first. A binding may carry "key_mac": the top row of a Mac keyboard is brightness, volume and Do Not Disturb
+## unless fn is held, so an action bound to F6 alone never reached the game there. On a Mac that key comes first
+## and the usual one stays as a second way in (fn + F6 still works).
+static func default_keys(b: Dictionary, os_name: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if os_name == "macOS" and b.has("key_mac"):
+		out.append(str(b["key_mac"]))
+	if b.has("key") and not out.has(str(b["key"])):
+		out.append(str(b["key"]))
+	return out
+
+
 ## Builds the InputMap from the bindings table.
 static func apply_input_defaults(bindings: Dictionary) -> void:
 	for action_name: String in bindings.keys():
@@ -498,9 +511,9 @@ static func apply_input_defaults(bindings: Dictionary) -> void:
 			InputMap.action_erase_events(action)
 		else:
 			InputMap.add_action(action, 0.2)
-		if b.has("key"):
+		for key_name: String in default_keys(b, OS.get_name()):
 			var ev: InputEventKey = InputEventKey.new()
-			ev.physical_keycode = _keycode(str(b["key"]))
+			ev.physical_keycode = _keycode(key_name)
 			InputMap.action_add_event(action, ev)
 		if b.has("mouse"):
 			var mb: InputEventMouseButton = InputEventMouseButton.new()

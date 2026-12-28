@@ -866,8 +866,11 @@ func _pick_route() -> void:
 	if bot_led():
 		# T-058: a squad leading itself has a home loop (routes_<map>.json "home"); it trains there when the
 		# leader isn't by another loop
+		# T-587: on a joined map, a loop of the district the leader stands in (the Inn's taproom is no home for a
+		# squad in Kaltenbrunn: it lies behind two gates)
+		var lkey: String = TrainingRoute.key_at(String(map.map_id), leader.global_position)
 		var home_s: float = -INF
-		for r2: TrainingRoute in TrainingRoute.for_map(String(map.map_id)):
+		for r2: TrainingRoute in BotTrainer.in_district(TrainingRoute.for_map(String(map.map_id)), lkey):
 			# U10 (T-163): on the Moon a loop on the day side beats one the terminator has put in the night
 			# (night zones spawn x1.5 and strain the suit)
 			var hs: float = r2.home - (10.0 if BotSetPieces.night_at(get_tree() if is_inside_tree() else null, r2.center()) else 0.0)
@@ -876,8 +879,8 @@ func _pick_route() -> void:
 				home_s = hs
 		if player_bot != null:
 			# T-071 pass 3: the agent's home is its plan's first open training ground (the yard once it is open)
-			var order: Array = AgentPlan.plan_for(TrainingRoute.map_key_of(String(map.map_id))).get("train_at", [])
-			var open_r: Array[TrainingRoute] = TrainingRoute.for_map(String(map.map_id), true)
+			var order: Array = AgentPlan.plan_for(lkey).get("train_at", [])
+			var open_r: Array[TrainingRoute] = BotTrainer.in_district(TrainingRoute.for_map(String(map.map_id), true), lkey)
 			for rid: Variant in order:
 				for r3: TrainingRoute in open_r:
 					if r3.id == str(rid):

@@ -73,12 +73,12 @@ func _ready() -> void:
 		var pt := point(index, pair[1]).lerp(point(index+1, pair[1]), float(pair[0])-index)
 		spec.points.append([pt.x, pt.y, pt.z])
 	route = TrainingRoute.from_dict(spec, "map00")
-	TrainingRoute.all_for_map("map00").append(route)
+	TrainingRoute.add_live("map00", route)   # (T-587: all_for_map answers a list of its own on the joined map)
 
 
 func _exit_tree() -> void:
 	if route:
-		TrainingRoute.all_for_map("map00").erase(route)
+		TrainingRoute.remove_live("map00", route)
 
 
 func _process(dt: float) -> void:

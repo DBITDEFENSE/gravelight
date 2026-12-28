@@ -866,7 +866,9 @@ func _route_doors() -> Dictionary:
 	var out: Dictionary = {}
 	if brain.squad.map == null:
 		return out
-	for r: TrainingRoute in TrainingRoute.all_for_map(String(brain.squad.map.map_id)):
+	# T-587: on a joined map, the loops of the district the bot stands in (never another district's doors)
+	var id: String = String(brain.squad.map.map_id)
+	for r: TrainingRoute in BotTrainer.in_district(TrainingRoute.all_for_map(id), TrainingRoute.key_at(id, brain.player.global_position)):
 		if r.agent_only and not brain.is_player_bot:
 			continue   # T-071: the player bot's own loops
 		for d: String in r.requires_doors:

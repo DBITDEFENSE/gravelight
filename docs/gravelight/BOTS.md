@@ -353,3 +353,34 @@ What you will notice (the design and the numbers: `docs/BOT_AI.md` section 14; t
   others shoot the grabber. Against PAUL they spread out, break his IV bottles once he gets angry (each one calms him)
   and go for the neck from behind; against the Kielholer they keep out of his grab and the chain sweep and aim for the
   helmet glass.
+
+## One Front (T-587): the district under the bot decides; bot mode's key on a Mac
+
+On the joined map every district is one match with one `map_id` (`map00_crossroads`, wherever it starts), so
+anything a bot looks up by map has to be looked up by where it stands:
+
+- **`TrainingRoute.key_at(map_id, position)`** is the map key of the district at a position (`map00`, `map01`,
+  `map02`; a road counts for the district it leads to; a separate map answers its own key). `AgentPlan.key_for(brain)`
+  is that key for an agent.
+- **Bot mode's plan** is the district's: Kaltenbrunn's plan in Kaltenbrunn, Totenhafen's at the harbour. A tonic of
+  the plan that no machine of the district sells is passed over, and machines and wall guns of other districts are
+  never errands. Ride or walk to another district with bot mode on and it takes up that district's plan.
+- **Loops.** `TrainingRoute.all_for_map` gives a joined match its own loops and every district's, moved to where the
+  district stands (`route.map` is the district's key, `route.region` its region). The trainer, the squad's home loop
+  and the door errands use the loops of their own district (`BotTrainer.in_district`). A map that adds a loop while
+  it lives registers it with `TrainingRoute.add_live` / `remove_live`.
+- **Relief squads** are the factions of the place most living players stand in, and walk in at that district's own
+  edges (`ReliefSquad.factions_at`, `main_key`).
+- **The egg helpers** leave alone what lies in a district the bot cannot walk to yet (`BotEE._eligible`,
+  `FrontBot.connected`), so nothing there is struck off as unreachable.
+- **No navmesh inside a bake-only box** (`NavIslands`, called by `MapRoot._ready`): a navmesh stand-in taller than
+  the agent bakes a floor patch inside itself, and where the fitted hull lets a body in (under the stern of
+  Totenhafen's cutter) a bot stood on that patch and could not path off it.
+
+**The key on a Mac.** F6 needs fn held on a Mac's keyboard, so on macOS bot mode is also on **0**
+(`input_defaults.json` `bot_mode.key_mac`; `GLSettings.default_keys` binds a row's `key_mac` first and keeps the
+usual key as a second). The pause menu's tick, `botmode on` and `--botmode` work as everywhere. Nothing of this has
+been run on a Mac.
+
+Checks: `test_front_bots.gd`, `test_nav_islands.gd`, `smoke_front_bots` (each of the three starts with three bots),
+and the soak from each start: `ai_soak.tscn -- --map=front|front_valley|front_harbour --scenario=player3|botmode`.
