@@ -1,43 +1,238 @@
 extends RefCounted
-## The same rolling stock as the Kaltenbrunn shed. The fixed trestle and its sleepers batch by material; each
-## open-sided coach is one mesh that carries its own textures.
+## T-588: the Express is a streamlined set (the owner: "make it look like this train ... improve the track to work
+## with this type of design"): a power car at each end with a long prow, a luggage van and a galley car, and the two
+## open-sided coaches the squad rides in, all on one section and in one livery, joined by bellows over the bogies
+## they share. Every car is one mesh that carries its own textures (RideMesh); its skin is lofted over rings of the
+## section (`Shape`). The line it runs on is a concrete deck on blade piers (`bridge`), batched by finish.
+## The section, the finishes and the cars' lengths are data/gravelight/front_express.json "stock", "coach", "wagon"
+## and "power"; what the service reads too (the floor's height, the cars' places on the train) is where it was.
 const Batch := preload("res://gravelight/world/detail_batch.gd")
 const Track := preload("res://gravelight/world/front_train_art.gd")
 const Ride := preload("res://gravelight/world/ride_mesh.gd")
-const Lantern := preload("res://gravelight/world/front_coast_line_art.gd")
 
-## The trestle under `path` from `from` metres along it to its end: deck, rails, girders, sleepers and a pair of
-## piers every pier_spacing_m. `clear`: ground no pier stands on ([x0, z0, x1, z1], world). `foot`: the height a
-## pier at a place stands on (Callable(Vector3) -> float; the Inn's yard level without one). `dip`: [metres from
-## `from`, how far down]: the first stretch of a branch lies a hair under the line it leaves (T-568). `to`: where
-## along `path` this trestle ends (T-584: the branch and the ring are two trestles on one curve, so the branch's
-## piers stand where they always have).
+
+## The body's section: a ring of 4 points each side (the skirt's foot, the sill, the waist, the cantrail) and the
+## roof's arc between the cantrails, from the -Z side over the crown to the +Z side. Heights are metres over the
+## rail, widths metres from the middle. The bands between those points take their own finishes.
+class Shape:
+	var floor_y: float
+	var skirt_y: float
+	var skirt_z: float
+	var sill_y: float
+	var side_z: float
+	var waist_y: float
+	var cant_y: float
+	var cant_z: float
+	var crown_y: float
+	var facets: int
+	var body: String
+	var band: String
+	var roof: String
+	var skirt: String
+	var lining: String
+	var trim: String
+	var wood: String
+	var seat: String
+	var lit: String
+	var dark: String
+	var collar: Dictionary
+
+	func _init(cfg: Dictionary) -> void:
+		var s: Dictionary = cfg.stock
+		floor_y = float(cfg.deck_m)
+		skirt_y = float(s.skirt[0])
+		skirt_z = float(s.skirt[1])
+		sill_y = float(s.sill[0])
+		side_z = float(s.sill[1])
+		waist_y = floor_y + float(s.waist_m)
+		cant_y = floor_y + float(s.cant[0])
+		cant_z = float(s.cant[1])
+		crown_y = float(s.crown_m)
+		facets = int(s.roof_facets)
+		body = str(s.body)
+		band = str(s.band)
+		roof = str(s.roof)
+		skirt = str(s.skirt_finish)
+		lining = str(s.lining)
+		trim = str(s.trim)
+		wood = str(s.wood)
+		seat = str(s.seat)
+		lit = str(s.lit)
+		dark = str(s.dark)
+		collar = s.collar
+
+	## The ring at `x`. `w` scales its width below the waist and `top` above it, `up` (0..1) is how much of the
+	## height above the waist is left, `chin` lifts the skirt's foot (all 1, 1, 1, 0 but in a power car's nose).
+	func ring(x: float, w: float = 1.0, up: float = 1.0, top: float = 1.0, chin: float = 0.0) -> Array:
+		var cant := waist_y + (cant_y - waist_y) * up
+		var crown := waist_y + (crown_y - waist_y) * up
+		var half: Array[Vector3] = [Vector3(x, skirt_y + chin, skirt_z * w), Vector3(x, sill_y + chin * 0.4, side_z * w),
+			Vector3(x, waist_y, side_z * w), Vector3(x, cant, cant_z * top)]
+		for j in range(1, facets):
+			var a := PI * 0.5 * float(j) / float(facets)
+			half.append(Vector3(x, cant + (crown - cant) * sin(a), cant_z * top * cos(a)))
+		var out: Array = []
+		for p: Vector3 in half:
+			out.append(Vector3(p.x, p.y, -p.z))
+		out.append(Vector3(x, crown, 0.0))
+		for j in range(half.size() - 1, -1, -1):
+			out.append(half[j])
+		return out
+
+	## The same ring a little inside the skin (a lining).
+	func inner(x: float) -> Array:
+		var out: Array = []
+		for p: Vector3 in ring(x):
+			out.append(Vector3(p.x, p.y - (0.05 if p.y > cant_y - 0.001 else 0.0), p.z * 0.965))   # literal-ok: an epsilon (at the cantrail or over it), not a tunable
+		return out
+
+	## The roof's first and last point in a ring (the two cantrails).
+	func roof_span() -> Array[int]:
+		return [3, 3 + facets * 2]
+
+	## A strip of the skin between ring points `lo` and `hi` (on the -Z side; mirrored to the +Z side too unless
+	## `both` is off) over `rings`.
+	func strip(k: Ride, rings: Array, lo: int, hi: int, key: String, both: bool = true, inside: bool = false) -> void:
+		var near: Array = []
+		var far: Array = []
+		var n := (rings[0] as Array).size() - 1
+		for r: Array in rings:
+			near.append(r.slice(lo, hi + 1))
+			far.append(r.slice(n - hi, n - lo + 1))
+		k.loft(near, key, false, inside)
+		if both:
+			k.loft(far, key, false, inside)
+
+	func skirts(k: Ride, rings: Array) -> void:
+		strip(k, rings, 0, 1, skirt)
+
+	func panels(k: Ride, rings: Array, key: String) -> void:
+		strip(k, rings, 1, 2, key)
+
+	func windows(k: Ride, rings: Array, key: String) -> void:
+		strip(k, rings, 2, 3, key)
+
+	func roofs(k: Ride, rings: Array, key: String) -> void:
+		strip(k, rings, 3, 3 + facets * 2, key, false)
+
+	## How far from the middle the skin is at height `y` between the waist and the cantrail (it leans in).
+	func band_z(y: float) -> float:
+		return lerpf(side_z, cant_z, clampf((y - waist_y) / (cant_y - waist_y), 0.0, 1.0))
+
+	## The turn of a plate that lies on the band on `side` (+1: the +Z side).
+	func lean(side: float) -> Basis:
+		return Basis(Vector3.RIGHT, -side * atan2(side_z - cant_z, cant_y - waist_y))
+
+	## A plate on the band: `size` is its length, height and thickness, `out` how far its middle stands off the skin.
+	func plate(k: Ride, x: float, y: float, side: float, size: Vector3, key: String, out: float = 0.012) -> void:
+		k.box(Vector3(x, y, side * (band_z(y) + out)), size, key, lean(side))
+
+	## The chrome lines along a straight body from `a` to `b`: at the sill, the waist and the cantrail.
+	func trims(k: Ride, a: float, b: float) -> void:
+		for side: float in [-1.0, 1.0]:
+			k.box(Vector3((a + b) * 0.5, sill_y + 0.04, side * (side_z + 0.008)), Vector3(b - a, 0.035, 0.02), trim)
+			k.box(Vector3((a + b) * 0.5, waist_y - 0.03, side * (side_z + 0.008)), Vector3(b - a, 0.06, 0.02), trim)
+			k.box(Vector3((a + b) * 0.5, cant_y - 0.03, side * (cant_z + 0.01)), Vector3(b - a, 0.04, 0.02), trim)
+
+	## A car's closed end at `x`, facing `face` (+1/-1 along X): dark outside, lined inside.
+	func end_wall(k: Ride, x: float, face: float) -> void:
+		var pts: Array = ring(x).slice(1, 4 + facets * 2 + 2)
+		pts.append(pts[0])   # (closed under the middle too, from one sill to the other)
+		var mid := Vector3(x, (sill_y + crown_y) * 0.5, 0)
+		k.fan(mid, pts, skirt, Vector3(face, 0, 0))
+		k.fan(mid - Vector3(face * 0.02, 0, 0), pts, lining, Vector3(-face, 0, 0))
+
+	## The bellows at a car's end `x`, reaching `face` (+1/-1 along X) toward the bogie two cars share: a ribbed
+	## rubber frame round the way through. One car's is `big` and the other's fits inside it, so the two slide over
+	## one another as the train bends. `wide`: the coaches' own, where the two are one room: wider and open above
+	## (the boarders drop in there).
+	func bellows(k: Ride, x: float, face: float, big: bool, wide: bool = false) -> void:
+		var halves: Array = collar.wide_half_m if wide else collar.half_m
+		var hw := float(halves[1 if big else 0])
+		var top := floor_y + (2.22 if big else 2.16)
+		var low := floor_y - (0.16 if big else 0.1)
+		var reach := float(collar.reach_m)
+		var mid := x + face * reach * 0.5
+		for side: float in [-1.0, 1.0]:
+			k.box(Vector3(mid, (low + top) * 0.5, side * hw), Vector3(reach, top - low, 0.05), "rubber")
+		if not wide:
+			k.box(Vector3(mid, top, 0), Vector3(reach, 0.05, hw * 2.0 + 0.05), "rubber")
+		k.box(Vector3(mid, low + (0.11 if big else 0.07), 0), Vector3(reach, 0.05, hw * 2.0 + 0.05), "steel")
+		for j in 3:
+			var rib := x + face * (0.07 + j * 0.11)
+			for side: float in [-1.0, 1.0]:
+				k.box(Vector3(rib, (low + top) * 0.5, side * (hw + 0.03)), Vector3(0.03, top - low + 0.06, 0.03), skirt)
+			if not wide:
+				k.box(Vector3(rib, top + 0.03, 0), Vector3(0.03, 0.03, hw * 2.0 + 0.1), skirt)
+
+	## The sleeve over the gap at a closed end `x`, reaching `face` (+1/-1 along X) toward the next car: rubber, the
+	## whole section a little inside the skin, so the set reads as one body. Where the train bends its tip slides
+	## inside the next car's end, so only an end that faces a car nobody sees into carries one.
+	func fairing(k: Ride, x: float, face: float, reach: float) -> void:
+		var near: Array = ring(x, 0.975, 0.985, 0.975)
+		var far: Array = ring(x + face * reach, 0.965, 0.98, 0.965)
+		k.loft([near, far] if face > 0.0 else [far, near], "rubber")
+
+	## A bogie under `x`: its frame, two axles, four wheels (the skirts hide all but their feet).
+	func bogie(k: Ride, x: float) -> void:
+		k.box(Vector3(x, 0.5, 0), Vector3(2.5, 0.22, 1.9), skirt)
+		for ax: float in [-0.9, 0.9]:
+			k.tube(Vector3(x + ax, 0.42, -0.62), Vector3(x + ax, 0.42, 0.62), 0.07, "iron", 8)
+			for side: float in [-1.0, 1.0]:
+				k.tube(Vector3(x + ax, 0.42, side * 0.70), Vector3(x + ax, 0.42, side * 0.84), 0.42, "loco_black", 16)
+				k.tube(Vector3(x + ax, 0.42, side * 0.84), Vector3(x + ax, 0.42, side * 0.90), 0.2, "steel", 10)
+
+	## A louvred grille on the band: a black back, slats, a chrome frame.
+	func grille(k: Ride, x: float, long: float, side: float) -> void:
+		var y := (waist_y + cant_y) * 0.5 - 0.02
+		plate(k, x, y, side, Vector3(long + 0.1, 0.98, 0.02), trim, 0.004)
+		plate(k, x, y, side, Vector3(long, 0.88, 0.02), "loco_black", 0.012)
+		for j in 7:
+			var sy := waist_y + 0.2 + j * 0.115
+			k.box(Vector3(x, sy, side * (band_z(sy) + 0.03)), Vector3(long - 0.04, 0.05, 0.05), skirt, Basis(Vector3.RIGHT, side * 0.5))
+
+
+## The gaps between the cars' end walls on straight track: [a coach to the van or the galley, those to a power car].
+static func gaps(cfg: Dictionary) -> Array[float]:
+	var inner := float(cfg.wagon_offset_m) - float(cfg.wagon.half_m) - float(cfg.seat_spacing_m) * 0.5 - float(cfg.coach.out_m)
+	var outer := float(cfg.engine_offset_m) + float(cfg.power.rear_m) - float(cfg.wagon_offset_m) - float(cfg.wagon.half_m)
+	return [inner, outer]
+
+
+## The raised line under `path` from `from` metres along it to its end: a concrete deck (a slab with a kerb each
+## side on a girder), the rails on their plinths, a blade pier with a head and two haunches every pier_spacing_m, a
+## small lamp on the kerb over every pier. `clear`: ground no pier stands on ([x0, z0, x1, z1], world). `foot`: the
+## height a pier at a place stands on (Callable(Vector3) -> float; the Inn's yard level without one). `dip`:
+## [metres from `from`, how far down]: the first stretch of a branch lies a hair under the line it leaves (T-568).
+## `to`: where along `path` it ends (T-584: the branch and the ring are two decks on one curve, so the branch's
+## piers stand where they always have). T-588: it was a timber trestle with sleepers.
 static func bridge(parent: Node3D, path: Curve3D, cfg: Dictionary, from := 0.0, label := "Viaduct", clear: Array = [], foot := Callable(), dip: Array = [], to := -1.0) -> Node3D:
 	var deck := StaticBody3D.new()
 	deck.name = label
 	parent.add_child(deck)
 	var b := Batch.new()
+	var d: Dictionary = cfg.deck
 	var length := (path.get_baked_length() if to < 0.0 else to) - from
 	var n := ceili(length / float(cfg.span_m))
 	var width := float(cfg.track_span_m)
+	var girder := float(d.girder_m)       # how deep the girder is under the slab
+	var under := 0.42 + girder             # the girder's foot, under the rail
 	for i in n:
 		var sink := Vector3.UP * (float(dip[1]) if not dip.is_empty() and length * i / n < float(dip[0]) else 0.0)
 		var a := path.sample_baked(from + length * i / n) - sink
 		var c := path.sample_baked(from + length * (i+1) / n) - sink
 		var middle := Track.pose(path, from + length*(i+0.5)/n)
 		var z := middle.basis.z
-		b.span(a-Vector3.UP*0.31, c-Vector3.UP*0.31, 0.38, width, "beam")
+		b.span(a-Vector3.UP*0.31, c-Vector3.UP*0.31, 0.22, width, str(d.finish))
+		b.span(a-Vector3.UP*(0.42+girder*0.5), c-Vector3.UP*(0.42+girder*0.5), girder, float(d.girder_wide_m), str(d.finish))
+		b.span(a-Vector3.UP*(under+0.025), c-Vector3.UP*(under+0.025), 0.05, float(d.girder_wide_m)+0.12, str(d.dark))
 		for sign_z: float in [-1.0,1.0]:
 			var rail := z * sign_z * float(cfg.rail_gauge_m) * 0.5
-			b.span(a+rail, c+rail, 0.14, 0.095, "steel")
-			var girder := z*sign_z*width*0.5 - Vector3.UP*0.51
-			b.span(a+girder,c+girder,0.76,0.16,"iron")
-			b.span(a+girder-Vector3.UP*0.35,c+girder-Vector3.UP*0.35,0.1,0.28,"steel")
-		Track._collision(deck,middle.translated(Vector3.DOWN*0.49),Vector3(a.distance_to(c)+0.1,0.9,width))
-	var sleepers := ceili(length / float(cfg.sleeper_spacing_m))
-	for i in sleepers:
-		var pose := Track.pose(path, from + length*i/sleepers)
-		b.box(pose.origin-Vector3.UP*0.09,Vector3(0.24,0.15,width), "beam",pose.basis)
+			b.span(a+rail-Vector3.UP*0.06, c+rail-Vector3.UP*0.06, 0.12, 0.075, "steel")
+			b.span(a+rail-Vector3.UP*0.16, c+rail-Vector3.UP*0.16, 0.09, 0.34, str(d.dark))
+			var kerb := z * sign_z * (width*0.5-0.08)
+			b.span(a+kerb-Vector3.UP*0.1, c+kerb-Vector3.UP*0.1, 0.22, 0.16, str(d.finish))
+		Track._collision(deck,middle.translated(Vector3.DOWN*(0.2+(under-0.2)*0.5)),Vector3(a.distance_to(c)+0.1,under-0.2,width))
 	var piers := ceili(length / float(cfg.pier_spacing_m))
 	for i in range(1 if from > 0.0 else 0, piers+1):   # a branch's first pier would stand in the main line's
 		var pose := Track.pose(path, from + length*i/piers)
@@ -49,13 +244,25 @@ static func bridge(parent: Node3D, path: Curve3D, cfg: Dictionary, from := 0.0, 
 		if skip:
 			continue
 		var out := Vector3(pose.basis.z.x, 0, pose.basis.z.z).normalized()
+		var on := out.cross(Vector3.UP).normalized() * -1.0
+		var turn := Basis(on, Vector3.UP, out)
 		var low := float(foot.call(at)) if foot.is_valid() else -0.4
+		var head := at.y - under               # the girder sits on the pier's head here
+		var blade := Vector2(float(d.pier[0]), float(d.pier[1]))   # along the line, across it
 		for side: float in [-1.0,1.0]:
-			var top := at + out * side - Vector3.UP*0.5
-			var base := Vector3(top.x,low,top.z)
-			b.span(base,top,0.31,0.31,"beam")
-			b.span(base+Vector3.UP*0.4,top-2.0*out*side,0.14,0.14,"iron")
-		Track._collision(deck,Transform3D(Basis(out.cross(Vector3.UP).normalized() * -1.0, Vector3.UP, out),Vector3(at.x,(low+at.y)*0.5-0.3,at.z)),Vector3(0.32,at.y-low-0.4,2.32))
+			var lamp := at + pose.basis.z*side*(width*0.5-0.08)
+			b.box(lamp+Vector3.UP*0.08, Vector3(0.05,0.14,0.05), "iron", pose.basis)
+			b.box(lamp+Vector3.UP*0.17, Vector3(0.09,0.07,0.09), str(d.lamp), pose.basis)
+		if head - low < 0.9:   # (the ground comes up to the girder here: the deck lies on it)
+			continue
+		b.box(Vector3(at.x, head-0.2, at.z), Vector3(blade.x+0.25, 0.4, float(d.head_wide_m)), str(d.pier_finish), turn)
+		b.box(Vector3(at.x, (low+head-0.4)*0.5, at.z), Vector3(blade.x, head-0.4-low, blade.y), str(d.pier_finish), turn)
+		b.box(Vector3(at.x, low+0.2, at.z), Vector3(blade.x+0.55, 0.4, blade.y+0.6), str(d.dark), turn)
+		for side: float in [-1.0,1.0]:
+			var knee := Vector3(at.x, head-1.5, at.z) + out*side*(blade.y*0.5-0.05)
+			if knee.y > low + 0.4:
+				b.span(knee, Vector3(at.x, head-0.38, at.z) + out*side*(float(d.head_wide_m)*0.5-0.08), 0.5, blade.x*0.62, str(d.pier_finish))
+		Track._collision(deck,Transform3D(turn,Vector3(at.x,(low+head)*0.5,at.z)),Vector3(blade.x,head-low,blade.y+0.1))
 	b.emit(deck,float(cfg.bridge_draw_m))
 	return deck
 
@@ -77,179 +284,244 @@ static func buffer(parent: Node3D, pose: Transform3D, cfg: Dictionary) -> void:
 	k.emit(stop, float(cfg.bridge_draw_m))
 
 
+## The rings of a power car's nose, from where the body ends (`nose_m`) to the prow (`tip_m`). The section narrows
+## in plan to a rounded point and the roof comes down to the waist there, so the nose is a long sloping bonnet
+## over a prow as tall as the body's panels; the skirt's foot rises a little toward the tip.
+static func nose_rings(shape: Shape, p: Dictionary) -> Array:
+	var rings: Array = []
+	var n := int(p.rings)
+	for i in n + 1:
+		var t := float(i) / float(n)
+		var w := maxf(0.03, pow(1.0 - pow(t, float(p.plan[0])), float(p.plan[1])))
+		var up := maxf(0.0, pow(1.0 - pow(t, float(p.drop[0])), float(p.drop[1])))
+		var top := maxf(0.02, w * (1.0 - float(p.pinch) * t))
+		rings.append(shape.ring(lerpf(float(p.nose_m), float(p.tip_m), t), w, up, top, float(p.chin[0]) * pow(t, float(p.chin[1]))))
+	return rings
+
+
+## T-588: a power car (the old name: the rest of the game asks for the Express's locomotives). Its origin is the
+## rail midway between the bogie it shares with the next car (behind it, at -engine_wheelbase_m / 2) and its own
+## under the cab; +X is the way its prow points. An engine room with three lit portholes and a grille, a cab door,
+## a dark windscreen wrapped round the nose in a chrome frame, the cream band running on to a point at the lamp,
+## a plough under the prow, an intake fairing, two exhaust stubs and the horns on the roof.
 static func locomotive(parent: Node3D, cfg: Dictionary = {}) -> Node3D:
 	var engine := Node3D.new()
 	engine.name = "ExpressEngine"
 	parent.add_child(engine)
-	var loco := RailStock.new()
-	loco.kind = "locomotive"
-	loco.rotation.y = -PI*0.5
-	engine.add_child(loco)
-	# T-567: the engine is in steam (smoke from its chimney, wherever it stands)
-	if cfg.has("smoke"):
+	var s := Shape.new(cfg)
+	var p: Dictionary = cfg.power
+	var k := Ride.new()
+	var rear := float(p.rear_m)
+	var front := float(p.nose_m)
+	var tip := float(p.tip_m)
+	var mid_y := (s.waist_y + s.cant_y) * 0.5
+	var body: Array = [s.ring(rear), s.ring(front)]
+	s.skirts(k, body)
+	s.panels(k, body, s.body)
+	s.windows(k, body, s.band)
+	s.roofs(k, body, s.roof)
+	s.trims(k, rear, front)
+	for side: float in [-1.0, 1.0]:
+		for x: float in [-3.3, -2.1, -0.9]:
+			var z := s.band_z(mid_y)
+			k.tube(Vector3(x, mid_y, side * (z - 0.05)), Vector3(x, mid_y, side * (z + 0.022)), 0.31, s.trim, 16)
+			k.tube(Vector3(x, mid_y, side * (z - 0.04)), Vector3(x, mid_y, side * (z + 0.03)), 0.25, s.lit, 16)
+		s.grille(k, 1.15, 1.46, side)
+		# the cab door: a seam round it, a dark light, a hand rail each side
+		for x: float in [2.8, 3.5]:
+			k.box(Vector3(x, (s.sill_y + s.waist_y) * 0.5 + 0.03, side * (s.side_z + 0.004)), Vector3(0.025, s.waist_y - s.sill_y - 0.06, 0.012), s.skirt)
+			s.plate(k, x, mid_y, side, Vector3(0.025, s.cant_y - s.waist_y - 0.08, 0.012), s.skirt, 0.004)
+			k.tube(Vector3(x + (0.14 if x > 3.0 else -0.14), s.floor_y + 0.35, side * (s.side_z + 0.05)), Vector3(x + (0.14 if x > 3.0 else -0.14), s.floor_y + 0.88, side * (s.side_z + 0.05)), 0.018, s.trim, 6)
+		s.plate(k, 3.15, mid_y + 0.04, side, Vector3(0.46, 0.62, 0.02), s.dark)
+	# the roof: an intake fairing with a grille each side, two exhaust stubs, the horns
+	k.box(Vector3(-1.9, s.crown_y + 0.07, 0), Vector3(3.2, 0.2, 0.95), s.roof)
+	for side: float in [-1.0, 1.0]:
+		k.box(Vector3(-1.9, s.crown_y + 0.07, side * 0.48), Vector3(2.9, 0.12, 0.02), "loco_black")
+		k.tube(Vector3(1.2, s.crown_y - 0.02, side * 0.22), Vector3(1.2, s.crown_y + 0.16, side * 0.22), 0.09, "loco_black", 10)
+		k.tube(Vector3(3.55, s.crown_y + 0.05, side * 0.14), Vector3(4.1, s.crown_y + 0.05, side * 0.14), 0.045, s.trim, 8)
+		k.tube(Vector3(4.1, s.crown_y + 0.05, side * 0.14), Vector3(4.24, s.crown_y + 0.05, side * 0.14), 0.08, s.trim, 8)
+	# the nose
+	var rings := nose_rings(s, p)
+	var n := rings.size() - 1
+	var glass_a := int(p.glass[0])
+	var glass_b := int(p.glass[1])
+	var crown := 3 + s.facets          # the ring's point on the middle line
+	var last := 3 + s.facets * 2       # the +Z cantrail
+	s.skirts(k, rings)
+	s.panels(k, rings, s.body)
+	s.windows(k, rings.slice(0, glass_a + 1), s.band)
+	s.roofs(k, rings.slice(0, glass_a + 1), s.roof)
+	s.windows(k, rings.slice(glass_a, glass_b + 1), s.dark)
+	s.roofs(k, rings.slice(glass_a, glass_b + 1), s.dark)
+	s.windows(k, rings.slice(glass_b), s.band)     # the cream band runs on to a point at the lamp
+	s.roofs(k, rings.slice(glass_b), s.body)       # the bonnet
+	# the windscreen's frame: a spine up the middle, two posts each side, a chrome edge where the glass begins and ends
+	for i in range(glass_a, glass_b):
+		k.span((rings[i][crown] as Vector3) + Vector3.UP * 0.012, (rings[i + 1][crown] as Vector3) + Vector3.UP * 0.012, 0.035, 0.16, s.roof)
+		for j: int in [3, last, 3 + s.facets - 2, 3 + s.facets + 2]:
+			k.span(rings[i][j], rings[i + 1][j], 0.05, 0.05, s.trim)
+	for ri: int in [glass_a, glass_b]:
+		for j in range(3, last):
+			k.span(rings[ri][j], rings[ri][j + 1], 0.05, 0.05, s.trim)
+	for i in n:
+		for j: int in [2, last + 1]:
+			k.span(rings[i][j], rings[i + 1][j], 0.06, 0.035, s.trim)   # the waist's chrome runs round the prow
+	# the prow: a chrome cutwater, the lamp's housing over it, a marker lamp each side
+	var foot: Vector3 = rings[n][0]
+	k.box(Vector3(tip + 0.01, (foot.y + s.waist_y) * 0.5, 0), Vector3(0.07, s.waist_y - foot.y, 0.1), s.trim)
+	var lamp: Vector3 = rings[n - 2][crown]
+	k.tube(Vector3(lamp.x - 0.42, lamp.y, 0), Vector3(lamp.x + 0.2, lamp.y - 0.05, 0), 0.21, s.trim, 16)
+	for side: float in [-1.0, 1.0]:
+		var m: Vector3 = rings[n - 6][last + 1 if side > 0.0 else 2]
+		k.tube(Vector3(m.x - 0.1, m.y - 0.22, m.z), Vector3(m.x + 0.08, m.y - 0.22, m.z + side * 0.02), 0.075, s.trim, 10)
+		k.tube(Vector3(m.x + 0.06, m.y - 0.22, m.z + side * 0.018), Vector3(m.x + 0.09, m.y - 0.22, m.z + side * 0.022), 0.055, str(p.marker), 10)
+		# the plough under the prow: two raked blades to a point, a chrome edge
+		var a := Vector3(tip - 0.05, 0.4, 0.0)
+		var b := Vector3(tip - 1.55, 0.4, side * 1.2)
+		k.span(a, b, 0.46, 0.05, s.skirt)
+		k.span(a + Vector3.UP * 0.24, b + Vector3.UP * 0.24, 0.035, 0.07, s.trim)
+		k.span(b, Vector3(tip - 2.6, 0.4, side * 1.3), 0.46, 0.05, s.skirt)
+	s.bogie(k, float(p.bogie_m))
+	s.end_wall(k, rear, -1.0)
+	s.bellows(k, rear, -1.0, false)
+	s.fairing(k, rear, -1.0, gaps(cfg)[1] * 0.5 - 0.02)
+	k.emit(engine, float(cfg.bridge_draw_m))
+	for side: float in [-1.0, 1.0]:
+		var plate := SurfaceText.make(engine, str(p.text), Vector3(-2.1, (s.sill_y + s.waist_y) * 0.5, side * (s.side_z + 0.012)), 30, Color("ffe1ae"), 0.006)
+		plate.rotation.y = PI if side < 0 else 0.0
+		plate.visibility_range_end = float(cfg.sign_distance_m)
+	if cfg.has("smoke"):   # (T-567: the engine is running, wherever it stands: a haze over its exhaust stubs now)
 		var puff: Dictionary = cfg.smoke
 		Props.smoke(engine, ClimbLink._v3(puff.at), float(puff.extent), float(puff.rise), int(puff.amount))
 	if cfg.has("headlamp"):
-		headlamp(engine, cfg.headlamp)
+		var beam: Dictionary = (cfg.headlamp as Dictionary).duplicate()
+		beam["at"] = [lamp.x + 0.21, lamp.y - 0.052, 0.0]
+		headlamp(engine, beam)
 	return engine
 
 
-## T-567: one coach as a single mesh whose timber and paint ride with it (RideMesh; the old one took its texture
-## from the world, so the boards slid across it as it ran). Boarded to the waist and open above it, a sliding half
-## door in the middle of each side (`art.door_leaves`: the leaf, and the end of the line whose platform it faces),
-## a bench across each end, a lantern roof on ribs with its ventilators, and buffers.
-## +X is the way to Kaltenbrunn; the origin is the rail under the coach's middle.
+## T-588: one coach. Panelled to the waist and open above it on slim posts (the squad shoots out, and the boarders
+## climb in over the panels), a streamlined roof, a half door in the middle of each side that slides along the wall
+## inside (`art.door_leaves`: the leaf, and the end of the line whose platform it faces), a bench across its outer
+## end. Its inner end is open to the other coach and the roof stops hatch_m short of it: the two are one room, and
+## the boarders who come over the roof drop in there. +X is the way to Kaltenbrunn; the origin is the rail under
+## the coach's middle. Nothing collides with it.
 static func coach(parent: Node3D, i: int, cfg: Dictionary, art: Track = null) -> Node3D:
 	var car := Node3D.new()
 	car.name = "Coach%d" % (i+1)
 	parent.add_child(car)
 	var k := Ride.new()
-	var top := float(cfg.deck_m)
+	var s := Shape.new(cfg)
 	var raid: Dictionary = GLData.load_json("res://data/gravelight/front_train.json").express_raid
 	var body: Dictionary = cfg.coach
-	var half := float(body.half_length_m)      # 2.99
-	var wide := float(body.half_width_m)       # 1.455
-	var waist := float(body.waist_m)           # 0.98
-	var head := float(body.head_m)             # 2.6
-	var door := float(body.door_half_m)        # 0.62
-	var wall := wide - 0.045
-	# the underframe: solebars, headstocks with their buffers and a hook, four wheels with boxes and springs
-	k.box(Vector3(0,top-0.36,0),Vector3(half*2.0+0.04,0.22,wide*2.0-0.3),"iron")
-	for side: float in [-1.0,1.0]:
-		k.box(Vector3(0,top-0.27,side*(wide-0.09)),Vector3(half*2.0,0.3,0.14),"iron")
-		k.box(Vector3(side*(half+0.04),top-0.3,0),Vector3(0.16,0.34,wide*2.0-0.1),"red_paint")
-		for z: float in [-0.86,0.86]:
-			k.tube(Vector3(side*(half+0.12),top-0.3,z),Vector3(side*(half+0.42),top-0.3,z),0.055,"steel",8)
-			k.tube(Vector3(side*(half+0.42),top-0.3,z),Vector3(side*(half+0.47),top-0.3,z),0.17,"iron",12)
-		k.box(Vector3(side*(half+0.2),top-0.36,0),Vector3(0.26,0.07,0.07),"iron")
-		for x: float in [-2.1,2.1]:
-			k.tube(Vector3(x,0.45,side*0.66),Vector3(x,0.45,side*0.86),0.42,"loco_black",16)
-			k.tube(Vector3(x,0.45,side*0.86),Vector3(x,0.45,side*0.93),0.26,"iron",12)
-			k.tube(Vector3(x,0.45,side*0.6),Vector3(x,0.45,side*0.66),0.455,"steel",16)
-			k.box(Vector3(x,0.52,side*1.0),Vector3(0.3,0.3,0.14),"iron")
-			k.box(Vector3(x,0.78,side*1.0),Vector3(1.1,0.07,0.1),"steel")
-			k.box(Vector3(x,0.71,side*1.0),Vector3(0.76,0.05,0.1),"steel")
-		for x: float in [-2.1,2.1]:
-			k.tube(Vector3(x,0.45,-0.6),Vector3(x,0.45,0.6),0.06,"iron",8)
-	# the floor: boards across the coach
-	var boards := int(body.floor_boards)
-	for j in boards:
-		k.box(Vector3(-half+(j+0.5)*half*2.0/boards,top-0.05,0),Vector3(half*2.0/boards-0.012,0.1,wide*2.0),"floorboards")
-	# the frame: corner posts, door posts, the cantrail, a rib under the roof at every post
-	var posts: Array[float] = [-(half-0.07),-1.72,-(door+0.07),door+0.07,1.72,half-0.07]
-	for side: float in [-1.0,1.0]:
+	var door := float(body.door_half_m)
+	var inner := -1.0 if i == 0 else 1.0     # the end that faces the other coach
+	var x_in := inner * float(body.in_m)
+	var x_out := -inner * float(body.out_m)
+	var lo := minf(x_in, x_out)
+	var hi := maxf(x_in, x_out)
+	var top := s.floor_y
+	# the skirt, and the panels to the waist but for the doorway: lined inside, capped, a chrome line under the cap
+	s.skirts(k, [s.ring(lo), s.ring(hi)])
+	for run: Array in [[lo, -door], [door, hi]]:
+		var a := float(run[0])
+		var b := float(run[1])
+		s.panels(k, [s.ring(a), s.ring(b)], s.body)
+		s.strip(k, [s.inner(a), s.inner(b)], 1, 2, s.wood, true, true)
+		for side: float in [-1.0, 1.0]:
+			k.box(Vector3((a + b) * 0.5, s.waist_y + 0.025, side * (s.side_z - 0.03)), Vector3(b - a, 0.05, 0.11), s.wood)
+			k.box(Vector3((a + b) * 0.5, s.waist_y - 0.03, side * (s.side_z + 0.008)), Vector3(b - a, 0.06, 0.02), s.trim)
+			k.box(Vector3((a + b) * 0.5, s.sill_y + 0.04, side * (s.side_z + 0.008)), Vector3(b - a, 0.035, 0.02), s.trim)
+	# the posts that carry the roof (one each side of the door, two between, one at each end), the cantrail on them
+	var posts: Array[float] = [-(door + 0.07), door + 0.07, -1.72, 1.72, x_out + inner * 0.08, x_in - inner * 0.08]
+	for side: float in [-1.0, 1.0]:
 		for x: float in posts:
-			k.box(Vector3(x,top+head*0.5,side*wall),Vector3(0.12,head,0.12),"beam")
-		k.box(Vector3(0,top+head-0.14,side*wall),Vector3(half*2.0-0.06,0.3,0.13),"red_paint")
-		k.box(Vector3(0,top+head-0.31,side*(wall+0.01)),Vector3(half*2.0-0.06,0.04,0.15),"cream")
-		# the waist: upright boards outside the posts with a lining behind them, a capping rail, an iron strap,
-		# on both sides of the door
-		for end: float in [-1.0,1.0]:
-			var from := door+0.13
-			var to := half-0.13
-			var n := int(body.wall_boards)
-			for j in n:
-				var x := end*(from+(j+0.5)*(to-from)/n)
-				k.box(Vector3(x,top+waist*0.5,side*(wall+0.05)),Vector3((to-from)/n-0.01,waist,0.03),"red_paint")
-			var mid := end*(from+to)*0.5
-			k.box(Vector3(mid,top+waist*0.5,side*(wall-0.02)),Vector3(to-from,waist,0.02),"wood_red")
-			k.box(Vector3(mid,top+waist+0.03,side*wall),Vector3(to-from+0.12,0.07,0.17),"beam")
-			k.box(Vector3(mid,top+waist*0.55,side*(wall+0.07)),Vector3(to-from,0.05,0.012),"iron")
-			k.box(Vector3(mid,top+0.06,side*(wall+0.07)),Vector3(to-from,0.1,0.014),"iron")
-			# a brace from the door post's foot up to the corner under the capping
-			k.span(Vector3(end*(from+0.05),top+0.12,side*(wall+0.075)),Vector3(end*(to-0.05),top+waist-0.08,side*(wall+0.075)),0.05,0.012,"iron")
-		# the door's runner over the opening and the sill under it
-		k.box(Vector3(door*0.5+0.35,top+waist+0.09,side*(wall-0.1)),Vector3(door*3.0+0.5,0.04,0.03),"steel")
-		k.box(Vector3(0,top+0.005,side*(wide-0.02)),Vector3(door*2.0,0.03,0.09),"brass")
-		# hand holds on the door posts
-		for x: float in [-(door+0.07),door+0.07]:
-			k.tube(Vector3(x,top+1.15,side*(wall-0.11)),Vector3(x,top+1.95,side*(wall-0.11)),0.018,"brass",6)
-	for end: float in [-1.0,1.0]:
-		var x := end*(half-0.07)
-		# Open the two facing ends at the centre, keeping the end benches
-		# and the outer buffers. A steel plate covers the moving joint.
-		var inner := (i == 0 and end < 0) or (i == 1 and end > 0)
-		var gap := float(raid.door_in_m) if inner else 0.0
-		var span := wall - .08 - gap
-		for side: float in [-1,1]:
-			var mid := side * (gap + span * .5)
-			var n := ceili(float(body.end_boards) * span / (wall * 2.0))
-			for j in n:
-				k.box(Vector3(end*(half-.02),top+waist*.5,mid-span*.5+(j+.5)*span/n),Vector3(.03,waist,span/n-.01),"red_paint")
-			k.box(Vector3(end*(half-.085),top+waist*.5,mid),Vector3(.02,waist,span),"wood_red")
-			k.box(Vector3(x,top+waist+.03,mid),Vector3(.17,.07,span),"beam")
-			k.box(Vector3(x,top+head*.5,side*gap),Vector3(.1,head,.1),"beam")
-			k.box(Vector3(end*(half-.36),top+.46,mid),Vector3(.42,.05,span),"floorboards")
-			k.box(Vector3(end*(half-.16),top+.78,mid),Vector3(.04,.36,span),"floorboards")
-			k.box(Vector3(end*(half-.5),top+.22,mid),Vector3(.05,.44,.05),"iron")
-		if not inner:
-			k.box(Vector3(x,top+head-.14,0),Vector3(.13,.3,wall*2.0-.1),"red_paint")
-		if inner and i == 0:
-			k.box(Vector3(end*half,top+.01,0),Vector3(.6,.04,gap*2),"steel")
-	# the roof: ribs on the cantrails, tin over them, a raised lantern strip along the middle, snow that rides on it
-	var inset := float(raid.hatch_m)
-	var outer := 1.0 if i == 0 else -1.0
-	for x: float in posts:
-		if x * outer < -half + inset:
-			continue
-		k.box(Vector3(x,top+head+0.02,0),Vector3(0.09,0.1,wide*2.0+0.2),"beam")
-	for x: float in [-0.9,0.0,0.9]:
-		k.box(Vector3(x,top+head+0.02,0),Vector3(0.06,0.08,wide*2.0+0.2),"beam")
-	k.box(Vector3(outer*inset*.5,top+head+.11,0),Vector3(half*2-inset,.08,wide*2+.3),"loco_black")
-	for side: float in [-1,1]:
-		k.box(Vector3(-outer*(half-inset*.5),top+head+.11,side*(wide+float(raid.door_in_m))*.5),Vector3(inset,.08,wide-float(raid.door_in_m)),"loco_black")
-	k.box(Vector3(outer*inset*.5,top+head+0.25,0),Vector3(half*2.0-inset*2,0.2,1.3),"red_paint")
-	k.box(Vector3(outer*inset*.5,top+head+0.37,0),Vector3(half*2.0-inset*2,0.05,1.5),"loco_black")
-	k.box(Vector3(outer*inset*.5,top+head+0.42,0),Vector3(half*2.0-inset*2,0.05,1.4),"snow")
-	for side: float in [-1.0,1.0]:
-		k.box(Vector3(0,top+head+0.17,side*(wide-0.25)),Vector3(half*2.0-0.1,0.05,0.75),"snow")
-		k.box(Vector3(0,top+head+0.07,side*(wide+0.15)),Vector3(half*2.0+0.06,0.1,0.03),"iron")
-	# a rail under the roof to hold on to
-	k.tube(Vector3(-2.2,top+2.08,0),Vector3(2.2,top+2.08,0),0.02,"steel")
-	for x: float in [-2.2,-0.75,0.75,2.2]:
-		k.tube(Vector3(x,top+2.08,0),Vector3(x,top+head,0),0.012,"iron",6)
-	# T-584: three ventilators on the lantern roof, a truss rod each side under the floor, the brake cylinder and a
-	# lamp iron at each corner (the tail lamp went with the wagons: an engine is the last thing on the train now)
-	for x: float in [-0.95,0.0,0.95]:
-		k.tube(Vector3(outer*inset*.5+x,top+head+0.52,-0.2),Vector3(outer*inset*.5+x,top+head+0.52,0.2),0.075,"loco_black",8)
-		k.box(Vector3(outer*inset*.5+x,top+head+0.47,0),Vector3(0.08,0.06,0.08),"iron")
-	for side: float in [-1.0,1.0]:
-		k.span(Vector3(-1.65,top-0.44,side*0.42),Vector3(-0.4,top-0.74,side*0.42),0.04,0.04,"iron")
-		k.span(Vector3(0.4,top-0.74,side*0.42),Vector3(1.65,top-0.44,side*0.42),0.04,0.04,"iron")
-		k.box(Vector3(0,top-0.74,side*0.42),Vector3(0.84,0.04,0.04),"iron")
-		k.box(Vector3(0,top-0.61,side*0.42),Vector3(0.06,0.24,0.06),"iron")
-		for end: float in [-1.0,1.0]:
-			k.box(Vector3(end*(half+0.03),top+1.5,side*(wall-0.12)),Vector3(0.05,0.16,0.05),"iron")
-	k.tube(Vector3(-0.35,top-0.6,0),Vector3(0.35,top-0.6,0),0.13,"loco_black",10)
-	k.emit(car,float(cfg.bridge_draw_m))
-	for side: float in [-1.0,1.0]:
-		var plate := SurfaceText.make(car,"KALTENBRUNN    /    0%d" % (i+1),Vector3(0,top+head-0.14,side*(wall+0.07)),42,Color("ffe1ae"),0.006)
+			k.span(Vector3(x, s.waist_y + 0.05, side * (s.side_z - 0.04)), Vector3(x, s.cant_y, side * (s.cant_z - 0.035)), 0.11, 0.07, s.band)
+		k.box(Vector3((lo + hi) * 0.5, s.cant_y + 0.03, side * (s.cant_z - 0.03)), Vector3(hi - lo, 0.16, 0.09), s.band)
+		k.box(Vector3((lo + hi) * 0.5, s.cant_y - 0.04, side * (s.cant_z + 0.012)), Vector3(hi - lo, 0.035, 0.02), s.trim)
+		# hand holds on the door posts, the brass sill, the door's runner inside the wall
+		for x: float in [-(door + 0.07), door + 0.07]:
+			k.tube(Vector3(x, top + 1.05, side * (s.side_z - 0.16)), Vector3(x, top + 1.9, side * (s.side_z - 0.16)), 0.018, s.trim, 6)
+		k.box(Vector3(0, top + 0.005, side * (s.side_z - 0.03)), Vector3(door * 2.0, 0.03, 0.1), "brass")
+		k.box(Vector3(door * 0.5 + 0.35, s.waist_y + 0.06, side * (s.side_z - 0.19)), Vector3(door * 3.0 + 0.5, 0.03, 0.03), "steel")
+		# where the body ends beside the bellows at the inner end
+		var cheek := float((s.collar.wide_half_m as Array)[1]) + 0.03
+		k.box(Vector3(x_in - inner * 0.025, (s.sill_y + s.cant_y) * 0.5, side * (cheek + s.cant_z) * 0.5), Vector3(0.05, s.cant_y - s.sill_y, s.cant_z - cheek), s.band)
+	# the roof and its lining, short of the inner end by the hatch; beside the hatch only its shoulders
+	var hatch := x_in - inner * float(raid.hatch_m)
+	var roof: Array[int] = s.roof_span()
+	s.roofs(k, [s.ring(minf(hatch, x_out)), s.ring(maxf(hatch, x_out))], s.roof)
+	s.strip(k, [s.inner(minf(hatch, x_out)), s.inner(maxf(hatch, x_out))], roof[0], roof[1], s.lining, false, true)
+	var open: Array = [s.ring(minf(hatch, x_in)), s.ring(maxf(hatch, x_in))]
+	var open_in: Array = [s.inner(minf(hatch, x_in)), s.inner(maxf(hatch, x_in))]
+	var shoulder := s.facets - 2
+	s.strip(k, open, roof[0], roof[0] + shoulder, s.roof)
+	s.strip(k, open_in, roof[0], roof[0] + shoulder, s.lining, true, true)
+	for j: int in [roof[0] + shoulder, roof[1] - shoulder]:
+		k.span((open[0][j] as Vector3) + Vector3.UP * 0.02, (open[1][j] as Vector3) + Vector3.UP * 0.02, 0.08, 0.08, s.trim)   # the hatch's coaming
+	var edge: Array = s.ring(hatch)
+	k.span((edge[roof[0] + shoulder] as Vector3) + Vector3.UP * 0.02, (edge[roof[1] - shoulder] as Vector3) + Vector3.UP * 0.02, 0.08, 0.08, s.trim)
+	# the outer end: a wall, a bench across it
+	s.end_wall(k, x_out, -inner)
+	var bench := (s.side_z - 0.14) * 2.0
+	k.box(Vector3(x_out + inner * 0.3, top + 0.4, 0), Vector3(0.46, 0.1, bench), s.seat)
+	k.box(Vector3(x_out + inner * 0.1, top + 0.75, 0), Vector3(0.08, 0.6, bench), s.seat)
+	k.box(Vector3(x_out + inner * 0.3, top + 0.18, 0), Vector3(0.4, 0.34, bench - 0.1), s.wood)
+	# the floor; a rail under the ceiling to hold on to, a lamp's dish at each lantern
+	k.box(Vector3((lo + hi) * 0.5, top - 0.05, 0), Vector3(hi - lo, 0.1, s.side_z * 2.0 - 0.06), s.wood)
+	k.tube(Vector3(-2.1, top + 2.12, 0), Vector3(2.1, top + 2.12, 0), 0.02, s.trim, 8)
+	for x: float in [-2.1, -0.75, 0.75, 2.1]:
+		k.tube(Vector3(x, top + 2.12, 0), Vector3(x, s.crown_y - 0.1, 0), 0.012, s.trim, 6)
+	for x: float in cfg.lantern.x:
+		k.tube(Vector3(x, s.crown_y - 0.17, 0), Vector3(x, s.crown_y - 0.1, 0), 0.15, str(cfg.lantern.dish), 12)
+		k.tube(Vector3(x, s.crown_y - 0.19, 0), Vector3(x, s.crown_y - 0.165, 0), 0.17, s.trim, 12)
+	# the bellows: wide and open above toward the other coach, plain toward the van or the galley
+	s.bellows(k, x_in, inner, i == 0, true)
+	s.bellows(k, x_out, -inner, false)
+	s.fairing(k, x_out, -inner, gaps(cfg)[0] - 0.06)
+	k.emit(car, float(cfg.bridge_draw_m))
+	for side: float in [-1.0, 1.0]:
+		var plate := SurfaceText.make(car, "KALTENBRUNN    /    0%d" % (i+1), Vector3(-inner * 1.6, (s.sill_y + s.waist_y) * 0.5, side * (s.side_z + 0.012)), 34, Color("ffe1ae"), 0.006)
 		plate.rotation.y = PI if side < 0 else 0.0
 		plate.visibility_range_end = float(cfg.sign_distance_m)
-		# the half door: boards in an iron frame, hung from the runner inside the wall; it slides toward +X
+		# the half door: a panel in a chrome frame, hung from the runner inside the wall; it slides toward +X
 		var leaf := Node3D.new()
 		leaf.name = "DoorNorth" if side < 0 else "DoorSouth"
-		leaf.position = Vector3(0,top,side*(wall-0.1))
+		leaf.position = Vector3(0, top, side * (s.side_z - 0.1))
 		car.add_child(leaf)
 		var d := Ride.new()
-		var n := 6
-		for j in n:
-			d.box(Vector3(-door+(j+0.5)*door*2.0/n,waist*0.5,0),Vector3(door*2.0/n-0.008,waist-0.04,0.028),"red_paint")
-		for y: float in [0.06,waist-0.05]:
-			d.box(Vector3(0,y,side*0.02),Vector3(door*2.0,0.07,0.012),"iron")
-		d.span(Vector3(-door+0.04,0.1,side*0.021),Vector3(door-0.04,waist-0.1,side*0.021),0.05,0.01,"iron")
-		for x: float in [-door+0.1,door-0.1]:
-			d.tube(Vector3(x,waist-0.02,0),Vector3(x,waist+0.11,0),0.02,"steel",6)
-		d.box(Vector3(-door+0.14,waist*0.62,side*0.035),Vector3(0.05,0.18,0.04),"brass")
-		d.emit(leaf,float(cfg.bridge_draw_m))
-		leaf.set_meta("shut",leaf.position)
-		leaf.set_meta("slide",Vector3(door*2.0+0.05,0,0))
+		var h := s.waist_y - top
+		d.box(Vector3(0, h * 0.5, 0), Vector3(door * 2.0, h - 0.04, 0.03), s.body)
+		for y: float in [0.05, h - 0.03]:
+			d.box(Vector3(0, y, 0), Vector3(door * 2.0, 0.06, 0.04), s.trim)
+		for x: float in [-door + 0.03, door - 0.03]:
+			d.box(Vector3(x, h * 0.5, 0), Vector3(0.06, h, 0.04), s.trim)
+		d.box(Vector3(-door + 0.16, h * 0.7, -side * 0.035), Vector3(0.05, 0.16, 0.04), "brass")
+		d.emit(leaf, float(cfg.bridge_draw_m))
+		leaf.set_meta("shut", leaf.position)
+		leaf.set_meta("slide", Vector3(door * 2.0 + 0.05, 0, 0))
 		if art != null:
 			art.door_leaves.append([leaf, 0 if side < 0 else 1])
-	# T-566: two storm lanterns under the roof that light the coach (a glowing strip that lit nothing hung here)
+	# T-566: two lamps under the roof that light the coach (T-588: dishes on the ceiling; they were storm lanterns)
 	for x: float in cfg.lantern.x:
-		Lantern.lantern(car, Vector3(x, top+head-0.31, 0), 0.8, cfg.lantern, float(cfg.bridge_draw_m))
+		lantern(car, Vector3(x, s.crown_y - 0.3, 0), cfg.lantern)
 	return car
+
+
+## The light of a lamp under a coach's roof (no shadows; its dish is in the coach's mesh).
+static func lantern(car: Node3D, at: Vector3, lamp: Dictionary) -> void:
+	var glow := OmniLight3D.new()
+	glow.name = "LanternLight"
+	glow.position = at
+	glow.light_color = Color(str(lamp.color))
+	glow.light_energy = float(lamp.energy)
+	glow.omni_range = float(lamp.range_m)
+	glow.omni_attenuation = 1.2
+	glow.shadow_enabled = false
+	glow.distance_fade_enabled = true
+	glow.distance_fade_begin = float(lamp.fade_begin_m)
+	glow.distance_fade_length = float(lamp.fade_length_m)
+	car.add_child(glow)
 
 
 ## T-584: an engine's lamp: a lit lens over the smokebox lamp and the beam it throws up the line (no shadows).
@@ -291,145 +563,60 @@ static func headlamp(engine: Node3D, lamp: Dictionary) -> void:
 	engine.add_child(beam)
 
 
-## T-584: a goods wagon of the Express on the coaches' own underframe: "van" (a boarded mail and goods van with a
-## sliding door each side, a tin roof and a stove pipe) or "flat" (a low-sided wagon with a sheeted stack, crates
-## and oil drums lashed down). The origin is the rail under its middle; it is the same both ways round. Nobody
-## rides in it and nothing collides with it.
+## T-588: a car between a power car and the coaches, on the same section (the old name: they were goods wagons):
+## "van" (mail and luggage: a pair of doors each side in a chrome frame, a lit window toward each end, two
+## ventilators) or "flat" (the galley and the dynamo: two lit windows, a long grille, a fairing and a stove pipe on
+## the roof). The origin is the rail under its middle, between the two bogies it shares with its neighbours; it
+## carries both of them and the bigger bellows at both ends. Nobody rides in it and nothing collides with it.
 static func wagon(parent: Node3D, kind: String, cfg: Dictionary) -> Node3D:
 	var car := Node3D.new()
 	car.name = "Wagon" + kind.capitalize()
 	parent.add_child(car)
 	var k := Ride.new()
-	var top := float(cfg.deck_m)
+	var s := Shape.new(cfg)
 	var spec: Dictionary = cfg.wagon
-	var half := float(spec.half_length_m)
-	var wide := float(spec.half_width_m)
-	_underframe(k, top, half, wide, half - 0.8)
-	var boards := 14
-	for j in boards:
-		k.box(Vector3(-half+(j+0.5)*half*2.0/boards,top-0.05,0),Vector3(half*2.0/boards-0.012,0.1,wide*2.0),"floorboards")
+	var half := float(spec.half_m)
+	var mid_y := (s.waist_y + s.cant_y) * 0.5
+	var ends: Array = [s.ring(-half), s.ring(half)]
+	s.skirts(k, ends)
+	s.panels(k, ends, s.body)
+	s.roofs(k, ends, s.roof)
+	s.trims(k, -half, half)
+	var lights: Array = spec.van_lights if kind == "van" else spec.galley_lights   # [from, to] along the car
+	var at := -half
+	for light: Array in lights:
+		s.windows(k, [s.ring(at), s.ring(float(light[0]))], s.band)
+		s.windows(k, [s.ring(float(light[0])), s.ring(float(light[1]))], s.lit)
+		at = float(light[1])
+	s.windows(k, [s.ring(at), s.ring(half)], s.band)
+	for side: float in [-1.0, 1.0]:
+		if kind == "van":
+			# the luggage doors: two leaves in a chrome frame with a dark light each, a hand rail beside them
+			k.box(Vector3(0, (s.sill_y + s.waist_y) * 0.5 + 0.02, side * (s.side_z + 0.004)), Vector3(1.82, s.waist_y - s.sill_y - 0.12, 0.02), s.trim)
+			for x: float in [-0.45, 0.45]:
+				k.box(Vector3(x, (s.sill_y + s.waist_y) * 0.5 + 0.02, side * (s.side_z + 0.012)), Vector3(0.87, s.waist_y - s.sill_y - 0.16, 0.02), s.body)
+				s.plate(k, x, mid_y, side, Vector3(0.87, s.cant_y - s.waist_y - 0.12, 0.02), s.trim, 0.004)
+				s.plate(k, x, mid_y, side, Vector3(0.83, s.cant_y - s.waist_y - 0.16, 0.02), s.body, 0.012)
+				s.plate(k, x, mid_y + 0.04, side, Vector3(0.5, 0.5, 0.02), s.dark, 0.02)
+			k.tube(Vector3(-1.15, s.floor_y + 0.3, side * (s.side_z + 0.05)), Vector3(-1.15, s.floor_y + 0.86, side * (s.side_z + 0.05)), 0.018, s.trim, 6)
+		else:
+			s.grille(k, 1.3, 2.36, side)
 	if kind == "van":
-		_van(k, top, half, wide, float(spec.side_m))
+		for x: float in [-1.6, 1.6]:
+			k.tube(Vector3(x, s.crown_y - 0.03, 0), Vector3(x, s.crown_y + 0.12, 0), 0.2, s.roof, 12)
 	else:
-		_flat(k, top, half, wide)
+		k.box(Vector3(1.3, s.crown_y + 0.06, 0), Vector3(2.2, 0.18, 0.9), s.roof)
+		k.tube(Vector3(-1.8, s.crown_y - 0.03, 0.3), Vector3(-1.8, s.crown_y + 0.3, 0.3), 0.07, "loco_black", 8)
+	var pivot := float(cfg.wagon_wheelbase_m) * 0.5
+	for end: float in [-1.0, 1.0]:
+		s.end_wall(k, end * half, end)
+		s.bellows(k, end * half, end, true)
+		s.bogie(k, end * pivot)
+	var power_end := 1.0 if kind == "van" else -1.0   # (the van rides ahead of the coaches, the galley behind them)
+	s.fairing(k, power_end * half, power_end, gaps(cfg)[1] * 0.5 - 0.02)
 	k.emit(car, float(cfg.bridge_draw_m))
-	if kind == "van":
-		for side: float in [-1.0, 1.0]:
-			var plate := SurfaceText.make(car, str(spec.van_text), Vector3(0, top+float(spec.side_m)*0.73, side*(wide+0.024)), 26, Color("ffe1ae"), 0.006)
-			plate.rotation.y = PI if side < 0 else 0.0
-			plate.visibility_range_end = float(cfg.sign_distance_m)
+	for side: float in [-1.0, 1.0]:
+		var plate := SurfaceText.make(car, str(spec.van_text if kind == "van" else spec.galley_text), Vector3(-2.2 if kind == "van" else -0.9, (s.sill_y + s.waist_y) * 0.5, side * (s.side_z + 0.03)), 26, Color("ffe1ae"), 0.006)
+		plate.rotation.y = PI if side < 0 else 0.0
+		plate.visibility_range_end = float(cfg.sign_distance_m)
 	return car
-
-
-## The frame under a wagon: solebars, headstocks with buffers and a hook, four wheels with boxes and springs, the
-## axles, a truss rod each side and the brake cylinder.
-static func _underframe(k: Ride, top: float, half: float, wide: float, axle: float) -> void:
-	k.box(Vector3(0,top-0.36,0),Vector3(half*2.0+0.04,0.22,wide*2.0-0.3),"iron")
-	for side: float in [-1.0,1.0]:
-		k.box(Vector3(0,top-0.27,side*(wide-0.09)),Vector3(half*2.0,0.3,0.14),"iron")
-		k.box(Vector3(side*(half+0.04),top-0.3,0),Vector3(0.16,0.34,wide*2.0-0.1),"red_paint")
-		for z: float in [-0.86,0.86]:
-			k.tube(Vector3(side*(half+0.12),top-0.3,z),Vector3(side*(half+0.42),top-0.3,z),0.055,"steel",8)
-			k.tube(Vector3(side*(half+0.42),top-0.3,z),Vector3(side*(half+0.47),top-0.3,z),0.17,"iron",12)
-		k.box(Vector3(side*(half+0.2),top-0.36,0),Vector3(0.26,0.07,0.07),"iron")
-		for x: float in [-axle,axle]:
-			k.tube(Vector3(x,0.45,side*0.66),Vector3(x,0.45,side*0.86),0.42,"loco_black",16)
-			k.tube(Vector3(x,0.45,side*0.86),Vector3(x,0.45,side*0.93),0.26,"iron",12)
-			k.tube(Vector3(x,0.45,side*0.6),Vector3(x,0.45,side*0.66),0.455,"steel",16)
-			k.box(Vector3(x,0.52,side*1.0),Vector3(0.3,0.3,0.14),"iron")
-			k.box(Vector3(x,0.78,side*1.0),Vector3(1.1,0.07,0.1),"steel")
-			k.box(Vector3(x,0.71,side*1.0),Vector3(0.76,0.05,0.1),"steel")
-		k.span(Vector3(-axle+0.45,top-0.44,side*0.42),Vector3(-0.35,top-0.72,side*0.42),0.04,0.04,"iron")
-		k.span(Vector3(0.35,top-0.72,side*0.42),Vector3(axle-0.45,top-0.44,side*0.42),0.04,0.04,"iron")
-		k.box(Vector3(0,top-0.72,side*0.42),Vector3(0.74,0.04,0.04),"iron")
-		k.box(Vector3(0,top-0.6,side*0.42),Vector3(0.06,0.22,0.06),"iron")
-	for x: float in [-axle,axle]:
-		k.tube(Vector3(x,0.45,-0.6),Vector3(x,0.45,0.6),0.06,"iron",8)
-	k.tube(Vector3(-0.3,top-0.6,0),Vector3(0.3,top-0.6,0),0.13,"loco_black",10)
-
-
-## The van's body on its floor: posts, boards with a strap across each panel, a sliding door each side, boarded
-## ends with a hand rail, a tin roof in five strips with the snow that rides on it, and the stove's pipe.
-static func _van(k: Ride, top: float, half: float, wide: float, side_h: float) -> void:
-	var wall := wide - 0.045
-	var door := 0.78
-	for side: float in [-1.0,1.0]:
-		for x: float in [-(half-0.07),-(door+0.07),door+0.07,half-0.07]:
-			k.box(Vector3(x,top+side_h*0.5,side*wall),Vector3(0.12,side_h,0.12),"beam")
-		k.box(Vector3(0,top+side_h+0.04,side*wall),Vector3(half*2.0,0.1,0.14),"beam")
-		k.box(Vector3(0,top+0.05,side*wall),Vector3(half*2.0,0.1,0.14),"beam")
-		for end: float in [-1.0,1.0]:
-			var from := door+0.13
-			var to := half-0.13
-			var n := 7
-			for j in n:
-				var x := end*(from+(j+0.5)*(to-from)/n)
-				k.box(Vector3(x,top+side_h*0.5,side*(wall-0.02)),Vector3((to-from)/n-0.01,side_h-0.1,0.035),"grey_paint")
-			k.span(Vector3(end*(from+0.04),top+0.2,side*(wall+0.012)),Vector3(end*(to-0.04),top+side_h-0.2,side*(wall+0.012)),0.07,0.012,"iron")
-		var leaves := 8
-		for j in leaves:
-			k.box(Vector3(-door+(j+0.5)*door*2.0/leaves,top+side_h*0.5-0.03,side*(wall+0.05)),Vector3(door*2.0/leaves-0.008,side_h-0.2,0.03),"red_paint")
-		for y: float in [top+0.14,top+side_h*0.5,top+side_h-0.2]:
-			k.box(Vector3(0,y,side*(wall+0.072)),Vector3(door*2.0+0.04,0.07,0.012),"iron")
-		k.box(Vector3(0.4,top+side_h-0.06,side*(wall+0.08)),Vector3(door*2.0+1.5,0.05,0.04),"steel")
-		k.box(Vector3(door-0.12,top+side_h*0.3,side*(wall+0.085)),Vector3(0.06,0.2,0.03),"brass")
-		k.tube(Vector3(-door-0.3,top+0.75,side*(wall+0.045)),Vector3(-door-0.3,top+1.35,side*(wall+0.045)),0.018,"steel",6)
-	for end: float in [-1.0,1.0]:
-		var across := 9
-		for j in across:
-			k.box(Vector3(end*(half-0.07),top+side_h*0.5,-wall+(j+0.5)*wall*2.0/across),Vector3(0.035,side_h-0.1,wall*2.0/across-0.01),"grey_paint")
-		k.box(Vector3(end*(half-0.045),top+side_h*0.5,0),Vector3(0.012,side_h-0.3,0.07),"iron")
-		k.box(Vector3(end*(half-0.045),top+side_h*0.62,0),Vector3(0.012,0.07,wall*2.0-0.2),"iron")
-		k.tube(Vector3(end*(half+0.03),top+1.0,-0.9),Vector3(end*(half+0.03),top+1.0,0.9),0.018,"steel",6)
-		for z: float in [-0.9,0.9]:
-			k.tube(Vector3(end*(half-0.04),top+1.0,z),Vector3(end*(half+0.03),top+1.0,z),0.014,"steel",6)
-		k.box(Vector3(end*(half+0.02),top+1.55,wall-0.3),Vector3(0.05,0.16,0.05),"iron")
-		k.box(Vector3(end*(half+0.1),top+side_h+0.2,0),Vector3(0.05,0.32,wide*2.0-0.3),"beam")
-	var eave := top+side_h+0.09
-	var roof := half*2.0+0.3
-	for strip: Array in [[0.0,0.0,0.3],[0.6,0.21,0.245],[-0.6,-0.21,0.245],[1.15,0.44,0.11],[-1.15,-0.44,0.11]]:
-		var turn := Basis(Vector3.RIGHT,float(strip[1]))
-		k.box(Vector3(0,eave+float(strip[2]),float(strip[0])),Vector3(roof,0.05,0.66),"loco_black",turn)
-		k.box(Vector3(0,eave+float(strip[2])+0.045,float(strip[0])),Vector3(roof-0.12,0.04,0.6),"snow",turn)
-	k.tube(Vector3(-half*0.5,eave+0.25,0.55),Vector3(-half*0.5,eave+0.78,0.55),0.07,"iron",8)
-	k.tube(Vector3(-half*0.5,eave+0.78,0.55),Vector3(-half*0.5,eave+0.83,0.55),0.12,"iron",8)
-
-
-## The flat wagon's low sides and its load.
-static func _flat(k: Ride, top: float, half: float, wide: float) -> void:
-	var wall := wide - 0.04
-	for side: float in [-1.0,1.0]:
-		for y: float in [0.12,0.31]:
-			k.box(Vector3(0,top+y,side*wall),Vector3(half*2.0-0.1,0.17,0.04),"red_paint")
-		for x: float in [-(half-0.06),-half*0.5,0.0,half*0.5,half-0.06]:
-			k.box(Vector3(x,top+0.33,side*(wall+0.04)),Vector3(0.09,0.72,0.06),"iron")
-		k.box(Vector3(0,top+0.42,side*wall),Vector3(half*2.0,0.05,0.07),"steel")
-	for end: float in [-1.0,1.0]:
-		for y: float in [0.12,0.31,0.5]:
-			k.box(Vector3(end*(half-0.05),top+y,0),Vector3(0.04,0.17,wall*2.0),"red_paint")
-		for z: float in [-wall+0.08,wall-0.08]:
-			k.box(Vector3(end*(half-0.05),top+0.33,z),Vector3(0.09,0.72,0.09),"iron")
-	# a sheeted stack with three lashings over it
-	var skew := Basis(Vector3.UP,0.04)
-	k.box(Vector3(-1.0,top+0.56,0.04),Vector3(2.3,1.12,1.86),"tarp",skew)
-	k.box(Vector3(-1.0,top+1.2,0.04),Vector3(1.75,0.2,1.4),"tarp",skew)
-	for x: float in [-1.8,-1.0,-0.2]:
-		k.box(Vector3(x,top+1.315,0.04),Vector3(0.04,0.03,1.44),"rope",skew)
-		for side: float in [-1.0,1.0]:
-			k.span(Vector3(x,top+1.3,0.04+side*0.72),Vector3(x,top+1.12,0.04+side*0.95),0.03,0.04,"rope")
-			k.box(Vector3(x,top+0.6,0.04+side*0.95),Vector3(0.04,1.04,0.03),"rope",skew)
-	# crates with battens, and three oil drums with their hoops
-	for crate: Array in [[0.82,0.4,-0.58,0.8,0.12],[0.9,0.36,0.52,0.72,-0.2],[0.84,1.07,-0.5,0.54,0.3]]:
-		var size := float(crate[3])
-		var at := Vector3(float(crate[0]),top+float(crate[1]),float(crate[2]))
-		var turn := Basis(Vector3.UP,float(crate[4]))
-		k.box(at,Vector3(size,size,size),"planks",turn)
-		for edge: float in [-1.0,1.0]:
-			k.box(at+turn*Vector3(edge*(size*0.5-0.04),0,0),Vector3(0.07,size+0.03,size+0.03),"beam",turn)
-			k.box(at+Vector3(0,edge*(size*0.5-0.04),0),Vector3(size+0.03,0.07,size+0.03),"beam",turn)
-	for drum: Array in [[1.95,-0.72],[2.02,0.0],[1.95,0.72]]:
-		var foot := Vector3(float(drum[0]),top,float(drum[1]))
-		k.tube(foot,foot+Vector3.UP*0.88,0.29,"olive_drab",14)
-		for y: float in [0.03,0.3,0.58,0.85]:
-			k.tube(foot+Vector3.UP*(y-0.02),foot+Vector3.UP*(y+0.02),0.3,"iron",14)
-		k.tube(foot+Vector3(0.12,0.88,0),foot+Vector3(0.12,0.91,0),0.04,"steel",6)

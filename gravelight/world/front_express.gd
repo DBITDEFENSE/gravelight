@@ -75,7 +75,8 @@ class Service extends Train:
 		add_to_group(&"front_train")
 		add_to_group(&"play_space")
 		process_physics_priority = -1
-		path = Train.curve(cfg.points)
+		process_priority = -1   # (T-588) the stock is stood for the frame before the player's camera is
+		path = main_curve(cfg)
 		raid = preload("res://gravelight/world/surface_raid.gd").new()
 		raid.train = self
 		raid.configure()
@@ -119,6 +120,11 @@ class Service extends Train:
 			_publish()
 		else:
 			_read_host()
+
+	## The main line's curve (the Inn to Kaltenbrunn), baked as finely as the stock that rides it needs (bake_m;
+	## `branch_curve` takes the same from it).
+	static func main_curve(cfg: Dictionary) -> Curve3D:
+		return Train.curve(cfg.points, float(cfg.get("bake_m", 0.1)))
 
 	## The curve of the branch and the ring (see `north`) for the main line `path`, with the harbour's origin at `at`.
 	static func branch_curve(path: Curve3D, cfg: Dictionary, at: Vector3) -> Curve3D:
@@ -326,11 +332,25 @@ class Service extends Train:
 
 	## Where the coaches' middle is `t` (0..1) of the shorter way from stop `from` to stop `to`, as `stand` gives it.
 	func along(from: int, to: int, t: float) -> Array:
-		var at := place(stop_u(from) + way(from, to) * smoothstep(0.0, 1.0, t))
+		var at := place(stop_u(from) + way(from, to) * ease_run(t))
 		return [at[0], at[1]]
 
-	## A point of the stock: `at` metres along the curve `place` named. Past the Inn's west end the two curves are
-	## one track (the ring closes there), so a wagon that hangs over it is on the other curve.
+	## T-588: the place on the rails `at` metres along the curve `place` named: where a bogie stands. Past the
+	## Inn's west end the two curves are one track (the ring closes there), so a vehicle that hangs over it is on
+	## the other curve. Straight between the curve's baked points, which lie `bake_m` apart: the same distance
+	## along the track is the same distance through space, so a train at a steady speed moves at one.
+	func _rail(on_north: bool, at: float) -> Vector3:
+		if north == null:
+			return path.sample_baked(at)
+		var end := north.get_baked_length()
+		if on_north and at > end:
+			return path.sample_baked(at - end)
+		if not on_north and at < 0.0:
+			return north.sample_baked(end + at)
+		return (north if on_north else path).sample_baked(at)
+
+	## The track's pose `at` metres along the curve `place` named, with the same hand-over at the Inn's west end
+	## (the launcher's films stand their cameras by it, smoke_front_moon -- --film; the stock stands on `_rail`).
 	func _spot(on_north: bool, at: float) -> Transform3D:
 		if north == null:
 			return Art.pose(path, at)
@@ -341,34 +361,31 @@ class Service extends Train:
 			return Art.pose(north, end + at)
 		return Art.pose(north if on_north else path, at)
 
-	func _update_cars() -> void:
+	## Every vehicle of the train on the track `rail` describes, the train's middle `mid` metres along it and its
+	## own +X lying `dir` (1 or -1) along it. An engine faces away from the coaches. (The Moon line stands the
+	## stock on its ramp with this too.)
+	func stand_stock(rail: Callable, mid: float, dir: float) -> void:
+		var about := Basis(Vector3.UP, PI) if dir < 0.0 else Basis.IDENTITY
+		for i in 2:
+			art.cars[i].transform = ride(rail, mid + dir * (0.5 - i) * float(cfg.seat_spacing_m), float(cfg.get("coach_wheelbase_m", 4.2)), about)
+		for w: Array in wagons:
+			(w[0] as Node3D).transform = ride(rail, mid + dir * float(w[1]), float(cfg.get("wagon_wheelbase_m", 3.4)), about)
+		for end: float in [1.0, -1.0]:
+			var faces := Basis.IDENTITY if dir * end > 0.0 else Basis(Vector3.UP, PI)
+			(engine if end > 0.0 else tail).transform = ride(rail, mid + dir * end * float(cfg.engine_offset_m), float(cfg.engine_wheelbase_m), faces)
+
+	## The stock `run_s` seconds into the run it is on (see Train._process: once a tick and once a drawn frame).
+	func _stand_cars(run_s: float) -> void:
 		if moon != null and moon.run_m >= 0.0:   # T-585: on its way up the ramp
 			moon.pose_stock()
 			return
 		var u := u_at
 		if state in [&"ride", &"call"] and goal != dock:
-			var t := clampf(elapsed / maxf(seconds(), 0.01), 0.0, 1.0)
-			u += way(dock, goal) * smoothstep(0.0, 1.0, t)
+			u += way(dock, goal) * ease_run(run_s / maxf(seconds(), 0.01))
 		var ref := place(u)
 		var on_north: bool = ref[0]
-		var mid: float = ref[1]
-		var dir: float = ref[2]
-		var about := Basis(Vector3.UP, PI) if dir < 0.0 else Basis.IDENTITY
-		for i in 2:
-			var pose := _spot(on_north, mid + dir * (0.5 - i) * float(cfg.seat_spacing_m))
-			art.cars[i].transform = Transform3D(pose.basis * about, pose.origin)
-		for w: Array in wagons:
-			var at := _spot(on_north, mid + dir * float(w[1]))
-			(w[0] as Node3D).transform = Transform3D(at.basis * about, at.origin)
-		# an engine rides on two points a wheelbase apart, and faces away from the coaches
-		var half := float(cfg.engine_wheelbase_m) * 0.5
-		for end: float in [1.0, -1.0]:
-			var centre := mid + dir * end * float(cfg.engine_offset_m)
-			var rear := _spot(on_north, centre - dir * end * half).origin
-			var fore := _spot(on_north, centre + dir * end * half).origin
-			var x := (fore - rear).normalized()
-			var z := x.cross(Vector3.UP).normalized()
-			(engine if end > 0.0 else tail).transform = Transform3D(Basis(x, z.cross(x), z), (rear + fore) * 0.5)
+		var rail := func(m: float) -> Vector3: return _rail(on_north, m)
+		stand_stock(rail, float(ref[1]), float(ref[2]))
 
 	func seat_position(i: int) -> Vector3:
 		return art.cars[car_of(i)].to_global(Vector3(0.0, cfg.deck_m, (0.5 - i % 2)*float(cfg.seat_width_m)))

@@ -564,6 +564,10 @@ static func _build_art(key: String) -> Material:
 		return en
 	if key.begins_with("paint:"):
 		return _flat(_parse_color(key), 0.6)
+	if key.begins_with("lacquer:"):   # T-588: coach lacquer: smooth, satin, no metal in it, so a livery keeps its colour under a bright sky
+		var lq: StandardMaterial3D = _flat(_parse_color(key), 0.6)   # (glossier, a dark side seen along its length mirrored the sky and read grey)
+		lq.metallic_specular = 0.25
+		return lq
 	if key.begins_with("neon:"):   # lit neon tube / lit lamp glass in a colour
 		var nc: Color = _parse_color(key)
 		var ne: StandardMaterial3D = _glow(nc.lightened(0.2), 4.5)
@@ -595,6 +599,10 @@ static func _build_art(key: String) -> Material:
 			return _flat(Color(0.80, 0.74, 0.58), 0.3)
 		"frosted":
 			return _clear(Color(0.82, 0.86, 0.90, 0.5), 0.45)
+		"cab_glass":   # T-588: a windscreen or a blind window from outside by day: nearly black with a soft glint, not a mirror of the sky
+			var cg: StandardMaterial3D = _flat(Color(0.035, 0.04, 0.05), 0.22)
+			cg.metallic_specular = 0.5
+			return cg
 		"neon_off":   # an unlit tube / lamp: dark glass with a glint
 			var no: StandardMaterial3D = _flat(Color(0.10, 0.10, 0.11), 0.12)
 			no.metallic_specular = 1.0

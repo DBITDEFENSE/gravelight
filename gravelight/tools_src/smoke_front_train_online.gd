@@ -8,6 +8,17 @@ var saw_attack := false
 var peer_credit := 0
 var rescues := 0
 var _asked := -9.0
+## T-588: the farthest the other machine's rider was from its seat while the train ran: as the network has it (a
+## tenth of a second late, so behind its seat by that much of the train's way), and as it is drawn (Train._draw_guests).
+var _guest_net := 0.0
+var _guest_drawn := 0.0
+## ... and how far behind its seat the body runs on average while the train is at speed: [metres as the network
+## has it, metres as drawn, frames counted].
+var _guest_late := [0.0, 0.0, 0]
+var _seat_was := Vector3.INF
+## On average the drawn body keeps within GUEST_SEAT_M of its seat; a late packet may leave it GUEST_LATE_M behind for a moment.
+const GUEST_SEAT_M := 0.35
+const GUEST_LATE_M := 1.5
 
 
 func _stage(map: MapRoot, train: Train) -> void:
@@ -83,7 +94,43 @@ func _host_tick(_dt: float) -> void:
 		_finish()
 
 
+## T-588: once a drawn frame, after the train has stood its cars for it (its _process runs first).
+func _process(_dt: float) -> void:
+	var map := get_tree().current_scene as MapRoot
+	if map == null or map.session == null or not map.session.begun:
+		return
+	var train := map.get_node_or_null("FrontExpress" if surface else "FrontTrain") as Train
+	# (not the first and last half second: a machine hears of the start and the stop a moment after the other,
+	# and the mine train sets its riders down as it stops)
+	if train == null or train.state != &"ride" or train.elapsed < 0.5 or train.elapsed > train.seconds() - 0.5:
+		_seat_was = Vector3.INF
+		return
+	var pid := 2 if Net.is_host() else 1
+	var other := map.players.get(pid) as Player
+	var seat := train.riders.find(pid)
+	if other == null or seat < 0 or other.interp == null:
+		return
+	var at := train.seat_position(seat)
+	_guest_drawn = maxf(_guest_drawn, other.global_position.distance_to(at))
+	_guest_net = maxf(_guest_net, other.interp.pos.distance_to(at))
+	if _seat_was.is_finite() and _dt > 0.0:
+		var step := at - _seat_was
+		if step.length() > 5.0 * _dt:
+			_guest_late[0] += (at - other.interp.pos).dot(step.normalized())
+			_guest_late[1] += (at - other.global_position).dot(step.normalized())
+			_guest_late[2] += 1
+	_seat_was = at
+
+
 func _verify(map: MapRoot, train: Train) -> void:
+	_log("the other machine's rider during the ride: up to %.2f m from its seat as the network has it, %.2f m as drawn" % [_guest_net, _guest_drawn])
+	if _guest_drawn > GUEST_LATE_M:
+		_fail("a rider from the other machine was drawn %.2f m from its seat" % _guest_drawn)
+	if int(_guest_late[2]) > 0:
+		var n := float(int(_guest_late[2]))
+		_log("at speed its body runs %.2f m behind its seat on average as the network has it, %.2f m as drawn (%d frames)" % [float(_guest_late[0]) / n, float(_guest_late[1]) / n, int(n)])
+		if absf(float(_guest_late[1]) / n) > GUEST_SEAT_M:
+			_fail("a rider from the other machine was drawn %.2f m behind its seat on average" % (float(_guest_late[1]) / n))
 	var exits: Dictionary = GameState.flags[train.flag_key].x
 	if train.dock != 1 or map.player.carry != null or exits.size() != 2 or BoundsGuard.rescues_total != rescues:
 		_fail("invalid landing state " + str(exits))

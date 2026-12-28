@@ -23,6 +23,9 @@ const LINES := [
 			["inn_deck_west", [19.8, 8.4, 64.0], [28.5, 7.6, 65.7], false],
 			["inn_from_line", [26.0, 9.6, 73.5], [26.0, 7.6, 65.0], false],
 			["inn_engine", [34.6, 8.3, 64.2], [38.6, 8.0, 67.0], false],
+			["inn_prow", [60.5, 8.0, 60.2], [49.0, 7.4, 67.0], true],   # T-588: the power car's nose from beside the line
+			["inn_set", [58.0, 13.0, 46.0], [30.0, 7.0, 67.0], true],    # and the whole set on its deck
+			["inn_set_low", [44.0, 1.7, 50.0], [36.0, 7.0, 67.0], false],
 		],
 		"far": [
 			["mine_yard", [207.8, 1.7, 158.2], [218.5, 5.2, 149.5], true],
@@ -50,7 +53,8 @@ const LINES := [
 ## `stand`: the stop the Express is stood at first.
 const PLACES := [
 	{"tag": "branch", "frame": "", "views": [
-		["junction", [166.0, 3.0, 84.0], [147.0, 6.5, 100.0], true],
+		["junction", [166.0, 5.4, 84.0], [147.0, 6.5, 100.0], true],   # (T-588: the eye stood 3 m up, under the bank the far battle runs on)
+		["salient_from_the_line", [157.2, 8.35, 107.9], [172.0, 4.0, 84.0], false],   # T-588: a rider's eye where the main line passes the far battle by the junction
 		["past_the_rocket_site", [112.0, 2.2, 40.0], [132.75, 8.4, 18.0], false],
 		["over_the_crossroads_road", [118.0, 1.7, -24.0], [132.75, 9.4, -8.0], false],
 		["stream_and_forest", [143.0, 13.5, -52.0], [124.0, 10.4, -92.0], false],
@@ -154,9 +158,7 @@ func _run() -> void:
 		if _ride:
 			await _go(service, true, str(line.tag))
 		else:   # only for a look at the far platform: stand the cars there without the ride
-			service.dock = 1
-			service._update_cars()
-			service._doors(true)
+			_stand(service, 1)
 		for view: Array in line.far:
 			await _view(str(line.tag), view, far_at)
 	for place: Dictionary in PLACES:
@@ -166,9 +168,7 @@ func _run() -> void:
 			var express: Node3D = map.get_node("FrontExpress")
 			while express.state != &"idle":
 				await get_tree().physics_frame
-			express.dock = int(place.stand)
-			express._update_cars()
-			express._doors(true)
+			_stand(express, int(place.stand))
 		var shift: Vector3 = (map.get_node(str(place.frame)) as Node3D).position if str(place.frame) != "" else Vector3.ZERO
 		for view: Array in place.views:
 			await _view(str(place.tag), view, shift)
@@ -176,6 +176,16 @@ func _run() -> void:
 		await _desk()
 	print("RESULT shots_transit %s (%d frames%s)" % ["PASS" if _saved > 0 else "FAIL", _saved, ", headless: nothing saved" if _headless else ""])
 	get_tree().quit(0 if _saved > 0 else 1)
+
+
+## Stands a service's cars at stop `i` without a ride (T-584: the Express keeps its place along the ring in `u_at`,
+## so naming the stop alone left it where it was).
+func _stand(service: Node3D, i: int) -> void:
+	service.dock = i
+	if "u_at" in service:
+		service.u_at = service.stop_u(i)
+	service._update_cars()
+	service._doors(true)
 
 
 ## One fixed view. The player stands under the camera, so the streamer and the view cells show what a player there gets.
