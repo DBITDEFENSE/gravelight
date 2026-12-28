@@ -1,3 +1,10 @@
+# Overnight run: test runs can no longer change your game settings | 28 December
+- **What changed.** One fix, in a pull request (branch `claude/settings-headless-guard`), not merged. A run without a window now keeps its settings in its own file and can never write yours. Until now every full unit run saved the tests' values over `gravelight_settings.cfg`: in my reproduction a settings file with gore on full came back with gore off. It is the same guard your save file has had since T-389.
+- **Measured on the cloud box (Linux, no screen).** Before: a planted settings file was rewritten by one test alone. After: the same file is byte-identical after the whole suite. Unit suite 4,213 of 4,214 before and 4,216 of 4,217 after (three new tests); script check 0 failed; three smokes pass.
+- **What does not work.** One unit test fails here before and after the change, and passes on your PC: `test_joined_solo`, a war-map panel 4 pixels taller than its sheet. Nothing was run on a real screen or on the PC.
+- **What needs you.** NEEDS_DEVIN: merge the pull request, and look at your own settings once.
+- **What is next.** The two older settings files have no such guard, and the bot-mode Crossroads quest still fails about one run in four.
+
 # The Express: smooth movement, a streamlined train, a raised concrete line (T-588) | 27 December
 - **Why it was jerky.** The train was moved 60 times a second, and your view is drawn smoother than that, in between. So from a seat the coach jumped against your eye by about 20 cm on every drawn frame. It also started and stopped at full pull, and stepped 3 to 5 cm passing the Inn's west end.
 - **Fixed, and measured.** The train is now drawn where your eye is drawn, every frame. From a seat it moves against the eye by 0.15 cm at most (it was 19 to 22 cm). It pulls away and brakes gently: 1.1 m/s² at most in the first quarter second of a ride, where it was up to 6.2. The step at the Inn is gone. The gentle start costs time on the short hop: the airfield to the Inn takes 13 s (was 10), and two free calls take 2 to 3 s longer.

@@ -1,5 +1,12 @@
 # NEEDS DEVIN
 
+## Overnight run: the settings guard | 28 December
+
+- [ ] **Merge the pull request** from `claude/settings-headless-guard` if you want it. It is not merged; say "push and merge" or merge it on GitHub.
+- [ ] **Look at your settings once** (Settings in the game: gore, the jet's assist level, the rest). Any full test run on the PC that did not use a scratch folder saved the tests' values over them. I cannot tell from here what yours were.
+- [ ] **`test_joined_solo` fails on the cloud box** and not on your PC: the longer war-map panel is 604 high on a sheet of 600. It looks like a font measuring differently on Linux. Say if I should look into it.
+- [ ] **Two older files have no guard:** `user://settings.cfg` and `user://profile.json` (`core/`). The unit suite does not write them; I did not run every smoke. Say if they should get the same guard.
+
 ## The Express: movement, the new train, the new line (T-588) | 27 December
 
 - [ ] **Ride it.** A full round from the Inn, and one free call. Say if anything still feels jerky, and where: which leg, and whether at the start, the stop or in a curve. Nobody has ridden it; every number is from a measuring tool.
@@ -19,7 +26,7 @@
 - [ ] **The 0 key.** On a Mac bot mode is on 0 as well as F6. Say if you want another key. A Mac that already has saved controls keeps them; set the key in Settings > Controls there.
 - [ ] **Bot mode stays in its section.** It shops and trains where it stands and does not travel by itself. Ride or walk to another section and it takes up that section's plan. Say if it should cross the front on its own.
 - [ ] **Nothing online was checked.** A guest's view of a relief squad in another section, and bots in a co-op match on One Front.
-- [ ] **Still open:** a unit test (`test_u27_assist`) rewrites your game settings on every full test run. Say if I should fix it. The tests ran against a scratch folder again.
+- [x] **Still open:** a unit test (`test_u27_assist`) rewrites your game settings on every full test run. Say if I should fix it. The tests ran against a scratch folder again. Fixed at the root on `claude/settings-headless-guard` (28 December, a pull request, not merged).
 
 ## The bank, the teller and the conductor (T-586) | 27 December
 
@@ -32,7 +39,7 @@
 - [ ] **The other three tellers** got the revolver and lines for the shooting, and keep their old frightened lines at the counter. Say if they should get a steady set like Lassmann's.
 - [ ] **Groom Lake.** Its Ledger machine is 13 m from the counter, the nearest spot that map has. Say if it should move closer.
 - [ ] **The conductor's voice** is the one the harbour pilot Petersen has. They never meet. Say if he should have one of his own.
-- [ ] **Still open from the trailer:** a unit test (`test_u27_assist`) rewrites your game settings on every full test run. Say if I should fix it. This time the tests ran against a scratch folder, so your settings were not touched.
+- [x] **Still open from the trailer:** a unit test (`test_u27_assist`) rewrites your game settings on every full test run. Say if I should fix it. This time the tests ran against a scratch folder, so your settings were not touched. Fixed at the root on `claude/settings-headless-guard` (28 December, a pull request, not merged).
 
 ## The Moon Line trailer | 27 December
 
