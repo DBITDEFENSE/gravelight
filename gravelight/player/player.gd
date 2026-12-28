@@ -176,6 +176,7 @@ var carry_head: Vector3 = Vector3.ZERO    # head position offset (the climb's bo
 var carry_pitch: float = 0.0              # radians added to the view pitch (looking up the ladder)
 var carry_roll: float = 0.0               # radians of camera roll (the reach, the swing)
 var carry_fov: float = 0.0                # degrees added to the FOV (the rush of the line)
+var carry_exposure: float = 1.0           # T-592: the picture's exposure while a ride carries the view (RideLight); 1: the map's own
 var carry_fire: bool = false             # T-240: the carrier lets the rider shoot (a horse at a walk or a trot); off with every begin_carry / end_carry
 var carry_spread: float = 0.0             # T-262: degrees the carrier adds to the weapon cone (a horse by its gait); 0 with every begin_carry / end_carry
 ## T-278: a carrier with a view of its own (the driven Sherman's orbit camera). The look input (mouse, stick, with the
@@ -2609,6 +2610,7 @@ func begin_carry(by: Node) -> void:
 	carry_pitch = 0.0
 	carry_roll = 0.0
 	carry_fov = 0.0
+	carry_exposure = 1.0
 	_reset_carry_view()
 
 
@@ -2627,6 +2629,7 @@ func end_carry(by: Node) -> void:
 	carry_pitch = 0.0
 	carry_roll = 0.0
 	carry_fov = 0.0
+	carry_exposure = 1.0
 	_reset_carry_view()
 	if head != null:
 		head.position.z = 0.0
@@ -3233,6 +3236,17 @@ static func _in_use_box(it: Interactable, at: Vector3, pad: float) -> bool:
 	return false
 
 
+## T-592: the picture's exposure while a ride carries the view (carry_exposure, the ride's eye: RideLight). It is
+## set on this camera's own attributes, which nothing else uses, so the map's Environment stays whoever's it is
+## (the day, the look zones, the grade); none are made until a ride first asks for something other than 1.
+func _show_exposure() -> void:
+	if camera.attributes == null:
+		if is_equal_approx(carry_exposure, 1.0):
+			return
+		camera.attributes = CameraAttributesPractical.new()
+	camera.attributes.exposure_multiplier = carry_exposure
+
+
 func _update_camera(delta: float) -> void:
 	# T-352: every number from gunfeel.json `camera` (live under GLFeel); the panel's layer switches (cam_bob,
 	# cam_roll, cam_dip, cam_recoil) and Settings > Accessibility > Reduce camera motion (camera_motion_scale) scale
@@ -3240,6 +3254,7 @@ func _update_camera(delta: float) -> void:
 	# _ease60 ease, an exact exponential or a decay60: the same at every frame rate.
 	var CC: Dictionary = _gf("camera")
 	var cms: float = camera_motion_scale()
+	_show_exposure()
 	var k_bob: float = GLFeel.layer_k("cam_bob") * cms if bool(GLSettings.values.get("head_bob", true)) else 0.0
 	var k_roll: float = GLFeel.layer_k("cam_roll") * cms
 	var k_dip: float = GLFeel.layer_k("cam_dip") * cms

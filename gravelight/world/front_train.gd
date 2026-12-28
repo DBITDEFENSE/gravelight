@@ -66,6 +66,8 @@ static var feel_on := true
 ## and its wheelsets (`axles`).
 var sound: RideSound
 var _axles: Array = []
+## T-592: the local rider's eye (RideLight, the service's "feel" "eye"): made when he first rides.
+var light: RideLight
 
 class Terminal extends Interactable:
 	var train
@@ -671,6 +673,7 @@ func _under_way() -> bool:
 ## 1 on some frames (the engine's jitter fix), and a car held to 1 on those slipped 2 to 3 mm against the eye.
 func _process(dt: float) -> void:
 	var mine := map.player if map != null and is_instance_valid(map.player) else null
+	_ride_light(mine, dt)
 	if not _under_way():
 		_rest_view(mine, dt)
 		for d: GPUParticles3D in art.drifts:
@@ -716,8 +719,11 @@ func _blow(run_s: float) -> void:
 	var blown := RideFeel.drift(absf(_run_m(run_s + h) - _run_m(run_s - h)) / (2.0 * h), cfg.feel.drift)
 	var back := Vector3(-_way_sign(run_s), 0.0, 0.0)
 	for d: GPUParticles3D in art.drifts:
-		d.emitting = blown.x > 0.0
-		d.amount_ratio = blown.x
+		# (T-592) none comes in at a side that runs along a wall
+		var wall := shelter(d.global_position)
+		var open := 1.0 - wall.length() if wall.dot(d.global_position - (d.get_parent() as Node3D).global_position) > 0.0 else 1.0
+		d.emitting = blown.x * open > 0.0
+		d.amount_ratio = blown.x * open
 		var flight := d.process_material as ParticleProcessMaterial
 		flight.direction = back
 		flight.initial_velocity_min = blown.y
@@ -779,7 +785,37 @@ func _ride_sound(mine: Player, run_s: float, dt: float) -> void:
 	middle = middle / art.cars.size() + Vector3.UP * 1.5
 	var view := get_viewport().get_camera_3d() if is_inside_tree() else null
 	var ear := view.global_position if view != null else (mine.global_position if mine != null else middle)
+	sound.hall = shelter(ear).length()
 	sound.step(middle, _axles, _lead_axle(c, way), way, car.global_basis.x * way, _run_m(run_s), v, dt, ear, aboard)
+
+
+## T-592: a roof over part of the line (the Express's snow gallery): a level vector toward its wall from `at`,
+## nothing long in the open and 1 long well under it. A line without one is all in the open.
+func shelter(_at: Vector3) -> Vector3:
+	return Vector3.ZERO
+
+
+## T-592: true while the riders are under such a roof, or will be within `ahead_s` seconds: no boarders come at
+## them there (SurfaceRaid.tick).
+func sheltered(_ahead_s := 0.0) -> bool:
+	return false
+
+
+## T-592: the local rider's eye aboard, at a stand as under way (RideLight): the picture's exposure follows the
+## roof he rides under (`shelter`) and the day. Off the train it goes back to the map's own.
+func _ride_light(mine: Player, dt: float) -> void:
+	var aboard := mine != null and mine.carry == self and feel_on and (cfg.get("feel", {}) as Dictionary).has("eye")
+	if not aboard:
+		if light != null and not light.settled() and mine != null:
+			mine.carry_exposure = light.rest(dt)
+		return
+	if light == null:
+		light = RideLight.new()
+		light.spec = cfg.feel.eye
+	var cycle := DayCycle.of(map)
+	var day := float(cycle.now.get("day", 0.0)) if cycle != null else 0.0
+	var under := shelter(mine.camera.global_position).length() if mine.camera != null else 0.0
+	mine.carry_exposure = light.step(day, under, dt, mine.camera_motion_scale())
 
 
 ## Metres the train has run `run_s` seconds into the run it is on (nothing at a stand).

@@ -438,7 +438,11 @@ func _physics_process(delta: float) -> void:
 		return
 	var from: Vector3 = cam.global_position
 	var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * float(cfg.get("roof_ray", 45.0)), 1)
-	_roofed = not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	var over: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+	# T-592: a roof over open air is no room (the Express's snow gallery, open all along one side; its body carries
+	# the meta "open_air"): the day stays the day under it. The picture under a roof is a lit room's, brighter than
+	# the open at noon, and a rider's eye darkens the gallery itself (RideLight).
+	_roofed = not over.is_empty() and not (over.collider is Object and (over.collider as Object).has_meta(&"open_air"))
 
 
 # Gradually move from late evening to pre-dawn. A held preview still wins.

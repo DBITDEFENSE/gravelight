@@ -1,3 +1,16 @@
+# The Express runs through a snow gallery, and the light changes with it (T-592) | 28 December
+- **From your brief.** "Passing tunnels" and "Dynamic exposure and lighting".
+- **A gallery, not a tunnel.** The line is on piers and no hill stands in its way. Between Totenhafen and the airfield the hill climbs beside it, so that is where it stands: 86 m, a wall against the hill, a roof with snow on it, posts open to the valley. The train goes through at full speed in 4.5 seconds.
+- **The light.** By day your picture goes dark as you run in, comes round a little while you are inside, and is too bright for a moment as you come out. At night the gallery's six lamps make it a little brighter than the night around it.
+- **The sound.** Under the roof the wheels are louder and each knock comes back off the wall. The posts go by your ear as the masts do.
+- **The raid.** No new boarders jump at a coach that is in the gallery or about to be. One who is already hanging on climbs on under the roof.
+- **Nobody walks into it.** A walk passes 7 to 9 m below it on the valley's side. From there you look up at it.
+- **Turning it off.** Settings, Accessibility, Reduce camera motion turns the change of light off with the ride's other view effects.
+- **The browser build** shows the change of light less strongly: its renderer darkens less. The rest is the same there.
+- **Checked on the PC, RTX 5090.** The unit suite (4,258 of 4,258), the script check, the measuring tool by the tick and by the drawn frame, pictures of a ride at noon, at night and in the morning, nine smokes (three of them with a host and a guest), and two recorded rides. All headless or in windows off the screen; nothing was played aloud on your PC.
+- **I have not seen it move.** I looked at stills and at pictures every half second of a ride. I sent you the pictures in the chat.
+- **Merged and pushed** on your word ("push and merge when done", 27 December, 23:49). What needs you: NEEDS_DEVIN.
+
 # The ride has its sound now (T-591) | 28 December
 - **From your brief.** The sound of it: rail vibration, passing poles, wind. Before, the train played one rumble at one level from start to stop.
 - **The roll and the wind.** Two loops that come up and go down with the train's speed. You hear the train from the ground too when it goes by.

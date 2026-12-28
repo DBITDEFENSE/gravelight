@@ -307,6 +307,49 @@ func test_a_run_knocks_at_every_joint_passes_every_mast_and_is_silent_at_the_sta
 	assert_eq(int(sound.heard.masts), 6, "and the masts again")
 
 
+## T-592: under the snow gallery's roof the roll is louder by its hall_db and every knock comes back off the wall.
+func test_under_a_roof_the_roll_is_louder_and_a_knock_comes_back_off_the_wall() -> void:
+	var s := _sound(FILES[0])
+	var v := float(s.full_mps)
+	var hall := float(s.roll.hall_db)
+	assert_between(hall, 0.5, 4.0, "louder, not another train")
+	assert_almost_eq(float(RideSound.levels(v, s, 1.0).roll[0]), float(RideSound.levels(v, s).roll[0]) + hall, 1e-5)
+	assert_almost_eq(float(RideSound.levels(v, s, 0.5).roll[0]), float(RideSound.levels(v, s).roll[0]) + hall * 0.5, 1e-5, "by how far in the listener is")
+	assert_almost_eq(float(RideSound.levels(v, s, 1.0).wind[0]), float(RideSound.levels(v, s).wind[0]), 1e-5, "the wind has no hall of its own")
+	assert_eq(float(RideSound.levels(0.0, s, 1.0).roll[0]), RideSound.SILENT, "a train at a stand is silent under a roof too")
+	assert_almost_eq(float(RideSound.levels(v, s, 1.0).roll[1]), float(RideSound.levels(v, s).roll[1]), 1e-6, "its pitch is the speed's")
+	# with the echo the whole is still under a spoken line by a decibel or more for the seconds it lasts
+	var loud := 0.0
+	for key: String in RideSound.LOOPS:
+		loud += db_to_linear(LEVEL + float(RideSound.levels(v, s, 1.0)[key][0])) ** 2
+	assert_lt(linear_to_db(sqrt(loud)), SPOKEN - 1.0, "the loops under a roof (%.1f LUFS)" % linear_to_db(sqrt(loud)))
+	assert_between(float(s.knock.echo_s), 0.03, 0.15, "an echo off a wall a few metres away, not a second knock")
+	assert_lt(float(s.knock.echo_db), -3.0)
+	var line := _express()
+	var joint := float(line.cfg.feel.rattle.joint_m)
+	var sound: RideSound = add_child_autofree(RideSound.new())
+	sound.setup(s, joint, PackedVector3Array())
+	_run(sound, line, 60.0, v, true)
+	assert_gt(int(sound.heard.knocks), 20)
+	assert_eq(int(sound.heard.echoes), 0, "none in the open")
+	assert_almost_eq(float(sound.heard.roll), float(s.roll.db[1]), 1e-4)
+	sound.rest(1.0)
+	var open_knocks := int(sound.heard.knocks)
+	sound.hall = 1.0
+	_run(sound, line, 60.0, v, true)
+	var knocks := int(sound.heard.knocks) - open_knocks
+	assert_gt(knocks, 20)
+	for i in 12:   # the last ones are still on their way back
+		sound.step(sound.global_position, line.axles(), line._lead_axle(0, 1.0), 1.0, Vector3.RIGHT, sound._was_m, v, 1.0 / 60.0, sound.global_position, true)
+	assert_eq(int(sound.heard.echoes), knocks, "every knock comes back once under the roof")
+	assert_almost_eq(float(sound.heard.roll), float(s.roll.db[1]) + hall, 1e-4, "and the roll was at its level under a roof")
+	# a train that stops under the roof takes no echo with it into the next run
+	sound.hall = 1.0
+	_run(sound, line, 13.0, v, true)
+	sound.rest(0.1)
+	assert_eq(sound._echoes.size(), 0)
+
+
 func test_a_mast_goes_by_once_though_the_listener_is_not_steady_from_frame_to_frame() -> void:
 	# found in a recorded ride: the camera stands at the tick on the frame after one and is drawn between two ticks
 	# on the others, so a mast level with the rider was behind him, ahead of him and behind him again, and was
