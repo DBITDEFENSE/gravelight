@@ -1535,7 +1535,8 @@ func _send_soldiers() -> void:
 		now_ids[sd2.net_id] = true
 		if not _sqknown.has(sd2.net_id) or _sqknown[sd2.net_id] != sd2:
 			_sqknown[sd2.net_id] = sd2
-			soldier_event(sd2.net_id, &"spawn", [ReliefSquad.map_key(String(map.map_id)), str(sd2.faction.get("id", "")),
+			# (T-587: on a joined map the faction is its own district's: the key rides in the faction row)
+			soldier_event(sd2.net_id, &"spawn", [str(sd2.faction.get("map_key", ReliefSquad.map_key(String(map.map_id)))), str(sd2.faction.get("id", "")),
 				int(sd2.look.get("seed", 0)), String(sd2.weapon_id), sd2.idx, sd2.global_position, sd2.rotation.y])
 	for id: Variant in _sqknown.keys():
 		if not now_ids.has(id):

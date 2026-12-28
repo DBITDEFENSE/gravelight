@@ -1678,6 +1678,12 @@ func _first(spec: Variant, focus: Variant) -> Node:
 func _eligible(n: Node3D, t: Dictionary) -> bool:
 	if not n.is_visible_in_tree():
 		return false
+	# T-587: on a joined map, nothing in a district behind a shut gate. A step that names its targets by their kind
+	# (the Undertow's parts) found every such part of the front: a harbour bot tried the Ho 229's and the
+	# Totenglocke's, failed each three times, and so struck them off for the rest of the match, also for when
+	# the squad stood beside them later.
+	if brain.front != null and not brain.front.connected(n.global_position):
+		return false
 	if n is Interactable and not (n as Interactable).can_interact(player):
 		return false
 	if float(_failed_nodes.get(n.get_instance_id(), -INF)) > _now():

@@ -247,9 +247,11 @@ func _ready() -> void:
 	_reset_world()   # (again: T-384 does it in _enter_tree for the children)
 	GameState.apply_act_physics(RoundManager.act_block_of(map_id))   # Map 4 Act IV: gravity scale, slides, vacuum (T-112)
 	GameState.bot_ids = []
-	for n: Node in get_tree().get_nodes_in_group(&"bake_only"):
+	var bake_only: Array[Node] = get_tree().get_nodes_in_group(&"bake_only")
+	for n: Node in bake_only:
 		if n is CollisionObject3D:
 			(n as CollisionObject3D).collision_layer = 0   # T-125: navmesh-bake footprints (empty crate spots) never block
+	NavIslands.strip(self, bake_only)   # T-587: and no navmesh patch is left inside a tall one (Totenhafen's cutter)
 	# T-188: the NavBlock round a perk machine / the Crucible / the bench / a crate spot / the bank counter only shapes the
 	# baked navmesh (after the loaders below have built the branch and the rooms)
 	(func() -> void: ArtCollider.free_blocks_under(get_tree(), self)).call_deferred()

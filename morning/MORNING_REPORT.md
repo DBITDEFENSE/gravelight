@@ -1,9 +1,17 @@
+# Bots on every section of One Front, and bot mode's key on a Mac (T-587) | 27 December
+- **The squad already worked everywhere.** I ran matches with three bots from each of the three starts: the Inn, Kaltenbrunn and Totenhafen. In all three they fought, bought doors, guns and tonics, turned the power on and did egg steps, and none of them went down.
+- **Bot mode was broken outside the Inn, and is fixed.** It used the Inn's shopping plan everywhere. Started in Kaltenbrunn it never bought a gun, and started in Totenhafen the match was lost on round 8. It now uses the plan and the training loop of the section it stands in, and the same matches reach round 9 with nobody going down.
+- **Three more fixes.** Relief squads walk in at the section you are in (they came to the Inn). Bots helping with the egg no longer give up on parts in a section whose gate is still shut. Bots no longer get stuck under the stern of the beached cutter on Totenhafen's quay: 21 times in one match before, stuck spots in that match down from 43 to 12.
+- **The Mac: nothing was run on one.** I cannot reach your Mac from here. Bot mode's key is F6, which a Mac keyboard only sends with fn held, so on a Mac the key is now also 0. The tick on the pause menu's Settings page works as before. There is a `DevLauncher.command` for the Mac now too.
+- **Checked on the PC, RTX 5090.** The unit suite (4,214 of 4,214), the script check, a new smoke that starts a match with three bots in each of the three sections (60 checks), the smokes for crossing the front on foot, by ropeway and by train, bot mode's own smoke, Totenhafen's, and bot-mode matches to round 9 from each start. One smoke (the Crossroads quest in bot mode) failed once in four runs: a zombie it waits for never arrived, and I could not tie that to this change. All headless. Nobody has played it, and nothing was tried online.
+- **Merged into master and pushed.** What needs you: NEEDS_DEVIN.
+
 # The bank: 5,000 to start, an armed teller, Ledger Lager beside it; the conductor has a face and a voice (T-586) | 27 December
 - **What changed.** Every account opens with 5,000 Scrip in the bank. The teller faces you now (he used to stand with his back to the window), wears a gun belt and a cross strap, and keeps an upgraded revolver on the counter: when the dead come at you while you bank, he shoots them. The Ledger Lager machine stands by the bank on every map. The counter is panelled, the teller has a proper window and a banker's lamp, and the Crossroads' shed is furnished.
 - **The conductor.** He is a modelled old railwayman with a ticket satchel, a whistle and a hand lamp, and he calls each stop as the train draws in.
 - **Voices.** 94 new takes from ElevenLabs. The Crossroads teller has a new, steady set of lines, the other three tellers have lines for covering you, and the conductor says every joke and call aloud. 6,345 characters of your 969,458 were used.
 - **Checked on the PC, RTX 5090.** The unit suite (4,197 of 4,197), the bank's smoke on all seven maps, the train's and the Moon line's smokes, the script check, and pictures of every branch and the conductor before and after. A speech recogniser confirmed the words of all 94 takes. All off-screen; nobody has played it or listened.
-- **Not merged.** It is on the branch `bank-rework`. Say "push and merge".
+- **Merged into master and pushed** on 27 December, on your order.
 - **What needs you.** NEEDS_DEVIN.
 
 # The Moon Line trailer: 30 seconds for the launcher, filmed in the game | 27 December

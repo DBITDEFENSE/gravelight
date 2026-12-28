@@ -2,8 +2,8 @@
 # CLAUDE ZOMBIES on macOS: this is the Play.bat of an Apple silicon Mac. Double-click it in Finder, or run
 # ./Play.command from a terminal. One Front travel, joined starts and practice shortcuts; the main menu opens
 # every regular page. No cutscene plays here: the story cutscenes play in Campaign, and Extras > Cutscenes
-# replays every one. The dev launcher (a button for every map, set-piece and test) is DevLauncher.bat, which
-# is still Windows only. The game writes its log to logs/game_last.log (and the usual user log folder).
+# replays every one. The dev launcher (a button for every map, set-piece and test) is DevLauncher.command
+# beside this file. The game writes its log to logs/game_last.log (and the usual user log folder).
 set -u
 cd "$(dirname "$0")" || exit 1
 

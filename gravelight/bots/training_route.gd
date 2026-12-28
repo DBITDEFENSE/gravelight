@@ -13,6 +13,8 @@ extends RefCounted
 
 const SAMPLE_M: float = 0.5
 const DATA_DIR: String = "res://data/gravelight/ai/"
+const FrontWorld := preload("res://gravelight/world/front_world.gd")
+const FrontStream := preload("res://gravelight/world/front_stream.gd")
 
 var id: String = ""
 var map: String = ""
@@ -30,10 +32,17 @@ var home: float = 0.0
 var agent_bonus: float = 0.0
 ## Only the player bot trains here (T-071): the squad's route pick and the bots' door rules leave it out.
 var agent_only: bool = false
+## T-587: on a joined map, the region of the district the loop belongs to (0: the map's own ground, the Inn).
+var region: int = 0
 var _len: float = 0.0
 
 static var _cache: Dictionary = {}   # map key -> Array[TrainingRoute]
 static var _hg_cache: Dictionary = {}   # map key -> Array[Dictionary] (high_ground)
+## T-587: the joined map's list (its own loops and every mounted district's, moved to where the district stands),
+## kept for the links block it was built from.
+static var _joined: Array[TrainingRoute] = []
+static var _joined_for: Dictionary = {}
+static var _joined_key: String = ""
 
 
 ## A route from authored points (closed loop). `smooth` = Chaikin iterations.
@@ -46,11 +55,12 @@ static func make(route_id: String, pts: PackedVector3Array, width: float, smooth
 	return r
 
 
-static func from_dict(d: Dictionary, map_key: String) -> TrainingRoute:
+## `origin` (T-587): where the route's map stands in the world when it is a district of a joined map.
+static func from_dict(d: Dictionary, map_key: String, origin: Vector3 = Vector3.ZERO) -> TrainingRoute:
 	var pts: PackedVector3Array = PackedVector3Array()
 	for p: Variant in d.get("points", []):
 		var a: Array = p as Array
-		pts.append(Vector3(float(a[0]), float(a[1]), float(a[2])))
+		pts.append(Vector3(float(a[0]), float(a[1]), float(a[2])) + origin)
 	var r: TrainingRoute = make(str(d.get("id", "")), pts, float(d.get("ring_width", 4.0)), int(d.get("smooth", 2)))
 	r.map = map_key
 	r.label = str(d.get("label", r.id))
@@ -75,20 +85,89 @@ static func map_key_of(map_id: String) -> String:
 	return s
 
 
-## Every route authored for a map (cached).
-static func all_for_map(map_id: String) -> Array[TrainingRoute]:
+## T-587: the districts a joined map mounts beside its own ground: [{key, origin, region}] (world_links.json
+## "districts", every row but the first place's own). Empty on a separate map, and for any map but the joined one.
+static func joined_places(map_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var links: Dictionary = GameState.world_links
+	if links.is_empty():
+		return out
+	var rows: Array[Dictionary] = FrontWorld.rows(links)
+	if rows.is_empty() or map_key_of(str(rows[0].place)) != map_key_of(map_id):
+		return out
+	for row: Dictionary in rows:
+		if int(row.region) != 0 and str(row.place) != "":
+			out.append({"key": map_key_of(str(row.place)), "origin": row.origin as Vector3, "region": int(row.region)})
+	return out
+
+
+## T-587: the map key of the place that stands at `at`. On a joined map that is the district there (a road counts
+## for the district it leads to), so a plan, a home loop or a list of doors is the one of the ground under the bot;
+## on a separate map it is the map's own key.
+static func key_at(map_id: String, at: Vector3) -> String:
 	var key: String = map_key_of(map_id)
+	if joined_places(map_id).is_empty():
+		return key
+	var links: Dictionary = GameState.world_links
+	var row: Dictionary = FrontWorld.by_region(links, FrontStream.district(at, links))
+	return map_key_of(str(row.place)) if not row.is_empty() and str(row.get("place", "")) != "" else key
+
+
+## A map's own routes from its file, in its own metres (cached).
+static func _own(key: String) -> Array[TrainingRoute]:
 	if _cache.has(key):
 		return _cache[key]
+	var out: Array[TrainingRoute] = _load(key, Vector3.ZERO, 0)
+	_cache[key] = out
+	return out
+
+
+static func _load(key: String, origin: Vector3, at_region: int) -> Array[TrainingRoute]:
 	var out: Array[TrainingRoute] = []
 	var path: String = DATA_DIR + "routes_%s.json" % key
 	if FileAccess.file_exists(path):
 		var data: Dictionary = GLData.load_json(path)
 		for d: Variant in data.get("routes", []):
-			var r: TrainingRoute = from_dict(d as Dictionary, key)
+			var r: TrainingRoute = from_dict(d as Dictionary, key, origin)
+			r.region = at_region
 			if r.samples.size() >= 4:
 				out.append(r)
-	_cache[key] = out
+	return out
+
+
+## T-587: a loop a map adds while it lives (the freight road's switching yard on the joined map): in the map's list
+## until remove_live. `r.map` is set to the key of the place the loop stands in.
+static func add_live(map_id: String, r: TrainingRoute) -> void:
+	if r == null:
+		return
+	r.map = key_at(map_id, r.center())
+	var own: Array[TrainingRoute] = _own(map_key_of(map_id))
+	if not own.has(r):
+		own.append(r)
+	_joined_for = {}   # (the joined list is put together again from the map's own)
+
+
+static func remove_live(map_id: String, r: TrainingRoute) -> void:
+	_own(map_key_of(map_id)).erase(r)
+	_joined_for = {}
+
+
+## Every route authored for a map (cached). T-587: for a joined map, its own and every mounted district's, each
+## district's loops moved to where it stands (`map` stays the district's own key, `region` says which it is).
+static func all_for_map(map_id: String) -> Array[TrainingRoute]:
+	var key: String = map_key_of(map_id)
+	var places: Array[Dictionary] = joined_places(map_id)
+	if places.is_empty():
+		return _own(key)
+	if is_same(_joined_for, GameState.world_links) and _joined_key == key:
+		return _joined
+	var out: Array[TrainingRoute] = []
+	out.append_array(_own(key))
+	for place: Dictionary in places:
+		out.append_array(_load(str(place.key), place.origin as Vector3, int(place.region)))
+	_joined = out
+	_joined_for = GameState.world_links
+	_joined_key = key
 	return out
 
 
@@ -133,6 +212,34 @@ func zones_ok(open_zones: Variant) -> bool:
 ## from one when the fight is within its watch_m.
 static func high_ground_for(map_id: String) -> Array[Dictionary]:
 	var key: String = map_key_of(map_id)
+	var spots: Array[Dictionary] = _high_ground_of(key)
+	var places: Array[Dictionary] = joined_places(map_id)
+	if not places.is_empty():
+		# T-587: a mounted district's own spots, where the district stands
+		spots = spots.duplicate()
+		for place: Dictionary in places:
+			for h0: Dictionary in _high_ground_of(str(place.key)):
+				var moved: Dictionary = h0.duplicate()
+				moved["pos"] = (h0["pos"] as Vector3) + (place.origin as Vector3)
+				spots.append(moved)
+	var open: Dictionary = {}
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree != null:
+		for n: Node in tree.get_nodes_in_group(&"doors"):
+			if n is BuyDoor and (n as BuyDoor).is_open:
+				open[String((n as BuyDoor).door_id)] = true
+	var out: Array[Dictionary] = []
+	for h: Dictionary in spots:
+		var ok: bool = true
+		for door: Variant in h["requires_doors"]:
+			ok = ok and open.has(str(door))
+		if ok:
+			out.append(h)
+	return out
+
+
+## A map's own high-ground spots from its file, in its own metres (cached).
+static func _high_ground_of(key: String) -> Array[Dictionary]:
 	if not _hg_cache.has(key):
 		var all: Array[Dictionary] = []
 		var path: String = DATA_DIR + "routes_%s.json" % key
@@ -143,20 +250,7 @@ static func high_ground_for(map_id: String) -> Array[Dictionary]:
 				all.append({"id": str(dd.get("id", "")), "pos": Vector3(float(a[0]), float(a[1]), float(a[2])),
 					"watch_m": float(dd.get("watch_m", 12.0)), "requires_doors": dd.get("requires_doors", [])})
 		_hg_cache[key] = all
-	var open: Dictionary = {}
-	var tree: SceneTree = Engine.get_main_loop() as SceneTree
-	if tree != null:
-		for n: Node in tree.get_nodes_in_group(&"doors"):
-			if n is BuyDoor and (n as BuyDoor).is_open:
-				open[String((n as BuyDoor).door_id)] = true
-	var out: Array[Dictionary] = []
-	for h: Dictionary in _hg_cache[key]:
-		var ok: bool = true
-		for door: Variant in h["requires_doors"]:
-			ok = ok and open.has(str(door))
-		if ok:
-			out.append(h)
-	return out
+	return _hg_cache[key]
 
 
 func length() -> float:

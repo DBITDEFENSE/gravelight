@@ -55,6 +55,8 @@ extends Node
 
 const MAPS: Dictionary = {
 	"front": "res://gravelight/maps/front_inn.tscn",
+	"front_valley": "res://gravelight/maps/front_valley.tscn",   # T-587: the joined map from Kaltenbrunn
+	"front_harbour": "res://gravelight/maps/front_harbour.tscn",   # T-587: the joined map from Totenhafen
 	"map00": "res://gravelight/maps/map00_crossroads/map00.tscn",
 	"map01": "res://gravelight/maps/map01_kaltenbrunn/map01.tscn",
 	"map02": "res://gravelight/maps/map02_totenhafen/map02.tscn",
@@ -297,7 +299,7 @@ func _ready() -> void:
 	GLBus.quest_step_failed.connect(func(q: StringName, st: StringName, r: StringName) -> void:
 		if _live:
 			_ee_events.append("r%d %.0fs %s/%s FAILED (%s)" % [RoundManager.current_round, _game_t, q, st, r]))
-	if map_key == "front":
+	if map_key.begins_with("front"):
 		GLBus.player_downed.connect(func(_pid: int) -> void:
 			if _live:
 				_front_downs += 1)
@@ -433,7 +435,7 @@ func _physics_process(delta: float) -> void:
 	_game_t += delta
 	var now: int = Time.get_ticks_usec()
 	if _last_us > 0:
-		if map_key == "front":
+		if map_key.begins_with("front"):
 			if _front_round != RoundManager.current_round:
 				_front_log()
 				_front_round = RoundManager.current_round
@@ -770,7 +772,7 @@ func _front_log() -> void:
 	_front_downs = 0
 
 func _end_run(why: String) -> void:
-	if map_key == "front":
+	if map_key.begins_with("front"):
 		_front_log()
 	if scenario == "fernflug":
 		_end_run_fernflug(why)

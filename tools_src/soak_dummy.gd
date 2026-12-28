@@ -167,7 +167,7 @@ func _build_route() -> void:
 			if way.size() >= 2 and _flat(way[way.size() - 1], q) < 0.6 and absf(way[way.size() - 1].y - q.y) < 0.8:
 				pts.append(q)
 		route_name = "tour (%d points)" % pts.size()
-	elif map.map_id == &"map00_crossroads":
+	elif map.map_id == &"map00_crossroads" and _at_inn():
 		_stable_open = _door_open(&"door_stable")
 		for k: int in MAP00_TAPROOM.size():
 			pts.append(MAP00_TAPROOM[k])
@@ -196,6 +196,15 @@ func _build_route() -> void:
 			_i = k3
 	_start_i = _i
 	_path = PackedVector3Array()
+
+
+## T-587: the taproom loop is the Inn's. A joined match that starts in Kaltenbrunn or Totenhafen has the Inn's map
+## id and stands hundreds of metres from the taproom, behind shut gates: there the ring round the spawn is the loop.
+var _inn_start: int = -1
+func _at_inn() -> bool:
+	if _inn_start < 0:
+		_inn_start = int(_flat(player.global_position, MAP00_TAPROOM[0]) < 60.0)
+	return _inn_start == 1
 
 
 ## The points of `pts` that sit on the navmesh (within 1.2 m flat), snapped to it.
@@ -244,7 +253,7 @@ func tick(delta: float) -> void:
 		_was_down = false
 		_was_out = false
 		_path = PackedVector3Array()
-	if not tour and map.map_id == &"map00_crossroads" and _door_open(&"door_stable") != _stable_open:
+	if not tour and map.map_id == &"map00_crossroads" and _at_inn() and _door_open(&"door_stable") != _stable_open:
 		_build_route()
 	_rev_cd -= delta
 	_repath_t -= delta
