@@ -62,7 +62,7 @@ func test_host_packet_occupancy_is_a_snapshot() -> void:
 func test_express_has_an_independent_first_crossing_from_both_ends() -> void:
 	var cfg := GLData.load_json("res://data/gravelight/front_express.json")
 	var links := GLData.load_json("res://data/gravelight/world_links.json")
-	var path := Train.curve(cfg.points)
+	var path := Express.Service.main_curve(cfg)
 	assert_true(cfg.requires.is_empty())
 	assert_true(links.bomber.requires.is_empty())
 	assert_has(links.train.requires,"power")
@@ -105,7 +105,7 @@ func _service() -> Express.Service:
 	var line: Express.Service = autofree(Express.Service.new())
 	line.cfg = GLData.load_json("res://data/gravelight/front_express.json")
 	line.link = line.cfg
-	line.path = Train.curve(line.cfg.points)
+	line.path = Express.Service.main_curve(line.cfg)
 	var at := Vector3.ZERO
 	for row: Dictionary in links.districts:
 		if str(row.id) == str(line.cfg.branch.district):
@@ -217,7 +217,7 @@ func test_a_train_never_jumps_on_any_ride_or_call() -> void:
 				var last := Vector3.INF
 				var steps := int(line.seconds() * 60.0)
 				for k in steps + 1:
-					var here := _at(line, line.stop_u(from) + run * smoothstep(0.0, 1.0, float(k) / steps))
+					var here := _at(line, line.stop_u(from) + run * line.ease_run(float(k) / steps))
 					if last != Vector3.INF:
 						fastest = maxf(fastest, here.distance_to(last) * 60.0)
 					last = here
@@ -237,7 +237,7 @@ func test_the_train_turns_at_kaltenbrunn_and_is_whole_everywhere() -> void:
 		var u := -40.0
 		while u < line.lap_m * 2.0 + 40.0:
 			var ref: Array = line.place(u)
-			var here: Vector3 = line._spot(ref[0], float(ref[1]) + float(ref[2]) * d).origin
+			var here: Vector3 = line._rail(ref[0], float(ref[1]) + float(ref[2]) * d)
 			if last != Vector3.INF:
 				worst = maxf(worst, here.distance_to(last))
 			last = here
@@ -247,9 +247,18 @@ func test_the_train_turns_at_kaltenbrunn_and_is_whole_everywhere() -> void:
 	assert_eq(float(line.place(line.stop_u(0) + line.lap_m)[2]), -1.0, "on the second the train has been turned")
 	assert_lt(_at(line, line.stop_u(0)).distance_to(_at(line, line.stop_u(0) + line.lap_m)), 0.02, "and stands at the same platform")
 	# both ends of the train fit between Kaltenbrunn's stand and its buffer stop
-	var nose := float(line.cfg.engine_offset_m) + 7.7   # (RailStock's locomotive: its buffers reach 7.67 m ahead of its middle)
-	assert_lt(nose, float(line.cfg.coach_centre_m[1]) - 0.6, "an engine's buffers stop short of the buffer stop (%.2f m)" % nose)
-	assert_gt(float(line.cfg.wagon_offset_m) - float(line.cfg.wagon.half_length_m) - 0.47, float(line.cfg.seat_spacing_m) * 0.5 + float(line.cfg.coach.half_length_m) + 0.47, "a wagon's buffers clear the coach's")
+	var nose := float(line.cfg.engine_offset_m) + float(line.cfg.power.tip_m)   # (T-588: a power car's prow, from the train's middle)
+	assert_lt(nose, float(line.cfg.coach_centre_m[1]) - 0.6, "a power car's prow stops short of the buffer stop (%.2f m)" % nose)
+	# T-588: the cars are joined over the bogies they share: the next car's first bogie is this one's second, and the
+	# end walls of two neighbours keep off one another in the ring's tightest curve
+	var pivot := float(line.cfg.seat_spacing_m)
+	assert_almost_eq(float(line.cfg.coach_wheelbase_m), pivot, 0.001, "a coach rides between the middle bogie and its outer one")
+	assert_almost_eq(float(line.cfg.wagon_offset_m) - float(line.cfg.wagon_wheelbase_m) * 0.5, pivot, 0.001, "the van's first bogie is the coach's second")
+	assert_almost_eq(float(line.cfg.engine_offset_m) - float(line.cfg.engine_wheelbase_m) * 0.5, float(line.cfg.wagon_offset_m) + float(line.cfg.wagon_wheelbase_m) * 0.5, 0.001, "a power car's first bogie is the van's second")
+	var gap := float(line.cfg.wagon_offset_m) - float(line.cfg.wagon.half_m) - pivot * 0.5 - float(line.cfg.coach.out_m)
+	var bend := (pivot * 0.5 + float(line.cfg.wagon_wheelbase_m) * 0.5) / 24.0   # (the turn between the two on the 24 m curve)
+	assert_gt(gap, float(line.cfg.stock.sill[1]) * bend, "a coach's and the van's end walls do not meet in the tightest curve (%.2f m apart)" % gap)
+	assert_gt(float(line.cfg.coach.out_m), float(GLData.load_json("res://data/gravelight/front_train.json").express_raid.end_m) + 0.05, "a rider walks to the bench, not through the end wall")
 
 
 func test_the_conductor_has_a_joke_for_every_leg_and_the_squad_hears_the_same_one() -> void:
@@ -305,3 +314,151 @@ func test_every_line_of_the_conductor_has_a_take_and_he_has_a_modelled_body() ->
 	for extra: String in look.get("extras", []):
 		assert_true(CinemaPerson.EXTRAS.has(extra), "%s is a piece CinemaPerson makes" % extra)
 	assert_true((cfg.look_plain as Dictionary).has("base"), "the dressed body is kept for a machine without the cast")
+
+
+# ---- T-588: how the trains move (the owner: "the trains movement it feels jerky and glitchy")
+
+func test_a_run_pulls_away_and_stops_without_a_jolt() -> void:
+	for ramp: float in [0.2, 0.35, 0.5]:
+		assert_eq(Train.glide(0.0, ramp), 0.0)
+		assert_almost_eq(Train.glide(1.0, ramp), 1.0, 0.000001)
+		assert_almost_eq(Train.glide(0.5, ramp), 0.5, 0.000001, "half the way in half the time")
+		var n := 2000
+		var last := 0.0
+		var fastest := 0.0
+		var steps: Array[float] = []
+		for i in range(1, n + 1):
+			var here := Train.glide(float(i) / n, ramp)
+			assert_gte(here, last, "never backwards (ramp %.2f, step %d)" % [ramp, i])
+			steps.append(here - last)
+			fastest = maxf(fastest, (here - last) * n)
+			last = here
+			assert_almost_eq(Train.glide(1.0 - float(i) / n, ramp), 1.0 - here, 0.000001, "it brakes as it pulled away")
+		assert_almost_eq(fastest, 1.0 / (1.0 - ramp), 0.002, "its speed between the ramps is the whole run over the time left")
+		# the pull (the change of speed from one step to the next) starts at nothing and never jumps
+		var hardest := 0.0
+		for i in range(1, steps.size()):
+			hardest = maxf(hardest, absf(steps[i] - steps[i - 1]))
+		assert_lt(absf(steps[1] - steps[0]), hardest * 0.02, "no pull in the first instant (ramp %.2f)" % ramp)
+		assert_lt(absf(steps[steps.size() - 1] - steps[steps.size() - 2]), hardest * 0.02, "nor in the last")
+		for i in range(2, steps.size()):
+			assert_lt(absf((steps[i] - steps[i - 1]) - (steps[i - 1] - steps[i - 2])), hardest * 0.02, "the pull never jumps (ramp %.2f, step %d)" % [ramp, i])
+	# the old run (a smoothstep over the whole of it) began at its hardest pull
+	var old_first := smoothstep(0.0, 1.0, 0.002) - 2.0 * smoothstep(0.0, 1.0, 0.001)
+	var new_first := Train.glide(0.002, 0.35) - 2.0 * Train.glide(0.001, 0.35)
+	assert_lt(absf(new_first), absf(old_first) * 0.05)
+	var cfg := GLData.load_json("res://data/gravelight/front_express.json")
+	assert_between(float(cfg.glide_ramp), 0.2, 0.5)
+
+
+func test_a_vehicle_rides_on_two_bogies() -> void:
+	# on straight rails: its middle on the rails, its length along them
+	var straight := func(m: float) -> Vector3: return Vector3(m, 5.0, 2.0)
+	var on := Train.ride(straight, 10.0, 4.0)
+	assert_almost_eq(on.origin, Vector3(10.0, 5.0, 2.0), Vector3.ONE * 0.0001)
+	assert_almost_eq(on.basis.x, Vector3.RIGHT, Vector3.ONE * 0.0001)
+	assert_almost_eq(on.basis.y, Vector3.UP, Vector3.ONE * 0.0001)
+	var back := Train.ride(straight, 10.0, 4.0, Basis(Vector3.UP, PI))
+	assert_almost_eq(back.basis.x, Vector3.LEFT, Vector3.ONE * 0.0001, "turned about, it faces back down the line")
+	assert_almost_eq(back.origin, on.origin, Vector3.ONE * 0.0001)
+	# on a curve of 25 m: both bogies on the rails, the middle inside the curve by the chord's height, and its
+	# length along the chord (so it has turned half-way into the curve when its leading bogie has)
+	var r := 25.0
+	var on_curve := func(m: float) -> Vector3: return Vector3(sin(m / r) * r, 5.0, (1.0 - cos(m / r)) * r)
+	var w := 8.0
+	var at := Train.ride(on_curve, 30.0, w)
+	var centre := Vector3(0.0, 5.0, r)
+	var sag := r * (1.0 - cos(w * 0.5 / r))
+	assert_almost_eq(at.origin.distance_to(centre), r - sag, 0.0001, "its middle cuts the curve by %.2f m" % sag)
+	assert_almost_eq(at.basis.x.dot((at.origin - centre).normalized()), 0.0, 0.0001, "and it lies across the radius")
+	assert_almost_eq(at.basis.determinant(), 1.0, 0.0001)
+	var chord := 2.0 * r * sin(w * 0.5 / r)
+	for end: float in [-0.5, 0.5]:
+		assert_almost_eq((at * Vector3(end * chord, 0.0, 0.0)).distance_to(centre), r, 0.001, "a bogie on the rails")
+	# past the end of a track a vehicle runs straight on
+	var short := Train.curve([[0, 5, 0], [10, 5, 0]], 0.1)
+	assert_almost_eq(Train.rail_of(short, 12.0), Vector3(12.0, 5.0, 0.0), Vector3.ONE * 0.001)
+	assert_almost_eq(Train.rail_of(short, -3.0), Vector3(-3.0, 5.0, 0.0), Vector3.ONE * 0.001)
+	assert_almost_eq(Train.rail_of(short, 4.0), Vector3(4.0, 5.0, 0.0), Vector3.ONE * 0.001)
+
+
+func test_the_express_keeps_one_speed_round_the_whole_ring() -> void:
+	var line := _service()
+	assert_almost_eq(line.path.bake_interval, float(line.cfg.bake_m), 0.0001, "the main line is baked as the data says")
+	assert_almost_eq(line.north.bake_interval, float(line.cfg.bake_m), 0.0001, "and so is the ring")
+	# every bogie of the train, a step of 25 cm at a time (a tick at 15 m/s), twice round: each step moves it 25 cm,
+	# also where the ring's end runs onto the main line's start (it lost and gained 3 to 5 cm there)
+	var reach := float(line.cfg.engine_offset_m) + float(line.cfg.engine_wheelbase_m) * 0.5
+	for d: float in [-reach, -float(line.cfg.wagon_offset_m), -2.1, 2.1, float(line.cfg.wagon_offset_m), reach]:
+		var last := Vector3.INF
+		var shortest := INF
+		var longest := 0.0
+		var u := line.stop_u(1) + 2.0   # (the train turns at Kaltenbrunn: it stands there, it never passes)
+		while u < line.stop_u(1) + line.lap_m - 2.0:
+			var ref: Array = line.place(u)
+			var here: Vector3 = line._rail(ref[0], float(ref[1]) + float(ref[2]) * d)
+			if last != Vector3.INF:
+				shortest = minf(shortest, here.distance_to(last))
+				longest = maxf(longest, here.distance_to(last))
+			last = here
+			u += 0.25
+		assert_gt(shortest, 0.2490, "a bogie %.1f m from the middle never lags (%.4f m in a 25 cm step)" % [d, shortest])
+		assert_lt(longest, 0.2504, "and never leaps (%.4f m)" % longest)   # (0.1 mm is the engine's own rounding of a place 700 m along a curve)
+	# the stock is whole on a curve: a coach and the van turn about the one bogie they share
+	var gap := 0.0
+	var u2 := line.stop_u(1) + 30.0
+	while u2 < line.stop_u(1) + line.lap_m - 30.0:
+		var ref2: Array = line.place(u2)
+		var on_north: bool = ref2[0]
+		var rail := func(m: float) -> Vector3: return line._rail(on_north, m)
+		var coach := Train.ride(rail, float(ref2[1]) + float(line.cfg.seat_spacing_m) * 0.5, float(line.cfg.coach_wheelbase_m))
+		var wagon := Train.ride(rail, float(ref2[1]) + float(line.cfg.wagon_offset_m), float(line.cfg.wagon_wheelbase_m))
+		var here := (coach * Vector3(float(line.cfg.coach_wheelbase_m) * 0.5, 0, 0)).distance_to(wagon * Vector3(-float(line.cfg.wagon_wheelbase_m) * 0.5, 0, 0))
+		gap = maxf(gap, here)
+		u2 += 1.0
+	assert_lt(gap, 0.04, "a coach's and the van's ends keep together round the ring (%.3f m; a chord is a little shorter than its arc)" % gap)
+
+
+func test_a_clients_clock_follows_the_hosts_without_a_hop() -> void:
+	var link: Dictionary = GLData.load_json("res://data/gravelight/world_links.json").train
+	var line: Train = autofree(Train.new())
+	line.cfg = GLData.load_json("res://data/gravelight/front_train.json")
+	line.link = link
+	line.state = &"ride"
+	var dt := 1.0 / 60.0
+	var share := float(line.cfg.get("resync_share", 0.1))
+	# the host's clock arrives five times a second, each packet a different time on its way (20 to 70 ms)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 588
+	line._host_clock(0.0, true)
+	var host := 0.0
+	var due: Array = []   # [[arrives at, the host's clock when it left]]
+	var slowest := INF
+	var fastest := 0.0
+	var worst := 0.0
+	for tick in 600:
+		host += dt
+		if tick % 12 == 0:
+			due.append([host + rng.randf_range(0.02, 0.07), host])
+		while not due.is_empty() and float(due[0][0]) <= host:
+			line._host_clock(float(due[0][1]), false)
+			due.pop_front()
+		var before := line.elapsed
+		line._advance(dt)
+		slowest = minf(slowest, line.elapsed - before)
+		fastest = maxf(fastest, line.elapsed - before)
+		if tick > 120:
+			worst = maxf(worst, absf((host - line.elapsed) - 0.045))
+	assert_gt(slowest, dt * (1.0 - share) - 0.000001, "the clock never stops or runs back (%.4f s in a tick)" % slowest)
+	assert_lt(fastest, dt * (1.0 + share) + 0.000001, "and never hops on (%.4f s)" % fastest)
+	assert_lt(worst, 0.04, "it keeps a steady step behind the host (%.3f s off)" % worst)
+	# a clock far out is simply set, and so is the clock of a run that has only now begun
+	line._host_clock(line.elapsed + 3.0, false)
+	assert_almost_eq(line._behind, 0.0, 0.000001)
+	var set_to := line.elapsed
+	line._advance(dt)
+	assert_almost_eq(line.elapsed, set_to + dt, 0.000001)
+	line._host_clock(0.2, true)
+	assert_almost_eq(line.elapsed, 0.2, 0.000001)
+	assert_almost_eq(line._elapsed_was, 0.2, 0.000001, "nothing is drawn between the old clock and the new")
+

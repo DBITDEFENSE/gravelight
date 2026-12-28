@@ -62,6 +62,7 @@ var last_stand: bool = false      # co-op: downed and crawling with a pistol
 var spectating: bool = false      # co-op: bled out, watching a teammate until the next round
 var net_flags: int = 0            # remote: the last replicated state flags (see NetMatch.PF_*)
 var interp: InterpBuffer = null   # remote: interpolation samples
+var _net_at := Vector3.INF          # remote: the place the last tick took from them
 var bot_damage_mult: float = 1.0  # bot: skill preset damage_taken_mult (bots.json)
 var bleedout_seconds: float = 0.0  # > 0: this player's own co-op bleed-out clock (a companion; 0 = player.json)
 ## A companion (Jakub, U02 section 6.2): a bot-style Player that is no match player (no id in GameState.player_ids,
@@ -439,6 +440,15 @@ func _process(delta: float) -> void:
 	if _tick_prev.is_finite() and _tick_cur.is_finite():
 		var interp: Vector3 = _tick_prev.lerp(_tick_cur, Engine.get_physics_interpolation_fraction())
 		head.position += global_basis.inverse() * (interp - global_position)   # (_update_camera set all three axes, the carry's and the step's offsets included)
+
+
+## T-588: true when this frame's eye is drawn between the last two ticks (what `_process` above does), false when
+## it is drawn at the tick itself. A carrier that stands itself for every drawn frame (the Express) asks, so that
+## it is drawn at the same moment as the rider's eye: a car drawn at another moment shakes against it.
+func view_between_ticks() -> bool:
+	return smooth_view and is_local and not bot_driven and camera != null and _view_live \
+		and GameState.phase == GameState.Phase.PLAYING and not downed and not spectating and not GameState.input_blocked \
+		and _tick_prev.is_finite() and _tick_cur.is_finite()
 
 
 func _apply_look(rel: Vector2) -> void:
@@ -3943,8 +3953,9 @@ func _forward(op: StringName, args: Array) -> void:
 func _remote_tick(delta: float) -> void:
 	if interp == null or not interp.sample(Net.session.render_time_ms() if Net.session != null else float(Time.get_ticks_msec())):
 		return
-	var prev: Vector3 = global_position
+	var prev: Vector3 = _net_at if _net_at.is_finite() else global_position   # (T-588: the last place the network gave: a train draws a rider's body between ticks, Train._draw_guests)
 	global_position = interp.pos
+	_net_at = interp.pos
 	rotation.y = interp.yaw
 	head.rotation.x = interp.pitch
 	net_flags = interp.flags

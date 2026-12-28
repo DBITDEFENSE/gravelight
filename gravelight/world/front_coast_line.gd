@@ -33,11 +33,12 @@ class Service extends Train:
 		add_to_group(&"front_train")
 		add_to_group(&"play_space")
 		process_physics_priority = -1
+		process_priority = -1   # (T-588) the cabins are stood for the frame before the player's camera is
 		var at := harbour.position
 		var pts: Array = (cfg.inn_points as Array).duplicate()
 		for p: Array in cfg.harbour_points:
 			pts.append([p[0] + at.x, p[1] + at.y, p[2] + at.z])
-		path = Train.curve(pts)
+		path = Train.curve(pts, float(cfg.get("bake_m", 0.1)))
 		raid = preload("res://gravelight/world/surface_raid.gd").new()
 		raid.train = self
 		raid.configure()
@@ -69,8 +70,10 @@ class Service extends Train:
 			map.front_arrival(0, false)
 		super._plan_exits()
 
-	func _update_cars() -> void:
-		var u := smoothstep(0.0, seconds(), elapsed) if state in [&"ride", &"call"] else 0.0
+	## The cabins `run_s` seconds into the run they are on (T-588: once a tick and once a drawn frame, see
+	## Train._process; they gain and lose their speed as Train.glide has it).
+	func _stand_cars(run_s: float) -> void:
+		var u := ease_run(run_s / maxf(seconds(), 0.01)) if state in [&"ride", &"call"] else 0.0
 		var length := path.get_baked_length()
 		var centre := lerpf(float(cfg.dock_m[0]), length - float(cfg.dock_m[1]), u if dock == 0 else 1.0 - u)
 		for i in 2:

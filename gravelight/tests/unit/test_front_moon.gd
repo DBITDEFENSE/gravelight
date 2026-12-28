@@ -17,9 +17,9 @@ func _cfg() -> Dictionary:
 ## {path, end_m, flight, rail}: the main line, its length, the way on and how much of it is rails.
 func _laid() -> Dictionary:
 	var cfg := _cfg()
-	var path := Train.curve(cfg.points)
+	var path := Express.Service.main_curve(cfg)
 	var end_m := path.get_baked_length()
-	var laid: Dictionary = MoonLine.lay(path.sample_baked(end_m), cfg.moon)
+	var laid: Dictionary = MoonLine.lay(path.sample_baked(end_m), cfg.moon, path.bake_interval)
 	return {"path": path, "end_m": end_m, "flight": laid.flight, "rail": float(laid.rail)}
 
 
@@ -91,7 +91,7 @@ func _service() -> Express.Service:
 	var line: Express.Service = autofree(Express.Service.new())
 	line.cfg = _cfg()
 	line.link = line.cfg
-	line.path = Train.curve(line.cfg.points)
+	line.path = Express.Service.main_curve(line.cfg)
 	var at := Vector3.ZERO
 	for row: Dictionary in links.districts:
 		if str(row.id) == str(line.cfg.branch.district):
@@ -110,7 +110,7 @@ func _lever() -> Variant:
 	lever.spec = svc.cfg.moon
 	lever.end_m = svc.path.get_baked_length()
 	lever.stand_m = svc.stop_u(1)
-	var laid: Dictionary = MoonLine.lay(svc.path.sample_baked(lever.end_m), lever.spec)
+	var laid: Dictionary = MoonLine.lay(svc.path.sample_baked(lever.end_m), lever.spec, svc.path.bake_interval)
 	lever.flight = laid.flight
 	lever.rail_m = float(laid.rail)
 	return lever
@@ -139,6 +139,16 @@ func test_the_train_stands_on_the_main_line_and_keeps_its_length_up_the_ramp() -
 		run += 4.0
 	assert_gt(shortest, 2.0 * float(cfg.engine_offset_m) - 1.0, "the train is not squeezed in the curves (%.2f m)" % shortest)
 	assert_lt(longest, 2.0 * float(cfg.engine_offset_m) + 0.05, "nor stretched (%.2f m)" % longest)
+	# T-588: a bogie crosses from the main line onto the way on at one speed (with the old poses it lost and gained
+	# a few centimetres there, at the launch's speed)
+	var last := Vector3.INF
+	var at := float(lever.end_m) - 3.0
+	while at < float(lever.end_m) + 3.0:
+		var here: Vector3 = lever.rail_at(at)
+		if last != Vector3.INF:
+			assert_almost_eq(here.distance_to(last), 0.25, 0.0015, "25 cm of rail is 25 cm of the way, %.2f m past the gate" % (at - float(lever.end_m)))
+		last = here
+		at += 0.25
 
 
 func test_no_bent_stands_on_the_apron_and_none_is_far_from_the_next() -> void:
@@ -229,8 +239,9 @@ func test_the_boosters_fit_past_the_stations_and_under_the_gate() -> void:
 	assert_lt(side + r, 1.2, "the tubes pass the platforms")
 	assert_lt(side + (r + 0.32) * sin(deg_to_rad(40.0)), 1.3, "and so do their fins")
 	assert_gt(side - r, 0.1, "two tubes, not one")
-	assert_gt(high - r * 1.1, 4.8, "the bells clear the cab's roof")
-	assert_lt(float(pods.stand[0]), 1.05, "the rack stands on the boiler")
+	assert_gt(high - r * 1.1, float(_cfg().stock.crown_m) + 0.25, "the bells clear the roof and the fairing on it")   # (T-588: a power car is lower than the engine was)
+	assert_lt(float(pods.stand[0]), float(_cfg().stock.cant[1]) - 0.3, "the rack stands on the roof's shoulders")
+	assert_lt(float(pods.stand[1]), float(_cfg().stock.crown_m), "and no higher than its crown")
 	# the stop beam's boxes hang 0.63 to 0.93 m over its node, which is hoisted lift_m
 	var top := high + (r + 0.32) * cos(deg_to_rad(40.0))
 	assert_gt(float(gate.lift_m) + 0.63, top + 0.2, "the hoisted beam is over the fins (%.2f m)" % top)
