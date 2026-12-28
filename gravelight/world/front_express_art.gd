@@ -10,6 +10,7 @@ extends RefCounted
 const Batch := preload("res://gravelight/world/detail_batch.gd")
 const Track := preload("res://gravelight/world/front_train_art.gd")
 const Ride := preload("res://gravelight/world/ride_mesh.gd")
+const CrateFx := preload("res://gravelight/world/crate_fx.gd")
 
 
 ## The body's section: a ring of 4 points each side (the skirt's foot, the sill, the waist, the cantrail) and the
@@ -245,6 +246,86 @@ static func gangways(cfg: Dictionary, stock: Array) -> Array[RideGangway]:
 		out.append(RideGangway.hang(stock[i], wall, stock[i + 1], next_wall, collar_room(s) if int(row[3]) == 2 else collar_body(s),
 			s.collar, float(row[4]), float(row[5]), joint, float(cfg.bridge_draw_m)))
 	return out
+
+
+## T-594: how far each of the set's six vehicles' bodies runs along its own X, from the head to the tail (the
+## order of `gangway_rows`): [from, to, the flat stretches of its flank as [from, to] pairs]. A power car's nose is
+## not flat, and a coach's flank is broken by its doorway. Pure.
+static func spans(cfg: Dictionary) -> Array:
+	var body: Dictionary = cfg.coach
+	var half := float(cfg.wagon.half_m)
+	var door := float(body.door_half_m) + 0.07   # (the doorway and its posts)
+	var engine := [float(cfg.power.rear_m), float(cfg.power.tip_m), [[float(cfg.power.rear_m), float(cfg.power.nose_m)]]]
+	var middle := [-half, half, [[-half, half]]]
+	return [engine, middle,
+		[-float(body.in_m), float(body.out_m), [[-float(body.in_m), -door], [door, float(body.out_m)]]],
+		[-float(body.out_m), float(body.in_m), [[-float(body.out_m), -door], [door, float(body.in_m)]]],
+		middle, engine]
+
+
+## T-594: a soot mark for a car's flank, hidden until a blast puts it somewhere (Service._mark): a pale ring of
+## burnt paint on a plate and, over its middle, the black of the soot itself ("Core"), both soft stains
+## (CrateFx.soot_mat). The ring is what shows on a dark panel in the shade, the black on a lit one. `seed_v`: which
+## stain; `c`: "rock" "soot" (ash, ash_share, core, core_share); drawn out to `far` metres.
+static func soot(seed_v: float, c: Dictionary, far: float) -> MeshInstance3D:
+	var plate := QuadMesh.new()
+	plate.size = Vector2.ONE
+	var mark := MeshInstance3D.new()
+	mark.name = "Soot"
+	mark.mesh = plate
+	mark.material_override = CrateFx.soot_mat(float(c.ash_share), seed_v, Color(str(c.ash)))
+	mark.visible = false
+	var core := MeshInstance3D.new()
+	core.name = "Core"
+	core.mesh = plate
+	core.material_override = CrateFx.soot_mat(float(c.core_share), seed_v + 3.1)
+	core.scale = Vector3(float(c.core[0]), float(c.core[1]), 1.0)
+	core.position = Vector3(0.0, 0.0, 0.004)   # (the plate faces +Z: a hair further out than the ring)
+	core.sorting_offset = 0.05                  # and drawn after it
+	mark.add_child(core)
+	for stain: MeshInstance3D in [mark, core]:
+		stain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		stain.visibility_range_end = far
+	return mark
+
+
+## T-594: the dust a blast shakes out of coach `i`'s ceiling: a puff along the roof's middle that falls through
+## the coach and rides with it (CrateFx.puff, in the coach's own frame); off until Service.blast starts it.
+static func dust(car: Node3D, i: int, cfg: Dictionary) -> CPUParticles3D:
+	var s := Shape.new(cfg)
+	var c: Dictionary = cfg.rock.dust
+	var body: Dictionary = cfg.coach
+	var inner := -1.0 if i == 0 else 1.0
+	var long := (float(body.in_m) + float(body.out_m)) * 0.5
+	var p: CPUParticles3D = CrateFx.puff(Color(str(c.color)), int(c.amount), Vector3(long - 0.5, 0.03, s.cant_z - 0.4), 0.15)
+	p.name = "RoofDust"
+	p.local_coords = true
+	p.scale_amount_min = float(c.size[0])
+	p.scale_amount_max = float(c.size[1])
+	p.lifetime = float(c.fall_s)
+	p.direction = Vector3.DOWN
+	p.spread = 25.0
+	p.gravity = Vector3(0.0, -float(c.gravity), 0.0)
+	p.position = Vector3(inner * (float(body.in_m) - float(body.out_m)) * 0.5, s.crown_y - 0.22, 0.0)
+	car.add_child(p)
+	return p
+
+
+## T-594: the rack over coach `i`'s bench: the galley's bottles and glasses (ShatterSet: a shot breaks one, a
+## blast breaks what it reaches, and broken stays broken for the match). Its board and rail are in the coach's
+## mesh (`coach`); the numbers are "rock" "rack".
+static func rack(car: Node3D, i: int, cfg: Dictionary) -> ShatterSet:
+	var spec: Dictionary = cfg.rock.rack
+	var inner := -1.0 if i == 0 else 1.0
+	var x := -inner * float(cfg.coach.out_m) + inner * float(spec.in_m)
+	var glass := ShatterSet.new()
+	glass.name = "Rack"
+	var items: Array = []
+	for row: Array in spec.items:   # [metres across, kind, height scale]
+		items.append([Vector3(x, float(cfg.deck_m) + float(spec.up_m), float(row[0])), str(row[1]), float(row[2])])
+	glass.items = items
+	car.add_child(glass)
+	return glass
 
 
 ## The raised line under `path` from `from` metres along it to its end: a concrete deck (a slab with a kerb each
@@ -887,6 +968,18 @@ static func coach(parent: Node3D, i: int, cfg: Dictionary, art: Track = null) ->
 	k.box(Vector3(x_out + inner * 0.3, top + 0.4, 0), Vector3(0.46, 0.1, bench), s.seat)
 	k.box(Vector3(x_out + inner * 0.1, top + 0.75, 0), Vector3(0.08, 0.6, bench), s.seat)
 	k.box(Vector3(x_out + inner * 0.3, top + 0.18, 0), Vector3(0.4, 0.34, bench - 0.1), s.wood)
+	# (T-594) the rack over the bench: a board on two brackets and a rail to keep the glass on it (`rack`)
+	if (cfg.get("rock", {}) as Dictionary).has("rack"):
+		var shelf: Dictionary = cfg.rock.rack
+		var at := x_out + inner * float(shelf.in_m)
+		var up := top + float(shelf.up_m)
+		var deep := float(shelf.deep_m)
+		var wide := float(shelf.wide_m)
+		k.box(Vector3(at, up - 0.015, 0), Vector3(deep, 0.03, wide), s.wood)
+		k.tube(Vector3(at + inner * (deep * 0.5 - 0.012), up + 0.07, -wide * 0.5), Vector3(at + inner * (deep * 0.5 - 0.012), up + 0.07, wide * 0.5), 0.008, s.trim, 6)
+		for side: float in [-1.0, 1.0]:
+			k.box(Vector3(at, up - 0.09, side * (wide * 0.5 - 0.06)), Vector3(deep - 0.04, 0.12, 0.03), s.wood)
+			k.tube(Vector3(at + inner * (deep * 0.5 - 0.012), up - 0.015, side * wide * 0.5), Vector3(at + inner * (deep * 0.5 - 0.012), up + 0.07, side * wide * 0.5), 0.008, s.trim, 6)
 	# the floor; a rail under the ceiling to hold on to, a lamp's dish at each lantern
 	k.box(Vector3((lo + hi) * 0.5, top - 0.05, 0), Vector3(hi - lo, 0.1, s.side_z * 2.0 - 0.06), s.wood)
 	k.tube(Vector3(-2.1, top + 2.12, 0), Vector3(2.1, top + 2.12, 0), 0.02, s.trim, 8)
@@ -928,6 +1021,7 @@ static func coach(parent: Node3D, i: int, cfg: Dictionary, art: Track = null) ->
 static func lantern(car: Node3D, at: Vector3, lamp: Dictionary) -> void:
 	var glow := OmniLight3D.new()
 	glow.name = "LanternLight"
+	glow.set_meta(&"lantern", true)
 	glow.position = at
 	glow.light_color = Color(str(lamp.color))
 	glow.light_energy = float(lamp.energy)
@@ -938,6 +1032,32 @@ static func lantern(car: Node3D, at: Vector3, lamp: Dictionary) -> void:
 	glow.distance_fade_begin = float(lamp.fade_begin_m)
 	glow.distance_fade_length = float(lamp.fade_length_m)
 	car.add_child(glow)
+
+
+## The lamps `lantern` hung in a vehicle. (Told by their mark, not by their name: the engine gives the second
+## of two that are named alike a name of its own as it is added.)
+static func lanterns(car: Node3D) -> Array[OmniLight3D]:
+	var out: Array[OmniLight3D] = []
+	for child: Node in car.get_children():
+		if child is OmniLight3D and child.has_meta(&"lantern"):
+			out.append(child as OmniLight3D)
+	return out
+
+
+## T-594: the glow of the lamps' dishes in a coach's ceiling, as a material of that coach's own (the dishes are
+## in its body's mesh with the finish every such dish shares): so a coach whose lamps a blast puts out can dim
+## its dishes with them. Null when the body has no such glowing surface.
+static func dish_glow(car: Node3D, cfg: Dictionary) -> StandardMaterial3D:
+	var body := car.get_node_or_null("Body") as MeshInstance3D
+	var shared := Ride.mat(str(cfg.lantern.dish)) as StandardMaterial3D
+	if body == null or body.mesh == null or shared == null or not shared.emission_enabled:
+		return null
+	for surface in body.mesh.get_surface_count():
+		if body.mesh.surface_get_material(surface) == shared:
+			var own := shared.duplicate() as StandardMaterial3D
+			body.set_surface_override_material(surface, own)
+			return own
+	return null
 
 
 ## T-584: an engine's lamp: a lit lens over the smokebox lamp and the beam it throws up the line (no shadows).

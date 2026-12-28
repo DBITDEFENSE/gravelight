@@ -40,6 +40,13 @@ extends Node
 ## that come nearer than they may ("stock" "collar": bend_deg, room_m). --views=joint,hinge,over (with
 ## --pictures) adds three pictures: through the gangway between the coaches from the rider's own, the van's from
 ## outside, and the room's from over the roofs.
+## T-594, --blast: what blasts do to the train (RideRock), and nothing else. At a stand: one beside the first
+## coach (on its open side), one under it, one out of reach and three in a row over the platform, each said in
+## numbers (how hard every vehicle felt it, how far each rolled, lifted and slid, how long until all were at rest
+## and whether they stand where they stood, what the coach's lamps did, the soot marks and the broken glass); then
+## the first leg of a ride with one beside the rider's coach. --check fails what is out of "rock"'s bounds. With
+## --pictures=<anything> the first blast is also drawn at six moments: the flank that faced it, along that flank,
+## the panel with the soot mark from close by, and inside the coach.
 const Train := preload("res://gravelight/world/front_train.gd")
 const Stock := preload("res://gravelight/world/front_express_art.gd")
 const RIDE := "res://.smoke_logs/ride/"
@@ -564,6 +571,11 @@ func _run() -> void:
 		print("RESULT probe_express_motion ", "FAIL" if fails or _shot == 0 else "PASS")
 		get_tree().quit(1 if fails or _shot == 0 else 0)
 		return
+	if "--blast" in OS.get_cmdline_user_args():
+		await _blasts()
+		print("RESULT probe_express_motion ", "FAIL" if fails else "PASS")
+		get_tree().quit(1 if fails else 0)
+		return
 	if tape_path != "":
 		_tape = AudioEffectRecord.new()
 		AudioServer.add_bus_effect(0, _tape)   # the Master bus: everything the rider hears
@@ -687,6 +699,225 @@ func _peak(wav: AudioStreamWAV) -> float:
 	for i in range(0, data.size() - 1, 32):
 		most = maxi(most, absi(data.decode_s16(i)))
 	return most / 32768.0
+
+
+## T-594, --blast: see the header.
+func _blasts() -> void:
+	var rock: RideRock = train.get("rock")
+	if rock == null:
+		print(TAG, "this train has no springs (no \"rock\" in its data)")
+		fails += 1
+		return
+	var c: Dictionary = train.cfg.rock
+	var car: Node3D = train.art.cars[0]
+	var floor_y := float(train.cfg.deck_m)
+	await _stand_at(0)
+	await _wait(1.0)
+	var side := signf(car.to_local(train.platforms[0]).z)   # the platform's side of the coach
+	if side == 0.0:
+		side = 1.0
+	print(TAG, "blasts: the train stands at %s; its springs swing at %.2f Hz, damping %.2f; a blast of %.0f m is felt within %.1f m" % [
+		train.cfg.names[train.dock], float(c.hz), float(c.damp), float(c.full_radius_m), RideRock.reach(float(c.full_radius_m), c)])
+	var room_m := float(train.cfg.stock.collar.room_m)
+	var most := float(c.roll_deg) * float(c.most)
+	# beside the first coach, on its open side (the pictures see that flank; the three below are over the platform)
+	var beside: Dictionary = await _trial("beside the first coach", car.to_global(Vector3(1.2, floor_y + 0.2, -side * 3.2)), float(c.full_radius_m), 2, true)
+	if check:
+		_hold(float(beside.roll) >= 0.8 and float(beside.roll) <= most + 0.01, "it rolls the coach by %.2f degrees (0.8 to %.2f wanted)" % [float(beside.roll), most])
+		_hold(float(beside.away) > 0.0, "away from the blast")
+		_hold(float(beside.rest_s) > 0.8 and float(beside.rest_s) < 6.0, "the set is at rest again after %.1f s" % float(beside.rest_s))
+		_hold(float(beside.back_m) < 0.0005 and float(beside.back_deg) < 0.005, "and stands where it stood (%.2f mm, %.4f degrees off)" % [float(beside.back_m) * 1000.0, float(beside.back_deg)])
+		_hold(int(beside.lamps) == (train.cfg.lantern.x as Array).size() and float(beside.lamp_low) < 0.5 and float(beside.lamp_end) > 0.999, "its %d lamps went down to %.2f and burn again" % [int(beside.lamps), float(beside.lamp_low)])
+		_hold(int(beside.soot) >= 1, "it keeps a soot mark (%d on the train)" % int(beside.soot))
+		_hold(float(beside.room) >= room_m, "the gangways' ends keep %.3f m while it swings" % float(beside.room))
+		_hold(float(beside.far_roll) < float(beside.roll) * 0.6, "the power car at the far end rolls less (%.2f degrees)" % float(beside.far_roll))
+	# under the coach: it lifts it
+	var under: Dictionary = await _trial("under the first coach", car.to_global(Vector3(0.0, -4.5, 0.0)), float(c.full_radius_m), 2, false)
+	if check:
+		_hold(float(under.heave) > 0.002 and float(under.heave) <= float(c.heave_m) * float(c.most) + 0.0005, "it lifts the coach by %.1f mm" % (float(under.heave) * 1000.0))
+		_hold(float(under.roll) < 0.2, "and hardly rolls it (%.2f degrees)" % float(under.roll))
+	# out of reach: nothing
+	var far: Dictionary = await _trial("out of reach", car.to_global(Vector3(0.0, floor_y, side * (RideRock.reach(2.5, c) + 2.0))), 2.5, 2, false)
+	if check:
+		_hold(float(far.felt) == 0.0 and float(far.roll) == 0.0 and float(far.rest_s) == 0.0, "nothing moves")
+	# three in a row over the platform, a twelfth of a second apart: they add up, and the stops hold the coach at `most`
+	var row: Array[Vector3] = []
+	for i in 3:
+		row.append(car.to_global(Vector3(-1.0 + i, floor_y + 0.2, side * 2.6)))
+	var three: Dictionary = await _trial("three in a row beside it", row[0], float(c.full_radius_m), 2, false, null, [row[1], row[2]])
+	if check:
+		_hold(float(three.roll) <= most + 0.01 and float(three.roll) > float(beside.roll), "three roll it by %.2f degrees: more than one, and no more than %.2f" % [float(three.roll), most])
+		_hold(float(three.back_m) < 0.0005 and float(three.back_deg) < 0.005, "and it stands where it stood afterwards (%.2f mm, %.4f degrees off)" % [float(three.back_m) * 1000.0, float(three.back_deg)])
+		_hold(float(three.room) >= room_m, "the gangways' ends keep %.3f m" % float(three.room))
+	var broken := 0
+	var pieces := 0
+	for glass: ShatterSet in train.get("racks"):
+		broken += glass.broken_count()
+		pieces += glass.items.size()
+	print(TAG, "blasts at a stand: %d of %d pieces of glass in the racks are broken, %d soot marks are on the train" % [broken, pieces, _soot_shown()])
+	if check:
+		_hold(pieces > 0 and broken > 0, "glass broke in the racks")
+	# ---- under way: the first leg, one beside the rider's coach
+	Economy.grant_raw(p.player_id, int(train.link.cost) * 2)
+	p.use_interactable(train.terminals[0])
+	var off: bool = await _until(func() -> bool: return train.state == &"ride", float(train.cfg.boarding_s) + float(train.cfg.get("dwell_s", 0.0)) + 3.0)
+	if not off:
+		print(TAG, "the train did not leave (%s)" % train.state)
+		fails += 1
+		return
+	var planned := train.seconds()
+	await _wait(planned * 0.45)
+	var mine: Node3D = train.art.cars[train.car_of(maxi(train.riders.find(p.player_id), 0))]
+	var seat_was := mine.to_local(p.global_position)
+	var speed := _speed_now()
+	var ride: Dictionary = await _trial("under way at %.1f m/s, beside the rider's coach" % speed, mine.to_global(Vector3(0.5, floor_y, 3.4)), float(c.full_radius_m), train.art.cars.find(mine) + 2, false, mine)
+	var slip := mine.to_local(p.global_position).distance_to(seat_was)
+	var arrived: bool = await _until(func() -> bool: return train.state != &"ride", planned + 5.0)
+	print(TAG, "blasts under way: the rider kept his place in the coach within %.1f mm; the leg of %.1f s ended in %s" % [slip * 1000.0, planned, train.state])
+	if check:
+		_hold(float(ride.roll) >= 0.8, "under way it rolls the rider's coach by %.2f degrees" % float(ride.roll))
+		_hold(float(ride.rest_s) > 0.8 and float(ride.rest_s) < 6.0, "and it is at rest again after %.1f s" % float(ride.rest_s))
+		_hold(slip < 0.02, "the rider keeps his place in the coach")
+		_hold(arrived, "the train arrives")
+
+
+func _hold(ok: bool, what: String) -> void:
+	if not ok:
+		fails += 1
+	print(TAG, "PASS " if ok else "FAIL ", what)
+
+
+func _speed_now() -> float:
+	var h := 1.0 / Engine.physics_ticks_per_second
+	return absf(float(train.call("_run_m", train.elapsed)) - float(train.call("_run_m", train.elapsed - h))) / h
+
+
+func _soot_shown() -> int:
+	var n := 0
+	for mark: MeshInstance3D in train.get("soot"):
+		n += 1 if mark.visible else 0
+	return n
+
+
+## One blast at `at` of `radius`, then the set until it is at rest (8 s at the most): what `watch` (a vehicle,
+## counted from the head) and the others did. `car`: the coach whose lamps are read (the first without one).
+## With `shoot`, pictures at six moments. `more`: places of further blasts of that size, one every twelfth of a
+## second after the first.
+func _trial(what: String, at: Vector3, radius: float, watch: int, shoot: bool, car: Node3D = null, more: Array = []) -> Dictionary:
+	var rock: RideRock = train.get("rock")
+	var stock := _stock()
+	var gangs: Array = train.get("gangways")
+	var spans: Array = train.get("_spans")
+	if car == null:
+		car = train.art.cars[0]
+	var lamps: Array[OmniLight3D] = []
+	var lit: Array[float] = []
+	for lamp: OmniLight3D in Stock.lanterns(car):
+		lamps.append(lamp)
+		lit.append(float(train.cfg.lantern.energy))
+	var stood: Array[Transform3D] = []   # where each stands on the rails (one that still swings from a blast before: without that)
+	for i in stock.size():
+		stood.append(stock[i].global_transform * rock.lean(i).affine_inverse())
+	var under_way: bool = train.state == &"ride" or train.state == &"call"
+	var felt: Array[float] = []
+	var here := stock[watch].global_transform.affine_inverse() * at
+	for i in stock.size():
+		felt.append(RideRock.felt(at, radius, stock[i].global_transform, Vector2(float(spans[i][0]), float(spans[i][1])), train.cfg.rock))
+	Effects.explosion(at, radius)   # the real thing: drawn, heard, and given to the train by Effects.exploded
+	var later := more.duplicate()
+	var due := 1.0 / 12.0
+	var out := {"felt": felt[watch], "roll": 0.0, "away": 0.0, "heave": 0.0, "slide": 0.0, "far_roll": 0.0, "rest_s": 0.0,
+		"lamp_low": 1.0, "lamp_end": 1.0, "lamps": lamps.size(), "room": INF, "twist": 0.0, "back_m": 0.0, "back_deg": 0.0, "soot": 0}
+	var moments: Array[float] = [0.0, 0.1, 0.2, 0.5, 1.0, 3.6]
+	var shooting := shoot and pictures > 0.0
+	var dt := 1.0 / Engine.physics_ticks_per_second
+	var tick0 := Engine.get_physics_frames()
+	var t := 0.0
+	var rest := -1.0
+	var first_roll := 0.0
+	var rolls: Array[float] = []
+	for i in stock.size():
+		rolls.append(0.0)
+	while t < 8.0:
+		if not later.is_empty() and t >= due - 0.0001:
+			Effects.explosion(later.pop_front(), radius)
+			due += 1.0 / 12.0
+		if shooting and not moments.is_empty() and t >= moments[0] - 0.0001:
+			moments.pop_front()
+			await _blast_pictures(car, signf(here.z) if here.z != 0.0 else 1.0, t)
+		for i in stock.size():
+			var x := rock.state(i)
+			rolls[i] = maxf(rolls[i], absf(x.x))
+			if i == watch:
+				if first_roll == 0.0 and absf(x.x) > 0.05:
+					first_roll = x.x
+				out.heave = maxf(float(out.heave), absf(x.y))
+				out.slide = maxf(float(out.slide), absf(x.z))
+		for i in mini(gangs.size(), stock.size() - 1):
+			var g: RideGangway = gangs[i]
+			out.room = minf(float(out.room), RideGangway.room(g.outline, g.end()))
+			out.twist = maxf(float(out.twist), absf(rock.state(i).x - rock.state(i + 1).x))
+		for i in lamps.size():
+			out.lamp_low = minf(float(out.lamp_low), lamps[i].light_energy / maxf(0.001, lit[i]))
+		if rock.settled() and t > 0.0 and later.is_empty():
+			if rest < 0.0:
+				rest = t
+			if not shooting or moments.is_empty():
+				break
+		await get_tree().physics_frame
+		t = (Engine.get_physics_frames() - tick0) * dt
+	var moved: bool = float(rolls.max()) > 0.0 or float(out.heave) > 0.0 or float(out.slide) > 0.0
+	out.rest_s = (rest if rest >= 0.0 else t) if moved else 0.0
+	out.roll = rolls[watch]
+	out.far_roll = rolls[0 if watch >= 3 else stock.size() - 1]
+	# away from the blast: a blast on the vehicle's +Z side turns it about -X (its roof goes toward -Z)
+	out.away = -first_roll * signf(here.z) if here.z != 0.0 else 0.0
+	await _wait(0.3)   # (a frame for the lamps, and the cars stood once more at rest)
+	for i in lamps.size():
+		out.lamp_end = minf(float(out.lamp_end), lamps[i].light_energy / maxf(0.001, lit[i]))
+	if not under_way:
+		for i in stock.size():
+			out.back_m = maxf(float(out.back_m), stock[i].global_position.distance_to(stood[i].origin))
+			out.back_deg = maxf(float(out.back_deg), rad_to_deg(stock[i].global_basis.y.angle_to(stood[i].basis.y)))
+	out.soot = _soot_shown()
+	print(TAG, "blast %s (%.1f m): %s %s (from the head to the tail) | it rolls them %s degrees, the one watched %s, lifts it by %.1f mm and slides it %.1f mm | at rest after %.2f s%s | lamps down to %.2f, then %.2f | the gangways twist by up to %.2f degrees and their ends keep %.3f m | %d soot marks" % [
+		what, radius, "the first is felt" if not more.is_empty() else "felt",
+		", ".join(felt.map(func(k: float) -> String: return "%.2f" % k)),
+		", ".join(rolls.map(func(r: float) -> String: return "%.2f" % r)),
+		"away from it" if float(out.away) > 0.0 else ("toward it" if float(out.away) < 0.0 else "neither way"),
+		float(out.heave) * 1000.0, float(out.slide) * 1000.0, float(out.rest_s),
+		"" if under_way else ", %.2f mm and %.4f degrees from where it stood" % [float(out.back_m) * 1000.0, float(out.back_deg)],
+		float(out.lamp_low), float(out.lamp_end), float(out.twist), float(out.room), int(out.soot)])
+	return out
+
+
+## Four pictures of the first coach `t` seconds after a blast on its `side`: the flank that faced it, along that
+## flank from the van, the panel where the soot mark is from close by, and inside toward the bench and its rack.
+func _blast_pictures(car: Node3D, side: float, t: float) -> void:
+	var floor_y := float(train.cfg.deck_m)
+	var skin := float(train.cfg.stock.sill[1])
+	var views := [   # (inside first: its pictures at 0 and 0.1 s are taken while the lamps are out)
+		["inside", car.to_global(Vector3(-0.9, floor_y + 1.55, -side * 0.35)), car.to_global(Vector3(2.9, floor_y + 1.85, side * 0.1)), 74.0],
+		["flank", car.to_global(Vector3(0.6, floor_y + 1.5, side * 7.6)), car.to_global(Vector3(0.4, floor_y + 0.9, 0.0)), 55.0],
+		["along", car.to_global(Vector3(8.6, floor_y + 1.8, side * (skin + 1.1))), car.to_global(Vector3(-3.0, floor_y + 1.45, side * (skin - 0.2))), 50.0],
+		["mark", car.to_global(Vector3(1.5, floor_y + 0.75, side * (skin + 2.5))), car.to_global(Vector3(1.5, floor_y + 0.4, side * skin)), 50.0]]
+	for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		(layer as CanvasLayer).visible = false
+	for view: Array in views:
+		_eye.attributes = null
+		_eye.fov = float(view[3])
+		_eye.global_position = view[1]
+		_eye.look_at(view[2])
+		_eye.make_current()
+		_eye.reset_physics_interpolation()
+		await RenderingServer.frame_post_draw
+		var pic := get_viewport().get_texture().get_image()
+		if pic == null or pic.save_jpg(RIDE.path_join("%03d_%s.jpg" % [_shot, view[0]]), 0.9) != OK:
+			print(TAG, "could not save a picture")
+			fails += 1
+	p.camera.make_current()
+	print(TAG, "pictures %03d: %.2f s after the blast" % [_shot, t])
+	_shot += 1
 
 
 func _stand_at(stop: int) -> void:

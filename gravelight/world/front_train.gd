@@ -673,6 +673,7 @@ func _under_way() -> bool:
 ## 1 on some frames (the engine's jitter fix), and a car held to 1 on those slipped 2 to 3 mm against the eye.
 func _process(dt: float) -> void:
 	var mine := map.player if map != null and is_instance_valid(map.player) else null
+	_ride_rock(mine, dt)
 	_ride_light(mine, dt)
 	if not _under_way():
 		_rest_view(mine, dt)
@@ -788,6 +789,11 @@ func _ride_sound(mine: Player, run_s: float, dt: float) -> void:
 	var ear := view.global_position if view != null else (mine.global_position if mine != null else middle)
 	sound.hall = shelter(ear).length()
 	sound.step(middle, _axles, _lead_axle(c, way), way, car.global_basis.x * way, _run_m(run_s), v, dt, ear, aboard)
+
+
+## T-594: one drawn frame of a set's springs after a blast near it (the Express has them: RideRock).
+func _ride_rock(_mine: Player, _dt: float) -> void:
+	pass
 
 
 ## T-593: what the bellows between a set's cars do over the rails this drawn frame (the Express has them).

@@ -1,5 +1,13 @@
 # NEEDS DEVIN
 
+## Blasts rock the Express (T-594) | 28 December
+
+- [ ] **Throw a grenade beside the train at a platform and watch a coach.** Say if it rocks too much or too little. That is one number in `data/gravelight/front_express.json` ("rock": `roll_deg`, now 2.4; `most` is how far several blasts can take it).
+- [ ] **Ride it and have a grenade go off beside your coach.** Say if the lamps blinking and the dust are right, or too much.
+- [ ] **Look at a scorch mark on a red panel.** Say if you want it bigger or darker ("rock", "soot").
+- [ ] **Still open from before:** rooftop combat for players, and walking freely aboard with physics. Those are the two parts of your brief I have not built. Say if you want them.
+- [ ] **Next is the performance pass** you asked for on the 27th, unless you say otherwise. I will measure first and send you the numbers before I change anything.
+
 ## The Express's gangways (T-593) | 28 December
 
 - [ ] **Ride round a curve and look at the bellows between the coaches.** Say if they look right to you, and if the shake over the rail joints is too much or too little. That is two numbers in `data/gravelight/front_express.json` ("stock", "collar", "ride": `up_m`, `side_m`).
