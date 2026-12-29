@@ -2687,9 +2687,14 @@ static func _place_limb(m: MeshInstance3D, a: Vector3, b: Vector3) -> void:
 func _pose_arm(hand_node: Node3D, limbs: Array[MeshInstance3D], forearm: MeshInstance3D, hand_xf: Transform3D,
 		shoulder: Vector3, side: float, grip_radius: float) -> void:
 	hand_node.transform = hand_xf
-	var wrist: Vector3 = hand_xf * WeaponModels.hand_wrist(side < 0.0, grip_radius)
+	var joint := WeaponModels.hand_wrist(side < 0.0, grip_radius)
+	var wrist: Vector3 = hand_xf * joint
 	var elbow: Vector3 = _solve_elbow(shoulder, wrist, UPPER_ARM, FOREARM, ELBOW_POLE * Vector3(side, 1, 1))
 	var dir: Vector3 = (elbow - wrist).normalized()
+	# A close weapon can put the pole on the palm side of the wrist. Limit
+	# the visible bend and let the upper sleeve take up the difference.
+	dir = Arms.pose_wrist(hand_node, joint, dir)
+	elbow = wrist + dir * FOREARM
 	var fx: Transform3D = WeaponModels._seg_xf(wrist, wrist + dir)
 	forearm.transform = Transform3D(fx.basis, wrist)
 	# Tuck the open sleeve rim over the cuff and overlap the two tubes at the bent elbow.

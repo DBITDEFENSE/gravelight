@@ -25,7 +25,7 @@ func build(cfg: Dictionary) -> void:
 	var strap_w: float = float(cfg.get("strap_w", 0.016))
 	var case_r: float = float(cfg.get("case_r", 0.0165))
 	var case_h: float = float(cfg.get("case_h", 0.008))
-	var strap: MeshInstance3D = _cyl(strap_r, strap_r, strap_w, _mat(cfg, "strap_color", 0.85, 0.0))
+	var strap: MeshInstance3D = _band(cfg, strap_r, strap_w)
 	strap.name = "Strap"
 	add_child(strap)
 	# the case: a short cylinder whose axis is +Z, standing on the strap
@@ -37,20 +37,26 @@ func build(cfg: Dictionary) -> void:
 	case_mi.rotation = Vector3(PI * 0.5, 0, 0)   # cylinder axis Y -> the face normal Z
 	face.add_child(case_mi)
 	var dial_r: float = case_r * float(cfg.get("dial_share", 0.86))
+	var bezel := _bezel(cfg, case_r, dial_r)
+	bezel.name = "Bezel"
+	bezel.rotation.x = PI * 0.5
+	bezel.position.z = case_h * 0.5
+	face.add_child(bezel)
+	# The feet slope down to the strap at twelve and six.
+	for side: float in [-1.0, 1.0]:
+		for end: float in [-1.0, 1.0]:
+			var lug := _box(Vector3(0.0024, 0.0086, 0.0036), case_mi.material_override)
+			lug.position = Vector3(side * (strap_w * 0.5 + 0.00085), end * case_r * 0.93, -case_h * 0.55)
+			lug.rotation.x = -end * 0.56
+			face.add_child(lug)
 	var dial: MeshInstance3D = _cyl(dial_r, dial_r, 0.0008, _mat(cfg, "dial_color", 0.7, 0.0))
 	dial.rotation = Vector3(PI * 0.5, 0, 0)
 	dial.position = Vector3(0, 0, case_h * 0.5 + 0.0002)
 	face.add_child(dial)
 	var top: float = case_h * 0.5 + 0.0008
-	var mark_mat: StandardMaterial3D = _mat(cfg, "mark_color", 0.5, 0.0)
-	for i: int in 12:
-		var a: float = TAU * float(i) / 12.0
-		var big: bool = i % 3 == 0
-		var m: MeshInstance3D = _box(Vector3(0.0011 if big else 0.0007, dial_r * (0.24 if big else 0.16), 0.0005), mark_mat)
-		var rr: float = dial_r * (0.8 if big else 0.84)
-		m.position = Vector3(sin(a) * rr, cos(a) * rr, top)
-		m.rotation = Vector3(0, 0, -a)
-		face.add_child(m)
+	var marks := _indices(cfg, dial_r)
+	marks.position.z = top
+	face.add_child(marks)
 	# the round window at six o'clock: a cream disc with the round in black
 	var win_r: float = dial_r * float(cfg.get("window_share", 0.3))
 	var win_y: float = -dial_r * float(cfg.get("window_at", 0.45))
@@ -119,12 +125,102 @@ func _hand(length: float, width: float, mat: Material, z: float) -> Node3D:
 	return pivot
 
 
+## Closed profiles spun about the local Y axis. The band, its rolled edges
+## and saddle stitches share one surface. The bezel uses the same lathe.
+static func _turn(st: SurfaceTool, profile: Array, tint: Color) -> void:
+	for i: int in 64:
+		var a := TAU * i / 64
+		var b := TAU * (i + 1) / 64
+		var u := Vector3(cos(a), 0, sin(a))
+		var v := Vector3(cos(b), 0, sin(b))
+		for j: int in profile.size():
+			var p: Vector3 = profile[j]
+			var q: Vector3 = profile[(j + 1) % profile.size()]
+			st.set_color(Color(tint * p.z, 1.0))
+			var start := u * p.x + Vector3.UP * p.y
+			var next := v * p.x + Vector3.UP * p.y
+			var end := u * q.x + Vector3.UP * q.y
+			var corner := v * q.x + Vector3.UP * q.y
+			for point: Vector3 in [start, next, corner, start, corner, end]:
+				st.add_vertex(point)
+
+
+static func _finish(st: SurfaceTool, rough: float, metal: float) -> MeshInstance3D:
+	st.generate_normals()
+	st.index()
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = rough
+	mat.metallic = metal
+	st.set_material(mat)
+	var part := MeshInstance3D.new()
+	part.mesh = st.commit()
+	return part
+
+
+static func _band(cfg: Dictionary, r: float, w: float) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var h := w * 0.5
+	var hide := _color(cfg, "strap_color").srgb_to_linear()
+	_turn(st, [
+		Vector3(r - 0.003, -h, 0.38), Vector3(r - 0.0005, -h, 0.72),
+		Vector3(r, -h + 0.00055, 1.16), Vector3(r, -h + 0.001, 0.65),
+		Vector3(r - 0.00018, -h + 0.0023, 0.9), Vector3(r, -h + 0.003, 1.0),
+		Vector3(r, h - 0.003, 0.93), Vector3(r - 0.00018, h - 0.0023, 0.63),
+		Vector3(r, h - 0.001, 1.15), Vector3(r, h - 0.00055, 0.88),
+		Vector3(r - 0.0005, h, 0.48), Vector3(r - 0.003, h, 0.34)], hide)
+	var thread := hide.lerp(_color(cfg, "hand_color").srgb_to_linear(), 0.18)
+	st.set_color(thread)
+	for side: float in [-1.0, 1.0]:
+		for i: int in 48:
+			var a := TAU * i / 48
+			var b := TAU * (i + 0.68) / 48
+			var line := Vector3.UP * side * (h - 0.0017)
+			var p := Vector3(cos(a), 0, sin(a)) * (r + 0.00014) + line
+			var q := Vector3(cos(b), 0, sin(b)) * (r + 0.00014) + line
+			var d := Vector3.UP * 0.00023
+			for v: Vector3 in [p - d, q - d, q + d, p - d, q + d, p + d]:
+				st.add_vertex(v)
+	return _finish(st, 0.55, 0.0)
+
+
+static func _bezel(cfg: Dictionary, r: float, dial: float) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_turn(st, [
+		Vector3(dial - 0.0003, -0.001, 0.36), Vector3(r, -0.001, 0.54),
+		Vector3(r, 0.00025, 1.0), Vector3(r - 0.00055, 0.00105, 1.1),
+		Vector3(dial + 0.00055, 0.00135, 0.68), Vector3(dial, 0.00105, 0.35),
+		Vector3(dial - 0.0003, 0.00045, 0.42)], _color(cfg, "case_color").srgb_to_linear())
+	return _finish(st, 0.28, 0.91)
+
+
+## A single dial print replaces the separate hour-bar nodes.
+static func _indices(cfg: Dictionary, r: float) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var paint := _color(cfg, "mark_color").srgb_to_linear()
+	for i: int in 60:
+		var a := TAU * i / 60
+		var big := i % 15 == 0
+		var hour := i % 5 == 0
+		var out := Vector3(sin(a), cos(a), 0)
+		var across := Vector3(cos(a), -sin(a), 0) * r * (0.048 if big else (0.032 if hour else 0.012))
+		var p := out * r * (0.67 if big else (0.75 if hour else 0.86))
+		var q := out * r * 0.92
+		st.set_color(Color(paint * (1.0 if hour else 0.62), 1.0))
+		for v: Vector3 in [p - across, q - across, q + across, p - across, q + across, p + across]:
+			st.add_vertex(v)
+	return _finish(st, 0.5, 0.0)
+
+
 static func _cyl(r_top: float, r_bot: float, h: float, mat: Material) -> MeshInstance3D:
 	var cm: CylinderMesh = CylinderMesh.new()
 	cm.top_radius = r_top
 	cm.bottom_radius = r_bot
 	cm.height = h
-	cm.radial_segments = 20
+	cm.radial_segments = 48 if r_top > 0.01 else 20
 	cm.rings = 1
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	mi.mesh = cm
