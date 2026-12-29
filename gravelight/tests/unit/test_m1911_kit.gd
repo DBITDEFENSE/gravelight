@@ -177,10 +177,27 @@ func test_crucible_keeps_the_attachments_and_upgrades_them() -> void:
 func test_crucible_forge_carries_the_kit() -> void:
 	var c: Crucible = Crucible.new()
 	_free.append(c)
-	assert_true(c.has_method("_forge"))
-	c.set("_result_kit", ["mag:drum"])
-	c.call("_reset")
-	assert_eq(c.get("_result_kit"), [], "a lost or taken weapon clears the stored kit")
+	add_child(c)
+	var pistol := _pistol("m1911:mag=drum,barrel=compensator,sights=raised_target,grip=stock,ammo=nachtglas,finish=nickel")
+	c._forge(1, "m1911_up", 1, WeaponKit.encode(pistol.kit), String(pistol.finish))
+	assert_not_null(c._fed.find_child("KitFlash", true, false), "the compensator goes into the forge")
+	if WeaponGLB.wants(&"m1911"):
+		var body := c._fed.get_child(0).get_node("Body/Mesh") as MeshInstance3D
+		var mat := body.get_surface_override_material(0) as ShaderMaterial
+		var nickel: Array = M1911Kit.finish_def(&"nickel")["color"]
+		assert_eq(mat.get_shader_parameter("metal_tint"), Color(nickel[0], nickel[1], nickel[2]))
+	c._offer()
+	assert_not_null(c._out.find_child("KitFlash", true, false), "Last Rites comes out with the compensator")
+	var bottom := WeaponModels.model_bounds(c._out).position.y * c._out.scale.y
+	assert_lt(c._float_label.position.y + 0.5 * c._float_label.font_size * c._float_label.pixel_size, bottom, "name below drum")
+	assert_eq(c._plate.position, c._float_label.position)
+	c._reset()
+	assert_eq(c._result_kit, [], "a lost or taken weapon clears the stored kit")
+	assert_eq(c._result_finish, "")
+	c._forge(2, "m1911_up")
+	assert_null(c._fed.find_child("KitFlash", true, false), "the next plain pistol stays plain")
+	c._offer()
+	assert_null(c._out.find_child("KitFlash", true, false), "the next offer stays plain too")
 
 
 func test_wall_buy_swap_takes_the_attachments_with_the_pistol() -> void:
