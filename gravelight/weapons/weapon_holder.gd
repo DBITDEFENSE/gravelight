@@ -2685,7 +2685,7 @@ static func _place_limb(m: MeshInstance3D, a: Vector3, b: Vector3) -> void:
 ## Poses one arm: hand at `hand_xf` (fist frame, see WeaponModels.hand_mesh), forearm cuff/rolled sleeve
 ## from the wrist toward the IK elbow, then sleeve limbs to the fixed shoulder.
 func _pose_arm(hand_node: Node3D, limbs: Array[MeshInstance3D], forearm: MeshInstance3D, hand_xf: Transform3D,
-		shoulder: Vector3, side: float, grip_radius: float) -> void:
+		shoulder: Vector3, side: float, grip_radius: float, watch_lift: float = 0.0) -> void:
 	hand_node.transform = hand_xf
 	var joint := WeaponModels.hand_wrist(side < 0.0, grip_radius)
 	var wrist: Vector3 = hand_xf * joint
@@ -2693,6 +2693,10 @@ func _pose_arm(hand_node: Node3D, limbs: Array[MeshInstance3D], forearm: MeshIns
 	var dir: Vector3 = (elbow - wrist).normalized()
 	# A close weapon can put the pole on the palm side of the wrist. Limit
 	# the visible bend and let the upper sleeve take up the difference.
+	# The watch comes across the chest. Follow the authored wrist axis so
+	# the elbow rises with the hand and the face stays fixed to the strap.
+	if watch_lift > 0.0:
+		dir = dir.slerp(hand_xf.basis.z.normalized(), watch_lift)
 	dir = Arms.pose_wrist(hand_node, joint, dir)
 	elbow = wrist + dir * FOREARM
 	var fx: Transform3D = WeaponModels._seg_xf(wrist, wrist + dir)
@@ -3031,6 +3035,7 @@ func _animate(delta: float, sprinting: bool) -> void:
 				_pose_arm(_hand_r, _arm_r, _forearm_r, _vm.transform * _gun.transform * _model.transform * grip, SHOULDER_R, 1.0, _grip_r_radius)
 		# support hand: on the gun, carrying a reload prop, or holding the grenade
 		var lh: Transform3D
+		var watch_lift := 0.0
 		if (_cooking or _throw_t > 0.0) and not throw_anim:
 			_throw_t = maxf(0.0, _throw_t - delta)
 			var back: float = 1.0 if _cooking else _throw_t / 0.25
@@ -3061,7 +3066,9 @@ func _animate(delta: float, sprinting: bool) -> void:
 			# UPDATE 25: the off-hand's owner (set_offhand): a body held, a reach into the world, the watch. A reload's
 			# hand and the grenade keep the hand; a melee swing does too unless the asker outranks it (the shield).
 			lh = _offhand_pose(delta, lh, lh_override == null and (not melee or _offhand_top_priority() >= int(_gn(gf.get("offhand", {}), "over_melee_priority"))))
-		_pose_arm(_hand_l, _arm_l, _forearm_l, lh, SHOULDER_L, -1.0, _lh_radius if not (_cooking or _throw_t > 0.0) else 0.03)
+			watch_lift = smoothstep(0.0, 1.0, _watch_lift)
+		_pose_arm(_hand_l, _arm_l, _forearm_l, lh, SHOULDER_L, -1.0,
+				_lh_radius if not (_cooking or _throw_t > 0.0) else 0.03, watch_lift)
 		_hand_r.visible = _model != null or melee
 		_forearm_r.visible = _hand_r.visible
 		for a: MeshInstance3D in _arm_r:
@@ -3864,6 +3871,7 @@ var _oh_b: float = 0.0                      # 0 = the hand on the gun, 1 = on th
 var _oh_last: Transform3D = Transform3D.IDENTITY   # the last request's hand, rig space (the hand eases back from it)
 var _oh_out: float = 0.0                    # the last request's return time (s)
 var _oh_pose: String = ""                   # the pose whose hand shape the left hand wears ("" = the gun's grip)
+var _watch_lift := 0.0                    # independent of whether the hand has already left the grip
 var _watch_wanted: bool = false             # the check_watch key, held (tick), and nothing cancels it
 ## The off-hand's reach into the world (presentation over the interact system: Player.interact_target and
 ## interact_progress, read on the local player's machine; the hold's timing and prompt are the Player's).
@@ -3895,6 +3903,16 @@ func _offhand_pose(delta: float, gun_lh: Transform3D, allowed: bool) -> Transfor
 		offhand_source = top["source"]
 	else:
 		offhand_source = &""
+	# With a pistol, both rest and watch are off the grip (_oh_b == 1).
+	# Ease between those two poses, including a release halfway through.
+	var checking := offhand_source == &"watch"
+	if checking or _watch_lift > 0.0:
+		var duration := _gn(OH, "watch_in" if checking else "watch_out")
+		_watch_lift = move_toward(_watch_lift, 1.0 if checking else 0.0, delta / maxf(MIN_TIME, duration))
+		if (checking or offhand_source == &"one_handed") and _offhand.has(&"one_handed"):
+			var rest := _offhand_target_xf(_offhand[&"one_handed"], OH)
+			var raised := _offhand_target_xf({"pose": &"watch", "target": null}, OH)
+			_oh_last = rest.interpolate_with(raised, smoothstep(0.0, 1.0, _watch_lift))
 	var t_out: float = maxf(MIN_TIME, _oh_out if _oh_out > 0.0 else _gn(OH, "blend_out"))
 	_oh_b = move_toward(_oh_b, 1.0 if not top.is_empty() else 0.0, delta / (t_in if not top.is_empty() else t_out))
 	# the hand's shape: the request's pose while the hand is more than half way off the gun, the grip's otherwise
