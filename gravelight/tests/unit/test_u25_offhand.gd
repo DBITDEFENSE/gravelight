@@ -233,6 +233,29 @@ func test_the_watch_comes_up_on_the_key_and_shows_the_round() -> void:
 	assert_ne(h.offhand_source, &"watch", "so does firing")
 
 
+func test_pistol_watch_moves_from_rest_and_back_without_snapping() -> void:
+	GLFeel.apply_preset("heavy")
+	var h := _hold("m1911")
+	_step(h, 0.5)
+	var rest := _lhand(h)
+	h.tick(DT, {"check_watch": true})
+	_step(h, DT)
+	var first := _lhand(h)
+	_step(h, GLFeel.f("gunfeel.offhand.watch_in"))
+	var raised := _lhand(h)
+	var travel := rest.distance_to(raised)
+	assert_gt(travel, 0.1)
+	assert_lt(first.distance_to(rest), travel * 0.1, "raising starts at the free hand")
+	var face := _rig_xf(h, h.get("_watch").get_node("Face"))
+	assert_gt(face.basis.y.dot(Vector3.UP), 0.9, "the dial is upright")
+	assert_lt(raised.x, 0.0, "the hand stays left of the pistol")
+	h.tick(DT, {})
+	_step(h, DT)
+	assert_lt(_lhand(h).distance_to(raised), travel * 0.1, "lowering starts at the watch")
+	_step(h, GLFeel.f("gunfeel.offhand.watch_out"))
+	assert_lt(_lhand(h).distance_to(rest), 0.001, "returns to rest")
+
+
 func test_the_watch_face_turns_to_the_eye_when_raised() -> void:
 	var h: WeaponHolder = _hold("thompson")
 	h.tick(DT, {"check_watch": true})
