@@ -121,8 +121,19 @@ class Service extends Train:
 		for c: Node in get_node("Viaduct").get_children():   # T-606: the dead walk round the piers south of the town
 			var pier := c as CollisionShape3D
 			if pier != null and (pier.shape as BoxShape3D).size.y > 2.0 and PIERS_WALKED.has_point(Vector2(pier.position.x, pier.position.z)):
-				pier.set_meta("aprons", Vector2.ZERO)
-				pier.add_to_group(&"transit_footprints")
+				# (its outline on the walk mesh is square to the world and on the navigation server's lattice: a slanted
+				# one leaves slivers the server cannot join)
+				var mark := CollisionShape3D.new()
+				var square := BoxShape3D.new()
+				var wide: Vector3 = (pier.transform * AABB(-(pier.shape as BoxShape3D).size * 0.5, (pier.shape as BoxShape3D).size)).size
+				square.size = Vector3(snappedf(wide.x + 0.9, 0.5) - 0.9, wide.y, snappedf(wide.z + 0.9, 0.5) - 0.9)
+				mark.shape = square
+				mark.disabled = true
+				mark.position = Vector3(snappedf(pier.position.x, 0.25), pier.position.y, snappedf(pier.position.z, 0.25))
+				mark.set_meta("aprons", Vector2.ZERO)
+				mark.set_meta("stage", true)
+				mark.add_to_group(&"transit_footprints")
+				pier.add_sibling(mark)
 		if harbour != null:
 			# T-584: Kaltenbrunn is the ring's terminus: a buffer stop at the end of its track
 			var last := Art.pose(path, path.get_baked_length() - 0.2)

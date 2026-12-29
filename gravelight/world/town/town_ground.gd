@@ -1,7 +1,7 @@
 class_name TownGround
 extends Node3D
 ## T-606 (the owner, 29 December: "I don't like the locations of the town, I wanted more area between the fence and the
-## train station and the town to be there"): 32 m of new ground south of the Inn's old edge. The edge between the
+## train station and the town to be there"): 48 m of new ground south of the Inn's old edge. The edge between the
 ## grounds and the Carters' road is taken down, its fence, its two spawn lanes and what stood behind it move out, and
 ## the station and its line stand at the far side (front_express.json, station_square.json). The map's scene and its
 ## baked walk mesh are not touched: the old edge is taken out of a match-local copy, and the new ground is a walk mesh
@@ -10,16 +10,17 @@ extends Node3D
 const Site := preload("res://gravelight/world/transit_site.gd")
 const Cuts := preload("res://gravelight/world/rocket/surface_damage.gd")
 ## The new play ground: x, z of its corner and its size. Its north side is the old edge.
-const AREA := Rect2(-20.0, 64.0, 53.8, 32.0)
+const AREA := Rect2(-20.0, 64.0, 53.8, 48.0)
 ## The level ground under and round it (the landscape leaves it out: LandscapeTerrain.DEFAULT_ANNEX, on its 5 m lattice).
-const ANNEX := Rect2(-45.0, 75.0, 80.0, 35.0)
-const CLEARED := Rect2(-22.5, 62.5, 59.0, 42.0)   # no tree stands here (the new ground, the station, the track)
-## How far the old edge's two spawn lanes move: [old x, new x]; both 32 m south. The first comes up the crossroads' road.
+const ANNEX := Rect2(-45.0, 75.0, 80.0, 50.0)
+const CLEARED := Rect2(-22.5, 62.5, 59.0, 58.0)   # no tree stands here (the new ground, the station, the track)
+## How far the old edge's two spawn lanes move: [old x, new x]; both 48 m south. The first comes up the crossroads' road.
 const LANES: Array = [[2.0, -10.75], [24.0, 29.5]]
-const SOUTH: float = 32.0
+const SOUTH: float = 48.0
 const EDGE_Z: float = 64.25
 const SEAM_Z: float = 62.25      # the walk meshes meet here, just inside the old edge
 const NAV_Y: float = 0.3
+const TILE: float = 4.0
 
 
 ## Before the fences are dressed (fence_detail.gd): the old south edge's own come away.
@@ -185,10 +186,10 @@ func _lay() -> void:
 	var g: Node3D = Props.group(self, "Snow", Vector3.ZERO)
 	var slab: MeshInstance3D = Props.block(g, Vector3(ANNEX.position.x, -0.5, ANNEX.position.y), Vector3(ANNEX.end.x, 0.0, ANNEX.end.y), "snow", false)
 	slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for s: Array in [[-13.3, 62.0, -8.2, 104.0], [1.8, 61.2, 24.6, 84.2], [15.9, 49.0, 20.1, 61.2], [-8.2, 78.6, 1.8, 80.4], [24.6, 70.0, 33.0, 73.6], [-0.4, 84.2, 28.0, 88.6]]:
+	for s: Array in [[-13.3, 62.0, -8.2, 120.0], [1.8, 76.4, 24.6, 100.2], [12.2, 61.2, 17.8, 76.4], [15.9, 49.0, 20.1, 61.2], [-8.2, 91.2, 1.8, 93.0], [24.6, 82.4, 33.0, 87.6], [-0.4, 100.2, 28.0, 104.6]]:
 		Props.block(g, Vector3(float(s[0]), -0.1, float(s[1])), Vector3(float(s[2]), 0.012, float(s[3])), "snow_trodden", false)
 	for x: float in [-11.75, -9.75]:
-		Props.block(g, Vector3(x - 0.14, -0.1, 62.0), Vector3(x + 0.14, 0.02, 104.0), "dirt", false)
+		Props.block(g, Vector3(x - 0.14, -0.1, 62.0), Vector3(x + 0.14, 0.02, 120.0), "dirt", false)
 	Props.bake(g)
 	var zone: ZoneVolume = ZoneVolume.new()
 	zone.zone_id = &"GROUNDS"
@@ -235,8 +236,11 @@ func _walk(root: Node3D) -> void:
 			cols.append(float(l[1]) - 1.5)
 			cols.append(float(l[1]) + 1.5)
 		cols.append(x1)
+		cols = _tiles(cols)
+		var zs: Array = _tiles([SEAM_Z + 0.75, south])   # (nothing may stand on the first 0.75 m: a cut there drops the seam's points)
+		zs.append(south + 7.5)
 		var rows: Array[PackedInt32Array] = []
-		for z: float in [SEAM_Z + 0.75, south, south + 7.5]:   # (nothing may stand on the first 0.75 m: a cut there drops the seam's points)
+		for z: float in zs:
 			var row: PackedInt32Array = PackedInt32Array()
 			for x: float in cols:
 				row.append(verts.size())
@@ -246,15 +250,27 @@ func _walk(root: Node3D) -> void:
 			band.append(rows[0][i])
 		polys.append(band)
 		for i: int in cols.size() - 1:
-			polys.append(PackedInt32Array([rows[0][i], rows[0][i + 1], rows[1][i + 1], rows[1][i]]))
-			if i % 2 == 1:   # a lane
-				polys.append(PackedInt32Array([rows[1][i], rows[1][i + 1], rows[2][i + 1], rows[2][i]]))
+			for j: int in rows.size() - 1:
+				if j < rows.size() - 2 or LANES.any(func(l: Array) -> bool: return absf(float(l[1]) - (float(cols[i]) + float(cols[i + 1])) * 0.5) < 1.5):   # (past the edge only the lanes go on)
+					polys.append(PackedInt32Array([rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]]))
 		var edited: NavigationMesh = mesh.duplicate() as NavigationMesh
 		edited.clear_polygons()
 		edited.set_vertices(verts)
 		for p: PackedInt32Array in polys:
 			edited.add_polygon(p)
 		region.navigation_mesh = edited
+
+
+## The lines `at` with more between them, none further than TILE from the next, on the navigation server's lattice:
+## walls cut out of one great tile leave long slivers, out of small ones they do not.
+static func _tiles(at: Array) -> Array:
+	var out: Array = [at[0]]
+	for i: int in range(1, at.size()):
+		var n: int = ceili((float(at[i]) - float(at[i - 1])) / TILE)
+		for k: int in range(1, n):
+			out.append(snappedf(lerpf(float(at[i - 1]), float(at[i]), float(k) / float(n)), 0.25))
+		out.append(at[i])
+	return out
 
 
 ## The new edge: a rail fence with the lanes left open (their gates stop a player), and the wall nobody sees.

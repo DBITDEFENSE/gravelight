@@ -173,7 +173,7 @@ static func _boardwalk(g: Node3D, x0: float, x1: float, z0: float, z1: float) ->
 
 static func _square(t: InnTown, g: Node3D) -> void:
 	# the town's Christmas tree, on a stone ring
-	var c: Vector3 = Vector3(10.2, 0, 71.4)
+	var c: Vector3 = Vector3(10.2, 0, 85.4)
 	Props.hexcol(g, c + Vector3(0, 0.14, 0), 1.05, 0.28, "cellar_stone")
 	Props.ball(g, c + Vector3(0, 0.26, 0), Vector3(1.9, 0.26, 1.9), "snow")
 	_fir(g, c + Vector3(0, 0.2, 0), 5.6, 8)
@@ -203,7 +203,7 @@ static func _square(t: InnTown, g: Node3D) -> void:
 		Props.block(g, b + Vector3(-0.15, 0.47, -0.8), b + Vector3(0.15, 0.52, 0.5), "snow", false)
 		_solid(t, b + Vector3(0, 0.3, 0), Vector3(0.36, 0.6, 1.7))
 	# the advertising column
-	var a0: Vector3 = Vector3(3.9, 0, 80.6)
+	var a0: Vector3 = Vector3(3.9, 0, 95.6)
 	Props.cyl(g, a0 + Vector3(0, 0.15, 0), 0.68, 0.3, "cellar_stone")
 	Props.cyl(g, a0 + Vector3(0, 1.5, 0), 0.58, 2.5, "paper_old")
 	Props.cyl(g, a0 + Vector3(0, 2.8, 0), 0.7, 0.14, "verdigris")
@@ -223,12 +223,14 @@ static func _square(t: InnTown, g: Node3D) -> void:
 		for r: Array in b[5]:
 			TownSign.line(bg, str(r[0]), Vector3(0, float(r[2]), -0.605), float(r[1]), str(r[4]), str(r[3]), float(b[2]) - 0.08, 0.002)
 	# the street's lamps, and a string of bulbs from shop to shop
-	_post_lamp(t, g, Vector3(14.6, 0, 65.0), 0.0)
-	_post_lamp(t, g, Vector3(23.6, 0, 71.9), 90.0)
-	_post_lamp(t, g, Vector3(3.0, 0, 64.4), 45.0)
-	_post_lamp(t, g, Vector3(14.6, 0, 82.8), 0.0)
-	var wa: Vector3 = Vector3(24.8, 5.0, 67.4)
-	var wb: Vector3 = Vector3(1.6, 5.4, 70.6)
+	_post_lamp(t, g, Vector3(11.6, 0, 66.6), 90.0)
+	_post_lamp(t, g, Vector3(18.4, 0, 73.4), -90.0)
+	_post_lamp(t, g, Vector3(14.6, 0, 79.4), 0.0)
+	_post_lamp(t, g, Vector3(23.6, 0, 84.9), 90.0)
+	_post_lamp(t, g, Vector3(3.0, 0, 77.4), 45.0)
+	_post_lamp(t, g, Vector3(14.6, 0, 98.8), 0.0)
+	var wa: Vector3 = Vector3(24.8, 5.0, 79.4)
+	var wb: Vector3 = Vector3(1.6, 5.4, 83.6)
 	Props.cable(g, wa, wb, 1.0, 0.012, 14)
 	for i: int in range(1, 14):
 		var k: float = float(i) / 14.0
@@ -236,7 +238,7 @@ static func _square(t: InnTown, g: Node3D) -> void:
 		Props.cyl(g, p - Vector3(0, 0.05, 0), 0.025, 0.07, "bakelite")
 		Props.ball(g, p - Vector3(0, 0.13, 0), Vector3(0.09, 0.12, 0.09), "bulb_warm")
 	# the pump and its trough, and the children's snowman near Bruno's house
-	var w: Vector3 = Vector3(19.0, 0, 76.6)
+	var w: Vector3 = Vector3(19.0, 0, 92.6)
 	Props.block(g, w + Vector3(-0.42, 0.0, -0.95), w + Vector3(0.42, 0.52, 0.95), "cellar_stone")
 	Props.block(g, w + Vector3(-0.33, 0.5, -0.86), w + Vector3(0.33, 0.535, 0.86), "enamel_white", false)
 	Props.cyl(g, w + Vector3(0, 0.7, -1.2), 0.1, 1.4, "loco_black")
@@ -246,7 +248,7 @@ static func _square(t: InnTown, g: Node3D) -> void:
 	Props.cyl(g, w + Vector3(0.7, 0.16, -0.7), 0.15, 0.32, "zinc")
 	_icicles(g, w + Vector3(0, 0.95, -0.82), w + Vector3(0, 0.93, -0.72), 3)
 	_solid(t, w + Vector3(0, 0.5, -0.2), Vector3(0.86, 1.0, 2.3))
-	var s: Vector3 = Vector3(6.2, 0, 65.6)
+	var s: Vector3 = Vector3(8.0, 0, 70.2)
 	Props.ball(g, s + Vector3(0, 0.33, 0), Vector3(0.86, 0.78, 0.86), "snow")
 	Props.ball(g, s + Vector3(0, 0.88, 0), Vector3(0.6, 0.56, 0.6), "snow")
 	Props.ball(g, s + Vector3(0, 1.28, 0), Vector3(0.4, 0.4, 0.4), "snow")
