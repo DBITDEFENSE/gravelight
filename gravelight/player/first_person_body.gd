@@ -55,7 +55,13 @@ func _dress() -> void:
 		var value: Variant = cloth.get_shader_parameter(key)
 		if value != null:
 			local.set_shader_parameter(key, value)
-	suit.material_override = local
+	suit.set_surface_override_material(0, local)
+	if suit.mesh.get_surface_count() > 1:
+		var gear := local.duplicate(false) as ShaderMaterial
+		gear.set_shader_parameter("cast_atlas", false)
+		gear.set_shader_parameter("cast_has_normal", false)
+		gear.set_shader_parameter("cast_has_orm", false)
+		suit.set_surface_override_material(1, gear)
 
 
 func _process(delta: float) -> void:

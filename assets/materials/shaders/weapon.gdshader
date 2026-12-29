@@ -13,6 +13,7 @@
 shader_type spatial;
 render_mode cull_back, depth_draw_opaque, diffuse_burley, specular_schlick_ggx;
 
+uniform bool service_finish = false;
 uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
 uniform vec4 base_color : source_color = vec4(1.0);
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
@@ -94,7 +95,7 @@ void vertex() {
 
 void fragment() {
 	vec4 alb = texture(albedo_tex, UV) * base_color;
-	vec3 col = alb.rgb;
+	vec3 col = service_finish ? COLOR.rgb : alb.rgb;
 	vec3 orm = has_orm > 0.5 ? texture(orm_tex, UV).rgb : vec3(1.0, roughness_f, metallic_f);
 	float ao = has_orm > 0.5 ? orm.r : 1.0;
 	float rough = has_orm > 0.5 ? orm.g * roughness_f : roughness_f;
@@ -154,6 +155,24 @@ void fragment() {
 		float lum = dot(wood_col, vec3(0.3, 0.59, 0.11));
 		vec3 tinted = min(camo_tint.rgb * (0.3 + 0.7 * clamp(lum / 0.22, 0.0, 1.4)), vec3(0.92));
 		wood_col = mix(wood_col, tinted, camo_tint.a);
+	}
+
+	// Diamond checkering in the service grip's local frame. Leave a smooth
+	// walnut border and two clear diamonds under the slotted screw heads.
+	float relief_cut = 0.0;
+	if (service_finish) {
+		vec2 panel = vec2(q.z + 0.017845, q.y - 0.020887) + vec2(0.0386, 0.0375);
+		panel.x -= 0.365 * panel.y;
+		float clear = abs(panel.x) + 0.63 * abs(abs(panel.y) - 0.0325);
+		float inset = smoothstep(0.005, 0.006, clear) * (1.0 - smoothstep(0.012, 0.013, abs(panel.x)));
+		inset *= 1.0 - smoothstep(0.037, 0.039, abs(panel.y));
+		vec2 cuts = vec2(panel.x + panel.y * 0.71, panel.x - panel.y * 0.71) * 355.0;
+		float aa = 1.0 - smoothstep(0.18, 0.56, max(fwidth(cuts.x), fwidth(cuts.y)));
+		vec2 d = abs(fract(cuts) - 0.5);
+		float facets = min(d.x, d.y) * 2.0;
+		relief_cut = inset * mix(0.33, facets, aa);
+		wood_col *= 1.0 - 0.4 * inset + 0.51 * relief_cut;
+		wood_rough += 0.085 * inset;
 	}
 
 	// ---- metal: bluing cast, edge wear to bright steel, scratches, roughness mottle
@@ -287,7 +306,7 @@ void fragment() {
 	// Reuse the filtered height field. A screen-space surface gradient
 	// needs no mesh tangents and avoids three extra fractal noise calls.
 	float relief = mix(n_fine * 0.7 + brush * 0.3, band * 0.42 - pore * 0.35, wood);
-	float height_m = relief * micro * (1.0 - rime) * mix(0.00013, 0.00027, palette);
+	float height_m = (relief + wood * relief_cut * 1.65) * micro * (1.0 - rime) * mix(0.00013, 0.00027, palette);
 	vec3 dx = dFdx(VERTEX);
 	vec3 dy = dFdy(VERTEX);
 	vec3 du = cross(dy, NORMAL);

@@ -8,6 +8,7 @@
  },
  "weapons": {
   "m1911": {
+   "view_scene": "res://assets/third_party/opengameart/tt-m1911/service.scn",
    "grip_r": [
     0,
     -0.05,
@@ -47,6 +48,7 @@
     ]
    },
    "shader": {
+    "service_finish": true,
     "wear": 0.45,
     "grime": 0.45,
     "scratches": 0.4

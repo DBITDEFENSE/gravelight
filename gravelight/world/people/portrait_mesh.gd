@@ -263,6 +263,7 @@ static func _first_person(kit: Array) -> ArrayMesh:
 	var body := ArrayMesh.new()
 	body.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, FLAGS)
 	body.surface_set_name(0, "kit")
+	preload("res://gravelight/player/field_webbing.gd").new().add_to(body, arrays[Mesh.ARRAY_VERTEX], FLAGS)
 	return body
 
 

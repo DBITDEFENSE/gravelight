@@ -12,6 +12,7 @@ extends RefCounted
 ## docs/gravelight/CHARACTERS.md). A character without a set falls back to Dutch's; without any GLB (or with
 ## GLSettings "greybox_arms") the procedural WeaponModels arms are used, so nothing depends on the files.
 
+const SCULPT := preload("res://gravelight/weapons/field_hands.gd")
 const DIR: String = "res://assets/ours/arms/"
 const FALLBACK: StringName = &"dutch"
 const RADII: Dictionary = {"s": 0.014, "m": 0.019, "l": 0.027}
@@ -55,11 +56,18 @@ static func _mesh(ch: StringName, node_name: String, outfit: String = "") -> Mes
 	if OutfitLook.signature(outfit) == "":
 		outfit = ""
 	var key: String = String(ch) + "|" + node_name + ("|" + outfit if outfit != "" else "")
+	if bool(GLSettings.values.get("plain_arms", false)):
+		key += "|plain"
 	if _dressed.has(key):
 		return _dressed[key]
 	var n: MeshInstance3D = (_scenes[ch] as Node).find_child(node_name, true, false) as MeshInstance3D
 	var m: Mesh = n.mesh if n != null else null
 	if m != null and not bool(GLSettings.values.get("plain_arms", false)):
+		if node_name.begins_with("Hand"):
+			var radius: float = RADII[node_name.get_slice("_", 2)]
+			m = SCULPT.new().hand(m, node_name.begins_with("HandL"), radius, node_name.get_slice("_", 1))
+		elif node_name in ["Sleeve", "Forearm"]:
+			m = SCULPT.new().sleeve(m, node_name == "Sleeve")
 		m = dress(m, outfit, ch)
 	_dressed[key] = m
 	return m
@@ -260,3 +268,4 @@ static func reset() -> void:
 		n.free()
 	_scenes.clear()
 	_missing.clear()
+	_dressed.clear()

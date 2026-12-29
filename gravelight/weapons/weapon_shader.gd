@@ -115,6 +115,7 @@ static func material_for(src: BaseMaterial3D, opts: Dictionary, fwd: Vector3, up
 	var palette: bool = bool(opts.get("palette", false))
 	var sm: StandardMaterial3D = src as StandardMaterial3D
 	if sm != null:
+		m.set_shader_parameter("service_finish", sm.vertex_color_use_as_albedo and bool(fit.get("service_finish", false)))
 		var alb: Texture2D = sm.albedo_texture
 		if palette and alb != null:
 			alb = _palette_tex(alb, fit.get("palette_remap", {}))
