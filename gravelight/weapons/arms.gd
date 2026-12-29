@@ -67,8 +67,10 @@ static func _mesh(ch: StringName, node_name: String, outfit: String = "") -> Mes
 			var radius: float = RADII[node_name.get_slice("_", 2)]
 			m = SCULPT.new().hand(m, node_name.begins_with("HandL"), radius, node_name.get_slice("_", 1))
 		elif node_name in ["Sleeve", "Forearm"]:
-			m = SCULPT.new().sleeve(m, node_name == "Sleeve")
+			m = SCULPT.new().sleeve(m, node_name == "Sleeve", ch)
 		m = dress(m, outfit, ch)
+		if node_name.begins_with("Hand") and m.surface_get_arrays(0)[Mesh.ARRAY_BONES] != null:
+			m.set_meta("wrist_pivot", hand_wrist(node_name.begins_with("HandL"), RADII[node_name.get_slice("_", 2)]))
 	_dressed[key] = m
 	return m
 
@@ -235,6 +237,41 @@ static func hand(ch: StringName, left: bool, grip_radius: float, pose: String = 
 	if not left and p == "open":
 		p = "fist"
 	return _mesh(ch, "Hand%s_%s_%s" % ["L" if left else "R", p, _radius_key(grip_radius)], outfit)
+
+
+## The fingers stay on the weapon. Steer the last rings of the palm towards
+## the IK elbow. A halfway rotation keeps the wrist full at a deep bend.
+static func pose_wrist(hand: Node3D, wrist: Vector3, direction: Vector3) -> Vector3:
+	var mesh := hand.get_node("Mesh") as MeshInstance3D
+	if mesh.mesh == null or not mesh.mesh.has_meta("wrist_pivot"):
+		return direction
+	var rig := hand.get_node_or_null("WristRig") as Skeleton3D
+	if rig == null:
+		rig = Skeleton3D.new()
+		rig.name = "WristRig"
+		hand.add_child(rig)
+		var skin := Skin.new()
+		for bone: String in ["Grip", "Wrist", "Cuff"]:
+			var i := rig.add_bone(bone)
+			skin.add_bind(i, Transform3D.IDENTITY)
+		mesh.skeleton = NodePath("../WristRig")
+		mesh.skin = skin
+	var pivot: Vector3 = mesh.mesh.get_meta("wrist_pivot")
+	var frame := hand.transform.basis.orthonormalized()
+	var axis := frame.inverse() * direction
+	var fit: Dictionary = GLData.table("gunfeel")["viewmodel_fit"]
+	var limit := deg_to_rad(float(fit["wrist_bend_deg"]))
+	if axis.z < cos(limit):
+		var lateral := Vector3(axis.x, axis.y, 0)
+		if lateral.is_zero_approx():
+			lateral = Vector3.DOWN
+		axis = Vector3.BACK * cos(limit) + lateral.normalized() * sin(limit)
+	var turn := Quaternion(Vector3.BACK, axis.normalized())
+	for i: int in [1, 2]:
+		var q := Quaternion.IDENTITY.slerp(turn, 0.5) if i == 1 else turn
+		rig.set_bone_pose_rotation(i, q)
+		rig.set_bone_pose_position(i, wrist - q * pivot)
+	return frame * axis
 
 
 ## The forearm cuff piece (origin = wrist, +Y up the forearm), or null.

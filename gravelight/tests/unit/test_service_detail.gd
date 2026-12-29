@@ -63,3 +63,64 @@ func test_belt_is_fitted_to_playable_uniforms() -> void:
 			classes[int(params[i])] = true
 		assert_true(classes.has_all([0, 3, 5]), "brass, leather and canvas")
 		assert_lt(m.get_faces().size() / 3, 30000)
+
+
+func test_cuffs_clear_the_watch_and_the_strap_fits_every_wrist() -> void:
+	var cfg: Dictionary = GLData.table("gunfeel")["watch"]
+	var watch := preload("res://gravelight/weapons/wristwatch.gd").new()
+	add_child_autofree(watch)
+	watch.build(cfg)
+	var strap := (watch.get_node("Strap") as MeshInstance3D).mesh
+	var low := float(cfg.y) + strap.get_aabb().position.y
+	var high := float(cfg.y) + strap.get_aabb().end.y
+	var inside := INF
+	var outside := 0.0
+	for p: Vector3 in strap.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var r := Vector2(p.x, p.z).length()
+		inside = minf(inside, r)
+		outside = maxf(outside, r)
+	assert_gt(inside, 0.0, "the leather band is hollow")
+	var watch_tris := 0
+	for part: MeshInstance3D in watch.find_children("*", "MeshInstance3D", true, false):
+		watch_tris += part.mesh.get_faces().size() / 3
+	for ch: StringName in [&"dutch", &"deacon", &"peg", &"wren", &"bolt", &"vendelin"]:
+		var arm := Arms.forearm(ch)
+		var contact := 0
+		for si: int in arm.get_surface_count():
+			var points: PackedVector3Array = arm.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]
+			var start := INF
+			for p: Vector3 in points:
+				start = minf(start, p.y)
+				if p.y >= low and p.y <= high:
+					var r := Vector2(p.x, p.z).length()
+					if r >= inside and r < outside:
+						contact += 1
+			if si == 0:
+				assert_lt(start, 0.006, str(ch) + " binding overlaps the palm")
+			else:
+				assert_gt(start, high, str(ch) + " sleeve and cuff behind strap")
+		assert_gte(contact, 64, str(ch) + " both edges of band supported")
+		var tris := arm.get_faces().size() + 2 * Arms.sleeve(ch).get_faces().size() + Arms.hand(ch, true, 0.027).get_faces().size()
+		assert_lte(tris / 3 + watch_tris, 30000, "arm including field watch")
+
+
+func test_wrist_follows_the_forearm_without_moving_the_grip() -> void:
+	var limit := deg_to_rad(float(GLData.table("gunfeel")["viewmodel_fit"]["wrist_bend_deg"]))
+	for left: bool in [true, false]:
+		var hand := WeaponModels.build_hand(left)
+		add_child_autofree(hand)
+		var mi := hand.get_node("Mesh") as MeshInstance3D
+		mi.mesh = Arms.hand(&"dutch", left, 0.019, "fist" if left else "trigger")
+		var anchor := WeaponModels.hand_wrist(left, 0.017)
+		var pivot := WeaponModels.hand_wrist(left, 0.019)
+		var grip := hand.transform
+		var arrays := mi.mesh.surface_get_arrays(0)
+		assert_not_null(arrays[Mesh.ARRAY_WEIGHTS])
+		for dir: Vector3 in [Vector3.BACK, Vector3.DOWN, Vector3.FORWARD, Vector3(-0.3, -0.8, 0.12).normalized()]:
+			var exit_dir := Arms.pose_wrist(hand, anchor, dir)
+			var rig := mi.get_node(mi.skeleton) as Skeleton3D
+			assert_eq(rig.get_bone_pose(0), Transform3D.IDENTITY)
+			assert_eq(hand.transform, grip)
+			assert_almost_eq((rig.get_bone_pose(2) * pivot).distance_to(anchor), 0.0, 0.00001)
+			assert_almost_eq(rig.get_bone_pose(2).basis.z.dot(exit_dir), 1.0, 0.00001)
+			assert_lte(Vector3.BACK.angle_to(exit_dir), limit + 0.00001)
