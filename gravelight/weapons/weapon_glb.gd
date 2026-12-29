@@ -333,6 +333,8 @@ static func build(weapon_id: StringName, is_upgraded: bool = false, camo_id: Str
 	proc.free()
 	# ---- attachments, the bore, the glow; the shared shader last
 	if base == "m1911":
+		if not world:
+			_service_meshes(groups, str(f.get("view_scene", "")))
 		_m1911_kit(b, f, groups)
 	elif not b.look.is_empty():
 		WeaponKitModels.dress(b)
@@ -349,6 +351,24 @@ static func build(weapon_id: StringName, is_upgraded: bool = false, camo_id: Str
 	if f.has("wonder"):
 		WonderLook.finish(root, base, b.upgraded, f["wonder"])   # T-090: glass / fluid / glow surfaces, the Crucible parts and look
 	return root
+
+
+## Dress the existing part nodes after scanning the donor. Pivots, sight alignment,
+## attachments and the lower-cost world mesh all retain the exact same reference.
+static func _service_meshes(groups: Dictionary, path: String) -> void:
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return
+	var scene := _scene(path)
+	if scene == null:
+		return
+	var detail := scene.instantiate()
+	for part: String in groups:
+		var group: Node3D = groups[part]
+		var target := group.get_node_or_null("Mesh") as MeshInstance3D
+		var source := detail.find_child(part, true, false) as MeshInstance3D
+		if target != null and source != null and source.mesh != null:
+			target.mesh = source.mesh
+	detail.free()
 
 
 ## model_fit "warp" {Part: {z0, z1, dy}} (T-098): bends a part of a one-piece mesh in rig space: every vertex behind

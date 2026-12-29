@@ -74,6 +74,12 @@ func _run() -> void:
 	p.set_smooth_view(false)
 	p.set_process_unhandled_input(false)
 	var body := p.get_node_or_null("FirstPersonBody")
+	# Player skips the visual rig on headless servers. Exercise it explicitly
+	# in that environment while still testing normal startup in a window.
+	if body == null and DisplayServer.get_name() == "headless":
+		body = preload("res://gravelight/player/first_person_body.gd").new()
+		body.name = "FirstPersonBody"
+		p.add_child(body)
 	if body != null:
 		rig = body.get("rig") as PersonRig
 		suit = body.get("suit") as MeshInstance3D

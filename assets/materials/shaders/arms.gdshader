@@ -93,6 +93,15 @@ void fragment() {
 		vec3 n_obj = normalize(nx.zyx * w.x + ny.xzy * w.y + nz.xyz * w.z);
 		NORMAL = normalize(mat3(VIEW_MATRIX) * (MODEL_NORMAL_MATRIX * n_obj));
 	}
+	// Joint folds, seams and contact shadows are baked into close-up vertices.
+	col *= COLOR.rgb;
+	ao *= COLOR.r;
+	float grazing = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	if (kind == 0) {
+		col *= 1.0 + 0.23 * grazing * grazing;
+	} else if (kind == 1) {
+		r = clamp(r - 0.10 * grazing + 0.08 * (1.0 - ao), 0.32, 0.93);
+	}
 	if (gl_hand_blood > 0.001) {
 		float bn = blood_noise(v_p * 34.0) * 0.65 + blood_noise(v_p * 90.0) * 0.35;
 		float edge = 1.0 - 0.5 * gl_hand_blood;                  // at most about half the surface

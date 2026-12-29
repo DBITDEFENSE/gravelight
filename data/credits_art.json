@@ -373,6 +373,7 @@
    "credit": "Gun models by TastyTony, pack by Pichuliru (CC-BY 4.0)",
    "files": [
     "model.glb",
+    "service.scn",
     "textures/tt_m1911_ultimatelowpolyguns_albedo.png"
    ]
   },
