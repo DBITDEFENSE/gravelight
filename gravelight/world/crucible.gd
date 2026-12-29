@@ -241,10 +241,8 @@ func _build_live() -> void:
 	_halo.position = Vector3(0, 0, 0.12)
 	_float.add_child(_halo)
 	# the name hangs under the weapon, over the dark hearth, on a dark card (over the white-hot mouth it was lost)
-	_float_label.position = Vector3(0, -0.34, 0)
 	_float_label.render_priority = 2
 	_plate = CrateFx.name_plate()
-	_plate.position = _float_label.position
 	_plate.hide()
 	_float.add_child(_plate)
 
@@ -258,11 +256,18 @@ static func base_of(result: StringName) -> StringName:
 
 
 ## A weapon model sized for the mouth (about `span` metres long), its barrel along local +X, centred on its holder.
-static func _weapon_holder(id: StringName, upgraded: bool, span: float = 0.85) -> Node3D:
-	var model: Node3D = WeaponModels.build(id, upgraded, &"", {}, true)
+func _weapon_holder(upgraded: bool, span: float) -> Node3D:
+	var id: StringName = base_of(_result)
+	var look: Dictionary = WeaponKitModels.look_for(id, WeaponKit.decode(_result_kit, id), StringName(_result_finish))
+	var model: Node3D = WeaponModels.build(id, upgraded, &"", look, true)
 	var bb: AABB = WeaponModels.model_bounds(model)
 	var holder: Node3D = Node3D.new()
 	holder.scale = Vector3.ONE * clampf(span / maxf(0.2, bb.size.z), 0.5, 2.0)
+	if phase == Phase.OFFERED:
+		# A drum can hang over the text. Leave one line below the centred model for its name.
+		var em: float = _float_label.font_size * _float_label.pixel_size
+		_float_label.position.y = minf(-0.34, -0.5 * bb.size.y * holder.scale.y - em)
+		_plate.position = _float_label.position
 	var c: Vector3 = bb.get_center()
 	model.rotation_degrees = Vector3(0, 90, 0)
 	model.position = -Vector3(c.z, c.y, -c.x)
@@ -457,7 +462,7 @@ func _forge(fed_by: int, result: String, tier: int = 1, kit: Array = [], finish:
 	_free_fed()
 	_free_out()
 	if _fire != null and is_inside_tree():
-		_fed = _weapon_holder(base_of(_result), tier >= 2, 0.8)
+		_fed = _weapon_holder(tier >= 2, 0.8)
 		_fed.position = Vector3(0, 1.22, -1.55)
 		add_child(_fed)
 	AudioDirector.play_3d("crucible_feed" if AudioDirector.has_sound("crucible_feed") else "door_open", global_position + Vector3.UP, 0.0, 0.0)
@@ -494,7 +499,7 @@ func _offer() -> void:
 	_free_out()
 	if _fire != null and _float != null and is_inside_tree():
 		# (no overlay on it: the taught weapons' own shader moves their surface and a second pass speckles over it)
-		_out = _weapon_holder(base_of(_result), true, 1.2)
+		_out = _weapon_holder(true, 1.2)
 		_float.add_child(_out)
 		CrateFx.fit_plate(_plate, _float_label)
 		_float.position.z = -0.85

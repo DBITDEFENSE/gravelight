@@ -29,9 +29,14 @@ const BAND_KINDS: Dictionary = {"black": "black", "red": "red_paint", "blue": "n
 
 ## The look a WeaponInstance asks the model builder for ({} = the plain gun, the shared template).
 static func look_of(w: WeaponInstance) -> Dictionary:
-	if w == null or (w.kit.is_empty() and w.finish == &"") or not WeaponKit.accepts(w):
+	return look_for(w.base_id(), w.kit, w.finish) if w != null else {}
+
+
+## The Crucible holds the parts and finish while the weapon is out of the player's inventory.
+static func look_for(base: StringName, kit: Dictionary, finish: StringName) -> Dictionary:
+	if (kit.is_empty() and finish == &"") or not WeaponKit.accepts(base):
 		return {}
-	return {"kit": w.kit.duplicate(), "finish": String(w.finish), "sig": w.kit_sig(), "id": String(w.base_id())}
+	return {"kit": kit.duplicate(), "finish": String(finish), "sig": WeaponKit.signature(kit, finish), "id": String(base)}
 
 
 ## Flash-size multiplier for the fitted barrel (a can all but hides it; a comp spreads it, a hider damps it).
