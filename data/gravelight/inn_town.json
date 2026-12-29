@@ -1,0 +1,16 @@
+{
+  "_doc": "T-603: what stands behind the Inn (gravelight/world/town/inn_town.gd): the stable's great barn, the savings bank's hall, the station's waiting hall (One Front), two stores, the town hall, the dog house. World metres on Map 0. shelves: a power-up for Scrip, once a round each (price rises by price_step every round_step rounds). guns: weapons.json ids on the gunsmith's rack. bell: stuns every zombie on the map for stun_s, once a round.",
+  "shelves": [
+    {"name": "ShelfResupply", "at": [41.2, 0.95, 44.1], "yaw": -90, "powerup": "resupply", "label": "Ammunition crate for the whole squad", "price": 3000},
+    {"name": "ShelfFortify", "at": [41.2, 0.95, 45.5], "yaw": -90, "powerup": "fortify", "label": "Boards and nails: every window mended", "price": 1000},
+    {"name": "ShelfDouble", "at": [44.8, 0.95, 44.1], "yaw": 90, "powerup": "double_scrip", "label": "Lucky ledger: double Scrip", "price": 2500},
+    {"name": "ShelfDoor", "at": [44.8, 0.95, 45.5], "yaw": 90, "powerup": "deaths_door", "label": "Undertaker's bottle: Death's Door", "price": 5000}
+  ],
+  "round_step": 5, "price_step": 500,
+  "guns": [
+    {"weapon": "stg44", "at": [42.0, 1.5, 20.46], "yaw": 180}, {"weapon": "m1_carbine", "at": [44.2, 1.5, 20.46], "yaw": 180}, {"weapon": "frag", "at": [46.24, 1.5, 24.0], "yaw": 90}
+  ],
+  "ammo": {"at": [41.0, 0.0, 24.4], "yaw": -90},
+  "bell": {"at": [53.6, 0.0, 47.9], "yaw": 0, "price": 1500, "stun_s": 6.0},
+  "board": {"at": [50.9, 1.75, 48.72], "yaw": 0, "ahead": 4}
+}

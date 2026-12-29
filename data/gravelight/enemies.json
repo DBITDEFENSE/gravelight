@@ -111,6 +111,13 @@
         "map04c_groomlake"
       ]
     },
+    "totenhund": {
+      "_doc": "T-602: the dead dogs (ZombieDog). They come in packs out of the round's own count from from_round; windup, then a spring of spring_s at spring_mps down a set line: a side-step makes it miss.",
+      "health_mult": 0.45, "speed": 5.6, "damage": 35, "attack_interval": 1.1, "attack_windup": 0.34, "attack_range": 2.9, "lunge_distance": 2.4,
+      "spring_s": 0.32, "spring_mps": 7.5, "bite_m": 1.15, "bullet_stagger": false, "can_crawl": false,
+      "scrip": {"body": 60, "neck": 70, "head": 100, "melee": 130},
+      "from_round": 4, "chance": 0.08, "chance_per_round": 0.008, "chance_max": 0.28, "pack_min": 1, "pack_max": 3, "max_active": 8
+    },
     "bellringer": {
       "health_mult": 0.6,
       "health_min": 300,

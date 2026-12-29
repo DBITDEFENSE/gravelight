@@ -258,6 +258,14 @@
       "shove": "immune",
       "shield": false
     },
+    "hoellenhund": {
+      "shove": "immune",
+      "shield": false
+    },
+    "totenhund": {
+      "shove": "staggered",
+      "shield": false
+    },
     "der_koloss": {
       "shove": "immune",
       "shield": false

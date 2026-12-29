@@ -1,0 +1,14 @@
+{
+  "_doc": "T-604: Bruno, the inn's dog (gravelight/world/town/farm_dog.gd). He follows whoever calls him from the dog house and fights beside them; nothing can kill him. levels[0] is the dog as he comes, each next one is bought at the dog house and shows on him (DogMesh.gear). bite: share of an ordinary zombie's health this round; boss: damage a bite does to a boss. knock: the bite puts it on its back. fetch: he digs up a power-up at the start of every round. howl: he stops everything within howl_m, at most every howl_s.",
+  "name": "Bruno", "house": [37.7, 0.0, 32.55], "yaw": -90.0, "home": [39.3, 0.0, 32.55],
+  "follow_m": 2.4, "leash_m": 32.0, "sense_m": 12.0, "bite_every_s": 1.0, "bite_m": 1.5,
+  "fetch": ["resupply", "double_scrip", "fortify", "deaths_door", "blackout"], "fetch_after_s": 14.0,
+  "howl_m": 7.0, "howl_s": 25.0, "howl_stun_s": 3.0, "howl_min": 3,
+  "levels": [
+    {"title": "", "price": 0, "speed": 5.6, "bite": 0.35, "boss": 120},
+    {"title": "Collar and bell", "text": "bites harder, runs faster", "price": 1500, "speed": 6.2, "bite": 0.55, "boss": 250},
+    {"title": "Leather vest", "text": "his bite puts them on their backs", "price": 3500, "speed": 6.6, "bite": 0.8, "boss": 500, "knock": true},
+    {"title": "Spiked harness", "text": "kills with one bite and digs up a power-up every round", "price": 7000, "speed": 7.0, "bite": 1.1, "boss": 1000, "knock": true, "fetch": true},
+    {"title": "Nachtglas harness", "text": "his howl stops every zombie around you", "price": 12000, "speed": 7.6, "bite": 2.0, "boss": 2200, "knock": true, "fetch": true, "howl": true}
+  ]
+}

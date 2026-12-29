@@ -371,6 +371,8 @@ func spawn_homage(at: Vector3, health: float) -> void:
 	_pivot.scale = Vector3.ONE * float(bcfg.get("height", 1.0))
 	_set_inst("inst_tint", Color(1.0, 1.0, 1.0, 1.0) if modelled() else Color(1.12, 1.1, 1.12, 1.0))   # porcelain pallor
 	_set_inst("inst_dirt", 0.1)
+	_frost_base = 0.0   # T-601: no rime: the map's was tuned on the horde's pale cloth and bleached a boss's own colours to a grey mould
+	_set_inst("inst_frost", 0.0)
 	for k: String in ["glass", "glass_arm", "lantern", "suit", "visor_crack"]:   # T-409: the Suited's helmet and pack too (they showed on every homage boss's body)
 		(_kind_nodes[k] as Node3D).hide()
 	_lantern_light.light_energy = 0.0
@@ -766,6 +768,16 @@ func _on_damaged(amount: float, limb: StringName, _by_player: int, kind: StringN
 
 
 ## A client's copy dies: the kit's death (the host's runs in _boss_die).
+## T-601: a co-op client sees the boss itself (its own body, costume and rig), not the horde's body under its name.
+func puppet_activate(enemy: StringName, tier_v: StringName, variant: String, hp_max: float, pos: Vector3, yaw: float,
+		st: int, sub: int, local_p: Player) -> void:
+	super.puppet_activate(enemy, tier_v, variant, hp_max, pos, yaw, st, sub, local_p)
+	spawn_homage(pos, hp_max)
+	enemy_id = enemy
+	_puppet_show(pos, yaw)
+	_marke_layers(false)
+
+
 func puppet_die(limb: StringName, kind: StringName, death_kind: int, side: float, pop: bool, pos: Vector3) -> void:
 	var was_dead: bool = state == State.DEAD or state == State.INACTIVE
 	super.puppet_die(limb, kind, death_kind, side, pop, pos)

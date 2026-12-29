@@ -167,6 +167,10 @@ func spawn_testpilot(at: Vector3, health: float) -> void:
 	anchor_hall = _anchor("PilotAnchor_Hall", _v3(tcfg.get("anchor_hall", [-40.0, -6.0, 130.0])))
 	anchor_lake = _anchor("PilotAnchor_Lake", _v3(tcfg.get("anchor_lake", [0.0, 0.0, 30.0])))
 	anchor_lake2 = _anchor("PilotAnchor_Lake2", _v3(tcfg.get("anchor_lake2", [-30.0, 0.0, 20.0])))
+	if _map().find_child("PilotAnchor_Lake", true, false) == null and director is ZombieDirector:
+		var open_at: Vector3 = (director as ZombieDirector).boss_spawn_point(0.5, 2.3)   # T-601: away from Groom Lake he leaps to open ground near the squad
+		anchor_lake = open_at if open_at.is_finite() else at
+		anchor_lake2 = at
 	spawn_homage(at if at != Vector3.ZERO else anchor_hall, health)
 	enemy_id = &"testpilot"
 	pstate = P.IDLE

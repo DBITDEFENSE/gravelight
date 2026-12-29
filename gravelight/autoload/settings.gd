@@ -188,6 +188,7 @@ var values: Dictionary = {
 	"fear": "normal",              # T-419: off / normal / nightmare: the Deep's ambushes and the Fear Director (in co-op the host's)
 	"gore": "full",                # off / low / full: dismemberment and blood (MZ, T-041); the shatter VFX always shows
 	"vfx_quality": "high",         # low / medium / high: particle counts, flash lights, casings, near snow, motes (U05 section 6, T-095; Effects.quality())
+	"homage_rev": 1,              # T-601: a settings file saved before this revision gets the homage bosses back once (a test tool had saved them off)
 	"homage_bosses": true,         # the homage bosses (the Cousins on Map 0 round 10, PAUL on Kaltenbrunn round 15, THE SLENDER on Totenhafen round 25 / 45); Off = those rounds play normally
 	"homage_names": "real",        # real / world: real first names on the title cards, bars and subtitles, or the in-world names only
 	"objective_spoilers": "hints", # hidden / hints / full: the pause OBJECTIVES tab (Update 04 section 4, ObjectiveLog)
@@ -318,6 +319,9 @@ func load_settings() -> void:
 	if not cfg.has_section_key("settings", "bot_ee_help_rev"):
 		values["bot_ee_help"] = "full"   # T-086: the default became Full Partner; an older file took "ask" as the default
 		values["bot_ee_help_rev"] = 2
+	if not cfg.has_section_key("settings", "homage_rev"):
+		values["homage_bosses"] = true
+		values["homage_rev"] = 1
 	if not cfg.has_section_key("settings", "prone_rev"):
 		values["prone_enabled"] = true   # T-351: prone became the default (UPDATE 25); an older file saved the old default, false
 		values["prone_rev"] = 1
@@ -330,7 +334,17 @@ func load_settings() -> void:
 		values["jet_controls"] = "mouse_aim"
 
 
+## T-601: a test tool or a test run never writes the player's own file (one had saved "homage bosses off" into it).
+func _tool_run() -> bool:
+	for a: String in OS.get_cmdline_args():
+		if a.contains("/tools_src/") or a.contains("addons/gut"):
+			return true
+	return false
+
+
 func save_settings() -> void:
+	if path == PATH and _tool_run():
+		return
 	var cfg: ConfigFile = ConfigFile.new()
 	for key: String in values.keys():
 		cfg.set_value("settings", key, values[key])

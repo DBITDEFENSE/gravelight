@@ -1,0 +1,28 @@
+{
+  "_doc": "A boss every round from `from_round` on (the owner, 28 December: \"i want a crazy new boss every round past 5. cousins, all of them\"; gravelight/enemies/homage/boss_parade.gd, host only). A round another boss event holds keeps that boss. `first` is the order the squad meets them in; after it the deck is dealt from the match seed, never the same boss twice running, and each comes back with a twist (`twists`: hp, damage, cooldown, speed multipliers, its size, how many). hp: base + per_round x rounds past from_round, x the boss's own hp, x hp_player_step per extra player. kind: event = the map's own boss round is started; actor = the boss alone; homage true = a tribute to a real person, left out when Homage Bosses is off.",
+  "from_round": 6, "spawn_after_s": 6.0, "horde_fraction": 0.7, "failsafe_s": 240.0,
+  "hp": {"base": 4500, "per_round": 1100, "player_step": 0.6},
+  "scrip_per_player": 750, "scrip_per_round": 50, "drops": ["resupply", "double_scrip", "deaths_door", "fortify"],
+  "maps": ["map00_crossroads", "map01_kaltenbrunn", "map02_totenhafen"],
+  "first": ["hammer", "hoellenhund", "reach", "totenross", "cousins", "alix", "der_koloss", "testpilot", "paul", "hammer_reach", "totenross_fuhrmann"],
+  "entries": {
+    "hammer": {"kind": "actor", "actor": "hammer", "slot": "cousin_1", "homage": true, "hp": 0.9},
+    "reach": {"kind": "actor", "actor": "reach", "slot": "cousin_2", "homage": true, "hp": 0.85},
+    "alix": {"kind": "actor", "actor": "alix", "slot": "cousin_3", "homage": true, "hp": 1.0},
+    "hammer_reach": {"kind": "actor", "actor": "hammer", "with": "reach", "slot": "cousin_1", "with_slot": "cousin_2", "homage": true, "hp": 0.65},
+    "cousins": {"kind": "event", "event": "cousins", "homage": true, "maps": ["map00_crossroads"]},
+    "hoellenhund": {"kind": "actor", "actor": "hoellenhund", "name": "DER HÖLLENHUND", "small": "DREI KÖPFE, EIN HUNGER", "hp": 1.1},
+    "der_koloss": {"kind": "event", "event": "koloss"},
+    "foreman": {"kind": "actor", "actor": "foreman", "name": "DER STEIGER", "small": "OBERSTEIGER G. MAHLKNECHT", "hp": 1.1},
+    "totenross": {"kind": "actor", "actor": "totenross", "name": "DAS TOTENROSS", "small": "", "hp": 1.1, "outdoor": true},
+    "totenross_fuhrmann": {"kind": "actor", "actor": "totenross_fuhrmann", "name": "DER FUHRMANN", "small": "", "hp": 1.2, "outdoor": true},
+    "testpilot": {"kind": "actor", "actor": "testpilot", "name": "THE TEST PILOT", "small": "MAJ. C. ROURKE", "hp": 0.9},
+    "paul": {"kind": "actor", "actor": "paul", "slot": "paul", "homage": true, "hp": 1.3}
+  },
+  "twists": [
+    {"id": "giant", "title": "GIANT", "hp": 1.5, "damage": 1.2, "cooldown": 1.0, "speed": 0.95, "size": 1.3},
+    {"id": "frenzied", "title": "FRENZIED", "hp": 0.9, "damage": 1.0, "cooldown": 0.65, "speed": 1.3, "size": 1.0},
+    {"id": "twin", "title": "TWIN", "hp": 0.65, "damage": 0.85, "cooldown": 1.1, "speed": 1.0, "size": 1.0, "count": 2},
+    {"id": "iron", "title": "IRONCLAD", "hp": 2.0, "damage": 1.0, "cooldown": 1.15, "speed": 0.85, "size": 1.1}
+  ]
+}

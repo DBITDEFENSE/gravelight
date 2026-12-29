@@ -95,6 +95,8 @@ Run Godot from the worktree with the same imported assets as the original checko
 | probe_texture_sets | T-598: every surface texture set on a lit panel, near and far; --out=, --compare=<a>,<b>. The rule: `python -I tools/texture_presets.py` |
 | probe_crate_roll | T-599: a mystery crate rolled three times with every frame timed (--fixed-fps 60); --times lists what each gun costs to build, CZ_T599_OFF=1 is the game without the warm-up |
 | shots_weather | T-600: rendered: every kind of weather from the yard, the road and the taproom, by night and at noon, with the frame's cost; --kinds=, --map=<scene>, --secs= |
+| `smoke_parade.tscn` | T-601: every boss of the parade alone, real rounds (`--rounds=15`), the co-op bodies (`--puppets`), posed pictures (`--portraits --shot`); `--front` |
+| `smoke_town.tscn` | T-603, T-604: the town's rooms, the store, the bell, the board, Bruno; `--shot` pictures, `--cost` the frame with and without; `--front` |
 | tools/shader_seed/build_seed.ps1 | T-596: builds the compiled shaders the game ships and verifies them from an empty user folder; run it when a shader, a material or the engine changes |
 | smoke_front_three | starts at each of the three places, both coast gates, the walk both ways, the ropeway and the express, a bot along the coast road. --only=front_harbour for one start |
 | smoke_front_bots | each of the three starts with three bots: the squad's loop is the district's, the egg helper leaves a shut district alone, bot mode reads the district's plan and buys its first gun, a relief squad walks in from the district's own edge |

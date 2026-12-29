@@ -1,0 +1,11 @@
+{
+  "_doc": "DER HOELLENHUND (gravelight/enemies/homage/hound_boss.gd): the three-headed hound, an original creature. Times in seconds, metres, damage in HP. dread: the shared effects kit's block (BossFx).",
+  "boss_id": "hoellenhund", "name": "DER HÖLLENHUND", "small": "DREI KÖPFE, EIN HUNGER",
+  "speed": 4.3, "tier": "run", "height": 1.0,
+  "limb_mult": {"head": 1.6, "neck": 1.2, "torso": 1.0, "arms": 1.0, "legs": 0.8},
+  "dread": {"radius": 20.0, "near": 6.0, "surface": "flesh", "step_sound": "boss_stomp", "step_shake": 0.05, "step_radius": 9.0},
+  "bite": {"telegraph": 0.45, "range": 2.9, "damage": 45, "cooldown": 1.7, "recover": 0.55},
+  "pounce": {"telegraph": 0.75, "min_range": 6.0, "max_range": 17.0, "air_s": 0.75, "radius": 3.4, "damage": 55, "cooldown": 7.0, "recover": 0.9},
+  "breath": {"telegraph": 0.9, "range": 9.0, "half_deg": 34.0, "seconds": 1.6, "damage": 9, "turn": 1.1, "cooldown": 9.0, "recover": 0.8},
+  "howl": {"telegraph": 0.6, "seconds": 2.4, "dogs": 3, "cooldown": 1.0}
+}

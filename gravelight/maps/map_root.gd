@@ -313,7 +313,9 @@ func _ready() -> void:
 				(load(ride) as GDScript).call(&"build", self, districts[key])
 		preload("res://gravelight/world/front_stream.gd").attach(self, links)
 		LoadPump.tick(&"rides")
-	if has_node("TheDeep") or one_front or map_id == &"map01_kaltenbrunn":
+	if map_id == &"map00_crossroads":
+		InnTown.build(self)   # T-603: the great barn, the bank's hall, the stores, the town hall, Bruno (before the walk mesh is cut)
+	if has_node("TheDeep") or one_front or has_node("InnTown") or map_id == &"map01_kaltenbrunn":
 		preload("res://gravelight/world/underground_access.gd").build(self)
 		preload("res://gravelight/world/transit_site.gd").finish(self)
 	MapState.attach(self, map_id)   # what the minimap / pause map know this match (Update 04, T-065)
@@ -373,6 +375,7 @@ func _ready() -> void:
 	HorseRound.attach(self)   # T-240: the undead horses' rounds (the map json's "round_bosses" rows)
 	KolossRound.attach(self)   # T-409: DER KOLOSS every few rounds (bosses/koloss.json schedule.maps; after the horses: their rounds are taken)
 	TotenvogelEncounter.attach(self)   # T-369: the airship boss (bosses/totenvogel.json "map")
+	BossParade.attach(self)   # T-601: a boss every round from the sixth on (bosses/parade.json; after every other boss event)
 	FlakLine.attach(self)   # T-394: the flak emplacements to buy (flak_line.json "emplacements"; every peer, the host sells)
 	LoadPump.tick(&"bosses and flak")
 	JetpackZombies.attach(self)   # T-295: the Duesenlaeufer (enemies.json "duesenlaeufer": tagged Gangers in rocket packs; every peer, the host decides)

@@ -218,6 +218,8 @@ static func _build(key: String) -> Material:
 			var ng: StandardMaterial3D = _glow(Color(0.55, 0.20, 1.0), 3.0)
 			ng.albedo_color = Color(0.08, 0.03, 0.12)
 			return ng
+		"window_lit":   # T-603: a lamplit pane, from either side
+			return _glow(Color(1.0, 0.72, 0.4), 0.85)
 		"window_dark":   # the night beyond a shutter
 			return _flat(Color(0.02, 0.03, 0.05), 1.0)
 	var m1: Material = _build_mine(key)

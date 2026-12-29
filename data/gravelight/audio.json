@@ -6606,6 +6606,32 @@
       ],
       "vol_jitter_db": 2.0
     },
+    "dog_snarl": {
+      "files": [
+        "res://gravelight/audio/sfx/deep/ambush_grab_snarl_01.wav",
+        "res://gravelight/audio/sfx/deep/ambush_grab_snarl_02.wav",
+        "res://gravelight/audio/sfx/deep/ambush_grab_snarl_03.wav"
+      ],
+      "volume_db": -4.0,
+      "pitch": [
+        1.05,
+        1.2
+      ],
+      "max_voices": 4
+    },
+    "dog_bark": {
+      "files": [
+        "res://gravelight/audio/sfx/ambience/dog_far_01.wav",
+        "res://gravelight/audio/sfx/ambience/dog_far_02.wav",
+        "res://gravelight/audio/sfx/ambience/dog_far_03.wav"
+      ],
+      "volume_db": 2.0,
+      "pitch": [
+        1.0,
+        1.12
+      ],
+      "max_voices": 3
+    },
     "zombie_growl_low": {
       "files": [
         "res://gravelight/audio/sfx/terror/zombie_growl_low_01.wav",

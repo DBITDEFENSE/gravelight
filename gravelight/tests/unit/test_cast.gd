@@ -10,7 +10,7 @@ func _data(table: String) -> Dictionary:
 
 func test_roster_coverage() -> void:
 	var catalog := CATALOG.new()
-	assert_eq(catalog.ids.size(), 92)
+	assert_eq(catalog.ids.size(), 94)
 	assert_eq(catalog.categories.size(), catalog.ids.size(), "unique keys")
 	for key: String in _data("art/people")["people"]:
 		assert_true(catalog.ids.has(key), key)
@@ -113,7 +113,7 @@ func test_gallery_crosses_motion_banks_and_wraps() -> void:
 			assert_gt(absf(WorldArt.part(gallery.actor, "WingL").rotation.z), 0.01)
 		elif key in CATALOG.CREATURES:
 			gallery.actor._process(0.1)
-			assert_gt(gallery.actor.horse.speed, 0.0)
+			assert_gt((gallery.actor.dog if gallery.actor.dog else gallery.actor.horse).speed, 0.0)
 	gallery._input(event)
 	assert_eq(gallery.current, 0)
 	event.keycode = KEY_Q

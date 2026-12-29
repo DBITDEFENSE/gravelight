@@ -339,7 +339,7 @@ func resync_peer(pid: int) -> void:
 	for id: Variant in _zknown.keys():
 		var z: Zombie = _zknown[id] as Zombie
 		if z != null and is_instance_valid(z) and z.is_active() and not z.net_died:
-			var kind_class: int = 1 if z is Foreman else (2 if z is Screamer else 0)
+			var kind_class: int = ZombieDirector.kind_class_of(z)
 			Net._rpc_zev.rpc_id(peer, z.net_id, &"spawn", [String(z.enemy_id), String(z.tier), z.variant_name(), z.max_hp,
 				z.global_position, z.rotation.y, int(z.state), kind_class, z.net_sub_state(), str(z.get_meta("person", "")), z.held_by_pid()])
 			JetpackZombies.resync(z, peer)   # T-295: its rocket pack (after the spawn)
@@ -1176,7 +1176,7 @@ func _send_zombies() -> void:
 
 
 func _send_spawn(z: Zombie) -> void:
-	var kind_class: int = 1 if z is Foreman else (2 if z is Screamer else 0)
+	var kind_class: int = ZombieDirector.kind_class_of(z)
 	Net._rpc_zev.rpc(z.net_id, &"spawn", [String(z.enemy_id), String(z.tier), z.variant_name(), z.max_hp, z.global_position,
 		z.rotation.y, int(z.state), kind_class, z.net_sub_state(), str(z.get_meta("person", "")), z.held_by_pid(),
 		z._body != null and z._body.mesh != null and z._body.mesh.get_meta("cast_id", "") == "bordschuetze"])   # [9] T-099: a risen person; [10] T-355: its holder
@@ -1686,7 +1686,7 @@ func _puppet_for(net_id: int, kind_class: int) -> Zombie:
 		return dir._pool[net_id]
 	var have: Zombie = _zpuppets.get(net_id) as Zombie
 	if have != null and is_instance_valid(have):
-		if (kind_class == 1) == (have is Foreman) and (kind_class == 2) == (have is Screamer):
+		if ZombieDirector.kind_class_of(have) == kind_class:
 			return have
 		have.queue_free()
 	var z: Zombie = dir.make_puppet_extra(kind_class)

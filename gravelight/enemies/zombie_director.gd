@@ -30,6 +30,7 @@ var _last_t: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _boost: Dictionary = {}        # zone_id -> spawn-rate multiplier (pylon holdouts)
 var _temp_spawns: Dictionary = {}  # key -> Array[ZombieSpawn]
+var _kennel: Array[Zombie] = []    # T-602: dead dogs waiting to be sent in again
 var _extras: Array[Zombie] = []    # bosses and screamers (not pooled)
 var _pack_t: float = 0.0
 var _last_bell_pos: Vector3 = Vector3.INF
@@ -835,6 +836,48 @@ func _update_screamer(delta: float) -> void:
 
 
 ## A boss made elsewhere (the homage bosses): joins the extras (not pooled; freed when it is returned).
+# ---------------------------------------------------------------- the dead dogs (T-602, enemies.json "totenhund")
+
+func _dogs_due() -> bool:
+	var e: Dictionary = _ecfg(&"totenhund")
+	if e.is_empty() or RoundManager.current_round < int(e.get("from_round", 4)) or EggMode.on() or ZoneVolume.vacuum_at(get_tree(), Vector3.ZERO):
+		return false
+	var c: float = minf(float(e.get("chance_max", 0.3)), float(e.get("chance", 0.1)) + float(e.get("chance_per_round", 0.01)) * float(RoundManager.current_round))
+	return _count(&"totenhund") < int(e.get("max_active", 8)) and _rng.randf() < c
+
+
+## A pack out of the round's own queue, at a ground spawn nobody is watching.
+func _send_pack(at: Vector3) -> void:
+	var e: Dictionary = _ecfg(&"totenhund")
+	var n: int = _rng.randi_range(int(e.get("pack_min", 1)), int(e.get("pack_max", 3)))
+	for i: int in n:
+		if i > 0 and not RoundManager.can_spawn():
+			break
+		var p: Vector3 = _scatter(at, i)
+		_loose(RoundManager.take_spawn(), p if p.is_finite() else at)
+
+
+func _loose(spec: Dictionary, at: Vector3) -> void:
+	var d: ZombieDog = _kennel.pop_back() as ZombieDog
+	if d == null or not is_instance_valid(d):
+		d = ZombieDog.new()
+		add_extra(d)
+	d.let_loose(_spec_for(&"totenhund", spec), at, _any_player())
+
+
+## Extra dogs on top of the round (the hound's howl, the console): they come in near the squad.
+func send_dogs(n: int, _howl: bool = false) -> int:
+	var made: int = 0
+	var room: int = int(_ecfg(&"totenhund").get("max_active", 8)) + 4 - _count(&"totenhund")
+	for i: int in mini(n, room):
+		var at: Vector3 = _portal_point()
+		if not at.is_finite():
+			break
+		_loose(RoundManager.take_extra_spawn(), _snap(at))
+		made += 1
+	return made
+
+
 func add_extra(z: Zombie) -> void:
 	z.director = self
 	if Net.session != null:
@@ -1101,6 +1144,9 @@ func _spawn_one() -> bool:
 			if at == Vector3.INF or _spawn_seen(at, observers):
 				return false
 	no_spawn_t = 0.0
+	if sp.kind == &"ground" and _dogs_due():
+		_send_pack(at)
+		return true
 	var spec: Dictionary = RoundManager.take_spawn()
 	spec["variant"] = _pick_variant()
 	if ZoneVolume.vacuum_at(get_tree(), sp.global_position) and _map_allows(&"suited") and (GLData.table("enemies")["enemies"] as Dictionary).has("suited"):
@@ -1339,6 +1385,33 @@ func _update_last_zombie(delta: float) -> void:
 
 
 ## Co-op client: a boss puppet the host announced (pooled ganger puppets are already in _pool).
+## T-601: which body a network puppet needs (NetMatch's spawn event): the horde's, or one of the special ones.
+static func kind_class_of(z: Zombie) -> int:
+	if z is Foreman:
+		return 1
+	if z is Screamer:
+		return 2
+	if z is ZombieDog:
+		return 3
+	if z is HoundBoss:
+		return 4
+	if z is CousinHammer:
+		return 5
+	if z is CousinReach:
+		return 6
+	if z is CousinAlix:
+		return 7
+	if z is Koloss:
+		return 8
+	if z is Paul:
+		return 9
+	if z is TestPilot:
+		return 10
+	if z is HorseBoss:
+		return 11 if (z as HorseBoss).boss_key != "totenross_fuhrmann" else 12
+	return 0
+
+
 func make_puppet_extra(kind_class: int) -> Zombie:
 	var z: Zombie
 	match kind_class:
@@ -1346,6 +1419,26 @@ func make_puppet_extra(kind_class: int) -> Zombie:
 			z = Foreman.new()
 		2:
 			z = Screamer.new()
+		3:
+			z = ZombieDog.new()
+		4:
+			z = HoundBoss.new()
+		5:
+			z = CousinHammer.new()
+		6:
+			z = CousinReach.new()
+		7:
+			z = CousinAlix.new()
+		8:
+			z = Koloss.new()
+		9:
+			z = Paul.new()
+		10:
+			z = TestPilot.new()
+		11, 12:
+			var hb: HorseBoss = HorseBoss.new()
+			hb.boss_key = "totenross" if kind_class == 11 else "totenross_fuhrmann"
+			z = hb
 		_:
 			z = Zombie.new()
 	z.director = self
@@ -1357,6 +1450,10 @@ func make_puppet_extra(kind_class: int) -> Zombie:
 func on_zombie_returned(z: Zombie) -> void:
 	if puppet_mode and z.net_id >= NetMatch.EXTRA_ID_BASE:
 		z.queue_free()
+		return
+	if z is ZombieDog:
+		if not _kennel.has(z):
+			_kennel.append(z)
 		return
 	if _extras.has(z):
 		_extras.erase(z)

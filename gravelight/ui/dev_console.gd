@@ -192,6 +192,8 @@ func _register_builtins() -> void:
 	register("campaign", _cmd_campaign, "campaign begin <map_id> [round]: start a campaign run there")
 	register("boss", _cmd_boss, "boss <foreman|screamer>: summon a boss in front of you; boss spawn paul|slender (UPDATE 10: start the homage boss now on its map); boss rage <0-100> (PAUL); boss leave|kill|status")
 	register("set_rage", _cmd_set_rage, "set_rage <0-100>: PAUL's rage and the stage that goes with it")
+	register("boss", _cmd_parade, "boss <id> [twist]: call up a boss of the parade now (hammer, hoellenhund, der_koloss, totenross, ...); no id lists them")
+	register("dogs", _cmd_dogs, "dogs [n]: send in dead dogs")
 	register("spawn_boss", _cmd_spawn_boss, "spawn_boss cousins|hammer|reach|alix|paul|slender: start a homage boss now on its map, or one cousin alone")
 	register("cousins", _cmd_cousins, "cousins [status|kill <hammer|reach|alix|all>|bored]: the Cousins Round")
 	register("homage", _cmd_homage, "homage on|off: the Homage Bosses setting (this session)")
@@ -470,6 +472,24 @@ func _cmd_set_rage(a: PackedStringArray) -> String:
 func _cousins() -> CousinsRound:
 	var d: ZombieDirector = _director()
 	return d.cousins if d != null else null
+
+
+func _cmd_parade(a: PackedStringArray) -> String:
+	var bp: BossParade = get_tree().current_scene.find_child("BossParade", true, false) as BossParade if get_tree().current_scene != null else null
+	if bp == null:
+		return "No boss parade on this map"
+	if a.is_empty():
+		return ", ".join(bp.allowed())
+	var tw: Dictionary = {}
+	for w: Variant in bp.cfg.get("twists", []):
+		if a.size() > 1 and str((w as Dictionary).get("id", "")) == a[1]:
+			tw = w
+	return "Called up %s" % bp.title(a[0], tw) if bp.call_up(a[0], tw) else "No such boss: %s" % ", ".join(bp.allowed())
+
+
+func _cmd_dogs(a: PackedStringArray) -> String:
+	var d: ZombieDirector = _director()
+	return "%d dogs" % d.send_dogs(int(a[0]) if a.size() > 0 else 3) if d != null else "No director"
 
 
 func _cmd_spawn_boss(a: PackedStringArray) -> String:

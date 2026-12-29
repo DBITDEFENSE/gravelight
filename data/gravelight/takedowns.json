@@ -404,6 +404,10 @@
     "duesenlaeufer": {
       "flag": "full"
     },
+    "totenhund": {
+      "flag": "immune",
+      "why": "a dog: every move is made for a standing or crawling man's body"
+    },
     "shield_cell": {
       "flag": "immune",
       "why": "a floating shield cell, not a body"
@@ -431,6 +435,7 @@
     "cooldown_s": 20.0,
     "bosses": {
       "_doc": "one row per boss id: ok (a boss takedown may land while its own takedown_open() hook says it is staggered in a weak phase), move (the name on the meter), reach_m / snap_m (big bodies), why (the reason, always; for a skipped boss why it does not suit one)",
+      "hoellenhund": {"ok": false, "why": "three heads and no stagger state: nothing to take hold of"},
       "der_koloss": {"ok": true, "move": "Fell the Giant", "reach_m": 4.0, "snap_m": 2.2, "why": "T-409: a charge into a wall staggers it (B.STAGGER, x1.6 damage): the boss takedown fits that window, as the horse's does"},
       "totenross": {
         "ok": true,

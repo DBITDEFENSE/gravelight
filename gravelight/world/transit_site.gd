@@ -127,6 +127,7 @@ static func weld(xf: Transform3D, verts: PackedVector3Array, polys: Array, block
 			(cells[home] as Array).append(found)
 		remap[i] = found
 	var out := []
+	var flat := {}
 	for poly: PackedInt32Array in polys:
 		var ring := PackedInt32Array()
 		for vi in poly:
@@ -142,4 +143,31 @@ static func weld(xf: Transform3D, verts: PackedVector3Array, polys: Array, block
 			area += (kept[ring[k]]-kept[ring[0]]).cross(kept[ring[k+1]]-kept[ring[0]]).length()*0.5
 		if area > 0.0005:
 			out.append(ring)
+		else:
+			for id in ring:
+				flat[id] = true
+	# T-603: a sliver that went flat was the join between its neighbours. Its points go into the long edge beside
+	# them, or the two sides no longer share an edge and the way is shut.
+	if not flat.is_empty():
+		for n in out.size():
+			out[n] = _with_points(kept,out[n],flat.keys())
 	return {"verts": kept, "polys": out}
+
+
+static func _with_points(verts: PackedVector3Array, ring: PackedInt32Array, points: Array) -> PackedInt32Array:
+	var done := PackedInt32Array()
+	for k in ring.size():
+		var a := verts[ring[k]]
+		var b := verts[ring[(k+1)%ring.size()]]
+		done.append(ring[k])
+		var on := []
+		for id: int in points:
+			if ring.has(id):
+				continue
+			var t := (verts[id]-a).dot(b-a)/maxf((b-a).length_squared(),0.000001)
+			if t > 0.0 and t < 1.0 and a.lerp(b,t).distance_to(verts[id]) < 0.003:
+				on.append([t,id])
+		on.sort()
+		for hit: Array in on:
+			done.append(hit[1])
+	return done

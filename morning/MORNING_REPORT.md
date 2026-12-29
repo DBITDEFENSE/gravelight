@@ -1,3 +1,10 @@
+# Bosses every round, zombie dogs, the town, Bruno (T-601 to T-604) | 29 December
+- **From you.** "on the back side of the inn, make the stable much bigger, and make the building fr the bank and train station bigger, add two stores and a town hall. add a dog house with a dog in it, make it so you can upgrade the dog, add zombie dogs, also i dont see the cousins or any of the bosses, fix that, i want a crazy new boss every round past 5. cousins, all of them."
+- **Where it is.** On the branch `inn-town`, which includes `perf-pass`. Not merged, not pushed.
+- **Why you saw no Cousins.** The Homage Bosses setting was off in your file. The update turns it back on once.
+- **A boss every round from 6.** The Cousins alone on 6, 8 and 11 and all three together on 10. New: a three-headed hound.
+- **The town.** Great barn, bank hall, waiting hall, general store, gunsmith, town hall. Bruno's house is by the barn, with four upgrades.
+
 # The performance pass, the mystery box and the weather (T-595 to T-600) | 28 December
 - **From you.** "Profile my application and identify CPU, GPU, memory and asset-loading bottlenecks ... Benchmark FPS, frame time, memory usage, draw calls and asset size before and after each optimization." And on the 28th: "using the mystery box on mac causes some lag fix that aswell".
 - **Where it is.** On the branch `perf-pass`. Not merged, not pushed. Every number is from your PC (RTX 5090, 1920x1080).

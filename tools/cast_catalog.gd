@@ -6,7 +6,7 @@ const ACTOR := preload("res://gravelight/enemies/winder.gd")
 const WINDER := preload("res://gravelight/enemies/winder.tscn")
 const MOTION := preload("res://tools/cast_motion.gd")
 const CREATURE := preload("res://tools/cast_creature.gd")
-const CREATURES := ["noriker", "totenross", "nachtmahr"]
+const CREATURES := ["noriker", "totenhund", "hoellenhund", "totenross", "nachtmahr"]
 const HUMAN_GROUPS := {
 	"The squad": ["dutch", "peg", "deacon", "wren"],
 	"Crossroads Inn": ["jakub", "rother", "kubiak", "pohl"],
@@ -37,6 +37,8 @@ const TITLES := {
 	"winder": "Winder Operator",
 	"noriker": "The carters’ Noriker",
 	"totenross": "Das Totenross",
+	"totenhund": "Totenhund",
+	"hoellenhund": "Der Höllenhund",
 	"miners": "Alois Brzezina",
 	"miner_b": "Salt miner II",
 	"miner_c": "Salt miner III",
