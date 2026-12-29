@@ -1,3 +1,8 @@
+# Two trailers for the town (T-607, T-608) | 29 December
+- **From you.** "Make a trailer with Higgs field based on the game play", then "push and merge"
+- **Hold the Square.** The Higgsfield cinematic, 30 seconds, first in the launcher's news. It says it is not in-game footage.
+- **Kreuzweg.** The in-game film, 30 seconds, second in the news.
+
 # The town moved south, and the lag (T-606) | 29 December
 - **From you.** "I don't like the locations of the town j wanted more area between the fence and the train station and the town to be there. There also seems to be som sort of lag"
 - **New ground.** 48 m between the yard and the station (32 m, then you asked for more). Open snow first, then the town: a square, the town hall, both stores and five houses.

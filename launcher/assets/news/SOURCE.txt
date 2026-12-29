@@ -54,3 +54,9 @@ merge_T-552.jpg is the opening depot shot from smoke_station_square, composed as
 merge_T-585.jpg is the opening card of The Moon Line: a frame of the launch from smoke_front_moon --film (the ramp under the Moon), blurred and titled with the project's OFL fonts by tools/trailer/moon_line.py. No download.
 
 winter_night.png and winter_enamel.png were saved again without loss on 27 December 2026 (the same pixels in smaller files) to keep the news pictures under the launcher's size limit.
+
+merge_T-607.jpg is the opening card of Kreuzweg: a game frame from film_town.tscn, titled with the project's OFL fonts by tools/trailer/town.py. No download.
+
+merge_T-608.jpg is a frame of Hold the Square: an AI-made clip generated for the project owner with Higgsfield from stills drawn from game frames.
+
+winter_enamel.png became winter_enamel.jpg (quality 94) on 29 December 2026, to keep the news pictures under the launcher's size limit.

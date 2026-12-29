@@ -23,7 +23,7 @@
     "productName": "CLAUDE ZOMBIES Launcher",
     "directories": { "output": "dist", "buildResources": "build" },
     "files": ["main.js", "preload.js", "config.json", "feed.json", "src/**", "renderer/**", "assets/**", "build/icon.png"],
-    "extraResources": [{ "from": "media/merge/T-585.mp4", "to": "media/merge/T-585.mp4" }],
+    "extraResources": [{ "from": "media/merge/T-608.mp4", "to": "media/merge/T-608.mp4" }],
     "win": { "icon": "build/icon.ico", "target": ["nsis", "portable"] },
     "nsis": {
       "oneClick": true,

@@ -138,3 +138,7 @@ The launch ramp, its gate, the lever, the boosters, their jets and the Moon's di
 ## T-586 | The bank, the teller and the conductor
 
 The counter's panelling, the teller's window, the banker's lamp, the shed's furniture, the teller's belt, strap and eyeshade, and the conductor's satchel, whistle and hand lamp are original Godot geometry (gravelight/world/bank_branch.gd, bank_teller.gd, cinema_sets/cinema_person.gd, front_conductor.gd). The teller's revolver is the game's own Webley model. The conductor's body is the cast's railwayman (assets/ours/characters/cast). 94 voice takes (gravelight/audio/vo/tel, jes, ruh, pru and cnd) were made with ElevenLabs eleven_v4 from our own lines, with Voice Library voices that data/voice/cast.json already used (Simon, Otto, Ellen, Liam, Michael Wogenburg); their records are the rows in data/gravelight/vo/audio_manifest.json. Their mouth cues (data/gravelight/vo/lipsync) are worked out from the takes' loudness. No new downloads.
+
+## T-607 and T-608 | The town's two trailers
+
+Kreuzweg (T-607) is filmed in the game by gravelight/tools_src/film_town.tscn. Hold the Square (T-608) is cut from eight AI-made clips generated for the project owner with Higgsfield, from stills drawn from game frames. Both scores are made by their scripts in tools/trailer. See launcher/media and launcher/assets/news for the records.

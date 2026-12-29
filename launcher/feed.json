@@ -2,6 +2,44 @@
   "_comment": "The launcher reads this file from the branch of the channel the player is on (origin/<branch>:launcher/feed.json), so news goes live with a push, no launcher rebuild. Images: 'art/<file>' = bundled with the launcher (launcher/assets/art); 'repo:<path>' = a file in the game repo (shown once installed); 'repo:launcher/assets/news/<file>' = both (a launcher built after the picture shows it at once, an older one after UPDATE). 'images' adds a gallery to the article ({src, caption} or a plain path). Items with 'channels' only show on those channels. 'hero': true puts it in the big carousel. 'upcoming' is the Upcoming tab: proposals, no dates. How to add things: launcher/README.md.",
   "news": [
     {
+      "id": "hold-the-square",
+      "type": "video",
+      "hero": true,
+      "channels": ["stable"],
+      "date": "2026-12-29",
+      "tag": "UPDATE",
+      "title": "Hold the Square",
+      "headline": "Hold the Square",
+      "backdrop": "repo:launcher/assets/news/merge_T-608.jpg",
+      "summary": "The cinematic trailer for Kreuzweg, the new town on One Front.",
+      "body": "Kreuzweg, two days before Christmas. The lamps go out, and something is standing in the fog.\n\nThis film is a cinematic, not in-game footage. To see the town as you play it, watch Kreuzweg next.",
+      "image": "repo:launcher/assets/news/merge_T-608.jpg",
+      "video": {
+        "src": "repo:launcher/media/merge/T-608.mp4",
+        "label": "Watch Hold the Square",
+        "duration": "0:30"
+      }
+    },
+    {
+      "id": "kreuzweg",
+      "type": "video",
+      "hero": true,
+      "channels": ["stable"],
+      "date": "2026-12-29",
+      "tag": "UPDATE",
+      "title": "Kreuzweg",
+      "headline": "Kreuzweg",
+      "backdrop": "repo:launcher/assets/news/merge_T-607.jpg",
+      "summary": "A whole town now stands between Crossroads Inn and the station, filmed in the game.",
+      "body": "On One Front, go south from the Inn's yard. The town has a square with a Christmas tree, a town hall, two stores, a bigger bank and a new station for the Express.\n\nBruno lives there too. Find his dog house and spend Scrip to make him tougher.\n\nHe has company: packs of dead dogs hunt from round 4, and every round from 6 brings a boss. The three-headed hound and all the Cousins are among them.",
+      "image": "repo:launcher/assets/news/merge_T-607.jpg",
+      "video": {
+        "src": "repo:launcher/media/merge/T-607.mp4",
+        "label": "Watch Kreuzweg",
+        "duration": "0:30"
+      }
+    },
+    {
       "id": "moon-line",
       "type": "video",
       "hero": true,
@@ -137,7 +175,7 @@
           "caption": "The Crossroads V2 under the winter sky, shown in the night preview."
         },
         {
-          "src": "repo:launcher/assets/news/winter_enamel.png",
+          "src": "repo:launcher/assets/news/winter_enamel.jpg",
           "caption": "A close look at frost and wear on the painted panels."
         }
       ]

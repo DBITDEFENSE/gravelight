@@ -13,7 +13,7 @@ const ROOT = __dirname;
 const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
 const BUNDLED_FEED = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'feed.json'), 'utf8')); } catch (_) { return null; } })();
 // One feature is available even on a fresh machine. An LFS pointer is not playable.
-const FEATURE = 'launcher/media/merge/T-585.mp4';
+const FEATURE = 'launcher/media/merge/T-608.mp4';
 const featureFile = path.join(app.isPackaged ? process.resourcesPath : ROOT, FEATURE.slice('launcher/'.length));
 const bundledVideo = fs.statSync(featureFile, { throwIfNoEntry: false })?.size > 1024 ? FEATURE : null;
 const LOCAL = process.env.LOCALAPPDATA || app.getPath('userData');
