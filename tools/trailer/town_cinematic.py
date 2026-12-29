@@ -1,4 +1,4 @@
-"""T-608, the cinematic town trailer: 30 seconds. Run tools/trailer/town_cinematic.py from the repo root.
+"""T-608, the cinematic town trailer: 27 seconds. Run tools/trailer/town_cinematic.py from the repo root.
 
 Source is eight AI-made clips (Higgsfield, Seedance 2.6), each started from a still that was itself drawn
 from frames of the game. They are not the game's own picture, and the end card says so. The clips are named
@@ -20,16 +20,17 @@ from moon_line import FULL
 
 # clip, first frame, frames, caption, gain of the clip's own sound
 CUTS = (
-    (1, 2, 90, "Kreuzweg. Two days before Christmas.", .07),
-    (2, 2, 92, "", .22),
-    (3, 3, 72, "The Express still runs.", .55),
-    (4, 17, 68, "One good dog.", .60),
-    (5, 30, 64, "Too many bad ones.", .60),
-    (6, 11, 84, "", .85),
-    (7, 5, 90, "The Cousins are here.", .55),
-    (8, 0, 82, "Hold the square.", .60),
+    (1, 2, 40, "Kreuzweg.", .16),
+    (2, 8, 46, "Two days before Christmas.", .34),
+    (3, 3, 78, "The Express still runs.", .55),
+    (4, 17, 70, "One good dog.", .60),
+    (5, 29, 67, "Too many bad ones.", .60),
+    (6, 10, 86, "", .85),
+    (7, 4, 92, "The Cousins are here.", .55),
+    (8, 0, 96, "Hold the square.", .60),
 )
-CLOSE = 78
+FAST = {1: 2.3, 2: 1.9}   # the two quiet shots run quicker than they were made: the owner found the opening slow
+CLOSE = 73
 FRAMES = sum(c[2] for c in CUTS) + CLOSE
 W, H = FULL
 
@@ -43,8 +44,8 @@ def starts():
     return out
 
 
-def clip_sound(path, first, seconds):
-    raw = sp.run(["ffmpeg", "-v", "error", "-ss", str(first / FPS), "-i", str(path), "-t", str(seconds), "-vn", "-ar", str(SR), "-ac", "2", "-f", "f32le", "-"],
+def clip_sound(path, first, seconds, fast=1.0):
+    raw = sp.run(["ffmpeg", "-v", "error", "-ss", str(first / FPS), "-i", str(path), "-af", "atempo=%s" % min(2.0, fast), "-t", str(seconds), "-vn", "-ar", str(SR), "-ac", "2", "-f", "f32le", "-"],
                  stdout=sp.PIPE, check=True, creationflags=HIDDEN).stdout
     return np.frombuffer(raw, dtype="<f4").reshape(-1, 2).copy()
 
@@ -76,16 +77,16 @@ def sound(path, clips):
         return x * np.sin(np.pi * np.minimum(t / long, 1)) ** .6
 
     # the box, slower and lower as the lamp goes
-    dead = at_[2] + 1.6   # the lamp goes out
+    dead = at_[2] + .65   # the lamp goes out
     tune = (74, 77, 81, 79, 77, 76, 77, 74, 69, 70, 74, 72, 76, 74, 73, 69)
-    t, n = .3, 0
+    t, n = 0, 0
     while t < dead:
-        slow = max(0, (t - at_[2]) / 1.6)
+        slow = max(0, (t - at_[2]) / .65)
         add(t, box(tune[n % 16], bend=.05 * slow), .085, -.25 if n % 2 else .25)
-        t += .36 + .30 * slow
+        t += .19 + .14 * slow
         n += 1
     add(0, pad((38, 45), at_[2] + 1), .011)
-    add(at_[2], pad((37, 38, 44), 4.6), .02)
+    add(at_[2], pad((37, 38, 44), 2.6), .02)
 
     beat = np.arange(int(1.1 * SR)) / SR
     drum = np.sin(2 * np.pi * 44 * beat + 15 * (1 - np.exp(-30 * beat))) * np.exp(-6 * beat)
@@ -94,13 +95,17 @@ def sound(path, clips):
     rng = np.random.default_rng(11)
     tick = signal.lfilter([1, -.94], [1], rng.standard_normal(int(.08 * SR))) * np.exp(-60 * np.arange(int(.08 * SR)) / SR)
 
+    add(0, hit, .50)
+    for k in range(7):   # a pulse under the square, closing in on the train
+        add(.42 + .42 * k, drum, .16 + .05 * k)
+
     def riser(at, long, gain):
         u = np.arange(int(long * SR)) / SR
         x = signal.lfilter([1, -.8], [1], rng.standard_normal(len(u))) * (u / long) ** 3
         add(at - long, x * .35 + np.sin(2 * np.pi * (90 * u + 130 * u ** 2 / long)) * (u / long) ** 2 * .4, gain)
 
     for key in (3, 6, 7, 8):
-        riser(at_[key], 1.2, .22)
+        riser(at_[key], 1.7 if key == 3 else 1.2, .30 if key == 3 else .22)
         add(at_[key], hit, .75)
     for key in (4, 5):
         add(at_[key], hit, .42)
@@ -133,7 +138,7 @@ def sound(path, clips):
         add(at_["close"] + .35 + k * (.38 + .05 * k), box(note, bend=.012 * k, long=2.2), .20)
 
     for number, first, count, _, gain in CUTS:
-        x = clip_sound(clips / ("V%d.mp4" % number), first, count / FPS + .15)
+        x = clip_sound(clips / ("V%d.mp4" % number), first, count / FPS + .15, FAST.get(number, 1.0))
         x /= max(.02, np.abs(x).max())
         fade = int(.06 * SR)
         x[:fade] *= np.linspace(0, 1, fade)[:, None]
@@ -147,8 +152,8 @@ def sound(path, clips):
     wavfile.write(path, SR, (pcm * (28500 / abs(pcm).max())).astype("<i2"))
 
 
-def read(path, first, count):
-    cmd = ["ffmpeg", "-v", "error", "-i", str(path), "-vf", "fps=%d,trim=start_frame=%d:end_frame=%d,scale=%d:%d:flags=lanczos" % (FPS, first, first + count, W, H),
+def read(path, first, count, fast=1.0):
+    cmd = ["ffmpeg", "-v", "error", "-i", str(path), "-vf", "trim=start_frame=%d,setpts=(PTS-STARTPTS)/%s,fps=%d,scale=%d:%d:flags=lanczos" % (first, fast, FPS, W, H), "-frames:v", str(count),
            "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     with sp.Popen(cmd, stdout=sp.PIPE, creationflags=HIDDEN) as p:
         for n in range(count):
@@ -184,15 +189,15 @@ def frames(clips):
     last = None
     for number, first, count, words, _ in CUTS:
         line = caption(words)
-        for n, image in enumerate(read(clips / ("V%d.mp4" % number), first, count)):
+        for n, image in enumerate(read(clips / ("V%d.mp4" % number), first, count, FAST.get(number, 1.0))):
             last = image.copy()
             if words:
-                show = min(1, max(0, (n - 8) / 8), (count - 1 - n) / 6)
+                show = min(1, max(0, (n - 3) / 5), (count - 1 - n) / 6)
                 layer = line.copy()
                 layer.putalpha(line.getchannel("A").point(lambda v, s=show: int(v * s)))
                 image.paste(layer, (0, 0), layer)
-            if number == CUTS[0][0] and n < 16:
-                image = ImageEnhance.Brightness(image).enhance((n + 1) / 16)
+            if number == CUTS[0][0] and n < 4:
+                image = ImageEnhance.Brightness(image).enhance((n + 1) / 4)
             if number == 7 and n < 6:   # out of the dark after the roar
                 image = ImageEnhance.Brightness(image).enhance((n + 1) / 7)
             yield image
@@ -204,9 +209,9 @@ def frames(clips):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--clips", type=Path, required=True)
-    ap.add_argument("--out", type=Path, default=Path("build/trailers/town/town_cinematic_30s_1080p.mp4"))
+    ap.add_argument("--out", type=Path, default=Path("build/trailers/town/town_cinematic_1080p.mp4"))
     a = ap.parse_args()
-    assert FRAMES == 30 * FPS, FRAMES
+    assert FRAMES == 27 * FPS, FRAMES
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=a.out.parent) as tmp:
         track = Path(tmp) / "town.wav"

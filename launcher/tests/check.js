@@ -636,7 +636,7 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     const trailers = Feed.trailers(require('../feed.json'), 'stable');
     const feature = trailers[0];
     assert.equal(feature.id, 'hold-the-square');
-    assert.equal(feature.video.duration, '0:30');
+    assert.equal(feature.video.duration, '0:27');
     for (const id of ['last-call', 'one-front', 'all-aboard', 'station-square', 'moon-line', 'kreuzweg', 'hold-the-square']) {
       const film = trailers.find(n => n.id === id);
       const src = path.join(__dirname, '../..', Feed.video(film).src.slice(5));

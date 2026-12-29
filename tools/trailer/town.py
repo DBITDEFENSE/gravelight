@@ -1,7 +1,7 @@
-"""T-607, the town film: 30 seconds. Run tools/trailer/town.py from the repo root.
+"""T-607, the town film: 28 seconds. Run tools/trailer/town.py from the repo root.
 
 Source is film_town.tscn in a window at 1920x1080 with --fixed-fps 60 -- --front: the game itself, no
-stills but the two title cards. Writes a 1920x1080 film to build/trailers/town (not in git); the picture
+stills but the end card. Writes a 1920x1080 film to build/trailers/town (not in git); the picture
 grammar is the other launcher films' (one_front.py, moon_line.py). The music is made here; the sounds are
 the game's own.
 """
@@ -20,19 +20,19 @@ from moon_line import dress, shot, FULL
 
 # folder, first frame, frames, label, caption
 CUTS = (
-    ("square", 4, 84, "KREUZWEG", "There is a town here now."),
+    ("square", 4, 60, "KREUZWEG", "There is a town here now."),
     ("tree", 8, 54, "THE SQUARE", "Two days before Christmas."),
     ("shops", 6, 48, "OPEN LATE", "Guns, ammunition, groceries."),
     ("train", 6, 84, "THE EXPRESS", "A new station. A new line round."),
     ("bruno", 24, 60, "BRUNO", "Good dog. Better with upgrades."),
     ("hound", 23, 72, "ROUND 6 AND UP", "A new boss every round."),
-    ("dogs", 6, 54, "THE PACK", "Not every dog is Bruno."),
+    ("dogs", 6, 64, "THE PACK", "Not every dog is Bruno."),
     ("cousin_hammer", 31, 40, "THE COUSINS", "One."),
     ("cousin_reach", 30, 40, "THE COUSINS", "Two."),
     ("cousin_alix", 26, 40, "THE COUSINS", "All of them."),
-    ("horde", 22, 48, "LAST TRAIN", "Merry Christmas."),
+    ("horde", 22, 62, "LAST TRAIN", "Merry Christmas."),
 )
-OPEN, CLOSE = 42, 54
+OPEN, CLOSE = 0, 48
 FRAMES = OPEN + sum(c[2] for c in CUTS) + CLOSE
 TURN = OPEN + sum(c[2] for c in CUTS[:5])   # the frame the picture turns: the hound
 
@@ -72,7 +72,7 @@ def sound(path):
     tune = (74, None, 77, 81, 79, None, 77, 76, 77, None, 74, 69, 70, None, 74, None,
             72, None, 76, 79, 77, None, 76, 74, 73, None, 76, 81, 74, None, None, None)
     n = 0
-    t = .35
+    t = 0
     while t < turn - .05:
         note = tune[n % len(tune)]
         left = turn - t
@@ -154,9 +154,6 @@ def title(still, end=False):
 
 
 def frames(src):
-    card = title(shot(src, "tree", 20))
-    for n in range(OPEN):
-        yield ImageEnhance.Brightness(card).enhance(min(1, (n + 1) / 9))
     for tag, first, count, label, caption in CUTS:
         for n in range(count):
             image = dress(ImageEnhance.Brightness(shot(src, tag, first + n)).enhance(1.22), FULL, label, caption)
@@ -171,9 +168,9 @@ def frames(src):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--frames", type=Path, default=Path(".smoke_logs/film"))
-    ap.add_argument("--out", type=Path, default=Path("build/trailers/town/town_30s_1080p.mp4"))
+    ap.add_argument("--out", type=Path, default=Path("build/trailers/town/town_1080p.mp4"))
     a = ap.parse_args()
-    assert FRAMES == 30 * FPS, FRAMES
+    assert FRAMES == 28 * FPS, FRAMES
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=a.out.parent) as tmp:
         track = Path(tmp) / "town.wav"
