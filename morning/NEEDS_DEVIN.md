@@ -2,14 +2,13 @@
 
 ## Bosses every round, zombie dogs, the town, Bruno (T-601 to T-604) | 29 December
 
-- [ ] **Say "merge" when you want this on master.** The branch is `inn-town`; it brings the performance pass and the weather with it.
 - [ ] **Play to round 12 and say if the bosses are too hard or too soft.** Solo they have about 4,000 health on round 6 and 10,000 on round 11. The numbers are in `data/gravelight/bosses/parade.json`.
 - [ ] **Say if you want a door between the old stable and the new barn.** It would let players into the stable without paying the 1,000.
 - [ ] **Listen to Bruno and the dead dogs.** I can't hear them. Real dog recordings would be better.
 
 ## The performance pass, the mystery box and the weather (T-595 to T-600) | 28 December
 
-- [ ] **Say "merge" when you want this on master.** It is on the branch `perf-pass`. After the merge every player's next update imports 60 pictures again (about a minute) and downloads the 100 MB of compiled shaders.
+- [x] **Say "merge" when you want this on master.** Done on 29 December. It was on the branch `perf-pass`. After the merge every player's next update imports 60 pictures again (about a minute) and downloads the 100 MB of compiled shaders.
 - [ ] **Roll the mystery box on the Mac once it is merged and installed.** Say if the first roll of a match still stutters, and if later rolls do. If later rolls lag too, it is something else and I need the map.
 - [ ] **Decide about the branch `claude/mac-launcher` (launcher 1.4.0).** It is not merged. It has the Mac launcher, the engine's faster release build, and installs that leave out 1.5 GB. Say if you want it merged and a Windows 1.4.0 launcher built. I have not tested it.
 - [ ] **The Windows launcher players have is 1.3.2.** A new player on it downloads everything (about 3.5 GB of large files, 9 GB on disk).

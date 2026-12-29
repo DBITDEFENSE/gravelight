@@ -8,7 +8,7 @@ const ROOMS: Dictionary = {"great barn": Vector3(32.0, 0.1, 28.5), "bank hall": 
 const VIEWS: Array = [["town", Vector3(38.6, 5.5, 34.2), Vector3(52, 2.0, 42)], ["barn_out", Vector3(48.0, 3.2, 34.5), Vector3(34, 3.4, 27)], ["barn_in", Vector3(35.6, 1.8, 30.6), Vector3(27, 1.7, 24.5)],
 	["bank_out", Vector3(-1.0, 2.0, 41.5), Vector3(-4.4, 2.8, 50)], ["bank_in", Vector3(-3.0, 1.75, 50.2), Vector3(-5.3, 1.7, 56)], ["store_out", Vector3(41.0, 1.8, 34.5), Vector3(43.4, 2.6, 41)],
 	["store_in", Vector3(42.6, 1.7, 41.9), Vector3(43.6, 1.2, 46)], ["guns_out", Vector3(45.5, 1.8, 32.0), Vector3(43.3, 2.5, 26)], ["guns_in", Vector3(44.6, 1.7, 25.4), Vector3(42.8, 1.3, 20.5)],
-	["hall_out", Vector3(50.0, 1.8, 31.0), Vector3(53.6, 5.2, 41.2)], ["hall_in", Vector3(55.0, 1.7, 42.2), Vector3(52.6, 1.4, 48.5)], ["dog", Vector3(41.6, 1.1, 31.2), Vector3(38.6, 0.5, 32.6)],
+	["hall_out", Vector3(50.0, 1.8, 31.0), Vector3(53.6, 5.2, 41.2)], ["hall_in", Vector3(55.0, 1.7, 42.2), Vector3(52.6, 1.4, 48.5)], ["square", Vector3(38.8, 3.4, 31.5), Vector3(52, 2.0, 38.5)], ["pillar", Vector3(46.4, 1.7, 36.0), Vector3(47.5, 1.8, 38.9)], ["bank_front", Vector3(-3.2, 1.8, 43.2), Vector3(-4.3, 3.2, 49)], ["dog", Vector3(41.6, 1.1, 31.2), Vector3(38.6, 0.5, 32.6)],
 	["station_out", Vector3(7.0, 2.0, 50.0), Vector3(14.0, 3.0, 58)], ["station_in", Vector3(9.8, 1.8, 58.6), Vector3(15.0, 1.4, 61.4)]]
 
 
@@ -31,6 +31,9 @@ func _go() -> void:
 	var rooms: Dictionary = ROOMS.duplicate()
 	if front:
 		rooms["waiting hall"] = Vector3(12.5, 0.1, 60.0)
+	# T-605: the street furniture shuts no way: round the tree, between the shops, past the column, behind the trough
+	for q: Array in [["west of the tree", Vector3(44.6, 0.1, 33.4)], ["east of the tree", Vector3(55.0, 0.1, 34.0)], ["the alley by the town hall", Vector3(47.4, 0.1, 44.5)], ["the gunsmith's corner", Vector3(48.4, 0.1, 27.0)], ["the barn's front", Vector3(38.2, 0.1, 28.4)]]:
+		rooms[q[0]] = q[1]
 	for k: String in rooms:
 		var at: Vector3 = rooms[k]
 		var path: PackedVector3Array = NavigationServer3D.map_get_path(nav, Vector3(37.0, 0.1, 39.5), at, true, _dir.nav_mask)

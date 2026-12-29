@@ -346,13 +346,16 @@ weapons at the firing hand's grip (`weapon_models.gd`'s frame).
 
 | Asset | Triangles | Textures | LODs |
 |---|---|---|---|
-| Viewmodel gun | ≤ 25 000 (hero ≤ 35 000 for the wonder weapons) | 2K set, 1K for attachments | none (always close) |
+| Viewmodel gun | ≤ 25 000 by default, ≤ 30 000 for key close-ups such as the M1911, ≤ 35 000 for wonder weapons | 2K set, 1K for attachments | none (always close) |
 | Zombie body | ≤ 8 000 + ≤ 3 000 per outfit kit piece | one 2K atlas per kit | LOD1 at 15 m (50%), LOD2 at 35 m (25%), impostor crowd past 24 active |
 | Hero character (squad, Jakub, the Cousins, the named people) | ≤ 20 000 (T-134; people.json budget.hero_tris 19 600) | 2K body + 1K head | LOD1 at 20 m |
 | Prop | 200–3 000 | 1K (512 small) | auto LOD (import preset) past 1 000 tris |
 | Tree | LOD0 ≤ 4 000, LOD1 ≤ 1 200, impostor card past 60 m | 1K bark + 1K branch atlas | required |
 | World block (generator) | whatever the box is | the material library, triplanar | merged by StaticBatches |
 | Hero landmark (GRAVELIGHT ONE, U12 §5) | LOD0 ≤ 60 000 all parts, LOD1 ≤ 20 000, LOD2 ≤ 6 000, an impostor from the inn | 2K fuselage + 2K wings + 1K cockpit + 1K cabin | required; ArtCollider hulls (T-188) |
+| Local player body or first-person arm | ≤ 30 000 per key close-up including its clothing and equipment | existing cast materials | none (local player only) |
+
+**T-595 | The service pistol and the player's field kit** (28 December, owner request). Allow up to 30,000 triangles on selected close-up pieces. The service pistol uses 21,459 across five moving groups. Swap their meshes only after fitting the T-578 donor so the world model, sights, sockets and recoil keep their references. Rebuild from the credited original with `tools_src/blender/guns/service_pistol.py` and `pack_service.gd`. The hand and sleeve shapes use the cast's existing materials and wrist frames. The four local squad coats gain a belt and pouches bound to the same spine as the waist. No gameplay or network changes.
 
 Frame budget (docs/gravelight/PERFORMANCE.md): 60 FPS on High at round 15 with 3 bots, Jakub and 24 zombies; the
 scene is CPU-bound, so **draw calls and shadow casters** are what art spends, not triangles. Repeated props (bottles,

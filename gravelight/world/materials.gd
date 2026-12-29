@@ -435,6 +435,12 @@ static func _build_mine(key: String) -> Material:
 			return _flat(Color(0.82, 0.78, 0.64), 0.35)
 		"enamel_white":
 			return _flat(Color(0.80, 0.80, 0.76), 0.22)
+		"fir":   # T-605: fir boughs (the square's tree, wreaths, window boxes)
+			return _flat(Color(0.035, 0.085, 0.05), 0.95)
+		"gold_leaf":   # T-605: a sign writer's gold, laid flat so it reads in lamplight
+			return _flat(Color(0.80, 0.58, 0.20), 0.42, 0.2)
+		"enamel_blue":   # T-605: the street plates
+			return _flat(Color(0.035, 0.075, 0.24), 0.24)
 		"enamel_green":
 			return _flat(Color(0.10, 0.22, 0.15), 0.3)
 		"black_paint":

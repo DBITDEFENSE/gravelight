@@ -30,8 +30,8 @@ func build_greybox() -> void:
 	Props.cyl(g, Vector3(0.95, 0.05, -0.95), 0.17, 0.1, "tin")
 	Props.cyl(g, Vector3(0.95, 0.09, -0.95), 0.14, 0.05, "leather")
 	Props.cyl(g, Vector3(-0.95, 0.4, -0.7), 0.05, 0.8, "beam")
+	TownSign.line(g, "BRUNO", Vector3(0, 0.99, -0.88), 0.095, "paint_cream", "serif", 0.44, 0.008)   # T-605
 	Props.bake(g)
-	Props.stencil(self, Vector3(0, 0.99, -0.885), 0.0, "BRUNO", 40, Color(0.9, 0.82, 0.62), 0.003)
 
 
 func get_prompt(player: Player) -> String:

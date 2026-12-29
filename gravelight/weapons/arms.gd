@@ -12,6 +12,7 @@ extends RefCounted
 ## docs/gravelight/CHARACTERS.md). A character without a set falls back to Dutch's; without any GLB (or with
 ## GLSettings "greybox_arms") the procedural WeaponModels arms are used, so nothing depends on the files.
 
+const SCULPT := preload("res://gravelight/weapons/field_hands.gd")
 const DIR: String = "res://assets/ours/arms/"
 const FALLBACK: StringName = &"dutch"
 const RADII: Dictionary = {"s": 0.014, "m": 0.019, "l": 0.027}
@@ -55,12 +56,21 @@ static func _mesh(ch: StringName, node_name: String, outfit: String = "") -> Mes
 	if OutfitLook.signature(outfit) == "":
 		outfit = ""
 	var key: String = String(ch) + "|" + node_name + ("|" + outfit if outfit != "" else "")
+	if bool(GLSettings.values.get("plain_arms", false)):
+		key += "|plain"
 	if _dressed.has(key):
 		return _dressed[key]
 	var n: MeshInstance3D = (_scenes[ch] as Node).find_child(node_name, true, false) as MeshInstance3D
 	var m: Mesh = n.mesh if n != null else null
 	if m != null and not bool(GLSettings.values.get("plain_arms", false)):
+		if node_name.begins_with("Hand"):
+			var radius: float = RADII[node_name.get_slice("_", 2)]
+			m = SCULPT.new().hand(m, node_name.begins_with("HandL"), radius, node_name.get_slice("_", 1))
+		elif node_name in ["Sleeve", "Forearm"]:
+			m = SCULPT.new().sleeve(m, node_name == "Sleeve", ch)
 		m = dress(m, outfit, ch)
+		if node_name.begins_with("Hand") and m.surface_get_arrays(0)[Mesh.ARRAY_BONES] != null:
+			m.set_meta("wrist_pivot", hand_wrist(node_name.begins_with("HandL"), RADII[node_name.get_slice("_", 2)]))
 	_dressed[key] = m
 	return m
 
@@ -229,6 +239,41 @@ static func hand(ch: StringName, left: bool, grip_radius: float, pose: String = 
 	return _mesh(ch, "Hand%s_%s_%s" % ["L" if left else "R", p, _radius_key(grip_radius)], outfit)
 
 
+## The fingers stay on the weapon. Steer the last rings of the palm towards
+## the IK elbow. A halfway rotation keeps the wrist full at a deep bend.
+static func pose_wrist(hand: Node3D, wrist: Vector3, direction: Vector3) -> Vector3:
+	var mesh := hand.get_node("Mesh") as MeshInstance3D
+	if mesh.mesh == null or not mesh.mesh.has_meta("wrist_pivot"):
+		return direction
+	var rig := hand.get_node_or_null("WristRig") as Skeleton3D
+	if rig == null:
+		rig = Skeleton3D.new()
+		rig.name = "WristRig"
+		hand.add_child(rig)
+		var skin := Skin.new()
+		for bone: String in ["Grip", "Wrist", "Cuff"]:
+			var i := rig.add_bone(bone)
+			skin.add_bind(i, Transform3D.IDENTITY)
+		mesh.skeleton = NodePath("../WristRig")
+		mesh.skin = skin
+	var pivot: Vector3 = mesh.mesh.get_meta("wrist_pivot")
+	var frame := hand.transform.basis.orthonormalized()
+	var axis := frame.inverse() * direction
+	var fit: Dictionary = GLData.table("gunfeel")["viewmodel_fit"]
+	var limit := deg_to_rad(float(fit["wrist_bend_deg"]))
+	if axis.z < cos(limit):
+		var lateral := Vector3(axis.x, axis.y, 0)
+		if lateral.is_zero_approx():
+			lateral = Vector3.DOWN
+		axis = Vector3.BACK * cos(limit) + lateral.normalized() * sin(limit)
+	var turn := Quaternion(Vector3.BACK, axis.normalized())
+	for i: int in [1, 2]:
+		var q := Quaternion.IDENTITY.slerp(turn, 0.5) if i == 1 else turn
+		rig.set_bone_pose_rotation(i, q)
+		rig.set_bone_pose_position(i, wrist - q * pivot)
+	return frame * axis
+
+
 ## The forearm cuff piece (origin = wrist, +Y up the forearm), or null.
 static func forearm(ch: StringName, outfit: String = "") -> Mesh:
 	return _mesh(ch, "Forearm", outfit)
@@ -260,3 +305,4 @@ static func reset() -> void:
 		n.free()
 	_scenes.clear()
 	_missing.clear()
+	_dressed.clear()

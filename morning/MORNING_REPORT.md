@@ -1,3 +1,9 @@
+# Real signs and a lived-in square (T-605), and the merge | 29 December
+- **From you.** "push it! Make sure to add little details in the city and make sure the text names look like real signs"
+- **Merged.** `inn-town` (bosses, dogs, the town, Bruno) and `perf-pass` (speed, mystery box, weather), with the new M1911, hands and watch from #10 and #11.
+- **Signs.** Gilded shop boards, iron letters on the town hall, enamel station and street plates, boards hung on brackets.
+- **The square.** A Christmas tree, an advertising column with bills, lamps, a string of bulbs, wreaths, a snowman, a pump, wood piles.
+
 # Bosses every round, zombie dogs, the town, Bruno (T-601 to T-604) | 29 December
 - **From you.** "on the back side of the inn, make the stable much bigger, and make the building fr the bank and train station bigger, add two stores and a town hall. add a dog house with a dog in it, make it so you can upgrade the dog, add zombie dogs, also i dont see the cousins or any of the bosses, fix that, i want a crazy new boss every round past 5. cousins, all of them."
 - **Where it is.** On the branch `inn-town`, which includes `perf-pass`. Not merged, not pushed.

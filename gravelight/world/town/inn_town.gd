@@ -44,6 +44,7 @@ static func build(root: MapRoot) -> InnTown:
 	town._gunsmith()
 	town._town_hall()
 	town._dog()
+	TownDress.build(town)   # T-605: the signs, the street's furniture, Christmas
 	town._keep_snow_out()
 	town._mark.call_deferred()
 	return town
@@ -124,15 +125,6 @@ func _ceiling(g: Node3D, r: Rect2, y: float, key: String) -> void:
 	_solid(g, Vector3(r.position.x, y, r.position.y), Vector3(r.end.x, y + 0.14, r.end.y), key, false)
 
 
-func _sign(text: String, at: Vector3, yaw: float, w: float, px: int, board_key: String = "board_wood", unit: float = 0.0052) -> Label3D:
-	var g: Node3D = Props.group(self, "Sign", at, yaw)
-	Props.block(g, Vector3(-w * 0.5, -0.3, 0.0), Vector3(w * 0.5, 0.3, 0.07), board_key)
-	Props.block(g, Vector3(-w * 0.5 - 0.05, 0.3, -0.02), Vector3(w * 0.5 + 0.05, 0.36, 0.09), "beam")
-	Props.block(g, Vector3(-w * 0.5 - 0.05, -0.36, -0.02), Vector3(w * 0.5 + 0.05, -0.3, 0.09), "beam")
-	Props.bake(g)
-	return Props.stencil(g, Vector3(0, 0, -0.004), 0.0, text, px, Color(0.95, 0.86, 0.62), unit)
-
-
 func _light(at: Vector3, energy: float = 1.6, reach: float = 8.0, tint: Color = Color("ffc88a")) -> void:
 	var l: OmniLight3D = OmniLight3D.new()
 	l.light_color = tint
@@ -209,8 +201,6 @@ func _barn() -> void:
 	_lamp(g, Vector3(32.2, 3.4, 28.4), h, 1.9, 10.0)
 	_lamp(g, Vector3(27.0, 2.7, 25.9), 3.2, 1.0, 5.0)
 	_done(g)
-	_sign("STALLUNG", Vector3(r.end.x + 0.12, 4.35, 28.4), -90.0, 3.4, 96)
-	_sign("STALLUNG", Vector3(32.2, 3.95, r.position.y - 0.08), 0.0, 3.0, 88)
 
 
 func _stall(g: Node3D, a: Vector3, b: Vector3, west: bool) -> void:
@@ -286,8 +276,6 @@ func _bank_hall() -> void:
 	Props.block(g, Vector3(-5.6, 2.35, inner - 0.05), Vector3(-3.4, 2.42, inner), "gilt")
 	_done(g)
 	_light(Vector3(-4.3, 3.3, r.position.y - 1.6), 1.4, 6.0)
-	_sign("DARLEHENSKASSE  KREUZWEG", Vector3(-4.3, 4.35, r.position.y - 1.2), 0.0, 5.9, 62, "paint_green")
-	_sign("KASSE", Vector3(-4.5, 2.95, inner - 0.08), 0.0, 1.8, 74, "walnut")
 
 
 # ---------------------------------------------------------------- the station's waiting hall
@@ -309,10 +297,10 @@ func _waiting_hall() -> void:
 	for x: float in [11.1, 14.9]:
 		_solid(g, Vector3(x - 0.08, 0, r.position.y - 1.45), Vector3(x + 0.08, 3.4, r.position.y - 1.29), "iron")
 	# the hall's clock, out over the street
-	Props.cyl(g, Vector3(13.0, 4.75, r.position.y - 0.12), 0.52, 0.14, "loco_black", Vector3(90, 0, 0))
-	Props.cyl(g, Vector3(13.0, 4.75, r.position.y - 0.17), 0.45, 0.12, "cream", Vector3(90, 0, 0))
-	Props.obox(g, Vector3(13.0, 4.88, r.position.y - 0.25), Vector3(0.035, 0.3, 0.02), "loco_black", Vector3(0, 0, 0))
-	Props.obox(g, Vector3(13.09, 4.79, r.position.y - 0.25), Vector3(0.24, 0.045, 0.02), "loco_black", Vector3(0, 0, 25))
+	Props.cyl(g, Vector3(13.0, 5.02, r.position.y - 0.12), 0.52, 0.14, "loco_black", Vector3(90, 0, 0))
+	Props.cyl(g, Vector3(13.0, 5.02, r.position.y - 0.17), 0.45, 0.12, "cream", Vector3(90, 0, 0))
+	Props.obox(g, Vector3(13.0, 5.15, r.position.y - 0.25), Vector3(0.035, 0.3, 0.02), "loco_black", Vector3(0, 0, 0))
+	Props.obox(g, Vector3(13.09, 5.06, r.position.y - 0.25), Vector3(0.24, 0.045, 0.02), "loco_black", Vector3(0, 0, 25))
 	# the ticket counter, the benches, the stove, the board
 	_solid(g, Vector3(15.3, 0.06, 59.2), Vector3(16.7, 1.1, 61.6), "walnut")
 	Props.block(g, Vector3(15.2, 1.1, 59.1), Vector3(16.74, 1.16, 61.7), "brass_2s")
@@ -327,13 +315,10 @@ func _waiting_hall() -> void:
 	Props.block(g, Vector3(9.32, 0.45, 57.78), Vector3(9.68, 0.7, 57.82), "ember", false)
 	Site.solid(self, Vector3(9.5, 0.6, 58.1), Vector3(0.6, 1.2, 0.6))
 	Props.block(g, Vector3(11.3, 1.6, 62.88), Vector3(14.1, 3.0, 62.94), "loco_black")
-	for i: int in 5:
-		Props.block(g, Vector3(11.45, 1.75 + 0.23 * float(i), 62.86), Vector3(13.95 - 0.3 * float(i % 3), 1.8 + 0.23 * float(i), 62.88), "cream", false)
 	for x: float in [10.8, 14.6]:
 		_lamp(g, Vector3(x, 3.6, 60.2), h, 1.6, 8.0)
 	_done(g)
 	_light(Vector3(13.0, 3.1, r.position.y - 1.4), 1.3, 6.0)
-	_sign("BAHNHOF  KREUZWEG", Vector3(13.0, 4.0, r.position.y - 0.1), 0.0, 5.0, 70, "nameplate")
 
 
 # ---------------------------------------------------------------- the two stores
@@ -370,7 +355,6 @@ func _general_store() -> void:
 	_lamp(g, Vector3(43.0, 2.7, 44.6), h, 1.7, 7.0)
 	_done(g)
 	_light(Vector3(43.0, 2.5, r.position.y - 1.2), 1.1, 5.0)
-	_sign("KRÄMER  ·  GENERAL STORE", Vector3(43.0, h + 0.8, r.position.y - 0.2), 0.0, 4.9, 72, "paint_green")
 	for row: Dictionary in table()["shelves"]:
 		_shelf(row)
 
@@ -419,7 +403,6 @@ func _gunsmith() -> void:
 	_lamp(g, Vector3(43.2, 2.7, 22.9), h, 1.7, 7.0)
 	_done(g)
 	_light(Vector3(43.2, 2.5, r.end.y + 1.2), 1.1, 5.0)
-	_sign("BÜCHSENMACHER  ·  GUNSMITH", Vector3(43.35, h + 0.8, r.end.y + 0.2), 180.0, 5.4, 72, "wood_red")
 	var i: int = 0
 	for row: Dictionary in table()["guns"]:
 		var wb: WallBuy = WallBuy.new()
@@ -505,7 +488,6 @@ func _town_hall() -> void:
 	Props.bell(bell_at, Vector3.ZERO, 1.25)
 	Props.bake(bell_at)
 	_light(Vector3(c.x, 2.9, r.position.y - 1.3), 1.3, 6.0)
-	_sign("RATHAUS", Vector3(c.x, 5.14, r.position.y - 0.12), 0.0, 3.0, 96, "walnut")
 	var b: Dictionary = table()["bell"]
 	var rope: TownShelf = TownShelf.new()
 	rope.name = "TownBell"
