@@ -285,6 +285,7 @@ func _ready() -> void:
 		add_child(hangars)
 		preload("res://gravelight/world/ride_routes.gd").dress_roads(self)
 		preload("res://gravelight/world/c47/impact_detail.gd").break_field_tree(self)
+		TownGround.clear(self)   # T-606: the old south edge comes away before its fence is dressed
 		preload("res://gravelight/world/fence_detail.gd").dress(self)
 		preload("res://gravelight/world/crossroads_markers.gd").install(self)
 		var boot_tracks := get_node_or_null("SnowFootprints") as SnowFootprints

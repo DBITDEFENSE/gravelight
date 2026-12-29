@@ -160,9 +160,15 @@ func _tint(it: Dictionary, m: Dictionary) -> void:
 	l.outline_modulate = Color(0.05, 0.04, 0.03, 0.9) if _gl else Color(0.0, 0.08, 0.12, 0.9)
 
 
+var _turn: int = 0
+
+
 func _process(_delta: float) -> void:
 	if marks == null or marks.state == null or _items.is_empty():
 		return
+	_turn += 1
+	if _turn % 3 != 1:
+		return   # (T-606: which labels show and how faint is settled every third frame; they stand in the world by themselves)
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam == null:
 		return

@@ -91,8 +91,19 @@ func glow_near(p: Vector3) -> float:
 	return best
 
 
+var _turn: int = 0
+
+
+func _enter_tree() -> void:
+	FlickerLight.keeper = self
+
+
+## A quarter of the glass a frame (T-606): a lamp that gutters takes seconds, its glass follows within four frames.
 func _process(_delta: float) -> void:
-	for e: Array in _glass:
+	FlickerLight.look_round(get_viewport().get_camera_3d(), 24)
+	_turn = (_turn + 1) % 4
+	for i: int in range(_turn, _glass.size(), 4):
+		var e: Array = _glass[i]
 		var k: float = _level(e[2])
 		if absf(k - float(e[3])) > 0.01:
 			e[3] = k

@@ -3,13 +3,17 @@ extends "res://gravelight/tools_src/smoke_parade.gd"
 ## store sells, the bell stops the dead, the board names the bosses, Bruno follows, bites, takes his upgrades and digs
 ## up a drop. `--front` runs it on One Front; `--shot` saves the views (a rendered run).
 
-const ROOMS: Dictionary = {"great barn": Vector3(32.0, 0.1, 28.5), "bank hall": Vector3(-4.3, 0.1, 53.0), "bank counter": Vector3(-4.5, 0.1, 57.7), "general store": Vector3(43.0, 0.1, 44.5),
-	"gunsmith": Vector3(43.3, 0.1, 23.5), "town hall": Vector3(53.5, 0.1, 45.8)}
-const VIEWS: Array = [["town", Vector3(38.6, 5.5, 34.2), Vector3(52, 2.0, 42)], ["barn_out", Vector3(48.0, 3.2, 34.5), Vector3(34, 3.4, 27)], ["barn_in", Vector3(35.6, 1.8, 30.6), Vector3(27, 1.7, 24.5)],
-	["bank_out", Vector3(-1.0, 2.0, 41.5), Vector3(-4.4, 2.8, 50)], ["bank_in", Vector3(-3.0, 1.75, 50.2), Vector3(-5.3, 1.7, 56)], ["store_out", Vector3(41.0, 1.8, 34.5), Vector3(43.4, 2.6, 41)],
-	["store_in", Vector3(42.6, 1.7, 41.9), Vector3(43.6, 1.2, 46)], ["guns_out", Vector3(45.5, 1.8, 32.0), Vector3(43.3, 2.5, 26)], ["guns_in", Vector3(44.6, 1.7, 25.4), Vector3(42.8, 1.3, 20.5)],
-	["hall_out", Vector3(50.0, 1.8, 31.0), Vector3(53.6, 5.2, 41.2)], ["hall_in", Vector3(55.0, 1.7, 42.2), Vector3(52.6, 1.4, 48.5)], ["square", Vector3(38.8, 3.4, 31.5), Vector3(52, 2.0, 38.5)], ["pillar", Vector3(46.4, 1.7, 36.0), Vector3(47.5, 1.8, 38.9)], ["bank_front", Vector3(-3.2, 1.8, 43.2), Vector3(-4.3, 3.2, 49)], ["dog", Vector3(41.6, 1.1, 31.2), Vector3(38.6, 0.5, 32.6)],
-	["station_out", Vector3(7.0, 2.0, 50.0), Vector3(14.0, 3.0, 58)], ["station_in", Vector3(9.8, 1.8, 58.6), Vector3(15.0, 1.4, 61.4)]]
+## A place: [the plot it belongs to ("" the world), the point as that building was drawn].
+const ROOMS: Dictionary = {"great barn": ["", Vector3(32.0, 0.1, 28.5)], "bank hall": ["", Vector3(-4.3, 0.1, 53.0)], "bank counter": ["", Vector3(-4.5, 0.1, 57.7)],
+	"general store": ["store", Vector3(43.0, 0.1, 44.5)], "gunsmith": ["guns", Vector3(43.3, 0.1, 23.5)], "town hall": ["hall", Vector3(53.5, 0.1, 45.8)], "waiting hall": ["wait", Vector3(12.5, 0.1, 60.0)],
+	"the square": ["", Vector3(13.5, 0.1, 68.0)], "west of the tree": ["", Vector3(6.4, 0.1, 71.4)], "the crossroads' road": ["", Vector3(-10.75, 0.1, 86.0)], "behind the store": ["", Vector3(32.5, 0.1, 66.5)],
+	"beside the town hall": ["", Vector3(-2.5, 0.1, 80.0)], "the south-east corner": ["", Vector3(31.0, 0.1, 93.0)], "the west houses": ["", Vector3(-13.0, 0.1, 74.5)], "the barn's front": ["", Vector3(38.2, 0.1, 28.4)]}
+const VIEWS: Array = [["town", "", Vector3(17.0, 7.0, 55.0), Vector3(8, 1.0, 76)], ["street", "", Vector3(18.4, 1.75, 52.5), Vector3(17.5, 2.6, 84)], ["square", "", Vector3(20.4, 2.4, 82.6), Vector3(6.0, 2.4, 66.0)],
+	["square2", "", Vector3(1.6, 2.2, 63.8), Vector3(24, 2.2, 76)], ["east", "", Vector3(13.6, 1.8, 73.0), Vector3(26, 2.8, 71)], ["north", "", Vector3(17.6, 1.8, 74.0), Vector3(3, 3.0, 56)],
+	["road", "", Vector3(-10.75, 1.9, 60.0), Vector3(-10.6, 2.6, 90)], ["station_out", "", Vector3(17.0, 1.9, 77.5), Vector3(15.5, 4.2, 92)], ["track", "", Vector3(46.0, 9.0, 80.0), Vector3(66, 5.0, 90)], ["over", "", Vector3(40.0, 26.0, 50.0), Vector3(8, 0.0, 78)],
+	["store_out", "store", Vector3(42.0, 1.8, 34.0), Vector3(43.2, 2.8, 41)], ["store_in", "store", Vector3(42.6, 1.7, 41.9), Vector3(43.6, 1.2, 46)], ["guns_out", "guns", Vector3(44.6, 1.8, 32.6), Vector3(43.3, 2.7, 26)],
+	["guns_in", "guns", Vector3(44.6, 1.7, 25.4), Vector3(42.8, 1.3, 20.5)], ["hall_out", "hall", Vector3(51.4, 1.8, 35.2), Vector3(53.6, 4.8, 41.2)], ["hall_in", "hall", Vector3(55.0, 1.7, 42.2), Vector3(52.6, 1.4, 48.5)],
+	["station_in", "wait", Vector3(9.8, 1.8, 58.6), Vector3(13.0, 1.8, 62.4)], ["bank_front", "", Vector3(-3.2, 1.8, 43.2), Vector3(-4.3, 3.2, 49)], ["barn_out", "", Vector3(48.0, 3.2, 34.5), Vector3(34, 3.4, 27)], ["dog", "", Vector3(41.6, 1.1, 31.2), Vector3(38.6, 0.5, 32.6)]]
 
 
 func _go() -> void:
@@ -28,14 +32,10 @@ func _go() -> void:
 		_finish()
 		return
 	var nav: RID = _map.get_world_3d().navigation_map
-	var rooms: Dictionary = ROOMS.duplicate()
-	if front:
-		rooms["waiting hall"] = Vector3(12.5, 0.1, 60.0)
-	# T-605: the street furniture shuts no way: round the tree, between the shops, past the column, behind the trough
-	for q: Array in [["west of the tree", Vector3(44.6, 0.1, 33.4)], ["east of the tree", Vector3(55.0, 0.1, 34.0)], ["the alley by the town hall", Vector3(47.4, 0.1, 44.5)], ["the gunsmith's corner", Vector3(48.4, 0.1, 27.0)], ["the barn's front", Vector3(38.2, 0.1, 28.4)]]:
-		rooms[q[0]] = q[1]
-	for k: String in rooms:
-		var at: Vector3 = rooms[k]
+	for k: String in ROOMS:
+		if str(ROOMS[k][0]) != "" and not town.plots.has(ROOMS[k][0]):
+			continue
+		var at: Vector3 = town.spot(ROOMS[k][0], ROOMS[k][1])
 		var path: PackedVector3Array = NavigationServer3D.map_get_path(nav, Vector3(37.0, 0.1, 39.5), at, true, _dir.nav_mask)
 		var end: float = path[path.size() - 1].distance_to(at) if not path.is_empty() else 99.0
 		var length: float = 0.0
@@ -46,7 +46,7 @@ func _go() -> void:
 		await _frames(20)
 		_check(_p.global_position.distance_to(at) < 0.8 and _p.is_on_floor(), "%s has a floor to stand on (%s)" % [k, str(_p.global_position.snapped(Vector3.ONE * 0.01))])
 	# the store, the bell, the board
-	await _tp(Vector3(43, 0.1, 44))
+	await _tp(town.spot("store", Vector3(43, 0.1, 44)))
 	var before: int = Economy.scrip(1) if Economy.has_method("scrip") else Economy.get_scrip(1)
 	var pk: int = get_tree().get_nodes_in_group(&"powerups").size()
 	town.shelves[0].interact(_p)
@@ -71,7 +71,7 @@ func _go() -> void:
 	_check(town.dog.level == 4 and town.dog.rig.gear != null, "four upgrades, and he wears them")
 	_dir.spawn_burst([Vector3(48, 0, 35), Vector3(41, 0, 33), Vector3(46, 0, 38), Vector3(43, 0, 38)], 4)
 	await _secs(2.0)
-	town.get_node("TownBell").call("interact", _p)
+	town.find_child("TownBell", true, false).call("interact", _p)
 	await _secs(14.0)
 	_check(town.dog.bites > 0 and town.dog.kills > 0, "he bites and kills (%d bites, %d kills)" % [town.dog.bites, town.dog.kills])
 	town.dog._fetch()
@@ -92,10 +92,14 @@ func _views(front: bool) -> void:
 			continue
 		if _arg("view", "") != "" and not _arg("view", "").split(",").has(str(v[0])):
 			continue
-		cam.global_position = v[1]
-		cam.look_at(v[2])
+		var town: InnTown = _map.get_node("InnTown") as InnTown
+		if str(v[1]) != "" and not town.plots.has(v[1]):
+			continue
+		var eye: Vector3 = town.spot(v[1], v[2])
+		cam.global_position = eye
+		cam.look_at(town.spot(v[1], v[3]))
 		cam.make_current()
-		await _tp((v[1] as Vector3) * Vector3(1, 0, 1) + Vector3.UP * 0.1)
+		await _tp(eye * Vector3(1, 0, 1) + Vector3.UP * 0.1)
 		cam.make_current()
 		for i: int in int(_arg("frames", "14")):
 			await get_tree().process_frame

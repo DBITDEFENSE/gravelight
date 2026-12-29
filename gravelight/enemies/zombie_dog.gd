@@ -47,6 +47,8 @@ func let_loose(spec: Dictionary, at: Vector3, prey_player: Player) -> void:
 
 func _dress() -> void:
 	_skel.hide()
+	# T-606: nobody sees the human body it is built on, so its joints are not solved every frame either
+	_skel.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
 	for g: MeshInstance3D in _gear:
 		g.hide()
 	for hb: Hitbox in _hitboxes:
@@ -109,7 +111,8 @@ func _process(delta: float) -> void:
 	_acc += delta
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	var far: float = cam.global_position.distance_squared_to(global_position) if cam != null else 0.0
-	if far > 1600.0 and _acc < 0.09 or far > 400.0 and _acc < 0.032:
+	var hidden: bool = view_lod and _vl_camera() and out_of_view(global_position + Vector3.UP * 0.5 - vl_pos, vl_fwd, vl_cos)
+	if (far > 1600.0 or hidden) and _acc < 0.09 or far > 225.0 and _acc < 0.032:
 		return
 	var dt: float = _acc
 	_acc = 0.0

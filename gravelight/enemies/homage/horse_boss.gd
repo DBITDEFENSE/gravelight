@@ -297,6 +297,7 @@ func spawn_horse(at: Vector3, health: float) -> void:
 
 func _on_spawned() -> void:
 	enemy_id = StringName(str(bcfg.get("boss_id", boss_key)))
+	_skel.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
 	_skel.hide()   # the framework's own body, whole: its mesh, its gear, whatever a kit hangs on its bones
 	_body.hide()
 	for g: MeshInstance3D in _gear:

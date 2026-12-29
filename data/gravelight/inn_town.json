@@ -1,5 +1,9 @@
 {
   "_doc": "T-603: what stands behind the Inn (gravelight/world/town/inn_town.gd): the stable's great barn, the savings bank's hall, the station's waiting hall (One Front), two stores, the town hall, the dog house. World metres on Map 0. shelves: a power-up for Scrip, once a round each (price rises by price_step every round_step rounds). guns: weapons.json ids on the gunsmith's rack. bell: stuns every zombie on the map for stun_s, once a round.",
+  "_plots": "T-606: where each building stands in the town south of the Inn: [x, z of its middle, degrees it is turned]. Its own numbers (shelves, guns, bell, board) stay as it was drawn. houses: scenery nobody enters: [x, z of the middle, width, depth, storeys, degrees, wall].",
+  "plots": {"hall": [-2.5, 73.5, -90], "store": [28.2, 66.5, 90], "guns": [27.9, 77.5, -90], "wait": [6.8, 92.2, 0]},
+  "houses": [[5.0, 55.2, 6.4, 6.0, 2, 180, "stucco"], [-16.9, 69.6, 7.0, 5.0, 2, -90, "stucco"], [-16.9, 79.4, 6.4, 5.0, 1, -90, "brick"], [-16.9, 89.0, 7.0, 5.0, 2, -90, "stucco"], [-3.6, 85.4, 6.0, 5.4, 2, -90, "stucco"]],
+  "houses_no_station": [[8.0, 91.4, 7.0, 5.6, 2, 0, "stucco"], [18.6, 91.4, 6.4, 5.6, 1, 0, "brick"], [27.6, 88.2, 6.6, 5.4, 2, 90, "stucco"]],
   "shelves": [
     {"name": "ShelfResupply", "at": [41.2, 0.95, 44.1], "yaw": -90, "powerup": "resupply", "label": "Ammunition crate for the whole squad", "price": 3000},
     {"name": "ShelfFortify", "at": [41.2, 0.95, 45.5], "yaw": -90, "powerup": "fortify", "label": "Boards and nails: every window mended", "price": 1000},

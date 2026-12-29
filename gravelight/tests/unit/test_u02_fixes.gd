@@ -38,10 +38,12 @@ func test_glass_follows_its_light() -> void:
 	assert_eq(g.bound_count(), 1)
 	var base: float = (mi.material_override as StandardMaterial3D).emission_energy_multiplier
 	l.set("base_energy", 0.0)
-	g._process(0.016)
+	for turn: int in 4:   # (T-606: a quarter of the glass a frame)
+		g._process(0.016)
 	assert_almost_eq((mi.material_override as StandardMaterial3D).emission_energy_multiplier, 0.0, 0.001, "dark with the light")
 	l.set("base_energy", 2.0)
-	g._process(0.016)
+	for turn: int in 4:   # (T-606: a quarter of the glass a frame)
+		g._process(0.016)
 	assert_almost_eq((mi.material_override as StandardMaterial3D).emission_energy_multiplier, base, 0.001, "lit again")
 	assert_ne(mi.material_override, Mats.get_mat("lantern_glass"), "its own copy: the shared glass is untouched")
 

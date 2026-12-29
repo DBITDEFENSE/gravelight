@@ -77,6 +77,7 @@ func modelled() -> bool:
 func _on_spawned() -> void:
 	enemy_id = &"hoellenhund"
 	_skel.hide()
+	_skel.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
 	for g: MeshInstance3D in _gear:
 		g.hide()
 	for hb: Hitbox in _hitboxes:

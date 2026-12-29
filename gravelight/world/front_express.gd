@@ -92,6 +92,7 @@ class Service extends Train:
 	var _lamp_t: Array[float] = [-1.0, -1.0]
 	var _dust: Array[CPUParticles3D] = []
 	var _soot_next := 0
+	const PIERS_WALKED := Rect2(-45, 62, 100, 50)
 	var _rock_shown := false
 	var conductor: Node3D
 	## T-585: the Moon line that runs on from Kaltenbrunn's buffer (front_moon_line.gd: its lever); null without
@@ -111,11 +112,17 @@ class Service extends Train:
 		var clear: Array = []
 		for span: Array in cfg.clear_spans_x:
 			clear.append([span[0], -INF, span[1], INF])
+		clear.append_array(cfg.get("clear_rects", []))
 		# T-584: the main line runs 6 m further into Kaltenbrunn than it did (room for an engine at that end of the
 		# train): the old trestle's piers stand where they stood, and the new end is a short trestle of its own
 		var old_end := path.get_closest_offset(ClimbLink._v3(cfg.viaduct_end))
 		Stock.bridge(self, path, cfg, 0.0, "Viaduct", clear, Callable(), [], old_end)
 		Stock.bridge(self, path, cfg, old_end, "ViaductEnd", clear)
+		for c: Node in get_node("Viaduct").get_children():   # T-606: the dead walk round the piers south of the town
+			var pier := c as CollisionShape3D
+			if pier != null and (pier.shape as BoxShape3D).size.y > 2.0 and PIERS_WALKED.has_point(Vector2(pier.position.x, pier.position.z)):
+				pier.set_meta("aprons", Vector2.ZERO)
+				pier.add_to_group(&"transit_footprints")
 		if harbour != null:
 			# T-584: Kaltenbrunn is the ring's terminus: a buffer stop at the end of its track
 			var last := Art.pose(path, path.get_baked_length() - 0.2)
@@ -444,6 +451,7 @@ class Service extends Train:
 		var clear: Array = []
 		for span: Array in cfg.clear_spans_x:
 			clear.append([span[0], -INF, span[1], INF])
+		clear.append_array(cfg.get("clear_rects", []))
 		var old_end := path.get_closest_offset(ClimbLink._v3(cfg.viaduct_end))
 		var runs: Array = [[path, 0.0, old_end, clear, "MastsMain"], [path, old_end, -1.0, clear, "MastsEnd"]]
 		if north != null:

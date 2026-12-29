@@ -27,7 +27,7 @@ const SLAB_MAX: Vector2 = Vector2(70.0, 75.0)
 ## T-276: more flat ground beside the slab (Map 0's rocket site east of the grounds, MapRocketGen.ANNEX): the terrain
 ## has a hole there too and starts at height 0 round its edges. On the 5 m lattice. Cleared by use_profile (another
 ## map's landscape keeps its own ground), put back by reset_profile.
-const DEFAULT_ANNEX: Array[Rect2] = [Rect2(70.0, 10.0, 65.0, 60.0), Rect2(-475.0, -5.0, 430.0, 90.0), Rect2(-10.0, -60.0, 60.0, 20.0)]   # (T-411: and the churchyard north of the grounds, MapChurchGen.ANNEX; T-295: and the airfield west, MapAirfieldGen.ANNEX; T-364: grown 300 m west for the long runway)
+const DEFAULT_ANNEX: Array[Rect2] = [Rect2(70.0, 10.0, 65.0, 60.0), Rect2(-475.0, -5.0, 430.0, 90.0), Rect2(-10.0, -60.0, 60.0, 20.0), Rect2(-45.0, 75.0, 80.0, 35.0)]   # (T-411: and the churchyard north of the grounds, MapChurchGen.ANNEX; T-295: and the airfield west, MapAirfieldGen.ANNEX; T-364: grown 300 m west for the long runway; T-606: and the town's ground south, TownGround.ANNEX)
 static var ANNEX: Array[Rect2] = DEFAULT_ANNEX
 ## T-364 (UPDATE 27 section 4): the long runway runs west of the old field out through the valley's rim, so the country
 ## along it is cut down to a trench: no terrain, ridge or far-country vertex stands above strip_cap(). The cap is the

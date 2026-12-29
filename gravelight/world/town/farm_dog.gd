@@ -28,6 +28,9 @@ var _howl_t: float = 9.0
 var _vel: Vector3 = Vector3.ZERO
 var _to: Vector3 = Vector3.INF
 var _bark: float = 6.0
+var _ground_n: int = 0
+var _ground_y: float = NAN
+var _pose_dt: float = 0.0
 
 
 static func table() -> Dictionary:
@@ -128,12 +131,15 @@ func _walk(goal: Vector3, stop: float, delta: float, who: Player) -> void:
 	var nav: RID = get_world_3d().navigation_map
 	if NavigationServer3D.map_get_iteration_id(nav) == 0:
 		return   # the walk mesh is not up yet
+	var left: float = Vector2(goal.x - global_position.x, goal.z - global_position.z).length()
+	if left <= stop and _vel.length_squared() < 0.0001:
+		_turn(delta, who)   # T-606: at rest: no path, no walk mesh to ask
+		return
 	if _repath <= 0.0:
 		_repath = 0.3
 		_path = NavigationServer3D.map_get_path(nav, global_position, goal, true, director.nav_mask if director != null else 1)
 		_pi = 1
 	var want: Vector3 = Vector3.ZERO
-	var left: float = Vector2(goal.x - global_position.x, goal.z - global_position.z).length()
 	if left > stop and _path.size() > 1:
 		while _pi < _path.size() - 1 and Vector2(_path[_pi].x - global_position.x, _path[_pi].z - global_position.z).length() < 0.35:
 			_pi += 1
@@ -144,9 +150,18 @@ func _walk(goal: Vector3, stop: float, delta: float, who: Player) -> void:
 			want = to.normalized() * minf(top, to.length() / maxf(delta, 0.001))
 	_vel = _vel.move_toward(want, delta * 22.0)
 	global_position += _vel * delta
-	var on: Vector3 = NavigationServer3D.map_get_closest_point(nav, global_position)
-	if on.distance_to(global_position) < 2.5:
-		global_position = Vector3(on.x, lerpf(global_position.y, on.y - 0.2, clampf(delta * 12.0, 0.0, 1.0)), on.z)
+	_ground_n += 1
+	if _ground_n % 4 == 0:   # (asked every fourth tick; he runs along the path between)
+		var on: Vector3 = NavigationServer3D.map_get_closest_point(nav, global_position)
+		if on.distance_to(global_position) < 2.5:
+			global_position = Vector3(on.x, global_position.y, on.z)
+			_ground_y = on.y - 0.2
+	if is_finite(_ground_y) and absf(_ground_y - global_position.y) < 2.5:
+		global_position.y = lerpf(global_position.y, _ground_y, clampf(delta * 12.0, 0.0, 1.0))
+	_turn(delta, who)
+
+
+func _turn(delta: float, who: Player) -> void:
 	var face: Vector3 = _vel
 	if _vel.length() < 0.3:
 		face = (prey.global_position if state == S.HUNT and is_instance_valid(prey) else (who.global_position if who != null else global_position + Vector3.RIGHT)) - global_position
@@ -160,6 +175,7 @@ func _catch_up(who: Player) -> void:
 	var at: Vector3 = NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, who.global_position + who.global_basis.z * 5.0)
 	if at.distance_to(who.global_position) < 9.0:
 		global_position = at
+		_ground_y = NAN
 		_path = PackedVector3Array()
 		_repath = 0.0
 
@@ -228,8 +244,16 @@ func _process(delta: float) -> void:
 	if not Net.is_authority() and _to.is_finite():
 		global_position = global_position.lerp(_to, 1.0 - exp(-delta * 10.0))
 	var cam: Camera3D = get_viewport().get_camera_3d()
-	if cam != null and cam.global_position.distance_squared_to(global_position) > 3600.0:
-		return
+	_pose_dt += delta
+	if cam != null:   # T-606: posed as often as he can be seen
+		var d2: float = cam.global_position.distance_squared_to(global_position)
+		if d2 > 3600.0:
+			return
+		var hidden: bool = Zombie.view_camera(get_viewport()) and Zombie.out_of_view(global_position + Vector3.UP * 0.5 - Zombie.vl_pos, Zombie.vl_fwd, Zombie.vl_cos)
+		if hidden and _pose_dt < 0.12 or d2 > 225.0 and _pose_dt < 0.032:
+			return
+	delta = minf(_pose_dt, 0.25)
+	_pose_dt = 0.0
 	_bite_t += delta
 	_howl_t += delta
 	var spd: float = Vector2(_vel.x, _vel.z).length()

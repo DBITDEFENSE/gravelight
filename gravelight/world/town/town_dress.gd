@@ -10,15 +10,14 @@ const P: String = "plate"
 
 
 static func build(t: InnTown) -> void:
-	var g: Node3D = Props.group(t, "Dress", Vector3.ZERO)
-	_square(t, g)
-	_shops(t, g)
-	_hall(t, g)
-	_barn(t, g)
-	_bank(t, g)
-	if t.map.has_node("Stations"):
-		_station(t, g)
-	Props.bake(g)
+	for part: Array in [["", _square], ["store", _store], ["guns", _guns], ["hall", _hall], ["", _barn], ["", _bank], ["wait", _station]]:
+		if part[0] != "" and not t.plots.has(part[0]):
+			continue
+		t.here = t.plots.get(part[0], t)
+		var g: Node3D = Props.group(t.here, "Dress", Vector3.ZERO)
+		(part[1] as Callable).call(t, g)
+		Props.bake(g)
+	t.here = t
 
 
 # ---------------------------------------------------------------- the pieces
@@ -105,7 +104,7 @@ static func _chimney(t: InnTown, g: Node3D, at: Vector3, h: float) -> void:
 	Props.block(g, at + Vector3(-0.4, h, -0.4), at + Vector3(0.4, h + 0.12, 0.4), "cellar_stone")
 	Props.cyl(g, at + Vector3(0, h + 0.26, 0), 0.13, 0.3, "rust")
 	Props.block(g, at + Vector3(-0.38, h + 0.12, -0.38), at + Vector3(0.38, h + 0.17, 0.2), "snow", false)
-	Props.smoke(t, at + Vector3(0, h + 0.5, 0), 0.1, 1.1, 14)
+	Props.smoke(t.here, at + Vector3(0, h + 0.5, 0), 0.1, 1.1, 14)
 
 
 ## A row of split logs under a little snow, along local X.
@@ -174,7 +173,7 @@ static func _boardwalk(g: Node3D, x0: float, x1: float, z0: float, z1: float) ->
 
 static func _square(t: InnTown, g: Node3D) -> void:
 	# the town's Christmas tree, on a stone ring
-	var c: Vector3 = Vector3(49.6, 0, 33.4)
+	var c: Vector3 = Vector3(10.2, 0, 71.4)
 	Props.hexcol(g, c + Vector3(0, 0.14, 0), 1.05, 0.28, "cellar_stone")
 	Props.ball(g, c + Vector3(0, 0.26, 0), Vector3(1.9, 0.26, 1.9), "snow")
 	_fir(g, c + Vector3(0, 0.2, 0), 5.6, 8)
@@ -204,7 +203,7 @@ static func _square(t: InnTown, g: Node3D) -> void:
 		Props.block(g, b + Vector3(-0.15, 0.47, -0.8), b + Vector3(0.15, 0.52, 0.5), "snow", false)
 		_solid(t, b + Vector3(0, 0.3, 0), Vector3(0.36, 0.6, 1.7))
 	# the advertising column
-	var a0: Vector3 = Vector3(47.5, 0, 38.9)
+	var a0: Vector3 = Vector3(3.9, 0, 80.6)
 	Props.cyl(g, a0 + Vector3(0, 0.15, 0), 0.68, 0.3, "cellar_stone")
 	Props.cyl(g, a0 + Vector3(0, 1.5, 0), 0.58, 2.5, "paper_old")
 	Props.cyl(g, a0 + Vector3(0, 2.8, 0), 0.7, 0.14, "verdigris")
@@ -224,19 +223,20 @@ static func _square(t: InnTown, g: Node3D) -> void:
 		for r: Array in b[5]:
 			TownSign.line(bg, str(r[0]), Vector3(0, float(r[2]), -0.605), float(r[1]), str(r[4]), str(r[3]), float(b[2]) - 0.08, 0.002)
 	# the street's lamps, and a string of bulbs from shop to shop
-	_post_lamp(t, g, Vector3(46.4, 0, 31.2), 90.0)
-	_post_lamp(t, g, Vector3(57.6, 0, 36.6), 0.0)
-	_post_lamp(t, g, Vector3(39.0, 0, 38.0), 45.0)
-	var wa: Vector3 = Vector3(42.2, 5.0, 40.95)
-	var wb: Vector3 = Vector3(42.2, 5.0, 26.2)
-	Props.cable(g, wa, wb, 0.75, 0.012, 14)
+	_post_lamp(t, g, Vector3(14.6, 0, 65.0), 0.0)
+	_post_lamp(t, g, Vector3(23.6, 0, 71.9), 90.0)
+	_post_lamp(t, g, Vector3(3.0, 0, 64.4), 45.0)
+	_post_lamp(t, g, Vector3(14.6, 0, 82.8), 0.0)
+	var wa: Vector3 = Vector3(24.8, 5.0, 67.4)
+	var wb: Vector3 = Vector3(1.6, 5.4, 70.6)
+	Props.cable(g, wa, wb, 1.0, 0.012, 14)
 	for i: int in range(1, 14):
 		var k: float = float(i) / 14.0
-		var p: Vector3 = wa.lerp(wb, k) - Vector3(0, 4.0 * 0.75 * k * (1.0 - k), 0)
+		var p: Vector3 = wa.lerp(wb, k) - Vector3(0, 4.0 * 1.0 * k * (1.0 - k), 0)
 		Props.cyl(g, p - Vector3(0, 0.05, 0), 0.025, 0.07, "bakelite")
 		Props.ball(g, p - Vector3(0, 0.13, 0), Vector3(0.09, 0.12, 0.09), "bulb_warm")
 	# the pump and its trough, and the children's snowman near Bruno's house
-	var w: Vector3 = Vector3(38.2, 0, 36.2)
+	var w: Vector3 = Vector3(19.0, 0, 76.6)
 	Props.block(g, w + Vector3(-0.42, 0.0, -0.95), w + Vector3(0.42, 0.52, 0.95), "cellar_stone")
 	Props.block(g, w + Vector3(-0.33, 0.5, -0.86), w + Vector3(0.33, 0.535, 0.86), "enamel_white", false)
 	Props.cyl(g, w + Vector3(0, 0.7, -1.2), 0.1, 1.4, "loco_black")
@@ -246,7 +246,7 @@ static func _square(t: InnTown, g: Node3D) -> void:
 	Props.cyl(g, w + Vector3(0.7, 0.16, -0.7), 0.15, 0.32, "zinc")
 	_icicles(g, w + Vector3(0, 0.95, -0.82), w + Vector3(0, 0.93, -0.72), 3)
 	_solid(t, w + Vector3(0, 0.5, -0.2), Vector3(0.86, 1.0, 2.3))
-	var s: Vector3 = Vector3(40.6, 0, 30.0)
+	var s: Vector3 = Vector3(6.2, 0, 65.6)
 	Props.ball(g, s + Vector3(0, 0.33, 0), Vector3(0.86, 0.78, 0.86), "snow")
 	Props.ball(g, s + Vector3(0, 0.88, 0), Vector3(0.6, 0.56, 0.6), "snow")
 	Props.ball(g, s + Vector3(0, 1.28, 0), Vector3(0.4, 0.4, 0.4), "snow")
@@ -265,9 +265,8 @@ static func _square(t: InnTown, g: Node3D) -> void:
 
 # ---------------------------------------------------------------- the shops
 
-static func _shops(t: InnTown, g: Node3D) -> void:
+static func _store(t: InnTown, g: Node3D) -> void:
 	var st: Rect2 = InnTown.STORE
-	var gu: Rect2 = InnTown.GUNS
 	# the store: its board, the sugar loaf over the street, plates, wares at the door
 	TownSign.painted(g, Vector3(43.0, 4.42, st.position.y - 0.12), 0.0, 5.0, 1.06, "enamel_green",
 		[["J. KRÄMER", 0.42, 0.13, F, "gold_leaf"], ["Kolonialwaren  ·  General Store  ·  gegr. 1887", 0.125, -0.32, F, "cream"]])
@@ -292,11 +291,15 @@ static func _shops(t: InnTown, g: Node3D) -> void:
 	_solid(t, Vector3(45.3, 0.45, st.position.y - 0.5), Vector3(0.6, 0.9, 0.6))
 	Props.obox(g, Vector3(45.3, 0.99, st.position.y - 0.5), Vector3(0.5, 0.07, 0.3), "bread", Vector3(0, 25, 0))
 	_bicycle(g, Vector3(46.15, 0, 43.4), 90.0, -9.0)
-	_logs(g, Vector3(39.85, 0, 44.6), 90.0, 2.6, 5)
-	_solid(t, Vector3(39.85, 0.5, 44.6), Vector3(0.66, 1.0, 2.7))
+	_logs(g, Vector3(39.85, 0, 45.6), 90.0, 2.6, 5)
+	_solid(t, Vector3(39.85, 0.5, 45.6), Vector3(0.66, 1.0, 2.7))
 	_icicles(g, Vector3(40.1, 2.72, st.position.y - 1.72), Vector3(45.9, 2.72, st.position.y - 1.72), 11)
 	_bank_snow(g, Vector3(46.05, 0, 44.6), Vector3(46.05, 0, 47.4), 12, 0.8)
 	_chimney(t, g, Vector3(44.7, 4.6, 46.2), 1.5)
+
+
+static func _guns(t: InnTown, g: Node3D) -> void:
+	var gu: Rect2 = InnTown.GUNS
 	# the gunsmith: his board, the rifle over the street, the wood pile
 	TownSign.painted(g, Vector3(43.35, 4.42, gu.end.y + 0.12), 180.0, 5.5, 1.06, "loco_black",
 		[["F. HUBER & SOHN", 0.38, 0.13, F, "gold_leaf"], ["Büchsenmacher  ·  Gunsmith  ·  Reparaturen", 0.125, -0.32, F, "cream"]])
@@ -353,7 +356,6 @@ static func _hall(t: InnTown, g: Node3D) -> void:
 	Props.obox(g, Vector3(57.175, 1.65, z - 0.13), Vector3(0.5, 0.05, 0.32), "red_paint", Vector3(-10, 0, 0))
 	Props.block(g, Vector3(57.02, 1.42, z - 0.25), Vector3(57.33, 1.45, z - 0.23), "loco_black", false)
 	TownSign.enamel(g, Vector3(57.175, 1.2, z - 0.24), 0.0, 0.32, 0.17, "enamel_white", "loco_black", [["BRIEFE", 0.042, 0.03, P, "loco_black"], ["Letters", 0.028, -0.035, P, "loco_black"]])
-	Props.block(g, Vector3(58.0, 0.9, 42.0), Vector3(58.1, 1.0, 43.0), "beam")
 	_icicles(g, Vector3(r.position.x - 0.5, 7.75, z - 0.58), Vector3(r.end.x + 0.5, 7.75, z - 0.58), 31)
 	_bank_snow(g, Vector3(49.0, 0, 41.8), Vector3(49.0, 0, 44.8), 32, 0.8)
 	_bank_snow(g, Vector3(58.1, 0, 41.8), Vector3(58.1, 0, 44.8), 33, 0.8)

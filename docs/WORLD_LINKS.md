@@ -97,6 +97,7 @@ Run Godot from the worktree with the same imported assets as the original checko
 | shots_weather | T-600: rendered: every kind of weather from the yard, the road and the taproom, by night and at noon, with the frame's cost; --kinds=, --map=<scene>, --secs= |
 | `smoke_parade.tscn` | T-601: every boss of the parade alone, real rounds (`--rounds=15`), the co-op bodies (`--puppets`), posed pictures (`--portraits --shot`); `--front` |
 | `smoke_town.tscn` | T-603, T-604: the town's rooms, the store, the bell, the board, Bruno; `--shot` pictures, `--cost` the frame with and without; `--front` |
+| `bench_toggle.tscn` | T-606: what one feature costs, switched on and off inside one fight (`--front --rounds= --secs= --at=x,z --only=none,town,town_seen,town_lights,town_run,weather,bruno,dogs,boss,minimap`), rendered with `--disable-vsync` |
 | tools/shader_seed/build_seed.ps1 | T-596: builds the compiled shaders the game ships and verifies them from an empty user folder; run it when a shader, a material or the engine changes |
 | smoke_front_three | starts at each of the three places, both coast gates, the walk both ways, the ropeway and the express, a bot along the coast road. --only=front_harbour for one start |
 | smoke_front_bots | each of the three starts with three bots: the squad's loop is the district's, the egg helper leaves a shut district alone, bot mode reads the district's plan and buys its first gun, a relief squad walks in from the district's own edge |

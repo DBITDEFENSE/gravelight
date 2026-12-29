@@ -28,6 +28,8 @@ static func finish(root: MapRoot) -> void:
 	var settings := GLData.load_json(DATA)
 	var margin := float(settings.nav_margin_m)
 	var regions := root.get_children()
+	if root.has_node("FrontRoad/RoadNavigation"):   # (T-606: the Express crosses over the freight road on piers)
+		regions.append(root.get_node("FrontRoad/RoadNavigation"))
 	if root.one_front:
 		# (T-567: every mounted district's walk mesh, the harbour's included: the ropeway's platform stands on its quay)
 		for mounted: Node in root.districts.values():
@@ -128,6 +130,7 @@ static func weld(xf: Transform3D, verts: PackedVector3Array, polys: Array, block
 		remap[i] = found
 	var out := []
 	var flat := {}
+	var seen := {}   # (T-606: two slivers can close up onto one and the same triangle)
 	for poly: PackedInt32Array in polys:
 		var ring := PackedInt32Array()
 		for vi in poly:
@@ -142,7 +145,11 @@ static func weld(xf: Transform3D, verts: PackedVector3Array, polys: Array, block
 		for k in range(1,ring.size()-1):
 			area += (kept[ring[k]]-kept[ring[0]]).cross(kept[ring[k+1]]-kept[ring[0]]).length()*0.5
 		if area > 0.0005:
-			out.append(ring)
+			var same := Array(ring)
+			same.sort()
+			if not seen.has(same):
+				seen[same] = true
+				out.append(ring)
 		else:
 			for id in ring:
 				flat[id] = true

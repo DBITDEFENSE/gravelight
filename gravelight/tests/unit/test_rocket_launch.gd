@@ -94,7 +94,7 @@ func test_the_site_holds_together() -> void:
 		assert_false(pk.intersects(t.grow(-0.01)) or pk.intersects(s.grow(-0.01)), "pocket %s outside the walls" % str(pk))
 	assert_true(LandscapeTerrain.DEFAULT_ANNEX.has(MapRocketGen.ANNEX), "the terrain's hole is the site's slab")
 	for d: Rect2 in LandscapeTerrain.DEFAULT_ANNEX:
-		assert_true(d == MapRocketGen.ANNEX or d == MapAirfieldGen.ANNEX or d == MapChurchGen.ANNEX, "every hole is a site's slab (T-295: the airfield's too; T-411: the churchyard's)")
+		assert_true(d == MapRocketGen.ANNEX or d == MapAirfieldGen.ANNEX or d == MapChurchGen.ANNEX or d == TownGround.ANNEX, "every hole is a site's slab (T-295: the airfield's too; T-411: the churchyard's; T-606: the town's)")
 		assert_eq(fmod(d.position.x, LandscapeTerrain.CELL), 0.0, "on the terrain lattice")
 		assert_eq(fmod(d.size.y, LandscapeTerrain.CELL), 0.0)
 	# the grounds' old edge pockets keep clear of the track (their navmesh must not join it)

@@ -28,7 +28,7 @@ extends RefCounted
 const CELL: Vector3 = Vector3(12.0, 6.0, 12.0)
 ## The generators' batch containers (map-root relative); a container's children tagged "vis_group" that hold batches
 ## of their own (Totenhafen's StaticBatches/VisGroup_<g>) are built per child.
-const HOLDERS: PackedStringArray = ["StaticBatches", "DressBatches", "ZoneBatches", "Dressing/DressingBaked", "Landscape/Batches"]
+const HOLDERS: PackedStringArray = ["StaticBatches", "DressBatches", "ZoneBatches", "Dressing/DressingBaked", "Landscape/Batches", "InnTown/Batches"]
 ## A batch with a far cut-off merges only when the cut-off is at least this far (nearer ones are small detail whose
 ## shadow the cut-off is there to save).
 const RANGED_MIN_M: float = 35.0

@@ -1,3 +1,10 @@
+# The town moved south, and the lag (T-606) | 29 December
+- **From you.** "I don't like the locations of the town j wanted more area between the fence and the train station and the town to be there. There also seems to be som sort of lag"
+- **New ground.** 32 m between the yard and the station, with the town on it: a square, the town hall, both stores and five houses.
+- **The train.** The station is on the far side now. The track curves round the new ground and back over the freight road.
+- **The lag was real.** My last update took about ten frames a second in a hard round. Most of that is back.
+- **Where it stands.** Live round 7 on your PC ran 44 to 47 fps with that update and 47 to 53 now. Before the town it was 54 to 57, without a boss in the round. Round 5, which has no boss, is level: 59 now, 61 then, and the worst moments are better (1% low 36, was 30).
+
 # Real signs and a lived-in square (T-605), and the merge | 29 December
 - **From you.** "push it! Make sure to add little details in the city and make sure the text names look like real signs"
 - **Merged.** `inn-town` (bosses, dogs, the town, Bruno) and `perf-pass` (speed, mystery box, weather), with the new M1911, hands and watch from #10 and #11.

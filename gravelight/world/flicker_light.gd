@@ -18,6 +18,10 @@ var _amount_k: float = 1.0
 var _gutter_threshold: float = 0.74
 var _gutter_depth: float = 0.55
 static var _noise: FastNoiseLite = null
+## T-606: lamps too far off to be drawn sleep (a joined map has over 300 of them); LampGlow looks round and wakes them.
+static var asleep: Array[FlickerLight] = []
+static var keeper: Node = null          # the LampGlow that wakes them; without one no lamp sleeps
+var _look: int = randi() % 32
 
 
 static func noise() -> FastNoiseLite:
@@ -57,4 +61,30 @@ func _process(delta: float) -> void:
 	_t += delta * speed * _speed_k
 	if not is_visible_in_tree():
 		return   # T-265: a lamp a room's cell has switched off flickers for nobody (its time still runs)
+	_look += 1
+	if _look % 32 == 0 and is_instance_valid(keeper) and unseen(get_viewport().get_camera_3d()):
+		set_process(false)
+		asleep.append(self)
+		return
 	light_energy = base_energy * wobble(_t, amount * _amount_k, _gutter_threshold, _gutter_depth)
+
+
+## Past its own fade distance (or, for a lamp without one, well past its light) it draws nothing.
+func unseen(cam: Camera3D) -> bool:
+	if cam == null:
+		return false
+	var reach: float = distance_fade_begin + distance_fade_length + 4.0 if distance_fade_enabled else omni_range + 120.0
+	return cam.global_position.distance_squared_to(global_position) > reach * reach
+
+
+## A few of the sleepers a frame: whoever can be seen again flickers on.
+static func look_round(cam: Camera3D, n: int) -> void:
+	for i: int in mini(n, asleep.size()):
+		var l: FlickerLight = asleep.pop_front() if is_instance_valid(asleep[0]) else null
+		if l == null:
+			asleep.remove_at(0)
+		elif l.is_inside_tree() and not l.unseen(cam):
+			l._t += randf() * 10.0
+			l.set_process(true)
+		else:
+			asleep.append(l)
