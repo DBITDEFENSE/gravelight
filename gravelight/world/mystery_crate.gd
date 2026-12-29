@@ -33,6 +33,22 @@ const BEACON_H: float = 60.0
 const BEACON_IDLE: float = 0.3
 const BEACON_FLARE: float = 1.1
 
+## T-599 (the owner, 28 December: "using the mystery box on mac causes some lag"). A gun's model is made the first
+## time anything in a run asks for it (its file is read, its parts are sorted and measured, its procedural twin is
+## built), and its materials' pipelines are compiled the first time it is drawn. A roll floats about eighteen of
+## the pool's twenty-five guns, and until T-599 each came up for the first time in the middle of it: on the
+## owner's PC the first roll of a run had 12 to 19 frames over 16.7 ms, the worst 182 to 289 ms, and the later
+## rolls none (probe_crate_roll).
+## Now a crate asks the loader threads for the pool's model files as it enters the map (WeaponGLB.request), and the
+## load's warm-up (HitchWarm, with RenderWarm) builds every gun the map's crates can show and the model the hands
+## get, and draws each once under the loading card, with one crate's own effects (warm_map). `warm_on` false is the
+## game as it was (CZ_T599_OFF=1, or probe_crate_roll without --warm). Not in the browser build or with the
+## Compatibility renderer, where memory is tight: the guns' files and textures are then in memory from the load on
+## (about 60 MB of main memory and 220 MB of video memory at High), not from the first roll.
+static var warm_on: bool = OS.get_environment("CZ_T599_OFF") == "" and not OS.has_feature("web")
+## What the last warm-up built and what it took: {"models": n, "ms": the time on the main thread}.
+static var warm_stats: Dictionary = {}
+
 @export var spot_index: int = 0
 @export var can_start: bool = false
 @export var spot_name: String = ""
@@ -108,6 +124,9 @@ func _ready() -> void:
 		var weps: Dictionary = GLData.table("weapons")
 		_names.append(str(weps["weapons"].get(id, weps["tactical"].get(id, {})).get("name", id)))
 		_ids.append(id)
+	if warms():   # T-599: read while the rest of the map is built; warm_guns builds them at the end of the load
+		WeaponGLB.request(_ids, true)
+		WeaponGLB.request(_ids)
 	_blocker = StaticBody3D.new()
 	_blocker.collision_layer = 1 << 8
 	var cs: CollisionShape3D = CollisionShape3D.new()
@@ -787,6 +806,89 @@ func _maybe_start_chase() -> void:
 	get_parent().add_child(walker)
 	if Net.replicating():
 		Net.session.spawn_dynamic(walker, "res://gravelight/world/quest_drummer.gd", {"route": walker.route, "seconds": walker.seconds})
+
+
+## T-599: whether this run prepares the crate's guns at a map's load.
+static func warms() -> bool:
+	return warm_on and not GLSettings.is_compat()
+
+
+## T-599: what a roll would otherwise meet for the first time, made and drawn once under `holder` (the load's
+## RenderWarm: a thousandth of its size in front of the camera, for its few frames). Every gun of the pool as the
+## crate floats it, with the rim a crate that is still deciding puts on it; its Crucible look as well where the
+## map's crates hand those out (`upgraded`); and the model the hands get when the gun is taken (the stock look: a
+## player's own camo is made when they take it). The loading card draws between the guns. Returns how many models
+## were made.
+static func warm_guns(holder: Node3D, upgraded: bool = false) -> int:
+	if holder == null or not warm_on:
+		return 0
+	var t0: int = Time.get_ticks_usec()
+	var box: Node3D = Node3D.new()
+	box.name = "CrateGuns"
+	box.scale = Vector3.ONE * RenderWarm.SCALE
+	holder.add_child(box)
+	var rim: ShaderMaterial = CrateFx.rim_mat()
+	var ups: Dictionary = GLData.table("weapons").get("upgraded", {})
+	var n: int = 0
+	for e: Dictionary in CrateManager.pool():
+		var id: StringName = StringName(str(e["id"]))
+		var looks: Array[bool] = [false]
+		if upgraded and ups.has(String(id) + "_up"):
+			looks.append(true)
+		for up: bool in looks:
+			var shown: Node3D = WeaponModels.build(id, up, &"", {}, true)
+			if not up:
+				CrateFx.set_overlay(shown, rim)   # (the offered gun has no rim: the same pipelines without this one)
+			box.add_child(shown)
+			box.add_child(WeaponModels.build(id, up))
+			n += 2
+		LoadPump.tick(&"warm: crate guns")
+	warm_stats = {"models": n, "ms": snappedf(float(Time.get_ticks_usec() - t0) / 1000.0, 0.1)}
+	return n
+
+
+## T-599: a roll's own first draws, once under `holder` with the load's warm-up: the light out of the box, the
+## settle's ring and bed of light, the plate and the letters of the guns' names, the motes and the lid's puff.
+func warm_fx(holder: Node3D) -> void:
+	var box: Node3D = Node3D.new()
+	box.name = "CrateFx"
+	box.scale = Vector3.ONE * RenderWarm.SCALE
+	holder.add_child(box)
+	for src: MeshInstance3D in [_spill, _ring, _bed, _plate]:
+		if src != null:
+			var mi: MeshInstance3D = src.duplicate() as MeshInstance3D
+			mi.transform = Transform3D.IDENTITY
+			mi.show()
+			box.add_child(mi)
+	var label: Label3D = add_label(box, " ".join(_names), Vector3.ZERO, 28, Color(0.95, 0.9, 1.0), SurfaceText.FLOAT)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.render_priority = 2
+	for src: CPUParticles3D in [_motes, _puff]:
+		if src != null:
+			var p: CPUParticles3D = src.duplicate() as CPUParticles3D
+			p.transform = Transform3D.IDENTITY
+			p.one_shot = false
+			box.add_child(p)
+			p.emitting = true   # in the tree first: starting to emit places the first particles in the world
+
+
+## The load's step (HitchWarm.run): the guns of the crates under `map_root`, and one crate's own effects (they are
+## the same for all). A map without a crate pays nothing.
+static func warm_map(map_root: Node, holder: Node3D) -> int:
+	warm_stats = {}
+	if map_root == null or holder == null or not map_root.is_inside_tree() or not warms():
+		return 0
+	var first: MysteryCrate = null
+	var up: bool = false
+	for n: Node in map_root.get_tree().get_nodes_in_group(&"crate_spots"):
+		if n is MysteryCrate and map_root.is_ancestor_of(n):
+			if first == null:
+				first = n as MysteryCrate
+			up = up or (n as MysteryCrate).gives_upgraded()
+	if first == null:
+		return 0
+	first.warm_fx(holder)
+	return warm_guns(holder, up)
 
 
 ## Floating weapon: the real model in its own materials; while the crate is still deciding it wears a violet rim

@@ -16,6 +16,7 @@ static var density_scale: float = 1.0
 const FLAKE_SHADER: String = "res://gravelight/world/vfx/snow_flake.gdshader"
 var layers: int = 0
 var _mid_cfg: Dictionary = {}
+var _fall: float = 1.0
 
 
 ## T-100: a snow flake material that never fills the screen near the camera: invisible inside `fade.x` metres,
@@ -57,6 +58,7 @@ static func flake_texture() -> GradientTexture2D:
 
 
 func _ready() -> void:
+	add_to_group(&"snowfall")
 	var far_cfg: Dictionary = {}
 	var k: float = 1.0
 	if Engine.get_main_loop() != null and (Engine.get_main_loop() as SceneTree).root.has_node("Effects"):
@@ -67,6 +69,16 @@ func _ready() -> void:
 		_layer(box, k, false, far_cfg)
 		if not motes and not far_cfg.is_empty():
 			_layer(box, k, true, far_cfg)
+
+
+## T-600: the share of this snow the weather lets fall (Weather). Dust motes are not weather.
+func set_fall(share: float) -> void:
+	if motes or is_equal_approx(share, _fall):
+		return
+	_fall = share
+	for c: Node in get_children():
+		if c is GPUParticles3D:
+			(c as GPUParticles3D).amount_ratio = clampf(share, 0.0, 1.0)
 
 
 func _layer(box: AABB, k: float, far: bool, far_cfg: Dictionary) -> void:

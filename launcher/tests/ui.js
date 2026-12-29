@@ -21,6 +21,9 @@ const ok = value => ({ ok: true, value });
 // Simulate a player on the previous build receiving a newer feed before checkout.
 const [latest, previous] = Feed.visibleNews(feed, status.channel.id).filter(n => n.hero);
 assert.ok(latest && previous, 'the channel needs two featured stories for the update simulation');
+// The picture strip is checked with two pictures. A newest story that has one gets a second here, in this
+// test's copy of the feed only, so the check does not fail each time a story with one picture is posted.
+if (Feed.gallery(latest).length < 2) latest.images = [{ src: previous.image, caption: 'A second picture, added by this test.' }];
 const headline = item => item.headline || item.title;
 const gallery = Feed.gallery(latest);
 assert.ok(gallery.length >= 2 && gallery[1].caption, 'the new story has a second photo with a caption');

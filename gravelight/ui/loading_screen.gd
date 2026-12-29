@@ -80,6 +80,7 @@ var _lifted: bool = false
 var _ps: PackedScene = null
 var _mounts: PackedStringArray = []
 var _mounts_asked: bool = false
+var _mounts_in: PackedStringArray = []   # (those already taken from the loader: asking it about one again is an error)
 var _held: Array = []
 var _eye: SubViewport = null
 ## T-580: the card's layer and the size its parts were laid out at when the build began (see `_hold_in_place`).
@@ -694,9 +695,12 @@ func _mounts_loaded() -> bool:
 				_mounts.append(path)
 		LoadPump.remember_mounts(scene_path, found)
 	for path: String in _mounts:
+		if _mounts_in.has(path):
+			continue
 		var st: int = ResourceLoader.load_threaded_get_status(path)
 		if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			return false
+		_mounts_in.append(path)
 		if st == ResourceLoader.THREAD_LOAD_LOADED:
 			_held.append(ResourceLoader.load_threaded_get(path))
 	return true

@@ -17,7 +17,7 @@ var _ctx_pid: int = 1
 ## (`sherman 25|35` and the dev launcher's round skip go through RoundManager.debug_set_round, which marks the
 ## match unpaid.)
 const PRACTICE_CMDS: PackedStringArray = ["round", "give_scrip", "god", "noclip", "kill_all"]
-const LOCAL_CMDS: PackedStringArray = ["help", "god", "noclip", "goto", "fps", "zombies", "navdebug", "hp", "traits", "timescale", "net", "hud", "flyspeed", "tod", "tune"]
+const LOCAL_CMDS: PackedStringArray = ["help", "god", "noclip", "goto", "fps", "zombies", "navdebug", "hp", "traits", "timescale", "net", "hud", "flyspeed", "tod", "tune", "weather"]
 
 
 func _init() -> void:
@@ -181,6 +181,7 @@ func _register_builtins() -> void:
 	register("zombies", _cmd_zombies, "Toggle live zombie count and location markers")
 	register("navdebug", _cmd_navdebug, "Toggle navmesh debug drawing")
 	register("timescale", _cmd_timescale, "timescale <x>")
+	register("weather", _cmd_weather, "weather [clear|flurries|snow|mist|gale|blizzard|auto]: hold a kind of weather (T-600)")
 	register("hp", _cmd_hp, "Show player health")
 	register("traits", _cmd_traits, "traits [dutch|peg|deacon|wren]: set character for trait testing")
 	register("quest", _cmd_quest, "quest list|skip <q> <step>|skipto <q> <step>|reset <q> [step]|reveal|seed <n>")
@@ -689,6 +690,17 @@ func _cmd_navdebug(_a: PackedStringArray) -> String:
 func _cmd_timescale(a: PackedStringArray) -> String:
 	Engine.time_scale = clampf(float(a[0]) if a.size() > 0 else 1.0, 0.05, 8.0)
 	return "Time scale %.2f" % Engine.time_scale
+
+
+func _cmd_weather(a: PackedStringArray) -> String:
+	var w: Weather = get_tree().get_first_node_in_group(&"weather") as Weather
+	if w == null:
+		return "No weather on this map"
+	if a.size() > 0:
+		if not w.hold(a[0]):
+			return "[color=#f88]No such weather: %s[/color]" % a[0]
+		return "Weather: %s, over the next %d seconds" % [a[0], int(w.cfg.get("ease_seconds", 40.0))]
+	return "Weather: " + w.describe()
 
 
 func _cmd_hp(_a: PackedStringArray) -> String:

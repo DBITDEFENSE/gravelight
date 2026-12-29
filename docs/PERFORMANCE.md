@@ -199,3 +199,128 @@ kept alive, 3 bots + Jakub + the companion) on map00 and map01. The machine was 
   branch (all passes counted, Compatibility renderer): **map01 1,567 draw calls, 400k primitives; map00 6,002 draw calls,
   1,868k primitives** (T-139's 1,448 / 5,804: the difference is master's new content from other sections, not these
   changes); both stay over the C4 browser budget as before.
+
+## The December 2026 pass (T-595 to T-598): what the game costs on the owner's PC, and four changes
+
+The owner's brief of 27 December: profile the game, find the CPU, GPU, memory and loading bottlenecks, and give
+the numbers before and after each change. Everything here is from the owner's PC (Ryzen 7 7800X3D, RTX 5090, 64 GB,
+Windows 11) at 1920x1080 with V-Sync off, in a window off the screen, without sound; the fixed scene is perf_marks'
+(round 15, 24 zombies kept alive, 3 bots and Jakub). One run differs from the next by up to 15 % on One Front, so a
+difference under that is not a result. DECISIONS T-595 to T-598 have the reasons and what was not done.
+
+### New ways to measure
+
+6. **One real load, timed:** `gravelight/tools_src/probe_load.tscn -- --map=<map id> [--preset=high] [--profile]
+   [--card] [--mem] [--trace]` loads a map through the loading card and prints when the scene files were in, what
+   the build took, the longest gap between two frames of the card and the time to the match's first frames.
+   `--profile` lists the build's steps, `--card` shows the card as a player gets it (comic or clip), `--trace` prints
+   a line every quarter second with the engine's memory and the step it is in.
+7. **What the memory is:** `perf_marks ... --mem` (and `probe_load --mem`) prints the engine's own totals every five
+   seconds and, at the end, `MemCensus` (`gravelight/tools_src/mem_census.gd`): every texture, mesh, sound, picture
+   and array the match holds, priced from its size and format and grouped by the folder it came from or the node or
+   script that made it, with how the textures are stored (compressed or not, with mipmaps or not). Estimates; the
+   renderer's own targets (shadow maps, the frame's buffers) are in the engine's total and not in the list.
+8. **A cold start:** `powershell -File tools\shader_seed\build_seed.ps1 -VerifyOnly` plays the runs of
+   `tools/shader_seed/runs.json` with an empty user folder that holds only the shipped shader seed, and says for
+   each how it ended and how many shaders it still compiled. Without `-VerifyOnly` it builds the seed first.
+9. **A texture's look before and after an import change:** `gravelight/tools_src/probe_texture_sets.tscn --
+   --out=<dir>` draws every surface texture set on a lit panel, near (a texel a pixel) and far; `--compare=<a>,<b>`
+   gives the difference per picture. `python -I tools/texture_presets.py` lists the surface textures whose import
+   presets break the rule in `data/gravelight/texture_presets.json`.
+   More `perf_marks --ab=` switches for telling the engine's share apart: `no_3d` (nothing 3D is drawn), `no_hud`,
+   `no_people_anim` (every animation that is not a zombie's stops), `no_particles`.
+
+### Before: frame rate and what a frame costs
+
+| Map | FPS High | FPS Low | Draw calls (High) | A 60 Hz frame (ms) | scripts, tick | scripts, frame | physics + navigation | engine |
+|---|---|---|---|---|---|---|---|---|
+| One Front, Inn (`front_inn`) | 38.6 | 30.4 | 3,239 | 30.2 | 6.68 | 7.16 | 0.77 | 14.91 |
+| One Front, valley | 59.8 | 61.2 | 2,160 | 19.3 | 4.92 | 5.25 | 0.53 | 8.05 |
+| One Front, harbour | 42.6 | 51.9 | 3,913 | 19.5 | 5.00 | 5.05 | 0.53 | 8.36 |
+| Crossroads (`map00`) | 49.8 | 57.8 | 2,850 | 21.4 | 5.12 | 4.85 | 0.58 | 10.45 |
+| Kaltenbrunn (`map01`) | 121.2 | 114.1 | 1,468 | 12.4 | 3.61 | 3.34 | 0.53 | 4.63 |
+| Totenhafen (`map02`) | 141.9 | 179.8 | 1,971 | | | | | |
+| Thalbach (`map04a`) | 151.5 | 141.1 | 835 | | | | | |
+| Groom Lake (`map04c`) | 167.0 | 169.5 | 675 | | | | | |
+| Mondlicht (`map04d`) | 184.9 | 201.6 | 747 | 8.6 | 2.60 | 2.25 | 0.46 | 3.02 |
+
+(The 60 Hz frame is `perf_marks --hitch --probe-all` at `--fixed-fps 60`: one tick and one drawn frame, the wall
+time of each. "engine" is what is left of the frame outside the scripts and the physics and navigation servers:
+animation, skeletons, culling, handing the frame to the renderer. Four runs of the Inn gave 25.1, 26.9, 28.8 and
+30.2 ms. Der Kranich, `map04b`, crashed in every pass of this table: see "First loads".)
+
+- **The frame is the processor's.** The graphics card needs 1.8 to 3.8 ms a frame on every map. With the world
+  stopped (the pause map up) One Front draws 148 to 208 frames a second. Low is not faster than High on the Inn.
+- **One Front and Crossroads miss the target on this PC**, which is far above the minimum spec: the Inn's frame
+  costs 25 to 30 ms where 60 FPS allows 16.7. Three maps are over the 2,500 draw calls of contract C4.
+- **The Inn's scripts, ms a frame:** `bot_brain.gd` 3.40 (4 brains), `zombie.gd` 1.47 in the tick and 1.44 in the
+  frame (32), `flicker_light.gd` 0.57 (317 lamps), `soldier.gd` 0.55 (5), `patron_body.gd` 0.45 (12),
+  `lamp_glow.gd` 0.41, `map_canvas.gd` 0.35, `face_driver.gd` 0.32 (25), `vo_manager.gd` 0.32, `terrain_feet.gd`
+  0.31 (129), `weapon_holder.gd` 0.29, `lamp_sway.gd` 0.27, `player.gd` 0.34, `risen_column.gd` 0.21.
+- **Not done in this pass:** nothing was changed for the frame's cost.
+- **What the engine's share is made of** (the Inn, High, the mean frame with one thing switched off at a time; as it
+  is: 26.5 ms): nothing 3D drawn 18.2, no lamps 19.1, people and zombies hidden 21.0, no shadow of the moon or sun
+  21.1, no shadows of lamps 22.5, no global light, contact shade, fog and glow 23.1, the Low preset 23.3, no
+  particles 23.6, people's animation stopped 24.6, no HUD 24.7. The shares overlap and do not add up. Lamps, the
+  moon's shadow and the people are the first places to look.
+- **After the pass:** the Inn 34.4 and 35.5 FPS on High and 44.0 on Low, the valley 52.3, the harbour 49.6,
+  Crossroads 44.9: within the spread of one run to the next, so no gain in frame rate.
+
+### Before: memory
+
+| | Engine (static) | Video | of it textures | buffers |
+|---|---|---|---|---|
+| Before a map is loaded | 687 MB | | | |
+| One Front's Inn through the card, the match's first frames | 1,781 MB | 2,746 MB | 2,223 MB | 362 MB |
+| The Inn in the fixed scene, High, after 50 s | 2,836 MB | 2,759 MB | 2,230 MB | 369 MB |
+| The same on Low | 2,714 MB | 2,003 MB | 1,548 MB | 321 MB |
+| Crossroads / Kaltenbrunn / Mondlicht, High, after 24 s | 1,930 / 1,467 / 1,278 MB | | | |
+
+- The process holds 8.6 GB of main memory and 3.3 GB on the graphics card on the Inn (4.7 and 2.1 on Mondlicht).
+- **It does not grow:** 2,836 MB at 50 s, 2,854 MB at 125 s. The first 35 s of a match add 264 MB: the sound files
+  loaded in the background so that a first play does not hitch (`StreamWarm`: 5,146 sounds, 209 MB of them,
+  4,029 voice lines).
+- **Textures the match's own files and code hold: 1,024 MB in 1,183** (the other 1.2 GB of the Inn's texture
+  memory on High are the renderer's own: shadow maps, the global light's volumes, the frame's buffers). Of those
+  1,024 MB, **469 MB in 279 textures were not compressed** (16 MB for a 2048 x 2048 one, where a compressed one with
+  its mipmaps takes 2.7 to 5.3): 226 MB in 67 imported pictures, 217 MB in 307 pictures inside models' files
+  (89 character models are imported with their pictures "embedded uncompressed"), and the pictures made in code.
+- **The One Front map sheet: 150 MB.** The joined chart draws each of its seven levels as one 3309 x 1689 picture
+  (`gravelight/world/front_chart.gd`), and the minimap shows all seven (the level you are on and the others
+  ghosted), so all seven are in video memory for the whole match.
+- Meshes 176 MB in 9,106; the zombies' cut pieces 78 MB of arrays and 24 MB of meshes held by `zombie_body.gd`.
+
+### Before: loads (through the card, shaders already compiled)
+
+| Map | scene files in (s) | the build (s) | start to playing (s) |
+|---|---|---|---|
+| One Front, valley | 9.8 | 30.8 | 43.2 |
+| One Front, harbour | 10.0 | 29.2 | 41.6 |
+| One Front, Inn | 6.9 | 29.2 | 42 to 44 |
+| Crossroads | 4.9 | 24.7 | 31.4 |
+| Kaltenbrunn | 2.5 | 15.0 | 19.1 |
+| Totenhafen | 3.1 | 10.5 | 15.2 |
+| Thalbach | 2.2 | 10.6 | 14.4 |
+| Der Kranich | 0.1 | 13.4 | 17.5 |
+| Groom Lake | 1.4 | 9.9 | 13.1 |
+| Mondlicht | 0.3 | 8.8 | 11.7 |
+
+One Front's build is many small pieces: no step of it is over 1.6 s.
+
+### First loads: the engine's compiler crashes (T-596)
+
+With an empty shader cache (a new install, a new user folder, after an engine update, and for every material an
+update adds) the engine compiles each shader the first time it is drawn, on its worker threads, and that compiler
+crashes: exit code 0xC0000374 (the heap is corrupted), once 0xC0000005.
+
+| Start with an empty shader cache | Crashed |
+|---|---|
+| A map load, 2 worker threads (the project's setting since 17 December) | 7 of 12 (Vulkan on the RTX 5090 and on the AMD chip, Direct3D 12) |
+| The main menu, 2 worker threads | 1 of 5 |
+| A map load, 1 worker thread | 0 of 3: it hangs instead |
+| The same loads with the shaders already compiled | 0 of about 70 |
+| **A map load with the compiled shaders copied in first (what the seed does)** | **0 of 4** |
+
+A first load of One Front that did not crash took 144.6 s; with the compiled shaders in place 44.3 s. Files compiled
+on the RTX 5090 were all taken by the AMD chip (0 left to compile): what the engine writes depends on the engine's
+version and the shader, not on the graphics card.

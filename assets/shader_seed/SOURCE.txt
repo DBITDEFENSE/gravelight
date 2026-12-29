@@ -1,0 +1,8 @@
+Title: GRAVELIGHT compiled shaders (the shader seed)
+Author: GRAVELIGHT project
+Source: Built from the project's own materials and shaders by the Godot engine's shader compiler (tools/shader_seed/build_seed.ps1 plays the runs of tools/shader_seed/runs.json on the owner's PC)
+License: Ours (original project assets)
+Credit line: GRAVELIGHT
+Downloaded: No. manifest.json has the date of the build, the engine version and the count.
+Files used: manifest.json and every *.cache file under vulkan/
+Game use: The compiled form of the shaders the game's materials need (SPIR-V for Vulkan, as the engine keeps them in a player's shader cache). The game (gravelight/autoload/shader_seed.gd) and the launcher copy the ones a player's cache lacks before the first start, so a first load compiles almost nothing (DECISIONS T-596). Rebuild with Godot 4.7.2 and tools/shader_seed/build_seed.ps1 when materials, shaders or the engine version change. Not edited by hand.

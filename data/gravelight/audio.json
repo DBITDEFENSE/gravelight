@@ -4189,6 +4189,20 @@
       "attenuation": "quiet",
       "vol_jitter_db": 1.0
     },
+    "weather_wind": {
+      "_doc": "T-600: the wind of a gale or a blizzard (Weather): the howl as a flat bed; its level is weather.json wind_db.",
+      "files": [
+        "res://gravelight/audio/sfx/ambience/wind_howl.wav"
+      ],
+      "volume_db": 0.0,
+      "pitch": [
+        1.0,
+        1.0
+      ],
+      "max_voices": 1,
+      "bus": "Ambience",
+      "loop": true
+    },
     "wind_howl": {
       "files": [
         "res://gravelight/audio/sfx/ambience/wind_howl.wav"

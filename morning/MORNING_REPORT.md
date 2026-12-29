@@ -1,3 +1,18 @@
+# The performance pass, the mystery box and the weather (T-595 to T-600) | 28 December
+- **From you.** "Profile my application and identify CPU, GPU, memory and asset-loading bottlenecks ... Benchmark FPS, frame time, memory usage, draw calls and asset size before and after each optimization." And on the 28th: "using the mystery box on mac causes some lag fix that aswell".
+- **Where it is.** On the branch `perf-pass`. Not merged, not pushed. Every number is from your PC (RTX 5090, 1920x1080).
+- **The frame is the processor's, not the graphics card's.** The card needs 2 to 4 ms a frame on every map. One Front runs at 34 to 39 FPS at the Inn, Crossroads at 45 to 50, the single maps at 120 to 185. This pass gained no frame rate.
+- **New players crashed on their first load.** With no compiled shaders the engine's compiler crashed in 7 of 12 first loads. The game now ships its compiled shaders (514 files, 102 MB) and copies them in before it needs them. Checked from an empty user folder: 24 of 24 runs without a crash, nothing left to compile.
+- **248 MB less video memory.** Sixty surface pictures were stored uncompressed. Now they are compressed like the rest. The Inn: 2,741 to 2,476 MB on High. Pictures compared before and after: 152 of 196 identical, the rest within 1 % of a shade.
+- **One Front loads in 37 s, was 42 to 44.** Crossroads is unchanged at 31 s.
+- **The mystery box.** A roll shows 18 guns, and each was built the first time it came up. First roll of a match: 12 to 19 frames over 16.7 ms, the worst 182 to 289 ms. Now they are built under the loading card: no frame over 16.7 ms, the worst 2 to 6 ms. It costs 0.3 to 1.5 s of load.
+- **Not on the Mac.** I can't reach it. The fix is the same work on any system, but your Mac is the test.
+- **One thing I built and took out again.** Leaving 1.16 GB of reports out of the install. The launcher players have would have fetched those files one at a time, for hours. The Mac launcher branch already does this properly.
+- **The biggest gain is not mine.** Godot's release build of the engine, which launcher 1.4.0 calls the fast engine, runs the Inn's frame in 10.2 ms where today's takes 12 to 13, and starts in 38 s where today's takes 52 to 58 (measured without the renderer). It is on the unmerged branch `claude/mac-launcher`.
+- **Weather.** "Add dynamic weather": each round now has its own: clear, flurries, snow, mist, a gale or a blizzard (from round 4), easing over 40 s. Crossroads, One Front, Kaltenbrunn and Totenhafen have it. The same for every co-op player. A blizzard costs no more a frame than clear sky.
+- **Checked.** The full unit suite: 429 scripts, 4,305 tests, all passed, 229,786 asserts. The script check, the launcher's checks, the asset manifest.
+- **The numbers and what is left:** `docs/PERFORMANCE.md`, "The December 2026 pass". The reasons: DECISIONS T-595 to T-600.
+
 # Blasts rock the Express (T-594) | 28 December
 - **From your brief.** "Explosions / Reactive suspension and environmental damage".
 - **Before.** A blast beside the train did nothing to it.

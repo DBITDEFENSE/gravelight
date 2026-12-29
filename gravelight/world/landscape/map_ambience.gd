@@ -63,6 +63,8 @@ var _aa_off: Array[float] = []
 var _flares: Array = []                 # {node, light, glow, t, burn, energy, drift}
 var _glows: Array = []                  # pooled horizon flash sprites: {mi, mat, t, life, energy, col}
 var _wind: float = 0.25
+## T-600: the weather's wind, 0..1 (Weather): it leans on everything a gust does and brings the gusts closer together.
+var weather_wind: float = 0.0
 var _gust: float = 0.0
 var _gust_secs: float = 0.0
 var _sign_a: float = 0.0
@@ -319,7 +321,7 @@ func _process(delta: float) -> void:
 			_later.remove_at(i)
 			(e[1] as Callable).call()
 	for key: String in _timers.keys():
-		_timers[key] = float(_timers[key]) - delta
+		_timers[key] = float(_timers[key]) - delta * (1.0 + 2.0 * weather_wind if key == "gusts" else 1.0)
 		if float(_timers[key]) <= 0.0:
 			var iv: Vector2 = interval_range(cfg.get(key, {}), intensity)
 			_timers[key] = _rng.randf_range(iv.x, iv.y)
@@ -1052,10 +1054,10 @@ func _update_wind(delta: float) -> void:
 		_gust_secs -= delta
 	else:
 		_gust = maxf(0.0, _gust - delta * 0.4)
-	_wind = 0.22 + 0.08 * sin(_t * 0.37) + _gust * 0.8
+	_wind = minf(1.25, 0.22 + 0.08 * sin(_t * 0.37) + _gust * 0.8 + weather_wind * 0.45)
 	var push: float = float((cfg.get("gusts", {}) as Dictionary).get("snow_push", 2.6))
 	for pm: ParticleProcessMaterial in _snow_pms:
-		pm.gravity = Vector3(0.25 + _gust * push, -0.6, 0.05 + _gust * push * 0.3)
+		pm.gravity = Vector3(0.25 + (_gust + weather_wind) * push, -0.6, 0.05 + (_gust + weather_wind) * push * 0.3)
 	# the inn sign: a pendulum the wind leans on; it creaks at the ends of its swing
 	if land != null and land.inn_sign != null:
 		var torque: float = _wind * 0.9 * (0.6 + 0.4 * sin(_t * 1.7)) - 9.0 * _sign_a - 1.2 * _sign_v

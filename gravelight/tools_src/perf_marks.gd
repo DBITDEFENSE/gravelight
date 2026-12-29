@@ -92,6 +92,11 @@ var _node_count: int = 0
 var _compiles: Vector4i = Vector4i.ZERO
 var _hitch: bool = "--hitch" in OS.get_cmdline_user_args()
 var _probe: bool = _hitch or "--probe" in OS.get_cmdline_user_args()
+## T-595 (the owner's performance brief of 27 December: "Profile ... memory"): `-- --mem` prints, after the sample in
+## play, what the match holds in memory (MemCensus: the engine's own totals, then the textures, meshes, sound,
+## shapes, animations and script data it finds by walking the tree and the scripts' statics, priced by where they
+## come from). The walk comes after the sample, so the frame numbers of the same run stand.
+var _mem: bool = "--mem" in OS.get_cmdline_user_args()
 var _live: bool = "--live" in OS.get_cmdline_user_args()
 var _split: bool = "--split" in OS.get_cmdline_user_args()
 var _companions: bool = not ("--no-companions" in OS.get_cmdline_user_args())
@@ -369,6 +374,12 @@ func _process(delta: float) -> void:
 					_flip_step()
 				if _t > 9.0 and floori(_t / 5.0) != floori((_t - delta) / 5.0):
 					_print_states()   # T-283: where the horde is (a physics engine's behaviour shows here first)
+				if _mem and floori(_t / 5.0) != floori((_t - delta) / 5.0):   # T-595: does what the match holds grow as it is played?
+					print("[mem] at %.0f s: static %.0f MB, objects %d, resources %d, nodes %d, orphan nodes %d, video %.0f MB" % [_t,
+						Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+						int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+						int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
+						float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)) / 1048576.0])
 				if _census_done and ("z_no_zcollide" in _ab or "z_no_avoid" in _ab or "z_no_dead_areas" in _ab or "z_no_areas" in _ab):
 					_ab_zombies()
 				if _t > 6.0 and (_kill_rate > 0.0 or _mix != ""):
@@ -420,6 +431,8 @@ func _process(delta: float) -> void:
 					_skip_us = 0
 			if (_quick and _samples.size() >= QUICK_FRAMES) or (not _quick and _t >= _t_end):
 				_report("in play", _samples)
+				if _mem:
+					MemCensus.report(get_tree().root)
 				if _split and not _report_split("end"):
 					push_error("Squad left the requested 2+2 split during the sample")
 					get_tree().quit(1)
@@ -1115,8 +1128,16 @@ func _apply_ab() -> void:
 			(lp as CanvasLayer).visible = false
 	if "no_shadow_proxy" in _ab:   # the batches cast their own shadows again (before T-070's ShadowProxies)
 		ShadowProxies.undo(_map)
+	if "no_3d" in _ab:   # T-595: the window draws nothing of the 3D world (scripts, animation and the HUD go on): what drawing it costs
+		get_viewport().disable_3d = true
 	var env: Environment = _env()
 	for n: Node in _all_nodes():
+		if "no_hud" in _ab and n is CanvasLayer:   # T-595: every 2D layer hidden (the HUD, the minimap, the post stack)
+			(n as CanvasLayer).visible = false
+		if "no_people_anim" in _ab and n is AnimationMixer and not _is_under_zombie(n):   # T-595: every animation but the zombies' (they step their own)
+			(n as AnimationMixer).active = false
+		if "no_particles" in _ab and (n is GPUParticles3D or n is CPUParticles3D):   # T-595
+			(n as Node3D).visible = false
 		if n is Light3D:
 			var l: Light3D = n as Light3D
 			if "no_shadows" in _ab or ("no_omni_shadows" in _ab and not (l is DirectionalLight3D)) or ("no_dir_shadows" in _ab and l is DirectionalLight3D):

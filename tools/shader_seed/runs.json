@@ -1,0 +1,29 @@
+{
+  "_doc": "T-596: what tools/shader_seed/build_seed.ps1 plays to compile the game's shaders. Each run is one start of the engine: 'scene' with the arguments after '--' in 'args', engine options in 'engine'. A shader is compiled the first time a material is drawn, so the list has to show the game what a player will see: the menu, every map through the loading card as a player gets it (its comic or clip), and a fight on every map (perf_marks: round 15, the squad, a late round's mix of the dead with fire zombies and crawlers, two kills a second for the gore) on High and on Low, and two rounds played out by the bots with their own weapons (the Sherman's round, a Foreman round). Add a run when a new map or a new kind of scene arrives. One Front holds the Inn, Kaltenbrunn and Totenhafen; their own maps are listed too because the Campaign and Play.bat still start them.",
+  "runs": [
+    {"name": "menu", "engine": "--quit-after 900", "scene": "res://gravelight/ui/main_menu.tscn", "args": ""},
+    {"name": "load front_inn", "scene": "res://gravelight/tools_src/probe_load.tscn", "args": "--map=front_inn --preset=high --card"},
+    {"name": "fight front_inn high", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=front_inn --preset=high --mix=high --kills=2 --tank --secs=40"},
+    {"name": "fight front_valley high", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=front_valley --preset=high --mix=high --kills=2 --secs=40"},
+    {"name": "fight front_harbour high", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=front_harbour --preset=high --mix=high --kills=2 --secs=40"},
+    {"name": "tank round front_inn", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=front_inn --preset=high --live --round=25 --secs=60"},
+    {"name": "boss round front_harbour", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=front_harbour --preset=high --live --boss --secs=45"},
+    {"name": "fight front_inn low", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=front_inn --preset=low --mix=high --kills=2 --secs=30"},
+    {"name": "fight front_inn medium", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=front_inn --preset=medium --mix=high --kills=2 --secs=30"},
+    {"name": "load map00_crossroads", "scene": "res://gravelight/tools_src/probe_load.tscn", "args": "--map=map00_crossroads --preset=high --card"},
+    {"name": "load map01_kaltenbrunn", "scene": "res://gravelight/tools_src/probe_load.tscn", "args": "--map=map01_kaltenbrunn --preset=high --card"},
+    {"name": "load map02_totenhafen", "scene": "res://gravelight/tools_src/probe_load.tscn", "args": "--map=map02_totenhafen --preset=high --card"},
+    {"name": "load map04a_thalbach", "scene": "res://gravelight/tools_src/probe_load.tscn", "args": "--map=map04a_thalbach --preset=high --card"},
+    {"name": "fight map04a_thalbach high", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=map04a_thalbach --preset=high --mix=high --kills=2 --secs=40"},
+    {"name": "fight map04a_thalbach low", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=map04a_thalbach --preset=low --mix=high --kills=2 --secs=30"},
+    {"name": "load map04b_kranich", "scene": "res://gravelight/tools_src/probe_load.tscn", "args": "--map=map04b_kranich --preset=high --card"},
+    {"name": "fight map04b_kranich high", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=map04b_kranich --preset=high --mix=high --kills=2 --secs=40"},
+    {"name": "fight map04b_kranich low", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=map04b_kranich --preset=low --mix=high --kills=2 --secs=30"},
+    {"name": "load map04c_groomlake", "scene": "res://gravelight/tools_src/probe_load.tscn", "args": "--map=map04c_groomlake --preset=high --card"},
+    {"name": "fight map04c_groomlake high", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=map04c_groomlake --preset=high --mix=high --kills=2 --secs=40"},
+    {"name": "fight map04c_groomlake low", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=map04c_groomlake --preset=low --mix=high --kills=2 --secs=30"},
+    {"name": "load map04d_mondlicht", "scene": "res://gravelight/tools_src/probe_load.tscn", "args": "--map=map04d_mondlicht --preset=high --card"},
+    {"name": "fight map04d_mondlicht high", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=map04d_mondlicht --preset=high --mix=high --kills=2 --secs=40"},
+    {"name": "fight map04d_mondlicht low", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=map04d_mondlicht --preset=low --mix=high --kills=2 --secs=30"}
+  ]
+}

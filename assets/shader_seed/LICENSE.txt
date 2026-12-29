@@ -1,0 +1,4 @@
+Original in-house work for GRAVELIGHT (Devin Blair / DBIT Defense).
+Same terms as the rest of the project's own code and assets.
+The files are what the Godot engine's shader compiler writes for the project's own shaders and materials (the engine itself is under the MIT licence).
+This entry covers the files listed in SOURCE.txt.

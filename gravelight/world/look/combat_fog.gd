@@ -9,7 +9,7 @@ var _tween: Tween
 
 
 func baseline(env: Environment) -> Vector2:
-	var actual := Vector2(env.fog_density, env.volumetric_fog_density)
+	var actual := Weather.clean_fog(env)   # T-600: without the weather's share
 	return _base if actual == _last else actual
 
 

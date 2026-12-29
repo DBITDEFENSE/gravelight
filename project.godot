@@ -20,6 +20,9 @@ run/flush_stdout_on_print=true
 
 [autoload]
 
+; T-596: first, and it loads nothing: the compiled shaders are in the player's folder before any other script or
+; scene is loaded (gravelight/autoload/shader_seed.gd).
+ShaderSeed="*res://gravelight/autoload/shader_seed.gd"
 Game="*res://core/game.gd"
 EventBus="*res://core/event_bus.gd"
 Data="*res://core/data.gd"

@@ -255,6 +255,46 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.ok(!fs.existsSync(path.join(dst, 'assets', 'user_supplied', 'mocap_online')), 'came back after checkout');
     settings.installDir = path.join(tmp, 'game');
   });
+  await t('play: the compiled shaders go into the game\'s cache folder before it starts, once, and overwrite nothing', async () => {
+    const game = path.join(tmp, 'seed-game'); const appdata = path.join(tmp, 'seed-appdata');
+    const seed = path.join(game, 'assets', 'shader_seed');
+    const put = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
+    put(path.join(game, 'project.godot'), '[application]\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="Godot/app_userdata/TEST GAME"\nconfig/custom_user_dir_name.macos="Godot/app_userdata/MAC GAME"\n');
+    put(path.join(seed, 'manifest.json'), JSON.stringify({ api: 'vulkan', id: 'abc123', engine: '4.7.2', files: 2 }));
+    put(path.join(seed, 'vulkan', 'SceneX', 'base', 'a.vulkan.cache'), 'A'.repeat(2000));
+    put(path.join(seed, 'vulkan', 'SceneX', 'base', 'b.vulkan.cache'), 'B'.repeat(2000));
+    put(path.join(seed, 'vulkan', 'SceneX', 'base', 'notes.txt'), 'no');
+    const make = (platform) => new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings: () => ({ installDir: game, channel: 'stable' }), platform });
+    const mgr = make('win32');
+    const env = { APPDATA: appdata };
+    const cache = path.join(appdata, 'Godot', 'app_userdata', 'TEST GAME', 'shader_cache');
+    assert.strictEqual(mgr.gameUserDir(env), path.join(appdata, 'Godot', 'app_userdata', 'TEST GAME'));
+    put(path.join(cache, 'SceneX', 'base', 'b.vulkan.cache'), 'mine');
+    let r = mgr.seedShaders({ driver: 'vulkan', env });
+    assert.deepStrictEqual([r.copied, r.present, r.skipped, r.problem], [1, 1, false, '']);
+    assert.strictEqual(fs.readFileSync(path.join(cache, 'SceneX', 'base', 'a.vulkan.cache'), 'utf8').length, 2000);
+    assert.strictEqual(fs.readFileSync(path.join(cache, 'SceneX', 'base', 'b.vulkan.cache'), 'utf8'), 'mine', 'a file already there is never overwritten');
+    assert.ok(!fs.existsSync(path.join(cache, 'SceneX', 'base', 'notes.txt')), 'only compiled shaders');
+    assert.ok(fs.existsSync(path.join(cache, '.seed_abc123')), 'the stamp the game looks for too');
+    assert.strictEqual(mgr.seedShaders({ driver: 'vulkan', env }).skipped, true, 'the second start is one file check');
+    // another renderer, a Mac, a start with the driver named
+    fs.rmSync(cache, { recursive: true, force: true });
+    assert.strictEqual(mgr.seedShaders({ driver: 'd3d12', env }).copied, 0);
+    assert.ok(!fs.existsSync(cache), 'nothing is made for a renderer the files were not built for');
+    assert.strictEqual(mgr.playDriver(['--path', game]), 'vulkan');
+    assert.strictEqual(mgr.playDriver(['--rendering-driver', 'd3d12', '--path', game]), 'd3d12');
+    assert.strictEqual(mgr.playDriver(['--rendering-driver=opengl3']), 'opengl3');
+    const mac = make('darwin');
+    assert.strictEqual(mac.playDriver([]), '');
+    assert.strictEqual(mac.gameUserDir({ HOME: path.join(tmp, 'home') }), path.join(tmp, 'home', 'Library', 'Application Support', 'Godot', 'app_userdata', 'MAC GAME'));
+    assert.strictEqual(make('linux').gameUserDir({ HOME: path.join(tmp, 'home') }), path.join(tmp, 'home', '.local', 'share', 'Godot', 'app_userdata', 'TEST GAME'));
+    // an install whose LFS files did not arrive: pointers are not shaders, and no stamp is left
+    put(path.join(seed, 'vulkan', 'SceneX', 'base', 'a.vulkan.cache'), 'version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 5\n');
+    r = mgr.seedShaders({ driver: 'vulkan', env });
+    assert.match(r.problem, /LFS/);
+    assert.ok(!fs.existsSync(path.join(cache, '.seed_abc123')), 'no stamp: the next start tries again');
+    assert.ok(!fs.existsSync(path.join(cache, 'SceneX', 'base', 'a.vulkan.cache')), 'the pointer was not copied');
+  });
   // ---------- T-289: starting the game ----------
   // A fake install the play checks accept, a fake engine exe, and a spawn that never starts a real process.
   const { EventEmitter } = require('events');

@@ -59,6 +59,8 @@ addons/webrtc/lib/*.dll filter=lfs diff=lfs merge=lfs -text
 addons/webrtc/lib/*.so filter=lfs diff=lfs merge=lfs -text
 addons/webrtc/lib/**/*.dylib filter=lfs diff=lfs merge=lfs -text
 *.bat text eol=crlf
+# T-596: the game's shaders, compiled (tools/shader_seed/build_seed.ps1 writes them; about 100 MB)
+assets/shader_seed/**/*.cache filter=lfs diff=lfs merge=lfs -text
 # T-289: launcher trailers (720p, played by the launcher from the installed game)
 launcher/media/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
 launcher/media/**/*.webm filter=lfs diff=lfs merge=lfs -text

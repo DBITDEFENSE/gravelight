@@ -693,6 +693,80 @@ class GameManager {
     return { ...env, [key]: [...features].join(',') };
   }
 
+  /** The rendering driver a start with these engine arguments uses ('' when the system's default is not known here). */
+  playDriver(args) {
+    const i = args.indexOf('--rendering-driver');
+    if (i >= 0 && args[i + 1]) return args[i + 1];
+    const eq = args.find((a) => /^--rendering-driver=/.test(a));
+    if (eq) return eq.split('=')[1];
+    return this.platform === 'win32' || this.platform === 'linux' ? 'vulkan' : '';
+  }
+
+  /** The game's own user folder (project.godot's custom user dir under the system's application data), or ''. */
+  gameUserDir(env = process.env) {
+    let text = '';
+    try { text = fs.readFileSync(path.join(this.gameDir, 'project.godot'), 'utf8'); } catch (_) { return ''; }
+    const pick = (key) => { const m = new RegExp('^' + key.replace(/[.]/g, '\\.') + '="([^"]+)"', 'm').exec(text); return m ? m[1] : ''; };
+    const name = (this.platform === 'darwin' && pick('config/custom_user_dir_name.macos')) || pick('config/custom_user_dir_name');
+    if (!name) return '';
+    let base = '';
+    if (this.platform === 'win32') base = env.APPDATA || '';
+    else if (this.platform === 'darwin') base = env.HOME ? path.join(env.HOME, 'Library', 'Application Support') : '';
+    else base = env.XDG_DATA_HOME || (env.HOME ? path.join(env.HOME, '.local', 'share') : '');
+    return base ? path.join(base, ...name.split('/')) : '';
+  }
+
+  /**
+   * T-596: the game's compiled shaders (assets/shader_seed in the install) into its shader cache before it starts.
+   * The engine compiles a shader the first time a material is drawn; on a first start that was minutes of waiting
+   * and, on Windows, crashes of the engine's compiler (docs/PERFORMANCE.md, "First loads"). The game copies them
+   * itself as its first act (gravelight/autoload/shader_seed.gd); done here they are also in place for the
+   * engine's own shaders, which it compiles before any script runs. Copies only what is not there, never
+   * overwrites, leaves the same stamp as the game, and never stops PLAY: a problem is logged and the game starts.
+   */
+  seedShaders({ driver = 'vulkan', env = process.env } = {}) {
+    const out = { copied: 0, present: 0, skipped: false, problem: '' };
+    try {
+      const seedDir = path.join(this.gameDir, 'assets', 'shader_seed');
+      const manifestPath = path.join(seedDir, 'manifest.json');
+      if (!fs.existsSync(manifestPath)) return out;
+      const m = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      if (!m || !m.id || m.api !== driver) return out; // none, or built for another renderer
+      const userDir = this.gameUserDir(env);
+      if (!userDir) return out;
+      const cacheDir = path.join(userDir, 'shader_cache');
+      const stamp = path.join(cacheDir, '.seed_' + String(m.id).replace(/[^0-9A-Za-z._-]/g, '_'));
+      if (fs.existsSync(stamp)) { out.skipped = true; return out; }
+      const src = path.join(seedDir, driver);
+      const todo = [''];
+      while (todo.length) {
+        const rel = todo.pop();
+        for (const e of fs.readdirSync(path.join(src, rel), { withFileTypes: true })) {
+          const r = path.join(rel, e.name);
+          if (e.isDirectory()) { todo.push(r); continue; }
+          if (!e.name.endsWith('.cache')) continue;
+          const to = path.join(cacheDir, r);
+          if (fs.existsSync(to)) { out.present++; continue; }
+          const from = path.join(src, r);
+          if (fs.statSync(from).size <= 1024 && fs.readFileSync(from, 'utf8').startsWith('version ')) {
+            out.problem = 'the install holds Git LFS pointers for the shaders, not the files (PREPARE downloads them)';
+            return out;
+          }
+          fs.mkdirSync(path.dirname(to), { recursive: true });
+          fs.copyFileSync(from, to, fs.constants.COPYFILE_EXCL);
+          out.copied++;
+        }
+      }
+      fs.mkdirSync(cacheDir, { recursive: true });
+      fs.writeFileSync(stamp, JSON.stringify({ id: m.id, engine: m.engine || '', files: out.copied + out.present }));
+    } catch (e) {
+      out.problem = String((e && e.message) || e);
+    } finally {
+      if (out.copied || out.problem) this.log('shaders: ' + seedWords(out));
+    }
+    return out;
+  }
+
   /** Why PLAY cannot start right now, as { code, message, action, pids? } (null: it can). */
   async playProblem() {
     if (this.busy && this.busy !== 'check') {
@@ -740,6 +814,8 @@ class GameManager {
     rotateFile(playLog, PLAY_LOG_MAX, 3);
     fs.appendFileSync(playLog, `\n===== ${new Date().toISOString()} PLAY${safeMode ? ' (safe mode)' : ''}\nexe:  ${exe}\ncwd:  ${this.gameDir}\nargs: ${JSON.stringify(args)}\n`);
     const startOffset = fs.statSync(playLog).size;
+    const seeded = this.seedShaders({ driver: this.playDriver(args) });
+    if (seeded.copied || seeded.problem) fs.appendFileSync(playLog, `shaders: ${seedWords(seeded)}\n`);
     this.log(`play: ${exe} ${args.map(quoteArg).join(' ')}`);
     const fd = fs.openSync(playLog, 'a');
     let child;
@@ -927,6 +1003,12 @@ function exitWords(code) {
   return u >= 0xC0000000 ? `crashed (0x${u.toString(16).toUpperCase()})` : `exit code ${code}`;
 }
 function isCrashCode(code) { return code == null || (code >>> 0) >= 0xC0000000; }
+
+/** What seedShaders did, in a line for the logs. */
+function seedWords(r) {
+  if (r.problem) return 'compiled shaders not put in place: ' + r.problem;
+  return `${r.copied} compiled shaders put in place, ${r.present} were there`;
+}
 function spawnErrorWords(e, exe) {
   const c = e && e.code;
   if (c === 'ENOENT') return `The game engine was not found (${path.basename(exe)}). Press Repair to download it again.`;

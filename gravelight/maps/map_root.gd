@@ -423,6 +423,7 @@ func _ready() -> void:
 	DayCycle.attach(self)   # T-259: one day every 24 rounds (data/gravelight/day_cycle.json); presentation only
 	if one_front:
 		preload("res://gravelight/world/front_air.gd").attach(DayCycle.of(self), districts)   # T-566: each district's own air
+	Weather.attach(self)   # T-600: snow, wind, fog and storms that change with the rounds (data/gravelight/weather.json); presentation only
 	JetHub.attach(self)
 	if one_front:
 		preload("res://gravelight/world/jet/front_wing.gd").attach(self)   # T-295: the Ho 229's flights (data/gravelight/jet.json "maps")

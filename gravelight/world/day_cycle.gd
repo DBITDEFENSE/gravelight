@@ -44,6 +44,9 @@ var indoor: float = 0.0
 var depth: float = 0.0
 ## T-337: how far the camera is in the night table's below-ground tier (0..1, followed like `depth`).
 var cellar: float = 0.0
+## T-600: the share of the moon's or sun's light the cloud takes (Weather).
+var overcast: float = 0.0
+var _in_overcast: float = 0.0
 var _in_cellar: float = -1.0
 ## T-566: the joined map's districts keep their own air (FrontAir). Each place: {origin, rect (its own frame, XZ),
 ## margin, cfg (its day-cycle table), levels (its night values, top level first), steps ([top, full] camera heights
@@ -514,6 +517,7 @@ func _process(delta: float) -> void:
 		_in_indoor = indoor
 		_in_depth = depth
 		_in_cellar = cellar
+		_in_overcast = overcast
 		_in_place = Vector3(place, place_share, place_y)
 	if absf(hour - _applied_hour) > 0.002:
 		_applied_hour = hour
@@ -531,7 +535,7 @@ static func hour_settled(h: float, applied: float, at_target: bool, step: float 
 
 ## T-265: nothing this frame would write differs from what is there (see ENV_PROPS above).
 func _settled() -> bool:
-	if not hour_settled(hour, _in_hour, _at_target) or indoor != _in_indoor or depth != _in_depth or cellar != _in_cellar:
+	if not hour_settled(hour, _in_hour, _at_target) or indoor != _in_indoor or depth != _in_depth or cellar != _in_cellar or overcast != _in_overcast:
 		return false
 	if _in_place != Vector3(place, place_share, place_y if place_share > 0.0 and (places[place]["levels"] as Array).size() > 1 else _in_place.z):
 		return false
@@ -567,6 +571,7 @@ func _apply_key() -> void:
 		key.global_basis = Basis.looking_at(-sun_dir(hour, cfg), Vector3.UP)
 	else:
 		key.global_basis = night_moon_basis(_key_basis, cfg.get("night", {}))   # T-337: the night table may lower the moon
+	e *= 1.0 - clampf(overcast, 0.0, 1.0)
 	key.light_color = c
 	key.light_volumetric_fog_energy = fog
 	key.light_energy = 0.0 if _key_muted else e

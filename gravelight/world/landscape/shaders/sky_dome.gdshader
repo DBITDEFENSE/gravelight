@@ -88,7 +88,7 @@ void fragment() {
 	float detail = dot(lace - 0.5, vec3(0.16, 0.11, 0.06));
 	float base = bank(uv);
 	float shade = clamp(0.55 * base + 0.45 * flow.g, 0.0, 1.0);
-	float cover = clamp(cloud_cover, 0.0, 1.0);
+	float cover = clamp(cloud_cover, 0.0, 1.6);   // T-600: past 1 the breaks close (a storm's sky)
 	float threshold = 0.84 - cover * 0.68;
 	float horizon_bank = 1.0 - smoothstep(0.01, 0.39, up);
 	float density = base + detail - threshold + 0.075 * horizon_bank;
@@ -111,7 +111,7 @@ void fragment() {
 	lit += moon_color * edge * (0.012 + 0.23 * pow(md, 20.0)) * (0.15 + 0.85 * through) * (1.0 - band);
 	// Separate low ragged wisps. Their shadows also cross open breaks.
 	vec2 scud_uv = mat2(vec2(0.76, -0.65), vec2(0.65, 0.76)) * plane * vec2(0.53, 0.99);
-	float scud = smoothstep(0.59, 0.87, bank(scud_uv + 0.66 * drift + 0.4)) * cover;
+	float scud = smoothstep(0.59, 0.87, bank(scud_uv + 0.66 * drift + 0.4)) * min(cover, 1.0);
 	c = mix(c, 1.0, scud * 0.84);
 	lit *= 1.0 - 0.41 * scud;
 	vec2 th = normalize(town_dir.xz + vec2(0.0001));

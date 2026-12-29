@@ -105,6 +105,17 @@ func _process(delta: float) -> void:
 			_near.emitting = open
 
 
+## T-600: the camera is under open sky (the driven snow of a storm asks).
+func outdoors() -> bool:
+	return _outdoors
+
+
+## T-600: the share of the flakes round the camera the weather lets fall.
+func set_fall(share: float) -> void:
+	if _near != null:
+		_near.amount_ratio = clampf(share, 0.0, 1.0)
+
+
 func near_snow_emitting() -> bool:
 	return _near != null and _near.emitting
 

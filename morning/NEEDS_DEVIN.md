@@ -1,5 +1,16 @@
 # NEEDS DEVIN
 
+## The performance pass, the mystery box and the weather (T-595 to T-600) | 28 December
+
+- [ ] **Say "merge" when you want this on master.** It is on the branch `perf-pass`. After the merge every player's next update imports 60 pictures again (about a minute) and downloads the 100 MB of compiled shaders.
+- [ ] **Roll the mystery box on the Mac once it is merged and installed.** Say if the first roll of a match still stutters, and if later rolls do. If later rolls lag too, it is something else and I need the map.
+- [ ] **Decide about the branch `claude/mac-launcher` (launcher 1.4.0).** It is not merged. It has the Mac launcher, the engine's faster release build, and installs that leave out 1.5 GB. Say if you want it merged and a Windows 1.4.0 launcher built. I have not tested it.
+- [ ] **The Windows launcher players have is 1.3.2.** A new player on it downloads everything (about 3.5 GB of large files, 9 GB on disk).
+- [ ] **Look at a concrete wall and a metal door from across a room on One Front.** Sixty surfaces are now compressed and have mipmaps. Near, I could not tell them apart. Far, they are smoother than before. Say if anything looks wrong.
+- [ ] **Play a blizzard and a mist.** Is it fair to fight in, and is the wind too loud or too quiet? In the console: `weather blizzard`, `weather mist`, `weather auto`. The numbers are in `data/gravelight/weather.json`.
+- [ ] **Still slow, and not touched:** One Front at the Inn (34 to 39 FPS on your PC) and Crossroads (45 to 50). The processor is the limit. Say if you want that next. `docs/PERFORMANCE.md` lists where the time goes.
+- [ ] **Still open from before:** what you wanted looked at in the log you pasted on the 28th; rooftop combat for players and walking freely aboard the Express.
+
 ## Blasts rock the Express (T-594) | 28 December
 
 - [ ] **Throw a grenade beside the train at a platform and watch a coach.** Say if it rocks too much or too little. That is one number in `data/gravelight/front_express.json` ("rock": `roll_deg`, now 2.4; `most` is how far several blasts can take it).

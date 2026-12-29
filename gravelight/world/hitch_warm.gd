@@ -19,6 +19,10 @@ extends RefCounted
 ##   muzzle flash and the tracer are first drawn there. Both are drawn for RenderWarm's frames at load (the flash mesh
 ##   and both tracer looks, sub-pixel in front of the camera).
 
+## - T-599: the mystery crate's guns. A roll floats about eighteen guns, each made and first drawn in the frame it
+##   came up (12 to 19 frames over 16.7 ms in a run's first roll, the worst 182 to 289 ms). MysteryCrate.warm_map
+##   makes and draws them here, with the crate's own effects (its own switch: MysteryCrate.warm_on).
+
 static var on: bool = OS.get_environment("CZ_T385_OFF") == ""
 ## What the last map's warm-up did and cost (hitch_probe prints it): {"cards": n, "cards_ms": ms}.
 static var last_stats: Dictionary = {}
@@ -43,6 +47,9 @@ static func run(map_root: Node, warm: Node = null) -> void:
 					ReactiveFx.warm_planks(warm, length)
 				last_stats["board_lengths"] = spans.size()
 				last_stats["board_ms"] = snappedf((Time.get_ticks_usec() - start) / 1000.0, 0.1)
+				# T-599: the crate's guns, which a roll showed for the first time in the middle of itself
+				last_stats["crate_models"] = MysteryCrate.warm_map(map_root, warm as RenderWarm)
+				last_stats["crate_ms"] = float(MysteryCrate.warm_stats.get("ms", 0.0))
 			var sky := map_root.get_node_or_null(^"MapAmbience") as MapAmbience
 			if sky != null:
 				var begin := Time.get_ticks_usec()

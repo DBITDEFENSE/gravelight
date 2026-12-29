@@ -47,6 +47,7 @@ const SCAN_SKIP: PackedStringArray = ["Mag", "Clip", "Hammer", "Trigger", "Handl
 static var _models: Dictionary = {}
 static var _fit: Dictionary = {}
 static var _scenes: Dictionary = {}       # glb path -> PackedScene
+static var _asked: Dictionary = {}        # glb path -> true: asked of the loader threads and not taken yet (T-599)
 static var _loaded: bool = false
 static var _scan_cache: Dictionary = {}   # weapon id -> {muzzle, front, rear, bbox}
 
@@ -104,10 +105,45 @@ static func wants(weapon_id: StringName) -> bool:
 	return ResourceLoader.exists(path)
 
 
+## T-599: asks the engine's loader threads for these weapons' model files (`world`: the lighter model a gun shows
+## in the world, where it has one), so that the first build of each finds its file read: a map's load asks while
+## the map is being built, and builds the guns at its end. Returns how many files were asked for. Nothing in the
+## browser build (it has no loader threads), with the greybox guns on, or for a file that is already here.
+static func request(ids: Array, world: bool = false) -> int:
+	if not StreamWarm.enabled or bool(GLSettings.values.get("greybox_guns", false)):
+		return 0
+	var n: int = 0
+	for id: Variant in ids:
+		var e: Dictionary = entry(StringName(str(id)))
+		if e.is_empty():
+			continue
+		var path: String = str(e.get("world_glb", e.glb) if world else e.glb)
+		if path == "" or _scenes.has(path) or _asked.has(path) or not ResourceLoader.exists(path):
+			continue
+		if ResourceLoader.load_threaded_request(path) == OK:
+			_asked[path] = true
+			n += 1
+	return n
+
+
+## How many of the files asked for with request() are still being read.
+static func pending() -> int:
+	var n: int = 0
+	for path: Variant in _asked:
+		if ResourceLoader.load_threaded_get_status(str(path)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			n += 1
+	return n
+
+
 static func _scene(path: String) -> PackedScene:
 	if not _scenes.has(path):
 		var pt: int = BotProf.t()
-		_scenes[path] = load(path) as PackedScene
+		var scene: PackedScene = null
+		# T-599: a file asked of the loader threads is taken from them (this waits for one that is still being read).
+		# One that somebody else has collected since (the squad's own warm-up) is in the engine's cache: load() finds it.
+		if _asked.erase(path) and ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			scene = ResourceLoader.load_threaded_get(path) as PackedScene
+		_scenes[path] = scene if scene != null else load(path) as PackedScene
 		BotProf.add(&"gun.load", pt)
 	return _scenes[path]
 
