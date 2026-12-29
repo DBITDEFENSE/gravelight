@@ -17,6 +17,7 @@ static func build(t: InnTown) -> void:
 		t.here = plot
 		var g: Node3D = Props.group(plot, "Walls", Vector3.ZERO)
 		_house(t, g, float(h[2]), float(h[3]), int(h[4]), str(h[6]), i)
+		Props.settle(g)
 		Props.bake(g)
 	t.here = t
 
@@ -36,7 +37,7 @@ static func _house(t: InnTown, g: Node3D, w: float, d: float, storeys: int, key:
 				Props.block(g, Vector3(sx * x - 0.12, 0.5, sz * z - 0.12), Vector3(sx * x + 0.12, h, sz * z + 0.12), "beam")
 		if storeys > 1:
 			for s: float in [-1.0, 1.0]:
-				Props.obox(g, Vector3(s * (x - 0.75), 4.55, -z - 0.03), Vector3(0.13, 2.7, 0.07), "beam", Vector3(0, 0, s * 26.0))
+				Props.obox(g, Vector3(s * (x - 0.75), 4.55, -z - 0.037), Vector3(0.13, 2.7, 0.084), "beam", Vector3(0, 0, s * 26.0))
 	for s: int in storeys:
 		var y0: float = 1.05 + 2.95 * float(s)
 		for k: int in 3:

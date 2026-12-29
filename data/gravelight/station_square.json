@@ -12,7 +12,7 @@
   "reading_range_m": 63,
   "lamp": {"colour": "ffbe78", "energy": 3.1, "radius_m": 7.8, "range_m": 44},
   "sites": [
-    {"name": "Inn Station", "center": [20, 0, 110.6], "yaw": 0, "bounds": [-10,-10,17.2,12.9],
+    {"name": "Inn Station", "center": [20, 0, 126.6], "yaw": 0, "bounds": [-10,-10,17.2,12.9],
      "title": "KREUZWEG", "number": "01", "office": [-6.45,0,-2.1], "canopy_span": 5.2, "canopy_depth": 3.72, "canopy_back": 1.25, "timetable": [3.2,1.91,-1.5], "chart_top": 10.6, "paint": "red_paint", "paving": [-9.4,-7.75,15.0,8.05]},
     {"name": "Minehead Station", "center": [214.55,0,150.8], "yaw": 180, "bounds": [-13.0,-3.5,15.6,7.9],
      "title": "KALTENBRUNN", "number": "02", "canopy_span": 0, "canopy_depth": 2.4, "timetable": [-2.96,1.75,-1.25], "chart_top": 10.6, "paint": "enamel_green", "paving": [-3.7,-3.28,7.35,3.43]}

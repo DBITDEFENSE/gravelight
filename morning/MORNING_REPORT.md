@@ -1,3 +1,9 @@
+# The flicker, and more space before the town (T-609) | 29 December
+- **From you.** "there are some weird flickering graphical bugs especially in the new town, please fix it, also make more space inbetween the fence of the barn aread and the start of the town"
+- **The flicker.** Timber and plaster lay at exactly the same depth, on every door and window frame in the town. They are now set apart, in the town, on the train line and inside the old Inn.
+- **Leftovers gone.** Half a snow drift across the path, and a runway lamp hanging in the air.
+- **More space.** 27 m of open snow between the barn fence and the first shop (it was 11), with lamps, a signpost, a hay cart and firs. The station and the track moved with the town.
+
 # Two trailers for the town (T-607, T-608) | 29 December
 - **From you.** "Make a trailer with Higgs field based on the game play", then "push and merge"
 - **Hold the Square.** The Higgsfield cinematic, 27 seconds, first in the launcher's news. It says it is not in-game footage.

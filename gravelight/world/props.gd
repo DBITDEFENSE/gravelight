@@ -951,6 +951,80 @@ static func bell(parent: Node3D, pos: Vector3, h: float, key: String = "brass") 
 	ball(parent, pos + Vector3(0, -h * 0.95, 0), Vector3(h * 0.12, h * 0.12, h * 0.12), "iron")
 
 
+## T-609: two boxes of different material whose faces lie in one plane flash as the eye moves (a beam laid flush with
+## its plaster). Before a bake: the smaller of the two is given LIFT more on that side, so it stands proud of the
+## other. Boxes turned by anything but quarter turns are left alone. Returns how many faces were moved.
+const LIFT: float = 0.004
+
+static func settle(root: Node3D) -> int:
+	var boxes: Array = []   # [node, its parent's transform under root, lo, hi, material, volume]
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi.mesh != unit_box() or mi.material_override == null:
+			continue
+		var up: Transform3D = Transform3D.IDENTITY
+		var p: Node = mi.get_parent()
+		while p != null and p != root:
+			if p is Node3D:
+				up = (p as Node3D).transform * up
+			p = p.get_parent()
+		var xf: Transform3D = up * mi.transform
+		var square: bool = true
+		for c: int in 3:
+			var v: Vector3 = xf.basis[c].abs()
+			square = square and v[v.max_axis_index()] > v.length() * 0.99999
+		if square:
+			var box: AABB = xf * AABB(Vector3.ONE * -0.5, Vector3.ONE)
+			boxes.append([mi, up, box.position, box.end, mi.material_override, box.get_volume()])
+	var moved: int = 0
+	for turn: int in 4:
+		var planes: Dictionary = {}
+		for i: int in boxes.size():
+			for face: int in 6:
+				var at: float = (boxes[i][2 + face / 3] as Vector3)[face % 3]
+				var key: Vector2i = Vector2i(face, roundi(at / LIFT))
+				if not planes.has(key):
+					planes[key] = []
+				(planes[key] as Array).append(i)
+		var lift: Dictionary = {}
+		for key: Vector2i in planes:
+			var axis: int = key.x % 3
+			var side: int = 2 + key.x / 3
+			var here: Array = planes[key]
+			var all: Array = here + (planes.get(key + Vector2i(0, 1), []) as Array)
+			for a: int in here.size():
+				for b: int in range(a + 1, all.size()):
+					var one: Array = boxes[here[a]]
+					var two: Array = boxes[all[b]]
+					if one[4] == two[4] or absf((one[side] as Vector3)[axis] - (two[side] as Vector3)[axis]) > LIFT * 0.4:
+						continue
+					var over: Vector3 = (one[3] as Vector3).min(two[3]) - (one[2] as Vector3).max(two[2])
+					over[axis] = 1.0
+					if over[over.min_axis_index()] > 0.004:
+						lift[Vector2i(here[a] if one[5] < two[5] else all[b], key.x)] = true
+		if lift.is_empty():
+			break
+		for l: Vector2i in lift:
+			var e: Array = boxes[l.x]
+			var v: Vector3 = e[2 + l.y / 3]
+			v[l.y % 3] += LIFT if l.y >= 3 else -LIFT
+			e[2 + l.y / 3] = v
+			moved += 1
+	for e: Array in boxes:
+		var mi: MeshInstance3D = e[0]
+		var up: Transform3D = e[1]
+		var xf: Transform3D = up * mi.transform
+		var was: AABB = xf * AABB(Vector3.ONE * -0.5, Vector3.ONE)
+		var size: Vector3 = (e[3] as Vector3) - (e[2] as Vector3)
+		if was.size.is_equal_approx(size):
+			continue
+		for c: int in 3:
+			xf.basis[c] *= size[xf.basis[c].abs().max_axis_index()] / was.size[xf.basis[c].abs().max_axis_index()]
+		xf.origin = ((e[2] as Vector3) + (e[3] as Vector3)) * 0.5
+		mi.transform = up.affine_inverse() * xf
+	return moved
+
+
 ## Merges the primitive meshes under `root` into one mesh per material, in root's local space (for props that
 ## move as a whole, e.g. a falling chandelier). Glowing materials don't cast shadows.
 static func bake(root: Node3D) -> void:

@@ -3,6 +3,9 @@ extends RefCounted
 ## The caller chooses the bounds (a run of fence, a cabin, a stand of trees).
 var boxes: Dictionary = {}
 var logs: Dictionary = {}
+## T-609: each finish's boxes are this much bigger all round than the last one's, so two laid flush never share a plane
+## (they flashed as the eye moved).
+const PROUD: float = 0.0015
 
 
 func box(p: Vector3, size: Vector3, finish: String, rot: Basis = Basis.IDENTITY) -> void:
@@ -22,6 +25,12 @@ func pole(a: Vector3, b: Vector3, diameter: float, finish: String) -> void:
 	logs.get_or_add(finish, []).append(Transform3D(basis, (a + b) * 0.5))
 
 
+static func grown(t: Transform3D, more: float) -> Transform3D:
+	for c: int in 3:
+		t.basis[c] += t.basis[c].normalized() * more
+	return t
+
+
 func emit(parent: Node3D, distance: float) -> void:
 	for round_shape: bool in [false, true]:
 		var batch := logs if round_shape else boxes
@@ -31,8 +40,9 @@ func emit(parent: Node3D, distance: float) -> void:
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.mesh = Props.unit_hex() if round_shape else Props.unit_box()
 			mm.instance_count = items.size()
+			var more: float = 0.0 if round_shape else PROUD * 2.0 * float(batch.keys().find(key))
 			for i in items.size():
-				mm.set_instance_transform(i, items[i])
+				mm.set_instance_transform(i, grown(items[i], more))
 			var view := MultiMeshInstance3D.new()
 			view.name = ("Rounds_" if round_shape else "Boards_") + key
 			view.multimesh = mm

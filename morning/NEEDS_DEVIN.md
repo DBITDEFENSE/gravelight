@@ -2,7 +2,7 @@
 
 ## The town moved south, and the lag (T-606) | 29 December
 
-- [ ] **Walk the square and say if the size is right.** The new ground is 54 m by 48 m. The great barn, the bank and Bruno's house stayed by the Inn.
+- [ ] **Walk the square and say if the size is right.** The new ground is 54 m by 64 m, with 27 m of open snow before the first shop. The great barn, the bank and Bruno's house stayed by the Inn.
 - [ ] **Say if it still lags, and where.** Turn the FPS counter on in the settings and send a picture of the spot.
 
 ## Bosses every round, zombie dogs, the town, Bruno (T-601 to T-604) | 29 December

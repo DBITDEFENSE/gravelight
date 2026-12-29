@@ -10,12 +10,13 @@ const P: String = "plate"
 
 
 static func build(t: InnTown) -> void:
-	for part: Array in [["", _square], ["store", _store], ["guns", _guns], ["hall", _hall], ["", _barn], ["", _bank], ["wait", _station]]:
+	for part: Array in [["", _square], ["", _meadow], ["store", _store], ["guns", _guns], ["hall", _hall], ["", _barn], ["", _bank], ["wait", _station]]:
 		if part[0] != "" and not t.plots.has(part[0]):
 			continue
 		t.here = t.plots.get(part[0], t)
 		var g: Node3D = Props.group(t.here, "Dress", Vector3.ZERO)
 		(part[1] as Callable).call(t, g)
+		Props.settle(g)
 		Props.bake(g)
 	t.here = t
 
@@ -173,7 +174,7 @@ static func _boardwalk(g: Node3D, x0: float, x1: float, z0: float, z1: float) ->
 
 static func _square(t: InnTown, g: Node3D) -> void:
 	# the town's Christmas tree, on a stone ring
-	var c: Vector3 = Vector3(10.2, 0, 85.4)
+	var c: Vector3 = Vector3(10.2, 0, 101.4)
 	Props.hexcol(g, c + Vector3(0, 0.14, 0), 1.05, 0.28, "cellar_stone")
 	Props.ball(g, c + Vector3(0, 0.26, 0), Vector3(1.9, 0.26, 1.9), "snow")
 	_fir(g, c + Vector3(0, 0.2, 0), 5.6, 8)
@@ -203,7 +204,7 @@ static func _square(t: InnTown, g: Node3D) -> void:
 		Props.block(g, b + Vector3(-0.15, 0.47, -0.8), b + Vector3(0.15, 0.52, 0.5), "snow", false)
 		_solid(t, b + Vector3(0, 0.3, 0), Vector3(0.36, 0.6, 1.7))
 	# the advertising column
-	var a0: Vector3 = Vector3(3.9, 0, 95.6)
+	var a0: Vector3 = Vector3(3.9, 0, 111.6)
 	Props.cyl(g, a0 + Vector3(0, 0.15, 0), 0.68, 0.3, "cellar_stone")
 	Props.cyl(g, a0 + Vector3(0, 1.5, 0), 0.58, 2.5, "paper_old")
 	Props.cyl(g, a0 + Vector3(0, 2.8, 0), 0.7, 0.14, "verdigris")
@@ -224,13 +225,15 @@ static func _square(t: InnTown, g: Node3D) -> void:
 			TownSign.line(bg, str(r[0]), Vector3(0, float(r[2]), -0.605), float(r[1]), str(r[4]), str(r[3]), float(b[2]) - 0.08, 0.002)
 	# the street's lamps, and a string of bulbs from shop to shop
 	_post_lamp(t, g, Vector3(11.6, 0, 66.6), 90.0)
-	_post_lamp(t, g, Vector3(18.4, 0, 73.4), -90.0)
-	_post_lamp(t, g, Vector3(14.6, 0, 79.4), 0.0)
-	_post_lamp(t, g, Vector3(23.6, 0, 84.9), 90.0)
-	_post_lamp(t, g, Vector3(3.0, 0, 77.4), 45.0)
-	_post_lamp(t, g, Vector3(14.6, 0, 98.8), 0.0)
-	var wa: Vector3 = Vector3(24.8, 5.0, 79.4)
-	var wb: Vector3 = Vector3(1.6, 5.4, 83.6)
+	_post_lamp(t, g, Vector3(18.4, 0, 75.0), -90.0)
+	_post_lamp(t, g, Vector3(11.6, 0, 83.4), 90.0)
+	_post_lamp(t, g, Vector3(18.4, 0, 90.6), -90.0)
+	_post_lamp(t, g, Vector3(14.6, 0, 95.4), 0.0)
+	_post_lamp(t, g, Vector3(23.6, 0, 100.9), 90.0)
+	_post_lamp(t, g, Vector3(3.0, 0, 93.4), 45.0)
+	_post_lamp(t, g, Vector3(14.6, 0, 114.8), 0.0)
+	var wa: Vector3 = Vector3(24.8, 5.0, 95.4)
+	var wb: Vector3 = Vector3(1.6, 5.4, 99.6)
 	Props.cable(g, wa, wb, 1.0, 0.012, 14)
 	for i: int in range(1, 14):
 		var k: float = float(i) / 14.0
@@ -238,7 +241,7 @@ static func _square(t: InnTown, g: Node3D) -> void:
 		Props.cyl(g, p - Vector3(0, 0.05, 0), 0.025, 0.07, "bakelite")
 		Props.ball(g, p - Vector3(0, 0.13, 0), Vector3(0.09, 0.12, 0.09), "bulb_warm")
 	# the pump and its trough, and the children's snowman near Bruno's house
-	var w: Vector3 = Vector3(19.0, 0, 92.6)
+	var w: Vector3 = Vector3(19.0, 0, 108.6)
 	Props.block(g, w + Vector3(-0.42, 0.0, -0.95), w + Vector3(0.42, 0.52, 0.95), "cellar_stone")
 	Props.block(g, w + Vector3(-0.33, 0.5, -0.86), w + Vector3(0.33, 0.535, 0.86), "enamel_white", false)
 	Props.cyl(g, w + Vector3(0, 0.7, -1.2), 0.1, 1.4, "loco_black")
@@ -263,6 +266,22 @@ static func _square(t: InnTown, g: Node3D) -> void:
 		Props.ball(g, s + Vector3(0.29, 0.98 - 0.11 * float(i), 0), Vector3(0.04, 0.04, 0.04), "coal")
 	Props.strut(g, s + Vector3(0, 0.95, 0.25), s + Vector3(0.12, 1.3, 0.72), 0.025, "beam", true)
 	Props.strut(g, s + Vector3(0, 0.95, -0.25), s + Vector3(0.2, 0.85, -0.74), 0.025, "beam", true)
+
+
+# ---------------------------------------------------------------- the open ground
+
+## T-609: the field between the yard's old fence and the town (z 64 to 91), with the way through it. Little stands
+## here on purpose: a finger post, a hay cart left in the snow, firs at the sides.
+static func _meadow(t: InnTown, g: Node3D) -> void:
+	Props.signpost(g, Vector3(19.4, 0, 66.9), [["KREUZWEG", 0.0], ["BAHNHOF", 0.0], ["GASTHAUS", 180.0]])
+	_solid(t, Vector3(19.4, 1.4, 66.9), Vector3(0.3, 2.8, 0.3))
+	Props.cart(g, Vector3(25.5, 0, 79.5), 60.0)
+	_solid(t, Vector3(25.5, 0.6, 79.5), Vector3(3.0, 1.2, 3.0))
+	for tr: Array in [[30.5, 72.0, 6.2, 5], [30.0, 87.5, 5.0, 4], [-3.5, 72.0, 5.6, 5], [-4.0, 87.5, 6.4, 5], [3.0, 80.5, 4.4, 4]]:
+		var at: Vector3 = Vector3(float(tr[0]), 0, float(tr[1]))
+		_fir(g, at, float(tr[2]), int(tr[3]))
+		Props.ball(g, at, Vector3(1.5, 0.24, 1.5), "snow")
+		_solid(t, at + Vector3(0, 1.4, 0), Vector3(0.6, 2.8, 0.6))
 
 
 # ---------------------------------------------------------------- the shops

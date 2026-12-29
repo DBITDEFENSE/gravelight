@@ -384,9 +384,9 @@ static func bridge(parent: Node3D, path: Curve3D, cfg: Dictionary, from := 0.0, 
 			b.box(lamp+Vector3.UP*0.17, Vector3(0.09,0.07,0.09), str(d.lamp), pose.basis)
 		if head - low < 0.9:   # (the ground comes up to the girder here: the deck lies on it)
 			continue
-		b.box(Vector3(at.x, head-0.2, at.z), Vector3(blade.x+0.25, 0.4, float(d.head_wide_m)), str(d.pier_finish), turn)
+		b.box(Vector3(at.x, head-0.215, at.z), Vector3(blade.x+0.25, 0.4, float(d.head_wide_m)), str(d.pier_finish), turn)
 		b.box(Vector3(at.x, (low+head-0.4)*0.5, at.z), Vector3(blade.x, head-0.4-low, blade.y), str(d.pier_finish), turn)
-		b.box(Vector3(at.x, low+0.2, at.z), Vector3(blade.x+0.55, 0.4, blade.y+0.6), str(d.dark), turn)
+		b.box(Vector3(at.x, low+0.23, at.z), Vector3(blade.x+0.55, 0.4, blade.y+0.6), str(d.dark), turn)
 		for side: float in [-1.0,1.0]:
 			var knee := Vector3(at.x, head-1.5, at.z) + out*side*(blade.y*0.5-0.05)
 			if knee.y > low + 0.4:

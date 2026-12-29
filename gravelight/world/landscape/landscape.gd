@@ -865,7 +865,7 @@ func _build_crash_site() -> void:
 	strip.size = Vector2(21, 42)
 	scar.mesh = strip
 	scar.rotation.y = deg_to_rad(WRECK_YAW)
-	scar.position = WRECK_POS + scar.basis.z * 9.0 + Vector3.UP * 0.013
+	scar.position = WRECK_POS + scar.basis.z * 9.0 + Vector3.UP * 0.018
 	var mud := ShaderMaterial.new()
 	mud.shader = preload("res://gravelight/world/c47/drag_scar.gdshader")
 	scar.material_override = mud

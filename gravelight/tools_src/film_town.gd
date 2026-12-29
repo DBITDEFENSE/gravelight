@@ -31,10 +31,10 @@ func _go() -> void:
 	var w: Weather = Weather.of(_map)
 	if w != null:
 		w.hold("snow")
-	await _tp(Vector3(26.0, 0.1, 108.0))
-	await _still("square", 4.5, Vector3(15.5, 2.2, 60.0), Vector3(14.6, 7.5, 74.0), Vector3(12, 3.5, 92), Vector3(8.5, 2.4, 92))
-	await _still("tree", 3.5, Vector3(15.6, 1.2, 90.8), Vector3(13.2, 1.7, 90.4), Vector3(9.6, 3.4, 85.4), Vector3(4.0, 3.6, 86.0))
-	await _still("shops", 3.0, Vector3(17.6, 1.6, 84.6), Vector3(21.2, 1.8, 83.6), Vector3(27.0, 3.4, 88.6), Vector3(27.4, 3.4, 81.0))
+	await _tp(Vector3(26.0, 0.1, 124.0))
+	await _still("square", 4.5, Vector3(15.5, 2.2, 60.0), Vector3(14.6, 7.5, 90.0), Vector3(12, 3.5, 108.0), Vector3(8.5, 2.4, 108.0))
+	await _still("tree", 3.5, Vector3(15.6, 1.2, 106.8), Vector3(13.2, 1.7, 106.4), Vector3(9.6, 3.4, 101.4), Vector3(4.0, 3.6, 102.0))
+	await _still("shops", 3.0, Vector3(17.6, 1.6, 100.6), Vector3(21.2, 1.8, 99.6), Vector3(27.0, 3.4, 104.6), Vector3(27.4, 3.4, 97.0))
 	await _train()
 	await _bruno()
 	await _boss("hound", "hoellenhund", 4.0)
@@ -102,16 +102,16 @@ func _train() -> void:
 	var ex: Node = _map.get_node("FrontExpress")
 	var lap: float = float(ex.get("lap_m"))
 	var u0: float = float(ex.call("stop_u", 0))
-	var a: Vector3 = Vector3(45.0, 8.6, 105.5)
-	var b: Vector3 = Vector3(49.0, 9.4, 104.0)
+	var a: Vector3 = Vector3(45.0, 8.6, 121.5)
+	var b: Vector3 = Vector3(49.0, 9.4, 120.0)
 	ex.set("u_at", u0)
 	ex.call("_update_cars")
-	await _up(a, Vector3(30, 7.0, 114.5))
+	await _up(a, Vector3(30, 7.0, 130.5))
 	await _roll("train", 4.0, func(k: float) -> void:
 		ex.set("u_at", fposmod(u0 + 58.0 * pow(k, 1.6), lap))
 		ex.call("_update_cars")
 		_eye.global_position = a.lerp(b, k)
-		_eye.look_at(Vector3(30, 7.4, 114.5).lerp(Vector3(62.0, 7.2, 108.5), smoothstep(0.1, 1.0, k))))
+		_eye.look_at(Vector3(30, 7.4, 130.5).lerp(Vector3(62.0, 7.2, 124.5), smoothstep(0.1, 1.0, k))))
 	ex.set("u_at", u0)
 	ex.call("_update_cars")
 
@@ -121,11 +121,11 @@ func _bruno() -> void:
 	if not _want("bruno"):
 		return
 	var dog: FarmDog = _map.find_child("Bruno", true, false) as FarmDog
-	await _tp(Vector3(12.0, 0.1, 70.0))
+	await _tp(Vector3(12.0, 0.1, 86.0))
 	dog.apply_state(dog.max_level(), _p.player_id)
-	dog.global_position = Vector3(13.5, 0.1, 70.5)
+	dog.global_position = Vector3(13.5, 0.1, 86.5)
 	await _secs(1.0)
-	var at: Array[Vector3] = [Vector3(18.6, 0.1, 74.0), Vector3(17.0, 0.1, 76.5), Vector3(20.0, 0.1, 72.0)]
+	var at: Array[Vector3] = [Vector3(18.6, 0.1, 90.0), Vector3(17.0, 0.1, 92.5), Vector3(20.0, 0.1, 88.0)]
 	_dir.spawn_burst(at, 3)
 	var c: Vector3 = dog.global_position + Vector3(-2.2, 0.75, -1.6)
 	await _up(c, dog.global_position + Vector3.UP * 0.5)
@@ -160,7 +160,7 @@ func _boss(shot: String, id: String, s: float) -> void:
 	var bp: BossParade = _map.get_node("BossParade") as BossParade
 	bp._clear_bodies()
 	bp.cfg["spawn_after_s"] = 0.2
-	await _tp(Vector3(17.6, 0.1, 81.0))
+	await _tp(Vector3(17.6, 0.1, 97.0))
 	bp.call_up(id)
 	if not await _until(func() -> bool: return not bp.up.is_empty(), 10.0):
 		_check(false, "%s came" % id)
@@ -168,8 +168,8 @@ func _boss(shot: String, id: String, s: float) -> void:
 	var b: Zombie = bp.up[0][0] as Zombie
 	b.hp = 1.0e7
 	var big: bool = shot == "hound" or shot == "horse"
-	var stand: Vector3 = Vector3(12.0, 0.2, 97.0) if big else Vector3(16.0, 0.2, 88.6)
-	var eye: Array[Vector3] = [Vector3(18.6, 1.15, 83.4) if big else Vector3(18.2, 1.25, 84.2)]
+	var stand: Vector3 = Vector3(12.0, 0.2, 113.0) if big else Vector3(16.0, 0.2, 104.6)
+	var eye: Array[Vector3] = [Vector3(18.6, 1.15, 99.4) if big else Vector3(18.2, 1.25, 100.2)]
 	_eye.fov = 58.0 if big else 46.0
 	b.global_position = stand
 	await _up(eye[0], b.global_position + Vector3.UP * 1.3)
@@ -201,12 +201,12 @@ func _dogs() -> void:
 		return
 	RoundManager.stop()
 	_dir.kill_all()
-	await _tp(Vector3(14.4, 0.1, 76.0))
+	await _tp(Vector3(14.4, 0.1, 92.0))
 	RoundManager.state = RoundManager.State.ROUND
 	_dir.send_dogs(6)
 	await _frames(4)
-	_eye.global_position = Vector3(15.6, 0.5, 80.6)
-	_eye.look_at(Vector3(13.4, 0.7, 90.0))
+	_eye.global_position = Vector3(15.6, 0.5, 96.6)
+	_eye.look_at(Vector3(13.4, 0.7, 106.0))
 	_eye.make_current()
 	await _frames(20)
 	var n: int = 0
@@ -215,7 +215,7 @@ func _dogs() -> void:
 			z.global_position = Vector3(11.4 + 1.7 * float(n % 3), 0.2, 91.5 + 2.2 * float(n / 3))
 			n += 1
 	await _roll("dogs", 3.0, func(_k: float) -> void:
-		_look_soft(Vector3(14.0, 0.75, 86.0), 0.02))
+		_look_soft(Vector3(14.0, 0.75, 102.0), 0.02))
 	for z: Zombie in _dir.active_zombies():
 		z.kill_silently()
 
@@ -226,15 +226,15 @@ func _horde() -> void:
 		return
 	RoundManager.stop()
 	_dir.kill_all()
-	await _tp(Vector3(14.4, 0.1, 70.0))
+	await _tp(Vector3(14.4, 0.1, 86.0))
 	RoundManager.state = RoundManager.State.ROUND
 	var at: Array[Vector3] = []
 	for i: int in 24:
 		at.append(Vector3(5.5 + 2.1 * float(i % 8) + 0.5 * float(i / 8), 0.1, 90.0 + 2.6 * float(i / 8)))
 	_dir.spawn_burst(at, 24)
 	await _secs(2.6)
-	var a: Vector3 = Vector3(14.6, 1.5, 73.0)
-	await _up(a, Vector3(12.0, 1.6, 88.0))
+	var a: Vector3 = Vector3(14.6, 1.5, 89.0)
+	await _up(a, Vector3(12.0, 1.6, 104.0))
 	await _roll("horde", 4.0, func(k: float) -> void:
 		_eye.global_position = a.lerp(Vector3(14.6, 4.6, 69.5), smoothstep(0.0, 1.0, k))
-		_eye.look_at(Vector3(12.0, 1.6, 88.0)))
+		_eye.look_at(Vector3(12.0, 1.6, 104.0)))

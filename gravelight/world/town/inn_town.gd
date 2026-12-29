@@ -59,6 +59,9 @@ static func build(root: MapRoot) -> InnTown:
 	TownHouses.build(town)
 	TownDress.build(town)   # T-605: the signs, the street's furniture, Christmas
 	print("[InnTown] drawn in few pieces: %s" % str(TownBatch.gather(town)))
+	var began: int = Time.get_ticks_usec()
+	var flush: int = BatchSettle.apply(root)
+	print("[BatchSettle] %d corners moved in %.0f ms" % [flush, float(Time.get_ticks_usec() - began) * 0.001])
 	town._keep_snow_out()
 	town._mark.call_deferred()
 	return town
@@ -126,8 +129,9 @@ func _solid(g: Node3D, lo: Vector3, hi: Vector3, key: String, nav: bool = true) 
 
 
 func _trim(g: Node3D, along_x: bool, face: float, u0: float, u1: float, y0: float, y1: float, kind: String, side: String) -> void:
-	var out: float = face - 0.05 if side == "n" or side == "w" else face
-	var w: float = T + 0.05
+	var north: bool = side == "n" or side == "w"
+	var out: float = face - 0.05 if north else face - 0.012
+	var w: float = T + 0.062   # (proud of the plaster inside too: flush, the two flashed)
 	for u: float in [u0 - 0.1, u1]:
 		Props.block(g, _p(along_x, out, u, y0), _p(along_x, out + w, u + 0.1, y1 + 0.1), "beam")
 	Props.block(g, _p(along_x, out, u0, y1), _p(along_x, out + w, u1, y1 + 0.12), "beam")
@@ -176,6 +180,7 @@ func _lamp(g: Node3D, at: Vector3, ceiling: float, energy: float = 1.6, reach: f
 
 
 func _done(g: Node3D) -> void:
+	Props.settle(g)
 	Props.bake(g)
 
 
@@ -415,6 +420,7 @@ func _shelf(row: Dictionary) -> void:
 			Props.cyl(g, Vector3(0, 0.14, 0), 0.075, 0.28, "bottle_green")
 			Props.cyl(g, Vector3(0, 0.33, 0), 0.03, 0.12, "bottle_green")
 			Props.block(g, Vector3(-0.055, 0.08, -0.079), Vector3(0.055, 0.2, -0.072), "paper", false)
+	Props.settle(g)
 	Props.bake(g)
 
 
@@ -517,6 +523,7 @@ func _town_hall() -> void:
 	_done(g)
 	var bell_at: Node3D = Props.group(here, "Bell", Vector3(c.x, ty + 4.15, c.y))
 	Props.bell(bell_at, Vector3.ZERO, 1.25)
+	Props.settle(bell_at)
 	Props.bake(bell_at)
 	_light(Vector3(c.x, 2.9, r.position.y - 1.3), 1.3, 6.0)
 	var b: Dictionary = table()["bell"]

@@ -31,6 +31,7 @@ func build_greybox() -> void:
 	Props.cyl(g, Vector3(0.95, 0.09, -0.95), 0.14, 0.05, "leather")
 	Props.cyl(g, Vector3(-0.95, 0.4, -0.7), 0.05, 0.8, "beam")
 	TownSign.line(g, "BRUNO", Vector3(0, 0.99, -0.88), 0.095, "paint_cream", "serif", 0.44, 0.008)   # T-605
+	Props.settle(g)
 	Props.bake(g)
 
 

@@ -1,5 +1,5 @@
 {
-  "inn_layer": 1, "mine_layer": 2, "nav_margin": 0.72, "deck_y": 0.018,
+  "inn_layer": 1, "mine_layer": 2, "nav_margin": 0.72, "deck_y": 0.03,
   "mine_zone": "A_MINEHEAD",
   "bots": {"waypoint_m":1.75,"regroup_m":6.0,"stand_m":1.15,"use_m":1.83,"wait_m":2.8,"fight_m":2.6,"refresh_s":1.0,"pace":0.94,"stop_m":0.38},
   "drive": {
