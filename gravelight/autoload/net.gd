@@ -554,7 +554,7 @@ func clear_bot_slots() -> void:
 func travel(scene: String, payload: Dictionary) -> void:
 	if not is_host() or scene == "":
 		return
-	match_seed = randi()
+	match_seed = int(payload.get("seed", randi()))   # (T-622: a world one comes back to keeps its own)
 	_rpc_travel.rpc(scene, match_seed, payload)
 	Campaign.carry = payload
 	_begin_match(scene, match_seed, true)

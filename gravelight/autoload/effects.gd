@@ -902,6 +902,8 @@ static func weapon_class_of(weapon_id: StringName) -> String:
 ## (its own flash is hidden, since it was shown just before this signal). Anyone else: the shot origin.
 func _on_weapon_fired(player: int, weapon_id: StringName, upgraded: bool, origin: Vector3, direction: Vector3) -> void:
 	_last_shot[player] = {"weapon": weapon_id, "upgraded": upgraded, "frame": Engine.get_physics_frames()}
+	if String(weapon_id).begins_with("suncatcher") or String(weapon_id).begins_with("moon_sickle"):
+		return   # T-624: neither burns powder: no flash, no smoke
 	var cls: String = weapon_class_of(weapon_id)
 	if flash == null or not flash.has_class(cls):
 		return

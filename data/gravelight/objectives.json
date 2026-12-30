@@ -754,7 +754,8 @@
       ],
       "easter_egg": [
         "map04_kuendigung",
-        "map04d_smile"
+        "map04d_smile",
+        "map04d_ring"
       ],
       "side": [
         {
@@ -1318,6 +1319,85 @@
           "where": "Windkanal",
           "nodes": [
             "JetteHatch"
+          ]
+        }
+      }
+    },
+    "map04d_ring": {
+      "title": "The Ring of Nine",
+      "steps": {
+        "s1_log": {
+          "done": "You have the pilot's last wire.",
+          "hint": "The first man up here left his voice behind.",
+          "guide": "Cross the bridge over the Rille to the wreck of Wiederkehr 1 in the south-west and hold [interact] on the recorder beside it.",
+          "where": "The wreck (vacuum)",
+          "nodes": [
+            "WreckLog"
+          ]
+        },
+        "s2_ear": {
+          "done": "The Ear is turned to the Ring.",
+          "hint": "He only had his ears. The base built a bigger one.",
+          "guide": "In the cabin at the big dish, the Ear, hold [interact] at the desk. Five faces of the Moon light up on its screen: that is the order.",
+          "where": "The Ear (vacuum)",
+          "nodes": [
+            "EarDesk"
+          ]
+        },
+        "s3_ring": {
+          "done": "The nine stones are lit.",
+          "hint": "Nine stones, nine faces, five tones.",
+          "guide": "Hold [interact] on the Ring's stones in the order the Ear's screen shows, first on the left. A wrong stone puts them all out and calls the dead.",
+          "where": "The Ring of Nine",
+          "nodes": [
+            "RingStone0"
+          ]
+        },
+        "s4_fill": {
+          "done": "The basin is full.",
+          "hint": "It wants to be full. He thought he knew of what.",
+          "guide": "Kill the dead inside the Ring of Nine until the basin in its middle is full to the brim: 18 of them, and 6 more for each extra player. The Ring holds air now: no need for a post.",
+          "where": "The Ring of Nine",
+          "nodes": [
+            "Basin"
+          ]
+        },
+        "s5_parts": {
+          "done": "You have the mirror, the lens and the cell.",
+          "hint": "Somebody keeps building the same thing out here, and somebody keeps taking it apart.",
+          "guide": "Find three parts. The mirror: by the Ear's cabin or at the sun farm. The lens: on the floor of the Rille or on the ice works' ice. The cell: by the lander or by the drill's hopper.",
+          "where": "All over the plain",
+          "nodes": [
+            "MoonPart_mirror",
+            "MoonPart_lens",
+            "MoonPart_cell"
+          ]
+        },
+        "s6_build": {
+          "done": "The Suncatcher is built.",
+          "hint": "There is a bench where the ice is cut.",
+          "guide": "Hold [interact] at the bench in the ice works to put the Suncatcher together. Then every player can take one.",
+          "where": "The ice works",
+          "nodes": [
+            "SuncatcherBench"
+          ]
+        },
+        "s7_sun": {
+          "done": "The Sun is in the basin.",
+          "hint": "It has never seen the Sun.",
+          "guide": "Fill the Suncatcher in the sunlight, then hold its beam on the full basin in the Ring for about five seconds.",
+          "where": "The Ring of Nine",
+          "nodes": [
+            "Basin"
+          ]
+        },
+        "s8_king": {
+          "done": "The Tide King is down.",
+          "hint": "The tide comes in.",
+          "guide": "Beat the Tide King. While his stones circle him little gets through: wait until he has thrown them, or burn through them with the Suncatcher. When he lifts you off the ground his heart is bare.",
+          "where": "The Ring of Nine",
+          "nodes": [
+            "Basin"
           ]
         }
       }

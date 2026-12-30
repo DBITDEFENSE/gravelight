@@ -28,11 +28,16 @@ func cfg() -> Dictionary:
 
 ## This match's pool: crate.json's, plus the Store's weapon rows when the host owns them (T-399, StoreArmory).
 func pool() -> Array:
-	var base: Array = cfg()["pool"]
+	var base: Array = here(cfg()["pool"], GameState.map_id)
 	if not _store_rows_ready:
 		_store_rows = StoreArmory.host_rows(base)
 		_store_rows_ready = true
 	return base if _store_rows.is_empty() else base + _store_rows
+
+
+## The rows of `rows` that lie in the crates of `map_id`: those without a "maps" list, and those that name it (T-624).
+static func here(rows: Array, map_id: StringName) -> Array:
+	return rows.filter(func(e: Dictionary) -> bool: return not e.has("maps") or (e["maps"] as Array).has(String(map_id)))
 
 
 func reset_match() -> void:

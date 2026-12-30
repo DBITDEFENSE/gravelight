@@ -8,7 +8,7 @@ extends Node3D
 ## walk mesh, the rocks and whatever stands on it (MoonPlaces, the launch plates, the meteors) all ask it. Built at load;
 ## the map's scene is not touched. World metres; +Z is north, away from the base.
 
-const PLAY := Rect2(-82, 60, 176, 120)          # where a man can walk outside (x, z); the base's front is its south edge
+const PLAY := Rect2(-162, 60, 256, 120)         # where a man can walk outside (x, z); the base's front is its south edge (T-623: 80 m more to the west)
 const FRONT_W: float = -42.0                     # the base's front runs from here ...
 const FRONT_E: float = 44.0                      # ... to here; beyond it the rim closes the south side
 const SUN_AZ := Vector2(0.95, -0.1)              # the rim is low toward the Sun, or the plain would lie in its shadow all day
@@ -17,36 +17,50 @@ const CELL: float = 2.5                          # the walk mesh
 ## Craters: x, z, rim radius, depth, rim height.
 const CRATERS: Array = [
 	[-31.0, 79.0, 7.5, 1.7, 0.55], [34.0, 131.0, 20.0, 6.2, 1.1], [-20.0, 113.0, 10.5, 2.5, 0.7], [71.0, 91.0, 12.0, 2.9, 0.8],
-	[-60.0, 82.0, 9.0, 2.1, 0.6], [4.0, 158.0, 8.5, 1.9, 0.5], [82.0, 160.0, 11.0, 2.4, 0.7], [9.0, 88.0, 4.4, 0.8, 0.25],
+	[-60.0, 82.0, 9.0, 2.1, 0.6], [4.0, 158.0, 8.5, 1.9, 0.5], [82.0, 160.0, 13.5, 5.4, 1.0], [9.0, 88.0, 4.4, 0.8, 0.25],
 	[-46.0, 98.0, 4.0, 0.7, 0.22], [50.0, 76.0, 4.6, 0.8, 0.25], [-8.0, 137.0, 5.0, 0.9, 0.3], [60.0, 171.0, 5.0, 0.9, 0.3],
 	[14.0, 107.0, 3.4, 0.55, 0.2], [-70.0, 134.0, 5.5, 1.0, 0.3], [88.0, 119.0, 4.8, 0.8, 0.25], [-3.0, 73.0, 2.8, 0.4, 0.15],
 	[-100.0, 60.0, 14.0, 3.0, 1.0], [118.0, 60.0, 17.0, 3.4, 1.0], [70.0, -30.0, 13.0, 2.6, 0.8], [-44.0, 10.0, 12.0, 2.4, 0.8],
-	[-60.0, -50.0, 20.0, 4.0, 1.2], [30.0, -90.0, 18.0, 3.4, 1.0], [95.0, 20.0, 9.0, 1.8, 0.6], [-36.0, 38.0, 6.0, 1.0, 0.3], [62.0, 34.0, 7.0, 1.2, 0.4]]
+	[-60.0, -50.0, 20.0, 4.0, 1.2], [30.0, -90.0, 18.0, 3.4, 1.0], [95.0, 20.0, 9.0, 1.8, 0.6], [-36.0, 38.0, 6.0, 1.0, 0.3], [62.0, 34.0, 7.0, 1.2, 0.4],
+	[-150.0, 100.0, 6.5, 1.2, 0.35], [-126.0, 172.0, 5.0, 0.9, 0.3], [-86.0, 72.0, 6.0, 1.1, 0.3], [-156.0, 140.0, 5.5, 1.0, 0.3], [-122.0, 66.0, 5.0, 0.8, 0.25]]
 
 ## Level places: x, z, half width, half depth, how far they run out into the plain, height.
 const LEVEL: Array = [
 	[2.0, 60.0, 44.0, 3.5, 7.0, 0.0], [0.0, 60.0, 7.0, 6.0, 6.0, 0.0], [28.0, 60.0, 6.0, 6.0, 6.0, 0.0], [-24.0, 84.0, 3.0, 3.0, 3.0, 0.0], [24.0, 84.0, 3.0, 3.0, 3.0, 0.0],
 	[35.0, 101.0, 5.0, 5.0, 4.0, 0.0], [-45.0, 162.0, 36.0, 11.0, 6.0, 0.6], [73.0, 124.0, 10.5, 10.5, 5.0, 0.4], [-60.0, 113.0, 17.0, 11.0, 6.0, 0.3],
 	[-34.0, 139.0, 7.0, 7.0, 4.0, 0.5], [64.0, 146.0, 6.0, 6.0, 5.0, 1.4], [5.5, 64.5, 2.0, 2.0, 3.0, 0.0], [-6.0, 101.5, 3.4, 2.8, 3.0, 0.0],
-	[-41.2, 80.0, 3.4, 4.2, 3.0, 0.0], [9.0, 71.0, 2.6, 3.0, 3.0, 0.0], [-31.0, 70.0, 1.8, 1.8, 2.0, 0.1], [-27.0, 89.5, 1.8, 1.8, 2.0, 0.2]]
+	[-41.2, 80.0, 3.4, 4.2, 3.0, 0.0], [9.0, 71.0, 2.6, 3.0, 3.0, 0.0],
+	[-108.0, 148.0, 6.4, 6.4, 2.4, -8.0], [-138.0, 120.0, 13.5, 13.5, 5.0, 0.9], [-141.0, 157.0, 10.0, 10.0, 5.0, 1.6], [-139.0, 84.0, 7.0, 4.0, 5.0, 0.5],
+	[-85.0, 112.0, 3.2, 3.6, 4.0, 0.4], [-121.5, 112.0, 3.2, 3.6, 4.0, 0.4], [-31.0, 70.0, 1.8, 1.8, 2.0, 0.1], [-27.0, 89.5, 1.8, 1.8, 2.0, 0.2],
+	[80.0, 154.4, 6.6, 2.1, 2.6, -4.4], [-127.4, 87.6, 1.6, 1.6, 2.4, -0.1]]
 ## Small level places that keep the plain's own height there: x, z, half width (the air posts, the plates, MoonPlaces).
 const PADS: Array = [
 	[56.0, 106.0, 2.6], [-38.0, 108.0, 2.6], [6.0, 132.0, 2.6], [84.0, 142.0, 2.6], [-70.0, 98.0, 2.6], [44.0, 160.0, 2.6],
 	[-10.0, 98.0, 1.8], [-20.0, 154.0, 1.8], [12.0, 118.0, 1.8], [54.0, 146.0, 1.8], [41.0, 92.0, 1.8], [62.0, 133.0, 1.8], [-36.0, 100.0, 1.8],
-	[14.4, 138.6, 1.8], [3.4, 72.0, 1.0]]
+	[14.4, 138.6, 1.8], [3.4, 72.0, 1.0], [-124.0, 98.0, 2.6], [-124.0, 144.0, 2.6], [-92.0, 122.0, 2.6], [-105.0, 100.0, 2.6], [-72.0, 113.5, 1.8], [-127.0, 131.0, 1.8], [-77.0, 118.0, 2.4]]
 
 ## Where boots and wheels have been: polylines on the plain (x, z), a little darker.
 const TRACKS: Array = [
 	[[0, 60], [2, 76], [-12, 92], [-26, 104], [-34, 128], [-36, 150]], [[28, 60], [27, 80], [44, 98], [58, 112], [68, 120]],
+	[[-56, 104], [-72, 111], [-90, 112]], [[-117, 112], [-126, 114], [-138, 120], [-141, 150]], [[-138, 108], [-139, 92]], [[-36, 150], [-60, 152], [-82, 157], [-97, 153], [-108, 148], [-119, 141], [-128, 138]],
+	[[56, 154], [70, 156], [80, 158]],
 	[[2, 76], [18, 98], [22, 112]], [[-12, 92], [-40, 104], [-56, 104]], [[27, 80], [34, 96]], [[-34, 128], [-10, 146], [20, 158], [56, 154], [66, 136]]]
 
-const NEAR := Rect2(-104, 44, 220, 160)          # drawn at NEAR_M a quad, and solid
+const NEAR := Rect2(-184, 44, 300, 160)          # drawn at NEAR_M a quad, and solid
 const NEAR_M: float = 1.25
-const MID := Rect2(-114, -104, 240, 152)         # round the base
+const MID := Rect2(-194, -104, 320, 152)         # round the base
 const MID_M: float = 4.0
 const FAR_R: float = 460.0
 const FAR_M: float = 11.5
 const OLD_PAINT: PackedStringArray = ["m4d_regolith", "m4d_regolith_far", "m4d_rim_rock", "lib_m1_rock"]
+
+## T-623: the Rille, a lava channel whose roof fell in: its middle line (x, z), how wide its floor is at each point (half),
+## its floor's height, how far its walls run out, and where they came down flat enough to walk (x, z).
+const RILLE: Array = [[-98.0, 52.0, 5.0], [-107.0, 82.0, 5.5], [-102.0, 104.0, 5.0], [-105.0, 124.0, 5.5], [-108.0, 148.0, 9.5], [-101.0, 172.0, 5.0], [-92.0, 192.0, 4.0]]
+const RILLE_Y: float = -8.0
+const RILLE_WALL: float = 5.2
+const RAMPS: Array = [[-89.0, 156.0], [-126.0, 141.0], [-88.0, 86.0], [-124.0, 78.0]]
+const RAMP_M: float = 9.0
 
 static var _roll: FastNoiseLite
 static var _ridge: FastNoiseLite
@@ -107,7 +121,33 @@ static func _plain(x: float, z: float) -> float:
 			h += -float(c[3]) * k * (0.55 + 0.45 * k) * 1.05
 		var e: float = (t - 1.0) / 0.3
 		h += float(c[4]) * exp(-e * e)
+	if x < -64.0 and x > -146.0:
+		var cut: float = rille(x, z)
+		if cut > 0.0:
+			h = lerpf(h, RILLE_Y + _roll.get_noise_2d(x * 3.0, z * 3.0 + 90.0) * 0.5, cut)
 	return h
+
+
+## How far a place is let into the Rille: 0 on the plain, 1 on its floor.
+static func rille(x: float, z: float) -> float:
+	var p: Vector2 = Vector2(x, z)
+	var best: float = 1.0e6
+	var wide: float = 5.0
+	for i: int in RILLE.size() - 1:
+		var a: Vector2 = Vector2(RILLE[i][0], RILLE[i][1])
+		var b: Vector2 = Vector2(RILLE[i + 1][0], RILLE[i + 1][1])
+		var t: float = clampf((p - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+		var d: float = p.distance_to(a.lerp(b, t))
+		if d < best:
+			best = d
+			wide = lerpf(float(RILLE[i][2]), float(RILLE[i + 1][2]), smoothstep(0.0, 1.0, t))
+	if best > wide + 34.0:
+		return 0.0
+	var run: float = RILLE_WALL + _roll.get_noise_2d(x * 1.7 - 60.0, z * 1.7) * 2.2
+	for r: Array in RAMPS:
+		var q: float = p.distance_squared_to(Vector2(r[0], r[1])) / (RAMP_M * RAMP_M)
+		run = maxf(run, lerpf(run, 21.0, exp(-q * 0.9)))
+	return 1.0 - smoothstep(wide, wide + maxf(3.4, run), best)
 
 
 static func height(x: float, z: float) -> float:
@@ -127,7 +167,7 @@ static func height(x: float, z: float) -> float:
 		h += minf(o, 13.0) * 0.62 + _roll.get_noise_2d(x * 2.0, z * 2.0 + 300.0) * minf(o, 10.0) * 0.55
 		h -= clampf(o - 13.0, 0.0, 40.0) * 0.2
 	# the mountains
-	var mx: float = x - 6.0
+	var mx: float = (x - 6.0) * (1.0 if x > -60.0 else lerpf(1.0, 0.8, smoothstep(-60.0, -160.0, x)))   # (they stand further off in the west)
 	var mz: float = z - 70.0
 	var far: float = sqrt(mx * mx + mz * mz)
 	if far > 150.0:
@@ -243,7 +283,7 @@ func _draw_all() -> void:
 	cs.shape = near.create_trimesh_shape()
 	body.add_child(cs)
 	# the walls nobody sees: past the foot of the rim, as high as a launch plate throws
-	for w: Array in [[PLAY.position.x - 5.0, 120.0, 1.0, 130.0], [PLAY.end.x + 5.0, 120.0, 1.0, 130.0], [6.0, PLAY.end.y + 5.0, 190.0, 1.0],
+	for w: Array in [[PLAY.position.x - 5.0, 120.0, 1.0, 130.0], [PLAY.end.x + 5.0, 120.0, 1.0, 130.0], [PLAY.get_center().x, PLAY.end.y + 5.0, PLAY.size.x + 14.0, 1.0],
 			[(PLAY.position.x + FRONT_W) * 0.5 - 2.0, 59.0, absf(PLAY.position.x - FRONT_W) + 10.0, 1.0], [(PLAY.end.x + FRONT_E) * 0.5 + 2.0, 59.0, PLAY.end.x - FRONT_E + 10.0, 1.0]]:
 		var wall: StaticBody3D = StaticBody3D.new()
 		wall.name = "Edge%d" % get_child_count()
@@ -538,7 +578,10 @@ static func free_ground(x: float, z: float, r: float) -> bool:
 	for l: Array in _flat:
 		if absf(x - float(l[0])) < float(l[2]) + r + 1.0 and absf(z - float(l[1])) < float(l[3]) + r + 1.0:
 			return false
-	return track_distance(Vector2(x, z)) > r + 1.8 and Vector2(x - 34.0, z - 131.0).length() > r + 9.0   # (the drill)
+	if x < -60.0 and x > -146.0 and rille(x, z) > 0.0:
+		return false
+	return track_distance(Vector2(x, z)) > r + 1.8 and Vector2(x - 34.0, z - 131.0).length() > r + 9.0 \
+			and Vector2(x - 82.0, z - 160.0).length() > r + 14.0   # (the drill, the ice works)
 
 
 func _rocks() -> void:
@@ -555,7 +598,7 @@ func _rocks() -> void:
 	var xfs: Array = [[], [], [], []]
 	var placed: Array = []
 	var tries: int = 0
-	while placed.size() < 45 and tries < 900:
+	while placed.size() < 62 and tries < 1500:
 		tries += 1
 		var r: float = _rng.randf_range(1.0, 2.9) if placed.size() > 8 else _rng.randf_range(2.6, 3.8)
 		var x: float = _rng.randf_range(PLAY.position.x + 4.0, PLAY.end.x - 4.0)
@@ -584,11 +627,11 @@ func _rocks() -> void:
 		_scatter("Boulders%d" % k, big[k], mat, xfs[k], 0.0)
 	# --- stones: thickest round the young craters, never in the way
 	var quads: Dictionary = {}
-	for i: int in 1500:
+	for i: int in 1900:
 		var x: float
 		var z: float
 		if i < 900:
-			var c: Array = CRATERS[_rng.randi_range(0, 15)]
+			var c: Array = CRATERS[_rng.randi_range(25, 29) if i % 5 == 0 else _rng.randi_range(0, 15)]
 			var a: float = _rng.randf_range(0, TAU)
 			var d: float = float(c[2]) * _rng.randf_range(0.85, 2.2)
 			x = float(c[0]) + cos(a) * d
@@ -608,7 +651,7 @@ func _rocks() -> void:
 		_scatter("Stones_%d_%d_%d" % [key.x, key.y, key.z], small[key.z], mat, quads[key], 85.0)
 	# --- broken ground on the rim, and what fell from it
 	var rim: Array = [[], [], [], []]
-	for i: int in 260:
+	for i: int in 330:
 		var x: float
 		var z: float
 		match i % 5:
@@ -619,10 +662,10 @@ func _rocks() -> void:
 				x = PLAY.end.x + _rng.randf_range(2.0, 20.0)
 				z = _rng.randf_range(62.0, 190.0)
 			2, 3:
-				x = _rng.randf_range(-92.0, 104.0)
+				x = _rng.randf_range(PLAY.position.x - 10.0, 104.0)
 				z = PLAY.end.y + _rng.randf_range(2.0, 20.0)
 			_:
-				x = _rng.randf_range(-92.0, FRONT_W - 6.0) if _rng.randf() < 0.5 else _rng.randf_range(FRONT_E + 6.0, 104.0)
+				x = _rng.randf_range(PLAY.position.x - 10.0, FRONT_W - 6.0) if _rng.randf() < 0.5 else _rng.randf_range(FRONT_E + 6.0, 104.0)
 				z = _rng.randf_range(47.0, 60.0)
 		var s: float = _rng.randf_range(1.4, 7.0) * _rng.randf_range(0.5, 1.0)
 		var b: Basis = Basis(Vector3.UP, _rng.randf_range(0, TAU)) * Basis(Vector3.RIGHT, _rng.randf_range(-0.5, 0.5)) * Basis.from_scale(Vector3(s, s * _rng.randf_range(0.7, 1.4), s * _rng.randf_range(0.8, 1.3)))

@@ -2028,6 +2028,178 @@
     ]
    },
    "flavor": "For what's down there."
+  },
+  "frost_fan": {
+   "feel": {
+    "eye_relief": 0.36,
+    "ads_zoom": 0.9,
+    "vm_back": 0.06,
+    "vm_lift": 0.18,
+    "vm_climb": 11.0,
+    "vm_side": 0.15,
+    "vm_roll": 4.0,
+    "vm_spring": 12.0,
+    "vm_damp": 0.5,
+    "vm_recover": 0.0
+   },
+   "name": "Frost Fan",
+   "class": "shotgun",
+   "damage": 62,
+   "pellets": 9,
+   "rpm": 78,
+   "mode": "semi",
+   "mag": 8,
+   "reserve": 64,
+   "reload_partial": 2.2,
+   "reload_empty": 2.7,
+   "per_round_reload": false,
+   "ads_time": 0.25,
+   "sway": 0.24,
+   "penetration": 1,
+   "move_mult": 0.96,
+   "falloff_start": 8,
+   "falloff_end": 22,
+   "falloff_min": 0.25,
+   "spread_hip": 7.5,
+   "spread_ads": 5.0,
+   "limb_mults": {
+    "head": 1.5,
+    "neck": 1.25
+   },
+   "wall_price": 2250,
+   "upgraded": "frost_fan_up",
+   "properties": {
+    "frost": {
+     "slow": 0.45,
+     "dur": 3.0
+    }
+   },
+   "flavor": "Cut from ice that has not seen the Sun in four thousand million years. It is in no hurry to thaw."
+  },
+  "moon_sickle": {
+   "feel": {
+    "hip": [
+     0.15,
+     -0.17,
+     -0.4
+    ],
+    "hip_rot": [
+     -4,
+     8,
+     3
+    ],
+    "cam_pitch": 2.0,
+    "cam_recover": 7.0,
+    "shake": 0.2,
+    "fov_punch": 1.5,
+    "vm_back": 0.05,
+    "vm_climb": 5.0,
+    "vm_spring": 11.0,
+    "eye_relief": 0.36,
+    "ads_zoom": 0.92,
+    "vm_lift": 0.12,
+    "vm_side": 0.15,
+    "vm_roll": 2.0,
+    "vm_damp": 0.55,
+    "vm_recover": 0.0
+   },
+   "name": "Moon Sickle",
+   "class": "wonder",
+   "damage": 1,
+   "pellets": 1,
+   "rpm": 130,
+   "mode": "semi",
+   "mag": 3,
+   "reserve": 21,
+   "reload_partial": 1.7,
+   "reload_empty": 2.1,
+   "per_round_reload": false,
+   "ads_time": 0.25,
+   "sway": 0.15,
+   "penetration": 0,
+   "move_mult": 0.98,
+   "falloff_start": 999,
+   "falloff_end": 1000,
+   "falloff_min": 1.0,
+   "spread_hip": 0.0,
+   "spread_ads": 0.0,
+   "limb_mults": {},
+   "wall_price": 5000,
+   "upgraded": "moon_sickle_up",
+   "sickle": {
+    "_doc": "T-624 (gravelight/weapons/moon_sickle.gd): the blade runs out reach m in a bow `bow` m wide and is back after fly_s seconds; whoever it passes takes the larger of flat and health_mult x this round's health, once each way; a boss takes boss_damage a cut. Caught, it is back in the magazine. count and fan_deg: how many leave at once.",
+    "reach": 20.0,
+    "bow": 3.4,
+    "fly_s": 1.5,
+    "flat": 900.0,
+    "health_mult": 1.1,
+    "boss_damage": 1700.0,
+    "count": 1
+   },
+   "flavor": "Hauptmann Voss made it out of a fin. It was the only thing on the Moon that ever came back to him."
+  },
+  "suncatcher": {
+   "feel": {
+    "hip": [
+     0.16,
+     -0.18,
+     -0.42
+    ],
+    "hip_rot": [
+     -4,
+     8,
+     3
+    ],
+    "cam_pitch": 0.4,
+    "cam_recover": 7.0,
+    "shake": 0.05,
+    "fov_punch": 0.0,
+    "vm_back": 0.05,
+    "vm_climb": 1.0,
+    "vm_spring": 11.0,
+    "eye_relief": 0.36,
+    "ads_zoom": 0.92,
+    "vm_lift": 0.12,
+    "vm_side": 0.15,
+    "vm_roll": 2.0,
+    "vm_damp": 0.55,
+    "vm_recover": 0.0
+   },
+   "name": "Suncatcher",
+   "class": "wonder",
+   "damage": 1,
+   "pellets": 1,
+   "rpm": 600,
+   "mode": "auto",
+   "mag": 60,
+   "reserve": 180,
+   "reload_partial": 2.3,
+   "reload_empty": 2.6,
+   "per_round_reload": false,
+   "ads_time": 0.3,
+   "sway": 0.18,
+   "penetration": 0,
+   "move_mult": 0.92,
+   "falloff_start": 999,
+   "falloff_end": 1000,
+   "falloff_min": 1.0,
+   "spread_hip": 0.0,
+   "spread_ads": 0.0,
+   "limb_mults": {},
+   "wall_price": 0,
+   "upgraded": "suncatcher_up",
+   "sunbeam": {
+    "_doc": "T-624 (gravelight/weapons/suncatcher.gd): held, a beam of range m through everybody within corridor_m of its line, ticks_per_s times a second, a charge a time: the larger of flat and health_frac x this round's health, and they burn. Bosses take boss_dps. With the Sun on the holder it fills by itself, fill_per_s charges a second, magazine first. wide: how thick it is drawn.",
+    "range": 48.0,
+    "corridor_m": 0.62,
+    "ticks_per_s": 10.0,
+    "flat": 90.0,
+    "health_frac": 0.11,
+    "boss_dps": 1700.0,
+    "fill_per_s": 7.0,
+    "wide": 1.0
+   },
+   "flavor": "Eight minutes old, a hundred and fifty million kilometres tired, and still in a temper."
   }
  },
  "tactical": {
@@ -3248,6 +3420,119 @@
     "whirl_land": "the whirlpool opens on dry ground too (a violet vortex)",
     "chain": "the harpoon chains to 3 more targets within 6 m"
    }
+  },
+  "frost_fan_up": {
+   "name": "Absolute Zero",
+   "class": "shotgun",
+   "damage": 130,
+   "pellets": 11,
+   "rpm": 92,
+   "mode": "semi",
+   "mag": 12,
+   "reserve": 96,
+   "reload_partial": 1.9,
+   "reload_empty": 2.3,
+   "per_round_reload": false,
+   "ads_time": 0.25,
+   "sway": 0.24,
+   "penetration": 2,
+   "move_mult": 0.96,
+   "falloff_start": 10,
+   "falloff_end": 26,
+   "falloff_min": 0.3,
+   "spread_hip": 7.5,
+   "spread_ads": 5.0,
+   "limb_mults": {
+    "head": 1.5,
+    "neck": 1.25
+   },
+   "wall_price": 2250,
+   "base": "frost_fan",
+   "properties": {
+    "frost": {
+     "slow": 0.75,
+     "dur": 4.5
+    }
+   },
+   "flavor": "Nothing moves at this temperature. That is the definition."
+  },
+  "moon_sickle_up": {
+   "name": "Full Moon",
+   "class": "wonder",
+   "damage": 1,
+   "pellets": 1,
+   "rpm": 130,
+   "mode": "semi",
+   "mag": 5,
+   "reserve": 35,
+   "reload_partial": 1.5,
+   "reload_empty": 1.8,
+   "per_round_reload": false,
+   "ads_time": 0.25,
+   "sway": 0.15,
+   "penetration": 0,
+   "move_mult": 0.98,
+   "falloff_start": 999,
+   "falloff_end": 1000,
+   "falloff_min": 1.0,
+   "spread_hip": 0.0,
+   "spread_ads": 0.0,
+   "limb_mults": {},
+   "wall_price": 5000,
+   "base": "moon_sickle",
+   "sickle": {
+    "reach": 24.0,
+    "bow": 4.2,
+    "fly_s": 1.45,
+    "flat": 1500.0,
+    "health_mult": 1.6,
+    "boss_damage": 2200.0,
+    "count": 3,
+    "fan_deg": 30.0
+   },
+   "properties": {
+    "stagger": 0.2
+   },
+   "flavor": "All of it, at once, and all of it comes home."
+  },
+  "suncatcher_up": {
+   "name": "High Noon",
+   "class": "wonder",
+   "damage": 1,
+   "pellets": 1,
+   "rpm": 600,
+   "mode": "auto",
+   "mag": 100,
+   "reserve": 300,
+   "reload_partial": 2.0,
+   "reload_empty": 2.2,
+   "per_round_reload": false,
+   "ads_time": 0.3,
+   "sway": 0.18,
+   "penetration": 0,
+   "move_mult": 0.94,
+   "falloff_start": 999,
+   "falloff_end": 1000,
+   "falloff_min": 1.0,
+   "spread_hip": 0.0,
+   "spread_ads": 0.0,
+   "limb_mults": {},
+   "wall_price": 0,
+   "base": "suncatcher",
+   "sunbeam": {
+    "range": 60.0,
+    "corridor_m": 0.95,
+    "ticks_per_s": 10.0,
+    "flat": 160.0,
+    "health_frac": 0.2,
+    "boss_dps": 3000.0,
+    "fill_per_s": 14.0,
+    "wide": 1.7
+   },
+   "properties": {
+    "stagger": 0.1
+   },
+   "flavor": "No shadows. Nowhere to stand."
   }
  },
  "recoil": {

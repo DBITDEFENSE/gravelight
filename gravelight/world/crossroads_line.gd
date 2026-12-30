@@ -12,12 +12,16 @@ const BAYS := [
 	[-69,53,-61,69,4.5], [-39,53,-29,69,6.6], [62,53,72,69,5.6], [92,53,100,69,4.5],
 	[-69,69,-6,75,3.75], [-6,68,26,75,8.4], [26,69,100,75,3.75],
 	[6,46,14,47,3.15], [7,54,13,68,8.4],
+	# T-622: the way south out of the Loading, and the Moon Gate's chamber
+	[6,75,14,81,3.75], [-2,81,22,99,8.4],
 	# Open pits on either side of the central trestle.
 	[-6,54,7,68,8.4], [13,54,26,68,8.4],
 ]
 const HOLES := {0:Vector2(-65,46),4:Vector2(36.55,46),5:Vector2(45,50),7:Vector2(96,46)}
-const PITS := 17
-const RISES := [Vector2(-66,56),Vector2(-37,62),Vector2(-18,49),Vector2(4,73),
+const PITS := 19
+## What stands on the chamber's floor (x, z, width, depth): the gate's coil towers and its desk (MoonGate).
+const STANDING := [[9.3,93.7,1.5,1.5],[13.1,87.0,1.5,1.5],[5.4,87.0,1.5,1.5],[8.9,85.4,2.2,1.0]]
+const RISES := [Vector2(0,97),Vector2(20,97),Vector2(-66,56),Vector2(-37,62),Vector2(-18,49),Vector2(4,73),
 	Vector2(18,49),Vector2(40,73),Vector2(69,64),Vector2(98,56)]
 var deep: Node
 var shell: StaticBody3D
@@ -260,6 +264,9 @@ func _walk_surface(rects: Array[Rect2],level: float,label: String) -> void:
 		if level == Y:
 			if cfg.cart and at.y in [71,72] and (at.x <= -64 or at.x >= 94):
 				ok = false
+			for s: Array in STANDING:
+				if Rect2(s[0],s[1],s[2],s[3]).intersects(Rect2(at.x,at.y,1,1)):
+					ok = false
 			for c: Vector2 in HOLES.values():
 				var check := Vector2(at)+Vector2(0.5,0.5)-c
 				if absf(check.x) < 1.4 and check.y > 0 and check.y < 1.7:
@@ -327,7 +334,7 @@ func acoustic_zone(pos: Vector3) -> StringName:
 
 
 func _inside_line(pos: Vector3) -> bool:
-	if pos.y > -5 or pos.y < LOW-0.5 or pos.z < 42 or pos.z > 75:
+	if pos.y > -5 or pos.y < LOW-0.5 or pos.z < 42 or pos.z > 99:
 		return false
 	var p := Vector2(pos.x,pos.z)
 	for r in lower:

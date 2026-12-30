@@ -110,15 +110,31 @@
       -6.0,
       -2.0
     ],
-    "ambient_trim_db": {"map00_crossroads": -15, "map01_kaltenbrunn": -20, "map04a_thalbach": -18.1, "map04b_kranich": -18.1, "map04c_groomlake": -17.7, "map04d_mondlicht": -22.3},
+    "ambient_trim_db": {
+      "map00_crossroads": -15,
+      "map01_kaltenbrunn": -20,
+      "map04a_thalbach": -18.1,
+      "map04b_kranich": -18.1,
+      "map04c_groomlake": -17.7,
+      "map04d_mondlicht": -22.3
+    },
     "score": "score_dread",
     "score_db": [
       -30.0,
       -13.0
     ],
     "pressure": {
-      "enabled": true, "full_round": 30, "full_horde": 18, "sample_s": 0.25,
-      "score_db": [-3.0, 3.0], "break_db": -7.0, "rise_db_s": 4.0, "fall_db_s": 3.0
+      "enabled": true,
+      "full_round": 30,
+      "full_horde": 18,
+      "sample_s": 0.25,
+      "score_db": [
+        -3.0,
+        3.0
+      ],
+      "break_db": -7.0,
+      "rise_db_s": 4.0,
+      "fall_db_s": 3.0
     },
     "score_from_round": 2
   },
@@ -1298,7 +1314,10 @@
       "bus": "SFX",
       "volume_db": -6.0,
       "max_voices": 2,
-      "pitch": [0.92, 1.08],
+      "pitch": [
+        0.92,
+        1.08
+      ],
       "attenuation": "world"
     },
     "crucible_hum": {
@@ -1308,7 +1327,10 @@
       "bus": "SFX",
       "volume_db": -8.0,
       "max_voices": 2,
-      "pitch": [1.0, 1.0],
+      "pitch": [
+        1.0,
+        1.0
+      ],
       "attenuation": "world",
       "loop": true
     },
@@ -8385,6 +8407,346 @@
       "attenuation": "world",
       "loop": true,
       "volume_db": -1.0
+    },
+    "sickle_throw": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/sickle_throw.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -4,
+      "max_voices": 4,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "attenuation": "world"
+    },
+    "sickle_fly": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/sickle_fly.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -7,
+      "max_voices": 6,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "world"
+    },
+    "sickle_ring": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/sickle_ring.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -3,
+      "max_voices": 3,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "attenuation": "world"
+    },
+    "sickle_cut": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/sickle_cut.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -6,
+      "max_voices": 4,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "attenuation": "world"
+    },
+    "sickle_catch": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/sickle_catch.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -6,
+      "max_voices": 3,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "attenuation": "world"
+    },
+    "sun_beam": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/sun_beam.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -4,
+      "max_voices": 4,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "sun_drink": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/sun_drink.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -9,
+      "max_voices": 1,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "attenuation": "world"
+    },
+    "fire_frost_fan": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/fire_frost_fan_01.wav",
+        "res://gravelight/audio/sfx/moon/fire_frost_fan_02.wav",
+        "res://gravelight/audio/sfx/moon/fire_frost_fan_03.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -1,
+      "max_voices": 6,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "attenuation": "weapon"
+    },
+    "gate_spin": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/gate_spin.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": 0,
+      "max_voices": 1,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "gate_go": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/gate_go.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": 0,
+      "max_voices": 1,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "gate_wake": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/gate_wake.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -1,
+      "max_voices": 1,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "ring_tone_0": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/ring_tone_0.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -2,
+      "max_voices": 2,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "ring_tone_1": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/ring_tone_1.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -2,
+      "max_voices": 2,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "ring_tone_2": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/ring_tone_2.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -2,
+      "max_voices": 2,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "ring_tone_3": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/ring_tone_3.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -2,
+      "max_voices": 2,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "ring_tone_4": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/ring_tone_4.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -2,
+      "max_voices": 2,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "ring_tone_5": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/ring_tone_5.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -2,
+      "max_voices": 2,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "ring_tone_6": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/ring_tone_6.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -2,
+      "max_voices": 2,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "ring_tone_7": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/ring_tone_7.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -2,
+      "max_voices": 2,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "ring_tone_8": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/ring_tone_8.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -2,
+      "max_voices": 2,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "ring_tide": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/ring_tide.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -5,
+      "max_voices": 1,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "ring_wrong": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/ring_wrong.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -2,
+      "max_voices": 1,
+      "pitch": [
+        1,
+        1
+      ],
+      "attenuation": "loud"
+    },
+    "first_roar": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/first_roar.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": 0,
+      "max_voices": 2,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "attenuation": "loud"
+    },
+    "king_roar": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/king_roar.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": 1,
+      "max_voices": 1,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "attenuation": "loud"
+    },
+    "weaver_screech": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/weaver_screech.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -1,
+      "max_voices": 2,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "attenuation": "loud"
+    },
+    "weaver_step": {
+      "files": [
+        "res://gravelight/audio/sfx/moon/weaver_step.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -8,
+      "max_voices": 6,
+      "pitch": [
+        0.85,
+        1.15
+      ],
+      "attenuation": "world"
     }
   }
 }

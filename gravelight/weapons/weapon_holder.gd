@@ -113,6 +113,7 @@ var _ground_t: float = 0.0
 var _fired_this_frame: bool = false
 var _bell: Totenglocke = null      # Totenglocke wind-and-toll logic (gravelight/weapons/totenglocke.gd), made on first use
 var _lode: Lodestone = null        # the Lodestone's lift / slam / fling (gravelight/weapons/lodestone.gd, T-105), made on first use
+var _sun: Suncatcher = null           # the Suncatcher's beam and what it drinks (T-624), made on first use
 var _harpoon: Undertow = null      # the Undertow's harpoon, reel and whirl (gravelight/weapons/undertow.gd, T-153), made on first use
 var _bell_crank: Node3D = null
 ## T-153 (Totenhafen Ballast v2): carrying a coffin limits the hands to melee and the pistol slot.
@@ -886,6 +887,8 @@ func tick(delta: float, intent: Dictionary) -> void:
 		_tick_bell(w, delta, can_shoot and bool(intent.get("fire_held", false)), bool(intent.get("fire_pressed", false)))
 	elif w != null and w.data.has("gravity"):
 		_tick_gravity(w, delta, can_shoot and bool(intent.get("fire_held", false)), can_shoot and bool(intent.get("fire_pressed", false)))
+	elif w != null and w.data.has("sunbeam"):
+		sun_logic().tick(w, delta, can_shoot and bool(intent.get("fire_held", false)), can_shoot and bool(intent.get("fire_pressed", false)))
 	elif w != null and w.data.has("harpoon"):
 		harpoon_logic().tick(w, delta, can_shoot and bool(intent.get("fire_held", false)), can_shoot and bool(intent.get("fire_pressed", false)))
 	elif can_shoot and _burst_left > 0 and _burst_cd <= 0.0 and w.mag > 0:
@@ -953,6 +956,8 @@ func _per_frame() -> bool:
 
 func _select(index: int) -> void:
 	current_index = index
+	if _sun != null:
+		_sun.stop()
 	_cancel_reload()
 	_reload_queued = false
 	_swap_t = SWAP_TIME * (current().draw_mult() if current() != null else 1.0) * float(PerkManager.stat(player.player_id, "swap_time_mult", 1.0))
@@ -983,6 +988,15 @@ func _fire(w: WeaponInstance) -> void:
 		_ammo_warnings(w)
 		if w.mag <= 0 and w.reserve > 0:
 			start_reload()
+		return
+	if w.data.has("sickle"):
+		MoonSickle.throw(self, w)   # T-624: the blade leaves the rail and comes back
+		_shot_feedback(w)
+		AudioDirector.play_2d("sickle_throw", -3.0, 0.06)
+		_report_fire(1, w.id, player.camera.global_position, player.camera.global_position - player.camera.global_basis.z * 2.0)
+		if w.mag <= 0 and w.reserve > 0:
+			_defer_empty(w, true)
+		_ammo_warnings(w)
 		return
 	if w.data.has("projectile"):
 		_fire_projectile(w)
@@ -1276,7 +1290,7 @@ func _on_hit_effects(w: WeaponInstance, z: Zombie, limb: StringName, killed: boo
 	if not w.kit.is_empty():
 		var eye: Vector3 = player.camera.global_position if player.camera != null else player.global_position
 		WeaponKit.on_hit(w, z, killed, eye.distance_to(head_pos), player.player_id)
-	if not w.upgraded:
+	if not w.upgraded and not w.has_property("frost"):   # (T-624: the Frost Fan is cold before the Crucible touches it)
 		return
 	var pid: int = player.player_id
 	if killed:
@@ -1491,6 +1505,13 @@ func bell_logic() -> Totenglocke:
 ## The Lodestone (T-105): tap = lift, tap again = slam, alt = fling.
 func _tick_gravity(w: WeaponInstance, delta: float, held: bool, pressed: bool) -> void:
 	gravity_logic().tick(w, delta, held, pressed)
+
+
+## The Suncatcher's logic for this holder (T-624).
+func sun_logic() -> Suncatcher:
+	if _sun == null:
+		_sun = Suncatcher.new(self)
+	return _sun
 
 
 ## The Undertow's logic for this holder (T-153).

@@ -139,7 +139,7 @@ static func roll_random(spec: Dictionary, seed_value: int, quest_id: String) -> 
 					var tmp: Variant = items[i]
 					items[i] = items[j]
 					items[j] = tmp
-				out[str(key)] = items
+				out[str(key)] = items.slice(0, int(e.get("count", items.size())))   # T-626: "count": only the first so many
 			"cipher":   # T-153 (Letzte Fahrt): three radios' 4-letter code groups and the order they are keyed
 				var c: Dictionary = roll_cipher(e, r)
 				out[str(key)] = c
@@ -478,11 +478,12 @@ func missing_flags(target: StringName) -> PackedStringArray:
 
 ## What the campaign carries to `next_map` for every quest whose "maps" list names it: the steps already done,
 ## the rolled randoms (the hangar code stays the same code on the Kranich) and the step progress.
-func carry_snapshot(next_map: StringName) -> Dictionary:
+## (T-622: `every`: all of them, for the world the squad may come back to.)
+func carry_snapshot(next_map: StringName, every: bool = false) -> Dictionary:
 	var out: Dictionary = {}
 	for qid: Variant in _quests.keys():
 		var maps: Array = _quests[qid].get("maps", [])
-		if not maps.has(String(next_map)):
+		if not every and not maps.has(String(next_map)):
 			continue
 		var done: Array = []
 		var prog: Dictionary = {}

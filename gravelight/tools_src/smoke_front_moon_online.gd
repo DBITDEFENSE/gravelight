@@ -1,6 +1,6 @@
 extends "res://gravelight/tools_src/smoke_evac_online.gd"
 ## Two actual processes on the joined map, begun in the valley (DECISIONS T-585): the Moon line online.
-##   host: starts round 38, waits for the client's hold (1 of 2: nothing leaves), holds too: the train goes; it
+##   host: starts round 25, waits for the client's hold (1 of 2: nothing leaves), holds too: the train goes; it
 ##         changes the map for both and checks its own arrival on Mondlicht
 ##   client: learns the line is open from the round alone, sends a real use request at the lever, plays the launch
 ##         from the host's one call (frozen, the launch's camera, the train off the rails), follows to Mondlicht
@@ -54,11 +54,11 @@ func _host_tick(_dt: float) -> void:
 			GameState.god_mode = true
 			MoonLine.speed = 6.0
 			if lever == null or lever.open:
-				_fail("host: no Moon line, or open before round 38")
+				_fail("host: no Moon line, or open before round 25")
 				_finish()
 				return
 			map.director.set_physics_process(false)
-			RoundManager.debug_set_round(38)
+			RoundManager.debug_set_round(25)
 			GameState.set_flag(&"moon_qa", true)
 			_goto("open")
 		"open":
@@ -85,7 +85,7 @@ func _host_tick(_dt: float) -> void:
 				_finish()
 		"departure":
 			if map.map_id == TARGET:
-				if not Campaign.active or RoundManager.current_round != 38 or map.players.size() != 2 or GameState.input_blocked:
+				if not Campaign.active or RoundManager.current_round != 25 or map.players.size() != 2 or GameState.input_blocked:
 					_fail("host arrival: campaign %s, round %d, players %d, blocked %s" % [str(Campaign.active), RoundManager.current_round, map.players.size(), str(GameState.input_blocked)])
 				_log("host is on Mondlicht, round %d" % RoundManager.current_round)
 				_goto("report")
@@ -142,10 +142,10 @@ func _client_tick(_dt: float) -> void:
 				_fail("client: the line never opened")
 				_client_finish()
 		"opened":   # (the round's number reaches a peer a moment after the signal that opened the line)
-			if RoundManager.current_round == 38 or _step_t > 3.0:
+			if RoundManager.current_round == 25 or _step_t > 3.0:
 				var pods: Node3D = (map.get_node("FrontExpress").get("engine") as Node).get_node_or_null("MoonPods") as Node3D
 				_log("client sees the line open: round %d, boosters %s, beam %.2f" % [RoundManager.current_round, str(pods != null and pods.visible), (map.get_node("FrontExpress/MoonGate/StopBeam") as Node3D).position.y])
-				if RoundManager.current_round != 38:
+				if RoundManager.current_round != 25:
 					_fail("client: open in round %d" % RoundManager.current_round)
 				if pods == null or not pods.visible:
 					_fail("client: open without boosters")

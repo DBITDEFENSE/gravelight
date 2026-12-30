@@ -2,12 +2,12 @@ extends Node
 ## Headless smoke for the Moon line (DECISIONS T-585): a solo run with 2 bots on the joined map, begun in the
 ## valley so the squad and the Express are at Kaltenbrunn.
 ##   1. the lever stands on Kaltenbrunn's platform, shut: its prompt says until when, the gate's beam is down, the
-##      engines carry no boosters; round 37 changes nothing
-##   2. round 38 starts: the line opens (beam hoisted, boosters on both engines, the lever answers); a bot cannot
+##      engines carry no boosters; round 24 changes nothing
+##   2. round 25 starts: the line opens (beam hoisted, boosters on both engines, the lever answers); a bot cannot
 ##      use it, a player too far cannot, and with the Express away it only says to call it
 ##   3. the human holds the lever with the Express idle at Kaltenbrunn: the round loop stops, everyone is frozen
 ##      and safe, the launch plays (speeded up) and the train leaves the rails and climbs
-##   4. Mondlicht loads: a campaign run, the end of round 38 with round 39 next, every player's weapons, ammo,
+##   4. Mondlicht loads: a campaign run, the end of round 25 with round 26 next, every player's weapons, ammo,
 ##      Scrip and perks are back, input is free
 ## Usage: godot --headless --fixed-fps 60 --audio-driver Dummy --path . res://gravelight/tools_src/smoke_front_moon.tscn
 ## Prints "[moon] ..." lines and RESULT PASS/FAIL (exit code 0/1). With -- --film, in a window, it records the
@@ -174,33 +174,33 @@ func _run() -> void:
 	var lift: float = float(lever.spec.gate.lift_m)
 	var beam: Node3D = ex.get_node_or_null("MoonGate/StopBeam") as Node3D
 	var pods: Array = [ex.get("engine").get_node_or_null("MoonPods"), ex.get("tail").get_node_or_null("MoonPods")]
-	_check(after == 37, "it waits for round 37 to be over")
+	_check(after == 24, "it waits for round 24 to be over")
 	_check(int(ex.get("dock")) == 1 and ex.get("state") == &"idle", "the Express stands idle at Kaltenbrunn")
 	_check((lever.global_position as Vector3).distance_to((ex.get("platforms") as Array)[1]) < 12.0, "the lever is on Kaltenbrunn's platform (%.1f m from its middle)" % (lever.global_position as Vector3).distance_to((ex.get("platforms") as Array)[1]))
 	_check(ex.get_node_or_null("MoonRamp") != null and (ex.get_node_or_null("Buffer") == null or not (ex.get_node("Buffer") as Node3D).visible), "the ramp is built and the old buffer is gone")
 
 	# ---- shut
 	_check(not lever.open and not lever.can_interact(human), "round %d: the line is shut" % RoundManager.current_round)
-	_check(str(lever.get_prompt(human)) == str(words.shut) % 37, "its prompt says until when: %s" % str(lever.get_prompt(human)))
+	_check(str(lever.get_prompt(human)) == str(words.shut) % 24, "its prompt says until when: %s" % str(lever.get_prompt(human)))
 	_check(beam != null and absf(beam.position.y) < 0.01, "the gate's beam is down")
 	_check(pods[0] != null and pods[1] != null and not (pods[0] as Node3D).visible and not (pods[1] as Node3D).visible, "the engines carry no boosters")
 	map.director.kill_all(true)
-	RoundManager.debug_set_round(37)
-	await _until(func() -> bool: return _rounds.has(37), 20.0)
+	RoundManager.debug_set_round(24)
+	await _until(func() -> bool: return _rounds.has(24), 20.0)
 	await _frames(5)
-	_check(_rounds.has(37) and not lever.open and not lever.can_interact(human), "round 37: still shut")
+	_check(_rounds.has(24) and not lever.open and not lever.can_interact(human), "round 24: still shut")
 	human.global_position = (lever.global_position as Vector3) + (lever.global_basis as Basis) * Vector3(0, 0.1, -1.2)
 	human.velocity = Vector3.ZERO
 	await _frames(3)
 	human.use_interactable(lever)
 	await _frames(2)
-	_check(not lever.departing and lever.votes.is_empty(), "holding the lever in round 37 does nothing")
+	_check(not lever.departing and lever.votes.is_empty(), "holding the lever in round 24 does nothing")
 
-	# ---- round 38: open
+	# ---- round 25: open
 	map.director.kill_all(true)
-	RoundManager.debug_set_round(38)
+	RoundManager.debug_set_round(25)
 	var opened: bool = await _until(func() -> bool: return lever.open, 20.0)
-	_check(opened and _rounds.has(38), "round 38 starts: the line opens")
+	_check(opened and _rounds.has(25), "round 25 starts: the line opens")
 	_check((pods[0] as Node3D).visible and (pods[1] as Node3D).visible, "both engines carry their boosters")
 	await _secs(float(lever.spec.gate.lift_s) + 0.6)
 	_check(absf(beam.position.y - lift) < 0.05, "the gate's beam is hoisted (%.2f m)" % beam.position.y)
@@ -279,13 +279,13 @@ func _run() -> void:
 	map = _map()
 	_check(Campaign.active and Campaign.carry.is_empty(), "a campaign run now; the carry was used up")
 	_check(not GameState.input_blocked, "input is free on the Moon")
-	_check(RoundManager.current_round == 38 and RoundManager.state == RoundManager.State.BREAK, "the Moon starts at the end of round 38 (round %d, state %d)" % [RoundManager.current_round, RoundManager.state])
+	_check(RoundManager.current_round == 25 and RoundManager.state == RoundManager.State.BREAK, "the Moon starts at the end of round 25 (round %d, state %d)" % [RoundManager.current_round, RoundManager.state])
 	_check(map.players.size() == 3 and get_tree().get_nodes_in_group(&"bots").size() == 2, "the same squad arrived (1 human + 2 bots)")
 	_verify(map)
 	_check(ProfileSave.is_map_unlocked(&"map04d_mondlicht"), "profile: Mondlicht unlocked by the trip")
 	RoundManager.break_left = 1.0
-	var r39: bool = await _until(func() -> bool: return RoundManager.current_round == 39 and RoundManager.state == RoundManager.State.ROUND, 12.0)
-	_check(r39, "round 39 began on the Moon")
+	var r26: bool = await _until(func() -> bool: return RoundManager.current_round == 26 and RoundManager.state == RoundManager.State.ROUND, 12.0)
+	_check(r26, "round 26 began on the Moon")
 	_finish()
 
 
@@ -294,7 +294,7 @@ func _run() -> void:
 ## JPEGs under .smoke_logs/film/. Run it in a window, never headless:
 ##   godot --fixed-fps 60 --resolution 1920x1080 --audio-driver Dummy --path . res://gravelight/tools_src/smoke_front_moon.tscn -- --film
 ## moon_ring: the Express leaves the Totenhafen quay; moon_conductor: the conductor in his coach at Kaltenbrunn;
-## moon_gate: round 38 starts and the gate's beam is hoisted; moon_launch: the game's own launch from the lever to
+## moon_gate: round 25 starts and the gate's beam is hoisted; moon_launch: the game's own launch from the lever to
 ## the white; moon_arrival: the squad on Mondlicht. The horde is held back: these are pictures of the line.
 ## T-589: a sixth, moon_flight, is the flight's film as the game shows it after the white (when the clip is on
 ## disk). With --takes=launch,flight (any of ring, conductor, gate, launch, flight, arrival) only those are
@@ -418,19 +418,19 @@ func _film(map: MapRoot, ex: Node, lever: Variant) -> void:
 			_eye.global_position = c0.lerp(c1, float(i) / 239.0)
 			_eye.look_at(head))
 
-	# ---- round 38 starts: the gate's beam goes up and the engines carry their boosters
+	# ---- round 25 starts: the gate's beam goes up and the engines carry their boosters
 	var g0 := Vector3(258.0, 7.2, 148.2)
 	var g1 := Vector3(256.4, 7.5, 147.3)
 	var gate := Vector3(246, 9.4, 145)
 	await _frame_up(map, g0, gate)
-	RoundManager.debug_set_round(38)
+	RoundManager.debug_set_round(25)
 	if _take("gate"):
 		await _roll("moon_gate", 4.5, func(i: int) -> void:
 			_eye.global_position = g0.lerp(g1, float(i) / 269.0)
 			_eye.look_at(gate))
 	else:
 		await _secs(float(lever.spec.gate.lift_s) + 1.0)
-	_check(bool(lever.open), "round 38 opened the line on film")
+	_check(bool(lever.open), "round 25 opened the line on film")
 
 	# ---- the launch, as the game plays it
 	human.global_position = (lever.global_position as Vector3) + (lever.global_basis as Basis) * Vector3(0, 0.1, -1.2)

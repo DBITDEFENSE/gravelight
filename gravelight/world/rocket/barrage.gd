@@ -116,7 +116,9 @@ func _ready() -> void:
 func _round(number: int, _special: bool) -> void:
 	if number >= int(cfg.get("prepare_from", 32)) and not done:
 		get_ready()
-	if Net.is_authority() and number == int(cfg.get("round", 35)) and GameState.phase == GameState.Phase.PLAYING:
+	# T-622: a squad that was on the Moon in that round finds it waiting when it is back (or the rest of it)
+	var due: bool = number == int(cfg.get("round", 35)) or (WorldMemory.came_back and number > int(cfg.get("round", 35)))
+	if Net.is_authority() and due and GameState.phase == GameState.Phase.PLAYING:
 		begin()
 
 

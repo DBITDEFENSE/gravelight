@@ -7,6 +7,7 @@ extends Node
 ## waits for them (they count as alive); `failsafe_s` later one that is still up leaves.
 
 const CONFIG: String = "res://data/gravelight/bosses/parade.json"
+const NearSpawn := preload("res://gravelight/enemies/near_spawn.gd")
 
 var cfg: Dictionary = {}
 var map: Node
@@ -18,7 +19,9 @@ var hud: BossHud
 var rounds: Dictionary = {}       # round -> the boss that came (tests, the town hall's board)
 var kills: int = 0
 var t: float = 0.0
+var at_spot: Vector3 = Vector3.INF   # where the next one has to stand (the Ring's king); INF: near the squad
 var _due: float = -1.0
+var _tries: int = 0
 var _paid: bool = false
 
 
@@ -94,15 +97,35 @@ func allowed() -> PackedStringArray:
 			continue
 		if str(b.get("event", "")) == "koloss" and map.get_node_or_null("KolossRound") == null:
 			continue
+		if not bool(b.get("deck", true)) or not own().is_empty() and not b.has("maps"):
+			continue   # (the egg's boss is not dealt; a map with bosses of its own has only those)
 		out.append(str(k))
 	return out
+
+
+## T-625: the block of a map with bosses of its own ({} none).
+func own() -> Dictionary:
+	return (cfg.get("by_map", {}) as Dictionary).get(String(map.get("map_id")), {})
+
+
+## The table as this map deals from it: its own order, and quiet for the first rounds after the squad gets there.
+func dealt() -> Dictionary:
+	var o: Dictionary = own()
+	return cfg if o.is_empty() else dealt_for(cfg, o, RoundManager.act_start)
+
+
+static func dealt_for(c: Dictionary, o: Dictionary, arrived: int) -> Dictionary:
+	var d: Dictionary = c.duplicate()
+	d["first"] = o.get("first", [])
+	d["from_round"] = maxi(int(c.get("from_round", 6)), arrived + int(o.get("after_arrival", 1)))
+	return d
 
 
 ## The boss a coming round will bring, for the board in the town hall ("" none).
 func forecast(r: int) -> String:
 	if rounds.has(r):
 		return str(rounds[r])
-	var p: Array = pick(r, QuestManager.match_seed, cfg, allowed())
+	var p: Array = pick(r, QuestManager.match_seed, dealt(), allowed())
 	return title(str(p[0]), p[1]) if str(p[0]) != "" else ""
 
 
@@ -113,6 +136,8 @@ func title(b_id: String, tw: Dictionary) -> String:
 		s = HomageEncounter.title_of(str(b["slot"]), HomageBoss.names_real(), b_id.to_upper())[0]
 		if b.has("with_slot"):
 			s += " & " + HomageEncounter.title_of(str(b["with_slot"]), HomageBoss.names_real(), "")[0]
+	elif b.has("with_name"):
+		s += " & " + str(b["with_name"])
 	if b_id == "cousins":
 		s = "THE COUSINS"
 	elif b_id == "der_koloss":
@@ -125,19 +150,32 @@ func _busy(r: int) -> bool:
 		return true
 	if HomageEncounter._begun_round == r and is_instance_valid(HomageEncounter._begun_by) and HomageEncounter._begun_by.is_inside_tree():
 		return true
+	var mc: Node = map.find_child("MondlichtController", true, false)
+	if mc != null and mc.get("boss") != null and is_instance_valid(mc.get("boss")) and (mc.get("boss") as HomageBoss).is_active():
+		return true   # the Account Manager has the floor
+	if fighting():
+		return true   # last round's boss is still up (the Tide King outlives a round)
 	return director._boss_pending >= 0.0
+
+
+## A boss of the parade is on its way or on its feet.
+func fighting() -> bool:
+	return _due >= 0.0 or up.any(func(e: Array) -> bool: return is_instance_valid(e[0]) and (e[0] as Zombie).is_active())
 
 
 func _on_round(r: int, _special: bool) -> void:
 	if not Net.is_authority() or EggMode.on() or r < int(cfg.get("from_round", 6)):
 		return
-	_clear_bodies()
+	if not fighting():
+		_clear_bodies()
 	if _busy(r):
 		var who: HomageEncounter = HomageEncounter._begun_by if HomageEncounter._begun_round == r and is_instance_valid(HomageEncounter._begun_by) else null
 		rounds[r] = "THE COUSINS" if who == null and director._boss_pending < 0.0 else (who.boss_id.to_upper().replace("_", " ") if who != null else "DER STEIGER")
 		print("[parade] round %d: %s has it" % [r, rounds[r]])
 		return
-	var p: Array = pick(r, QuestManager.match_seed, cfg, allowed())
+	var p: Array = pick(r, QuestManager.match_seed, dealt(), allowed())
+	if str(p[0]) == "":
+		return
 	call_up(str(p[0]), p[1])
 
 
@@ -163,6 +201,7 @@ func call_up(b_id: String, tw: Dictionary = {}) -> bool:
 	t = 0.0
 	_paid = false
 	_due = float(cfg.get("spawn_after_s", 6.0))
+	_tries = 0
 	AudioDirector.play_2d("boss_roar_low", -6.0, 0.0)
 	return true
 
@@ -170,8 +209,10 @@ func call_up(b_id: String, tw: Dictionary = {}) -> bool:
 func _process(delta: float) -> void:
 	if _due >= 0.0:
 		_due -= delta
-		if _due < 0.0 and not _bring():
-			_due = 0.5
+		if _due < 0.0:
+			_tries += 1
+			if not _bring():
+				_due = 0.5
 		return
 	if up.is_empty() or _paid:
 		return
@@ -187,7 +228,7 @@ func _process(delta: float) -> void:
 	if left == 0:
 		_paid = true
 		_reward(at)
-	elif t > float(cfg.get("failsafe_s", 240.0)):
+	elif t > float((cfg["entries"][id] as Dictionary).get("failsafe_s", cfg.get("failsafe_s", 240.0))):
 		_paid = true
 		for e: Array in up:
 			if is_instance_valid(e[0]) and (e[0] as Zombie).is_active():
@@ -210,9 +251,12 @@ func _bring() -> bool:
 		names.append(names[0])
 	var spots: Array = []
 	for n: Array in names:
-		var at: Vector3 = director.boss_spawn_point(1.0 if str(n[0]).begins_with("totenross") else 0.5, 2.5)
+		var clear: Array = b.get("clear", [1.0 if str(n[0]).begins_with("totenross") else 0.5, 2.5])
+		var at: Vector3 = at_spot if at_spot.is_finite() else director.boss_spawn_point(float(clear[0]), float(clear[1]))
 		if not at.is_finite():
 			at = director.boss_spawn_point(0.48, 1.95)
+		if not at.is_finite() and _tries >= 5:   # T-625: a squad with its back to something (the Ring's stones): further off, in plain sight
+			at = NearSpawn.find(director, 7.0, 30.0, 0.6, 2.2, false, true)
 		if not at.is_finite():
 			return false
 		spots.append(at)
@@ -230,6 +274,8 @@ func _bring() -> bool:
 		if float(twist.get("size", 1.0)) != 1.0 and z._pivot != null:
 			z._pivot.scale *= float(twist["size"])
 		var tl: PackedStringArray = [str(b.get("name", "")), str(b.get("small", ""))]
+		if i > 0 and b.has("with_name") and int(twist.get("count", 1)) == 1:
+			tl = [str(b["with_name"]), str(b.get("with_small", ""))]
 		if str(names[i][1]) != "":
 			tl = HomageEncounter.title_of(str(names[i][1]), HomageBoss.names_real(), str(names[i][0]).to_upper())
 		var big: String = (str(twist.get("title", "")) + " " + tl[0]).strip_edges()
@@ -244,6 +290,7 @@ func _bring() -> bool:
 		up.append([z, key])
 		print("[parade] %s at %s, %d hp" % [big, str(z.global_position.snapped(Vector3.ONE * 0.1)), int(z.max_hp)])
 	RoundManager.stage(self, false)
+	at_spot = Vector3.INF
 	return not up.is_empty()
 
 
@@ -294,6 +341,12 @@ func _make(actor: String, at: Vector3, hp: float) -> Zombie:
 			z = HoundBoss.new()
 		"paul":
 			z = Paul.new()
+		"first_man":
+			z = FirstMan.new()
+		"weaver":
+			z = Weaver.new()
+		"tide_king":
+			z = TideKing.new()
 		"totenross", "totenross_fuhrmann":
 			var h: HorseBoss = HorseBoss.new()
 			h.boss_key = actor
@@ -326,6 +379,8 @@ func _reward(at: Vector3) -> void:
 
 
 func _on_end(_r: int) -> void:
+	if up.any(func(e: Array) -> bool: return is_instance_valid(e[0]) and (e[0] as Zombie).is_active()):
+		return
 	_due = -1.0
 	RoundManager.stage(self, false)
 	HomageBoss.sync_fight_flag(get_tree(), null)

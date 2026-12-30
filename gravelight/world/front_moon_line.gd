@@ -1,8 +1,8 @@
 extends Interactable
 ## T-585 (the owner: "add a route from the spur where the train activates its rocket boosters and blasts to the
-## moon map, only after round 37"): the Moon line. Kaltenbrunn's spur runs on past its end, north of the east
-## strip's apron and up a launch ramp. Until round 37 is over the gate is shut and the lever on the platform only
-## says so. From round 38 the gate's beam is hoisted, both engines carry two boosters over the boiler, and the
+## moon map, only after round 37"; since T-621 "Make the rocket train available at round 25"): the Moon line. Kaltenbrunn's spur runs on past its end, north of the east
+## strip's apron and up a launch ramp. Until round 24 is over the gate is shut and the lever on the platform only
+## says so. From round 25 the gate's beam is hoisted, both engines carry two boosters over the boiler, and the
 ## lever answers: with the Express idle at Kaltenbrunn every living player holds it, standing at it (the
 ## evacuation bomber's rule), and the train lights its boosters, runs up the ramp and flies at the Moon. The squad
 ## arrives on Mondlicht with everything it carried, one round on, as from a campaign exfil (Campaign.snapshot,
@@ -217,7 +217,7 @@ func _show_open(news: bool) -> void:
 
 
 ## The open line's mark on the squad's maps: once, as soon as the match has its map state (a match begun past
-## round 37 opens the line before it has one, so the lever's tick asks again).
+## round 24 opens the line before it has one, so the lever's tick asks again).
 func _mark() -> void:
 	if not open or _said.has("marker"):
 		return

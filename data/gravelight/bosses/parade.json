@@ -3,7 +3,9 @@
   "from_round": 6, "spawn_after_s": 6.0, "horde_fraction": 0.7, "failsafe_s": 240.0,
   "hp": {"base": 4500, "per_round": 1100, "player_step": 0.6},
   "scrip_per_player": 750, "scrip_per_round": 50, "drops": ["resupply", "double_scrip", "deaths_door", "fortify"],
-  "maps": ["map00_crossroads", "map01_kaltenbrunn", "map02_totenhafen"],
+  "maps": ["map00_crossroads", "map01_kaltenbrunn", "map02_totenhafen", "map04d_mondlicht"],
+  "_by_map": "T-625: a map with bosses of its own: only those come there, in its own order; the first `after_arrival` rounds after the squad gets there (a rocket ride, the teleporter) are quiet, and never before from_round.",
+  "by_map": {"map04d_mondlicht": {"after_arrival": 1, "first": ["first_man", "weaver", "first_weaver"]}},
   "first": ["hammer", "hoellenhund", "reach", "totenross", "cousins", "alix", "der_koloss", "testpilot", "paul", "hammer_reach", "totenross_fuhrmann"],
   "entries": {
     "hammer": {"kind": "actor", "actor": "hammer", "slot": "cousin_1", "homage": true, "hp": 0.9},
@@ -17,7 +19,11 @@
     "totenross": {"kind": "actor", "actor": "totenross", "name": "DAS TOTENROSS", "small": "", "hp": 1.1, "outdoor": true},
     "totenross_fuhrmann": {"kind": "actor", "actor": "totenross_fuhrmann", "name": "DER FUHRMANN", "small": "", "hp": 1.2, "outdoor": true},
     "testpilot": {"kind": "actor", "actor": "testpilot", "name": "THE TEST PILOT", "small": "MAJ. C. ROURKE", "hp": 0.9},
-    "paul": {"kind": "actor", "actor": "paul", "slot": "paul", "homage": true, "hp": 1.3}
+    "paul": {"kind": "actor", "actor": "paul", "slot": "paul", "homage": true, "hp": 1.3},
+    "first_man": {"kind": "actor", "actor": "first_man", "name": "DER ERSTE MANN", "small": "HPTM. A. VOSS, WIEDERKEHR 1", "hp": 1.15, "maps": ["map04d_mondlicht"], "clear": [0.9, 3.0]},
+    "weaver": {"kind": "actor", "actor": "weaver", "name": "DIE WEBERIN", "small": "ACHT BEINE, KEIN SCHLAF", "hp": 1.0, "maps": ["map04d_mondlicht"], "clear": [1.1, 2.2]},
+    "first_weaver": {"kind": "actor", "actor": "first_man", "with": "weaver", "name": "DER ERSTE MANN", "small": "HPTM. A. VOSS, WIEDERKEHR 1", "with_name": "DIE WEBERIN", "with_small": "ACHT BEINE, KEIN SCHLAF", "hp": 0.7, "maps": ["map04d_mondlicht"], "clear": [1.1, 3.0]},
+    "tide_king": {"kind": "actor", "actor": "tide_king", "name": "DER GEZEITENKÖNIG", "small": "DEN DIE NEUN RUFEN", "hp": 2.2, "maps": ["map04d_mondlicht"], "clear": [1.6, 4.2], "deck": false, "failsafe_s": 900.0}
   },
   "twists": [
     {"id": "giant", "title": "GIANT", "hp": 1.5, "damage": 1.2, "cooldown": 1.0, "speed": 0.95, "size": 1.3},

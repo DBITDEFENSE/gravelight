@@ -104,6 +104,18 @@
       "name": "Der Fuhrmann",
       "score": 90
     },
+    "first_man": {
+      "name": "Der Erste Mann",
+      "score": 90
+    },
+    "weaver": {
+      "name": "Die Weberin",
+      "score": 90
+    },
+    "tide_king": {
+      "name": "Der Gezeitenkoenig",
+      "score": 100
+    },
     "hoellenhund": {
       "name": "Der Hoellenhund",
       "score": 90

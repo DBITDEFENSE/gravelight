@@ -318,8 +318,36 @@ static func base_mat(kind: String) -> StandardMaterial3D:
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			m.roughness = 0.05
 			m.metallic = 0.2
-		"glow_violet", "glow_amber", "glow_red":
-			var gc: Color = {"glow_violet": Color(0.65, 0.3, 1.0), "glow_amber": Color(1.0, 0.6, 0.2), "glow_red": Color(1.0, 0.25, 0.15)}[kind]
+		"moonsilver":   # T-624: a fin's metal, polished by dust
+			m.albedo_color = Color(0.74, 0.78, 0.86)
+			m.metallic = 0.92
+			m.roughness = 0.24
+			m.normal_enabled = true
+			m.normal_texture = _noise_tex("metal_normal", 11, 0.12, null, true)
+			m.normal_scale = 0.2
+			m.uv1_scale = Vector3(7, 7, 7)
+		"moonice":
+			m.albedo_color = Color(0.55, 0.8, 0.95)
+			m.albedo_texture = _noise_tex("moonice", 23, 0.05, _gradient([[0.0, Color(0.55, 0.75, 0.95)], [0.5, Color(0.85, 0.95, 1.0)], [0.62, Color.WHITE], [1.0, Color(0.6, 0.85, 1.0)]]), false)
+			m.roughness = 0.08
+			m.metallic_specular = 0.8
+			m.emission_enabled = true
+			m.emission = Color(0.12, 0.42, 0.62)
+			m.emission_energy_multiplier = 0.7
+			m.normal_enabled = true
+			m.normal_texture = _noise_tex("ice_normal", 27, 0.05, null, true)
+			m.normal_scale = 0.6
+			m.uv1_scale = Vector3(6, 6, 6)
+		"teal_paint":
+			m.albedo_color = Color(0.05, 0.3, 0.33)
+			m.roughness = 0.42
+			m.metallic = 0.1
+		"mirror":
+			m.albedo_color = Color(0.95, 0.93, 0.88)
+			m.metallic = 1.0
+			m.roughness = 0.05
+		"glow_violet", "glow_amber", "glow_red", "glow_gold", "glow_ice":
+			var gc: Color = {"glow_violet": Color(0.65, 0.3, 1.0), "glow_amber": Color(1.0, 0.6, 0.2), "glow_red": Color(1.0, 0.25, 0.15), "glow_gold": Color(1.0, 0.72, 0.28), "glow_ice": Color(0.35, 0.8, 1.0)}[kind]
 			m.albedo_color = gc
 			m.emission_enabled = true
 			m.emission = gc
@@ -2090,6 +2118,145 @@ func _w_frag() -> void:
 	box(Vector3(0.01, 0.07, 0.004), Vector3.ZERO, "steel", Vector3(0, 0, -10), group("Spoon", Vector3(0.02, 0.02, 0)))
 	ring(0.008, 0.011, Vector3.ZERO, "steel", "z", group("Pin", Vector3(-0.012, 0.05, 0)))
 	meta("none", 0.08)
+
+
+## T-624: the Frost Fan. Five barrels spread like a hand over a block of ice in a steel cage; a cold line runs from it
+## to every barrel.
+func _w_frost_fan() -> void:
+	prof(P([[0.13, 0.055], [-0.17, 0.06], [-0.2, 0.045], [-0.2, 0.0], [-0.12, -0.012], [0.13, 0.0]]), 0.046, "steel")
+	box(Vector3(0.05, 0.012, 0.3), Vector3(0, 0.062, -0.03), "teal_paint")
+	for i: int in 5:   # the fan
+		var a: float = (i - 2) * 7.0
+		var g: Node3D = group("Fan%d" % i, Vector3((i - 2) * 0.0125, 0.032, -0.19))
+		g.rotation_degrees.y = -a
+		tube(0.0125, 0.0135, 0.34, Vector3(0, 0, -0.17), "blued", "z", g)
+		tube(0.0085, 0.0085, 0.004, Vector3(0, 0, -0.341), "black", "z", g)
+		ring(0.0125, 0.0168, Vector3(0, 0, -0.33), "brass", "z", g)
+		ring(0.0125, 0.0158, Vector3(0, 0, -0.17), "steel", "z", g)
+		tube(0.0035, 0.0035, 0.2, Vector3(0, 0.0165, -0.13), "glow_ice", "z", g)
+	for i: int in 9:   # the bar across their mouths
+		var a: float = deg_to_rad((i - 4) * 3.9)
+		box(Vector3(0.026, 0.008, 0.012), Vector3(sin(a) * 0.33, 0.018, -0.17 - cos(a) * 0.33), "steel", Vector3(0, -rad_to_deg(a), 0))
+	var mag: Node3D = group("Mag", Vector3(0, 0.0, -0.1))   # the block, its cage
+	box(Vector3(0.062, 0.085, 0.12), Vector3(0, -0.056, 0), "moonice", Vector3(0, 0, 0), mag)
+	box(Vector3(0.03, 0.05, 0.07), Vector3(0, -0.056, 0), "glow_ice", Vector3(0, 12, 0), mag)
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			box(Vector3(0.007, 0.1, 0.007), Vector3(sx * 0.033, -0.056, sz * 0.062), "steel", Vector3.ZERO, mag)
+		for y: float in [-0.013, -0.1]:
+			box(Vector3(0.007, 0.008, 0.13), Vector3(sx * 0.033, y, 0), "brass", Vector3.ZERO, mag)
+	box(Vector3(0.074, 0.008, 0.138), Vector3(0, -0.105, 0), "steel", Vector3.ZERO, mag)
+	tube(0.009, 0.009, 0.13, Vector3(0.034, 0.04, -0.09), "copper")
+	tube(0.02, 0.02, 0.012, Vector3(0.036, 0.045, -0.01), "brass", "x")
+	tube(0.016, 0.016, 0.004, Vector3(0.0435, 0.045, -0.01), "cream", "x")
+	box(Vector3(0.002, 0.012, 0.002), Vector3(0.046, 0.049, -0.01), "glow_red", Vector3(30, 0, 0))
+	prof(P([[0.12, 0.05], [0.3, 0.02], [0.42, 0.012], [0.43, -0.1], [0.39, -0.11], [0.2, -0.035], [0.12, 0.0]]), 0.038, "wood")
+	box(Vector3(0.04, 0.12, 0.012), Vector3(0, -0.045, 0.43), "rubber", Vector3(-5, 0, 0))
+	box(Vector3(0.042, 0.02, 0.05), Vector3(0, 0.015, 0.36), "teal_paint")
+	trigger_group(-0.005, -0.002, "steel")
+	grip(0.055, 0.0, 0.1, "wood", 18.0, 0.044, 0.033)
+	rear_notch(0.08, 0.066, 0.016, "steel", 0.02, 0.006)
+	front_post(-0.5, 0.046, 0.082, "brass", false)
+	marker("Muzzle", Vector3(0, 0.032, -0.54))
+	lhand(Vector3(0, 0.004, -0.235), "z", 0.036)
+	meta("mag", 0.9)
+
+
+## T-624: the Moon Sickle. A short stock, a rail between two bowed arms, the crescent on it.
+func _w_moon_sickle() -> void:
+	prof(P([[0.12, 0.03], [-0.36, 0.034], [-0.4, 0.024], [-0.4, 0.008], [-0.12, -0.012], [0.12, -0.004]]), 0.03, "steel")
+	box(Vector3(0.012, 0.01, 0.42), Vector3(0, 0.038, -0.17), "brass")
+	for s: float in [-1.0, 1.0]:
+		var last: Vector3 = Vector3(s * 0.014, 0.022, -0.34)
+		for i: int in 7:   # the arms, bowed back
+			var t: float = (i + 1) / 7.0
+			var p: Vector3 = Vector3(s * (0.014 + 0.2 * sin(t * 1.45)), 0.022 + 0.012 * t, -0.34 + 0.12 * t * t)
+			_rod(last, p, lerpf(0.0115, 0.006, t), "moonsilver")
+			last = p
+		ball(0.011, last, "brass")
+		_rod(last, Vector3(s * 0.012, 0.04, -0.06), 0.0016, "glow_ice")   # the string of light
+		tube(0.012, 0.012, 0.03, Vector3(s * 0.024, 0.03, -0.055), "brass", "x")
+		box(Vector3(0.006, 0.028, 0.16), Vector3(s * 0.019, 0.012, -0.16), "wood")
+		for k: int in 3:
+			tube(0.0035, 0.0035, 0.003, Vector3(s * 0.0225, 0.012, -0.1 - k * 0.055), "brass", "x")
+	var blade: Node3D = group("Rocket", Vector3(0, 0.052, -0.2))
+	blade.rotation_degrees.y = 90.0
+	for e: Array in [[1.0, "moonsilver"], [1.045, "glow_ice"]]:
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		mi.mesh = MoonSickle.crescent(0.36, 0.045)
+		mi.scale = Vector3(0.4, 0.42 if float(e[0]) == 1.0 else 0.14, 0.4) * Vector3(float(e[0]), 1.0, float(e[0]))
+		mi.material_override = m(str(e[1]))
+		blade.add_child(mi)
+	var mag: Node3D = group("Mag", Vector3(0, -0.01, -0.13))   # two more, folded in a case
+	box(Vector3(0.028, 0.055, 0.12), Vector3(0, -0.03, 0), "blued", Vector3(-6, 0, 0), mag)
+	for k: int in 3:
+		box(Vector3(0.031, 0.004, 0.1), Vector3(0, -0.018 - k * 0.014, 0), "moonsilver" if k < 2 else "brass", Vector3(-6, 0, 0), mag)
+	prof(P([[0.11, 0.028], [0.26, 0.012], [0.33, 0.008], [0.34, -0.075], [0.31, -0.085], [0.17, -0.03], [0.11, -0.004]]), 0.03, "wood")
+	box(Vector3(0.032, 0.088, 0.01), Vector3(0, -0.035, 0.34), "brass", Vector3(-5, 0, 0))
+	trigger_group(-0.005, -0.004, "brass")
+	grip(0.05, -0.002, 0.095, "wood", 18.0, 0.042, 0.031)
+	rear_notch(0.03, 0.04, 0.05, "brass", 0.018, 0.006)
+	front_post(-0.385, 0.03, 0.0868, "brass", false)
+	marker("Muzzle", Vector3(0, 0.05, -0.42))
+	lhand(Vector3(0, -0.002, -0.245), "z", 0.027)
+	meta("mag", 0.76)
+
+
+## A round rod between two points (the prims here are laid along an axis).
+func _rod(a: Vector3, b: Vector3, r: float, kind: String, parent: Node3D = null) -> void:
+	var d: Vector3 = b - a
+	var mi: MeshInstance3D = tube(r, r, d.length() + r * 0.6, Vector3.ZERO, kind, "z", parent)
+	mi.transform = Transform3D(Basis.looking_at(d.normalized(), Vector3.UP if absf(d.normalized().y) < 0.95 else Vector3.RIGHT), (a + b) * 0.5) * mi.transform
+
+
+## T-624: the Suncatcher. A mirror behind that gathers the light, a barrel of three lenses that lets it go.
+func _w_suncatcher() -> void:
+	tube(0.03, 0.034, 0.24, Vector3(0, 0.04, -0.05), "brass")
+	tube(0.036, 0.036, 0.018, Vector3(0, 0.04, 0.075), "steel")
+	tube(0.036, 0.036, 0.014, Vector3(0, 0.04, -0.17), "steel")
+	for i: int in 5:
+		ring(0.031, 0.036, Vector3(0, 0.04, 0.045 - i * 0.045), "bronze")
+	for k: int in 4:   # four rods carry the lenses
+		var a: float = TAU * (k + 0.5) / 4.0
+		_rod(Vector3(cos(a) * 0.033, 0.04 + sin(a) * 0.033, -0.16), Vector3(cos(a) * 0.028, 0.04 + sin(a) * 0.028, -0.6), 0.0042, "steel")
+	for e: Array in [[-0.27, 0.036], [-0.4, 0.033], [-0.53, 0.03]]:
+		ring(float(e[1]) - 0.005, float(e[1]) + 0.004, Vector3(0, 0.04, float(e[0])), "brass")
+		ball(float(e[1]) - 0.004, Vector3(0, 0.04, float(e[0])), "glass", Vector3(1, 1, 0.34))
+		for k: int in 3:
+			var a: float = TAU * k / 3.0 + 0.5
+			tube(0.0045, 0.0045, 0.01, Vector3(cos(a) * (float(e[1]) + 0.004), 0.04 + sin(a) * (float(e[1]) + 0.004), float(e[0])), "steel", "y")
+	tube(0.0085, 0.012, 0.4, Vector3(0, 0.04, -0.37), "glow_gold")
+	ring(0.016, 0.034, Vector3(0, 0.04, -0.6), "brass")
+	tube(0.02, 0.026, 0.03, Vector3(0, 0.04, -0.615), "bronze")
+	var dish: Node3D = group("Dial", Vector3(0, 0.115, 0.045))   # the mirror, tipped back to the sky
+	dish.rotation_degrees.x = -52.0
+	for j: int in 4:
+		var r0: float = 0.018 + j * 0.017
+		var y: float = 0.0009 * (j + 1) * (j + 1) * 1.6
+		ring(r0 - 0.009, r0 + 0.0095, Vector3(0, 0, -y), "mirror", "z", dish)
+	ring(0.076, 0.083, Vector3(0, 0, -0.026), "brass", "z", dish)
+	tube(0.0035, 0.0035, 0.07, Vector3(0, 0, -0.035), "brass", "z", dish)
+	ball(0.0095, Vector3(0, 0, -0.072), "glow_gold", Vector3.ONE, dish)
+	_rod(Vector3(0, 0.07, 0.05), Vector3(0, 0.112, 0.047), 0.007, "steel")
+	var mag: Node3D = group("Mag", Vector3(0, 0.0, -0.085))   # the cell
+	tube(0.02, 0.02, 0.1, Vector3(0, -0.05, 0), "glass", "y", mag)
+	tube(0.0125, 0.0125, 0.085, Vector3(0, -0.05, 0), "glow_gold", "y", mag)
+	for y: float in [-0.002, -0.1]:
+		tube(0.0235, 0.0235, 0.012, Vector3(0, y, 0), "brass", "y", mag)
+	for k: int in 3:
+		var a: float = TAU * k / 3.0
+		tube(0.0025, 0.0025, 0.1, Vector3(cos(a) * 0.022, -0.05, sin(a) * 0.022), "brass", "y", mag)
+	prof(P([[0.08, 0.055], [0.24, 0.035], [0.37, 0.028], [0.385, -0.085], [0.35, -0.095], [0.19, -0.022], [0.08, 0.008]]), 0.036, "wood_red")
+	box(Vector3(0.038, 0.12, 0.011), Vector3(0, -0.029, 0.385), "brass", Vector3(-6, 0, 0))
+	box(Vector3(0.039, 0.012, 0.1), Vector3(0, 0.022, 0.24), "brass", Vector3(6, 0, 0))
+	prof(P([[-0.17, 0.02], [-0.33, 0.012], [-0.34, -0.012], [-0.17, -0.022]]), 0.038, "wood_red")
+	trigger_group(-0.01, 0.004, "brass")
+	grip(0.05, 0.004, 0.1, "wood_red", 17.0, 0.043, 0.032)
+	rear_aperture(0.09, 0.098, 0.072, "brass", 0.005)
+	front_post(-0.53, 0.07, 0.098, "brass", false)
+	marker("Muzzle", Vector3(0, 0.04, -0.63))
+	lhand(Vector3(0, -0.004, -0.255), "z", 0.03)
+	meta("mag", 1.0)
 
 
 func _w_generic() -> void:

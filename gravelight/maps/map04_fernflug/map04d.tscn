@@ -8948,7 +8948,7 @@ display_name = "Fernflug — Act IV: Mondlicht"
 start_zone = &"A_RECEPTION"
 intro_text = "MONDLICHT
 Regional Retention Relay RR-7  ·  the Moon's near side"
-quest_files = PackedStringArray("res://data/gravelight/quests/map04_kuendigung.json", "res://data/gravelight/quests/map04d_smile.json")
+quest_files = PackedStringArray("res://data/gravelight/quests/map04_kuendigung.json", "res://data/gravelight/quests/map04d_smile.json", "res://data/gravelight/quests/map04d_ring.json")
 power_on_at_start = true
 nav_zone_bits = {
 &"A_RECEPTION": 1,

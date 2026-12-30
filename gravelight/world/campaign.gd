@@ -252,6 +252,7 @@ static func snapshot(map: MapRoot, target: StringName, cutscene_id: String) -> D
 		"companion": JakubCompanion.snapshot_of(map),   # Jakub (U02 section 6.2): {} unless he is with the squad
 		"quests": QuestManager.carry_snapshot(target),   # UPDATE 07 (T-114): Map 4's egg spans the acts
 		"flags": carried_flags(GameState.flags, cfg().get("carry_flags", [])),
+		"worlds": WorldMemory.pack(map),   # T-622: what the squad can come back to, as it was
 		"locker": WeaponLocker.carry_snapshot(),   # T-263: what each player locked away comes along to the next map's locker
 	}
 
@@ -282,6 +283,7 @@ static func arrival_payload(map_id: StringName) -> Dictionary:
 
 ## MapRoot, after match_started reset the flags: the carried flags are back before the act's systems read them.
 static func restore_flags(map: MapRoot) -> void:
+	WorldMemory.restore_early(map)   # T-622: this world's own, when the squad has been here before
 	var src: Dictionary = arrival_payload(map.map_id)
 	for f: Variant in (src.get("flags", {}) as Dictionary).keys():
 		GameState.flags[StringName(str(f))] = (src["flags"] as Dictionary)[f]
@@ -292,6 +294,7 @@ static func restore_quests(map: MapRoot) -> void:
 	var src: Dictionary = arrival_payload(map.map_id)
 	if src.is_empty():
 		return
+	WorldMemory.restore_quests(map)
 	QuestManager.apply_carry(src.get("quests", {}))
 
 
@@ -323,9 +326,13 @@ static func entry_is_upgraded(entry: Array, weapons: Dictionary) -> bool:
 ## Sets the static state and loads the target. Online: the host sends everyone (Net.travel).
 static func travel(payload: Dictionary, tree: SceneTree) -> void:
 	var target: StringName = StringName(str(payload.get("to", "")))
-	var scene: String = scene_for(target)
+	var scene: String = str(payload.get("scene", ""))   # T-622: One Front has several scenes under one map id
+	if scene == "":
+		scene = scene_for(target)
 	carry = payload
 	prepare_state(payload)
+	if payload.has("seed"):
+		QuestManager.pending_seed = int(payload["seed"])   # (a world one comes back to was dealt from this)
 	if Net.is_host():
 		Net.travel(scene, payload)
 		return
@@ -344,8 +351,8 @@ static func travel(payload: Dictionary, tree: SceneTree) -> void:
 static var preloading: String = ""
 
 
-static func preload_next(target: StringName) -> bool:
-	var scene: String = scene_for(target)
+static func preload_next(target: StringName, scene_path: String = "") -> bool:
+	var scene: String = scene_path if scene_path != "" else scene_for(target)
 	if scene == "":
 		return false
 	if preloading == scene:
@@ -474,6 +481,7 @@ static func on_rounds_started(map: MapRoot) -> void:
 		float(cfg().get("arrival_grace_seconds", 14.0)))
 	if map.hud != null:
 		map.hud.show_banner(str(cfg().get("arrival_banner", "%s\nRound %d")) % [map.display_name.to_upper(), arrival_round(left_on)], 4.0)
+	WorldMemory.after_rounds()
 	_arrival = {}
 
 

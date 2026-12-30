@@ -90,9 +90,9 @@ static func near(tree: SceneTree, p: Vector3, r: float = -1.0) -> bool:
 		var a: AirPost = n as AirPost
 		if a == null or not a.active:
 			continue
-		var rr: float = r if r > 0.0 else a.radius
+		var rr: float = maxf(r, a.radius)   # (T-626: the Ring of Nine is a wide one)
 		var d: Vector3 = p - a.global_position
-		if Vector2(d.x, d.z).length() <= rr and absf(d.y) < 2.5:
+		if Vector2(d.x, d.z).length() <= rr and absf(d.y) < maxf(2.5, a.radius):
 			return true
 	return false
 

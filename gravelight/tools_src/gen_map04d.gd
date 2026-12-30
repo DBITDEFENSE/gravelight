@@ -1259,7 +1259,7 @@ func _crew_pad() -> void:
 
 func build_gameplay_extra() -> void:
 	map_root.set("power_on_at_start", true)
-	map_root.set("quest_files", PackedStringArray(["res://data/gravelight/quests/map04_kuendigung.json", "res://data/gravelight/quests/map04d_smile.json"]))   # T-115
+	map_root.set("quest_files", PackedStringArray(["res://data/gravelight/quests/map04_kuendigung.json", "res://data/gravelight/quests/map04d_smile.json", "res://data/gravelight/quests/map04d_ring.json"]))   # T-115
 	# the smile side egg (docs/MAP4_FERNFLUG.md §9.2): a marker at the crater rim, in the vacuum, under the Earth
 	_node("res://gravelight/world/quest_interact.gd", "SmileMarker", {"target": &"smile_marker", "label_text": "THE RIM", "prompt_text": "look at the crack",
 		"missing_text": "Locked: %s"}, Vector3(0.0, 0.0, 104.0), 180.0)

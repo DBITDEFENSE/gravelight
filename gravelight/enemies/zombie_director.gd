@@ -1418,6 +1418,8 @@ static func kind_class_of(z: Zombie) -> int:
 		return 10
 	if z is HorseBoss:
 		return 11 if (z as HorseBoss).boss_key != "totenross_fuhrmann" else 12
+	if z is MoonBoss:   # T-625
+		return 13 if z is FirstMan else (14 if z is Weaver else 15)
 	return 0
 
 
@@ -1448,6 +1450,12 @@ func make_puppet_extra(kind_class: int) -> Zombie:
 			var hb: HorseBoss = HorseBoss.new()
 			hb.boss_key = "totenross" if kind_class == 11 else "totenross_fuhrmann"
 			z = hb
+		13:
+			z = FirstMan.new()
+		14:
+			z = Weaver.new()
+		15:
+			z = TideKing.new()
 		_:
 			z = Zombie.new()
 	z.director = self

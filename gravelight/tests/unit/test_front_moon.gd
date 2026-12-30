@@ -1,6 +1,6 @@
 extends GutTest
 ## T-585: the Moon line off Kaltenbrunn's spur (front_moon_line.gd, front_moon_art.gd; the numbers are
-## data/gravelight/front_express.json "moon"). What these hold: it opens only once round 37 is over, it goes to the
+## data/gravelight/front_express.json "moon"). What these hold: it opens only once round 24 is over, it goes to the
 ## Moon map, the rails leave the main line smoothly, climb all the way and keep off the apron and the ropeway, the
 ## launch runs out of rail before the picture goes white, and the boosters fit past the stations and under the gate.
 const Train := preload("res://gravelight/world/front_train.gd")
@@ -27,12 +27,12 @@ func _heading(curve: Curve3D, at: float) -> Vector3:
 	return (curve.sample_baked(at + 0.25) - curve.sample_baked(at - 0.25)).normalized()
 
 
-func test_the_line_opens_only_once_round_37_is_over() -> void:
+func test_the_line_opens_only_once_round_24_is_over() -> void:
 	var moon: Dictionary = _cfg().moon
-	assert_eq(int(moon.after_round), 37, "the owner's order: only after round 37")
-	for round_n in [0, 1, 20, 36, 37]:
+	assert_eq(int(moon.after_round), 24, "the owner's order: available at round 25")
+	for round_n in [0, 1, 20, 23, 24]:
 		assert_false(MoonLine.is_open(round_n, int(moon.after_round)), "shut in round %d" % round_n)
-	for round_n in [38, 39, 60, 200]:
+	for round_n in [25, 26, 60, 200]:
 		assert_true(MoonLine.is_open(round_n, int(moon.after_round)), "open in round %d" % round_n)
 
 
@@ -267,7 +267,7 @@ func test_the_words_are_all_there() -> void:
 	var words: Dictionary = moon.text
 	for key: String in ["sign", "sign_shut", "sign_open", "shut", "away", "ready", "opened", "aboard", "gone", "crossing", "arrive", "skip", "marker", "conductor_open", "conductor_go"]:
 		assert_true(words.has(key) and str(words[key]).strip_edges() != "", "words for '%s'" % key)
-	assert_string_contains(str(words.shut) % int(moon.after_round), "37")
+	assert_string_contains(str(words.shut) % int(moon.after_round), "24")
 	var ready := str(words.ready) % ["F", 1, 3]
 	assert_string_contains(ready, "[F]")
 	assert_string_contains(ready, "1 of 3")

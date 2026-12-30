@@ -324,6 +324,7 @@ func _ready() -> void:
 	if map_id == &"map04d_mondlicht":
 		MoonRebuild.build(self)   # T-617: the Moon's sky, ground, base and what stands on the plain
 	if has_node("TheDeep") or one_front or has_node("InnTown") or map_id == &"map01_kaltenbrunn":
+		MoonGate.attach(self)   # T-622: under One Front (the Moon's own end: MoonRebuild)
 		preload("res://gravelight/world/underground_access.gd").build(self)
 		preload("res://gravelight/world/transit_site.gd").finish(self)
 	MapState.attach(self, map_id)   # what the minimap / pause map know this match (Update 04, T-065)
@@ -464,6 +465,8 @@ func _ready() -> void:
 		(func() -> void: WebProfile.apply(self)).call_deferred()   # again for what spawns deferred (intel, lamp glow)
 	(func() -> void: RenderWarm.run(self)).call_deferred()   # first-use shader stalls paid at load (T-070)
 	LoadPump.tick(&"deferred set")
+	WorldMemory.restore(self)   # T-622: back in a world the squad left: its doors, zones, power, ruins
+	LoadPump.tick(&"memory")
 	if _online and Net.is_client():
 		session.report_loaded()
 		hud.show_banner("Rejoining the match..." if Net.rejoining else "Waiting for the host...", 2.0)
@@ -483,6 +486,8 @@ func start_rounds() -> void:
 	if not auto_rounds:
 		RoundManager.stop()
 	LazarusCinema.on_rounds_started(self, lz)   # T-194: FOURTH DAY / GRAVELIGHT ONE / STAUB; the intro waits for them
+	if one_front:
+		Campaign.active = false   # T-622: the joined map is no act of the campaign, whichever way one comes to it
 	if intro_text != "":
 		hud.show_banner(intro_text, 3.5)
 
@@ -587,6 +592,9 @@ func _spawn_players() -> void:
 
 ## Spawn marker for a player id: PlayerSpawn<pid> when the map has one, else the first marker.
 func spawn_transform(pid: int) -> Transform3D:
+	var gate: Variant = MoonGate.arrival(self, pid)   # T-622: the squad comes in by the Moon Gate
+	if gate != null:
+		return gate as Transform3D
 	if one_front and not valley_start and not start_row.is_empty():   # T-565: a start in a district of the list (the harbour)
 		var places: Array = start_row.spawns
 		var at: Array = places[clampi(GameState.player_ids.find(pid), 0, places.size() - 1)]

@@ -58,6 +58,7 @@ const HIT_GAP_MS: int = 70           # at most one hit burst + sound per boss in
 const WEAK_GAP_MS: int = 140
 
 static var _quad_cache: Dictionary = {}
+static var _soft_cache: Dictionary = {}
 static var _pm_cache: Dictionary = {}          # "kind@scale" -> ParticleProcessMaterial (shared, never edited after)
 ## Lights some kit holds dimmed: instance id -> [Light3D, true base energy, holders]. Two bosses dimming the same
 ## lamp share the one true base, and the lamp goes back to it when the last holder lets go.
@@ -381,9 +382,34 @@ static func _quad(kind: String) -> QuadMesh:
 	elif not bool(k[8]):
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if float(k[1]) >= 0.2 or bool(k[7]):   # T-625: a puff is a puff and a spark is round (they were bare squares)
+		m.albedo_texture = _soft(float(k[1]) >= 0.2)
 	q.material = m
 	_quad_cache[kind] = q
 	return q
+
+
+## A soft round spot; `cloudy`: with a ragged edge, for dust, smoke and steam.
+static func _soft(cloudy: bool) -> Texture2D:
+	var key: String = "soft_cloudy" if cloudy else "soft"
+	if _soft_cache.has(key):
+		return _soft_cache[key]
+	const N: int = 64
+	var n: FastNoiseLite = FastNoiseLite.new()
+	n.seed = 7
+	n.frequency = 0.055
+	n.fractal_octaves = 3
+	var im: Image = Image.create_empty(N, N, true, Image.FORMAT_RGBA8)
+	for y: int in N:
+		for x: int in N:
+			var d: float = Vector2(x + 0.5 - N * 0.5, y + 0.5 - N * 0.5).length() / (N * 0.5)
+			if cloudy:
+				d += n.get_noise_2d(x, y) * 0.55
+			im.set_pixel(x, y, Color(1, 1, 1, 1.0 - smoothstep(0.25 if cloudy else 0.0, 0.95, d)))
+	im.generate_mipmaps()
+	var t: ImageTexture = ImageTexture.create_from_image(im)
+	_soft_cache[key] = t
+	return t
 
 
 ## A continuous emitter of `kind` under `parent` at `pos` (local), scaled by `scale` (size and reach) and the VFX

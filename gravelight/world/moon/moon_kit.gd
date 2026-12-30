@@ -35,6 +35,12 @@ const FLAT: Dictionary = {
 	"water": [Color(0.05, 0.2, 0.26), 0.06, 0.1, null, 0.0, 0.8],
 	"glass": [Color(0.3, 0.42, 0.5), 0.03, 0.0, null, 0.0, 0.05],
 	"glass_dark": [Color(0.05, 0.08, 0.12), 0.05, 0.3, null, 0.0, 0.62],
+	"ring_slab": [Color(0.29, 0.275, 0.335), 0.82, 0.0, null, 0.0, 1.0],
+	"ring_slab_dark": [Color(0.165, 0.15, 0.205), 0.7, 0.0, null, 0.0, 1.0],
+	"ice": [Color(0.42, 0.66, 0.82), 0.1, 0.0, Color(0.1, 0.3, 0.45), 0.35, 1.0],
+	"ice_sheet": [Color(0.3, 0.52, 0.66), 0.05, 0.1, null, 0.0, 1.0],
+	"ice_clear": [Color(0.5, 0.76, 0.92), 0.04, 0.0, null, 0.0, 0.34],
+	"glow_ice": [Color(0.4, 0.8, 1.0), 0.3, 0.0, Color(0.3, 0.74, 1.0), 1.7, 1.0],
 	"glow_white": [Color(0.9, 0.93, 1.0), 0.4, 0.0, Color(0.9, 0.95, 1.0), 3.2, 1.0],
 	"glow_warm": [Color(1.0, 0.86, 0.64), 0.4, 0.0, Color(1.0, 0.78, 0.48), 3.0, 1.0],
 	"glow_orange": [Color(1.0, 0.45, 0.1), 0.4, 0.0, Color(1.0, 0.42, 0.08), 3.4, 1.0],
@@ -87,6 +93,11 @@ static func mat(key: String) -> Material:
 		m = _foil()
 	elif key == "solar":
 		m = _solar()
+	elif key == "boulder":
+		m = MoonGround.rock_material()
+	elif key == "dish":
+		m = _flat(FLAT["white"])
+		(m as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 	else:
 		m = Mats.get_mat(key)
 	if m != null and m.resource_name == "":

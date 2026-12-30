@@ -14,25 +14,30 @@ const Site := preload("res://gravelight/world/transit_site.gd")
 const EXPRESS: String = "res://data/gravelight/front_express.json"
 
 ## x, z of the air posts out on the plain (the two by the base are the scene's own).
-const AIR: Array = [[-45.0, 153.5], [56.0, 106.0], [-38.0, 108.0], [6.0, 132.0], [84.0, 142.0], [-70.0, 98.0], [44.0, 160.0]]
+const AIR: Array = [[-45.0, 153.5], [56.0, 106.0], [-38.0, 108.0], [6.0, 132.0], [84.0, 142.0], [-70.0, 98.0], [44.0, 160.0],
+	[-124.0, 98.0], [-124.0, 144.0], [-92.0, 122.0], [-105.0, 100.0]]
 ## name, from x z, to x z, seconds in the air.
 const PADS: Array = [
 	["YardPad_Halt", [-10.0, 98.0], [-30.0, 153.5], 4.6], ["YardPad_HaltBack", [-20.0, 154.0], [-6.0, 94.0], 4.6],
 	["YardPad_Crater", [12.0, 118.0], [55.0, 140.0], 4.2], ["YardPad_CraterBack", [54.0, 146.0], [10.0, 122.0], 4.2],
 	["YardPad_Lander", [41.0, 92.0], [64.0, 115.0], 3.6], ["YardPad_LanderBack", [62.0, 133.0], [44.0, 88.0], 4.2],
-	["YardPad_Sun", [-36.0, 100.0], [-60.0, 126.5], 3.6]]
+	["YardPad_Sun", [-36.0, 100.0], [-60.0, 126.5], 3.6],
+	["YardPad_Rille", [-72.0, 113.5], [-123.0, 125.0], 4.6], ["YardPad_RilleBack", [-127.0, 131.0], [-77.0, 108.0], 4.6]]
 ## Where the vacuum-rated dead come up (x, z); each only while somebody is within SPAWN_REACH of it.
 const SPAWNS: Array = [
 	[-16.0, 124.0], [20.0, 148.0], [-56.0, 146.0], [-72.0, 122.0], [-62.0, 70.0], [-12.0, 170.0], [30.0, 172.0], [70.0, 154.0], [88.0, 128.0],
-	[84.0, 100.0], [62.0, 74.0], [44.0, 112.0], [-50.0, 90.0], [6.0, 112.0]]
+	[84.0, 100.0], [62.0, 74.0], [44.0, 112.0], [-50.0, 90.0], [6.0, 112.0],
+	[-128.0, 106.0], [-154.0, 126.0], [-130.0, 164.0], [-152.0, 168.0], [-152.0, 88.0], [-130.0, 74.0], [-106.0, 86.0], [-103.0, 118.0], [-104.0, 162.0], [-82.0, 138.0], [-84.0, 98.0], [-74.0, 74.0]]
 const SPAWN_REACH: float = 62.0
 ## The rovers' stands: x, z, heading (degrees; 180 = away from the base).
-const ROVERS: Array = [[9.0, 71.0, 180.0], [-14.0, 160.5, 0.0]]
-const MASTS: Array = [[-15.0, 86.0], [30.0, 92.0], [-28.0, 124.0], [52.0, 122.0], [-64.0, 142.0], [18.0, 160.0], [82.0, 82.0]]
+const ROVERS: Array = [[9.0, 71.0, 180.0], [-14.0, 160.5, 0.0], [-77.0, 118.0, 90.0]]
+const MASTS: Array = [[-15.0, 86.0], [30.0, 92.0], [-28.0, 124.0], [52.0, 122.0], [-64.0, 142.0], [18.0, 160.0], [82.0, 82.0],
+	[-121.0, 119.0], [-88.0, 106.0], [-131.0, 143.0], [-128.0, 95.0], [-156.0, 118.0], [72.0, 148.0]]
 const HUT := Vector3(-34.0, 0.0, 139.0)
 const HALT := Vector3(-45.0, 0.6, 166.0)         # the middle of the Express, on its rails
 const LANDER := Vector3(73.0, 0.4, 124.0)
 const DRILL := Vector2(34.0, 131.0)
+const ICE_AT := Vector2(82.0, 160.0)
 
 var map: MapRoot
 var ground: MoonGround
@@ -94,8 +99,8 @@ func _settle_scene() -> void:
 		if n is ZoneVolume and (n as ZoneVolume).zone_id == &"C_YARD":
 			var v: ZoneVolume = n as ZoneVolume
 			var r: Rect2 = MoonGround.PLAY.grow_individual(8.0, 0.0, 8.0, 8.0)
-			v.position = Vector3(r.get_center().x, -9.0, r.get_center().y)
-			v.size = Vector3(r.size.x, 90.0, r.size.y)
+			v.position = Vector3(r.get_center().x, -13.0, r.get_center().y)
+			v.size = Vector3(r.size.x, 94.0, r.size.y)
 		elif n3.global_position.z > 60.5 and (n is JumpPad or n is AirPost or n is ZombieSpawn or s == "SmileMarker"):
 			n3.global_position.y = MoonGround.height(n3.global_position.x, n3.global_position.z)
 			if n is JumpPad:
@@ -523,15 +528,15 @@ func _small_things() -> void:
 		_solid(p + Vector3(-0.3, -0.2, -0.3), p + Vector3(0.3, 8.0, 0.3), false)
 	# which way to what
 	var s: Vector3 = MoonGround.on(3.4, 72.0)
-	MoonKit.strut(_g, s, s + Vector3.UP * 3.7, 0.12, "white")
-	var rows: Array = [["EXPRESS HALT", Vector2(-45, 160), "orange"], ["DRILL", DRILL, "violet"], ["LANDER", Vector2(73, 124), "teal"], ["SUN FARM", Vector2(-60, 113), "navy"], ["HUT 1  AIR", Vector2(-34, 139), "red"]]
+	MoonKit.strut(_g, s, s + Vector3.UP * 4.1, 0.12, "white")
+	var rows: Array = [["EXPRESS HALT", Vector2(-45, 160), "orange"], ["DRILL", DRILL, "violet"], ["LANDER", Vector2(73, 124), "teal"], ["SUN FARM", Vector2(-60, 113), "navy"], ["HUT 1  AIR", Vector2(-34, 139), "red"], ["RILLE  GATE", Vector2(-108, 148), "violet"], ["ICE WORKS", ICE_AT, "teal"]]
 	for i: int in rows.size():
 		var to: Vector2 = (rows[i][1] as Vector2) - Vector2(s.x, s.z)
 		var yaw: float = rad_to_deg(atan2(-to.y, to.x))
-		var g: Node3D = Props.group(_g, "Arrow%d" % i, s + Vector3.UP * (3.4 - i * 0.42), yaw)
+		var g: Node3D = Props.group(_g, "Arrow%d" % i, s + Vector3.UP * (3.9 - i * 0.4), yaw)
 		MoonKit.block(g, Vector3(0.05, -0.16, -0.025), Vector3(1.75, 0.16, 0.025), rows[i][2])
 		MoonKit.obox(g, Vector3(1.75, 0, 0), Vector3(0.226, 0.226, 0.05), rows[i][2], Vector3(0, 0, 45))
-		var mid: Vector3 = s + Vector3.UP * (3.4 - i * 0.42) + Vector3(to.normalized().x, 0, to.normalized().y) * 0.9
+		var mid: Vector3 = s + Vector3.UP * (3.9 - i * 0.4) + Vector3(to.normalized().x, 0, to.normalized().y) * 0.9
 		var n: Vector3 = Vector3(-to.normalized().y, 0, to.normalized().x) * 0.04
 		var label: String = "%s  %d m" % [rows[i][0], int(to.length() / 5.0) * 5]
 		MoonKit.text(self, label, mid + n, yaw, 0.17, Color.WHITE)

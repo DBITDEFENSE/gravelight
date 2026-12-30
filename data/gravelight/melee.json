@@ -258,6 +258,18 @@
       "shove": "immune",
       "shield": false
     },
+    "first_man": {
+      "shove": "immune",
+      "shield": false
+    },
+    "weaver": {
+      "shove": "immune",
+      "shield": false
+    },
+    "tide_king": {
+      "shove": "immune",
+      "shield": false
+    },
     "hoellenhund": {
       "shove": "immune",
       "shield": false

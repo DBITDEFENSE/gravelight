@@ -1,0 +1,323 @@
+{
+  "id": "map04d_ring",
+  "display_name": "The Ring of Nine",
+  "map": "map04d_mondlicht",
+  "maps": [
+    "map04d_mondlicht"
+  ],
+  "version": 1,
+  "_doc": "T-626 (the owner, 30 December: 'create an Easter egg' on the Moon). The pilot's log at the wreck, the Ear's order of five faces, the Ring touched in that order, its basin filled, the SUNCATCHER built from three parts, the Sun let into the basin, DER GEZEITENKOENIG. What is seen of it and its own rules: gravelight/world/moon/moon_ring.gd.",
+  "random": {
+    "order": {
+      "type": "permutation",
+      "items": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "count": 5
+    },
+    "places": {
+      "type": "pick_per_group",
+      "groups": {
+        "mirror": [
+          "a",
+          "b"
+        ],
+        "lens": [
+          "a",
+          "b"
+        ],
+        "cell": [
+          "a",
+          "b"
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "s1_log",
+      "type": "interact",
+      "act": 4,
+      "params": {
+        "target": "wreck_log"
+      },
+      "requires": [],
+      "bot_task": {
+        "type": "interact_sequence",
+        "target": {
+          "class": "QuestInteract",
+          "where": {
+            "target": "wreck_log"
+          }
+        },
+        "what": "the recorder in the wreck",
+        "ping": "INTEL"
+      },
+      "on_complete": [
+        {
+          "archive": "INT_M4_VOSSLOG"
+        },
+        {
+          "banner": "VOSS'S LAST WIRE · \"The stones sing. The big dish will hear them in the right order.\"",
+          "banner_s": 7.0
+        }
+      ],
+      "debug_skip": "quest skip map04d_ring s1_log"
+    },
+    {
+      "id": "s2_ear",
+      "type": "interact",
+      "act": 4,
+      "params": {
+        "target": "ear_desk"
+      },
+      "requires": [
+        "s1_log"
+      ],
+      "bot_task": {
+        "type": "interact_sequence",
+        "target": {
+          "class": "QuestInteract",
+          "where": {
+            "target": "ear_desk"
+          }
+        },
+        "what": "the Ear's desk",
+        "ping": "INTEL"
+      },
+      "on_complete": [
+        {
+          "banner": "THE EAR IS LISTENING · five faces of the Moon, in their order",
+          "banner_s": 5.0
+        }
+      ],
+      "debug_skip": "quest skip map04d_ring s2_ear"
+    },
+    {
+      "id": "s3_ring",
+      "type": "sequence",
+      "act": 4,
+      "params": {
+        "target": "moon_ring",
+        "inputs_from": "order",
+        "repeat_ok": true
+      },
+      "requires": [
+        "s2_ear"
+      ],
+      "bot_task": {
+        "type": "escort",
+        "target": {
+          "class": "RingStone",
+          "where": {
+            "index": 4
+          }
+        },
+        "what": "the Ring of Nine",
+        "ping": "STORY"
+      },
+      "on_complete": [
+        {
+          "banner": "THE RING IS AWAKE · it holds air, it is empty, and it is hungry",
+          "banner_s": 5.0
+        }
+      ],
+      "reset": {
+        "actions": [
+          {
+            "banner": "THE STONES GO DARK · something heard you",
+            "banner_s": 3.0
+          }
+        ]
+      },
+      "debug_skip": "quest skip map04d_ring s3_ring"
+    },
+    {
+      "id": "s4_fill",
+      "type": "kill_count",
+      "act": 4,
+      "params": {
+        "count": 18,
+        "per_extra_player": 6,
+        "center": [
+          -138.0,
+          0.9,
+          120.0
+        ],
+        "radius": 12.5
+      },
+      "requires": [
+        "s3_ring"
+      ],
+      "bot_task": {
+        "type": "escort",
+        "target": {
+          "class": "RingStone",
+          "where": {
+            "index": 4
+          }
+        },
+        "what": "the Ring's basin",
+        "ping": "STORY"
+      },
+      "on_complete": [
+        {
+          "banner": "THE BASIN IS FULL · it has never seen the Sun",
+          "banner_s": 5.0
+        }
+      ],
+      "debug_skip": "quest skip map04d_ring s4_fill"
+    },
+    {
+      "id": "s5_parts",
+      "type": "collect",
+      "act": 4,
+      "params": {
+        "tag": "suncatcher",
+        "count": 3
+      },
+      "requires": [],
+      "bot_task": {
+        "type": "collect",
+        "targets": {
+          "class": "MoonPart",
+          "where": {
+            "visible": true
+          }
+        },
+        "id_prop": "part_id",
+        "what": "the Suncatcher's parts",
+        "ping": "INTEL"
+      },
+      "on_complete": [
+        {
+          "banner": "MIRROR, LENS, CELL · there is a bench at the ice works",
+          "banner_s": 5.0
+        }
+      ],
+      "debug_skip": "quest skip map04d_ring s5_parts"
+    },
+    {
+      "id": "s6_build",
+      "type": "interact",
+      "act": 4,
+      "params": {
+        "target": "sun_bench"
+      },
+      "requires": [
+        "s5_parts"
+      ],
+      "bot_task": {
+        "type": "interact_sequence",
+        "target": {
+          "class": "SuncatcherBench"
+        },
+        "what": "the bench at the ice works",
+        "ping": "STORY"
+      },
+      "on_complete": [
+        {
+          "flag": "suncatcher_built"
+        },
+        {
+          "banner": "THE SUNCATCHER · it drinks sunlight; stand in the open to fill it",
+          "banner_s": 6.0
+        }
+      ],
+      "debug_skip": "quest skip map04d_ring s6_build"
+    },
+    {
+      "id": "s7_sun",
+      "type": "flag",
+      "act": 4,
+      "params": {
+        "flag": "tide_called"
+      },
+      "requires": [
+        "s4_fill",
+        "s6_build"
+      ],
+      "bot_task": {
+        "type": "escort",
+        "target": {
+          "class": "RingStone",
+          "where": {
+            "index": 4
+          }
+        },
+        "what": "the full basin",
+        "ping": "STORY"
+      },
+      "on_complete": [
+        {
+          "banner": "THE TIDE COMES IN",
+          "banner_s": 4.0
+        },
+        {
+          "shake": 0.6
+        }
+      ],
+      "debug_skip": "quest skip map04d_ring s7_sun"
+    },
+    {
+      "id": "s8_king",
+      "type": "flag",
+      "act": 4,
+      "params": {
+        "flag": "tide_king_dead"
+      },
+      "requires": [
+        "s7_sun"
+      ],
+      "bot_task": {
+        "type": "escort",
+        "target": {
+          "class": "RingStone",
+          "where": {
+            "index": 4
+          }
+        },
+        "what": "the king out of the basin",
+        "ping": "STORY"
+      },
+      "on_complete": [
+        {
+          "flag": "tide_settled"
+        },
+        {
+          "grant_all_perks": true
+        },
+        {
+          "scrip_all": 5000
+        },
+        {
+          "archive": "INT_M4_NINE"
+        },
+        {
+          "banner": "THE RING OF NINE · every tonic, 5,000 Scrip, and the Moon Gate is yours",
+          "banner_s": 7.0
+        }
+      ],
+      "debug_skip": "quest skip map04d_ring s8_king"
+    }
+  ],
+  "rewards": {
+    "match": [
+      "grant_all_perks",
+      "scrip_all:5000",
+      "flag:tide_settled"
+    ],
+    "profile": [
+      "archive:INT_M4_VOSSLOG",
+      "archive:INT_M4_NINE"
+    ]
+  }
+}

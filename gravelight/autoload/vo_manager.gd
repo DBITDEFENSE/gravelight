@@ -1590,10 +1590,14 @@ func _on_door_opened(_door_id: StringName, by_player: int) -> void:
 
 
 func _on_zone_opened(zone_id: StringName) -> void:
+	if WorldMemory.restoring:
+		return   # T-622: opened on an earlier visit
 	say_player("ZONE_" + String(zone_id).to_upper())
 
 
 func _on_power_activated() -> void:
+	if WorldMemory.restoring:
+		return
 	# A map that starts powered emits this right after match_started: no announcement then.
 	if _now - _match_t < 2.0:
 		return

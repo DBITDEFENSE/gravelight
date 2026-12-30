@@ -14,8 +14,8 @@ extends RefCounted
 ## comes first from there, as it always has). The train turns only at Kaltenbrunn's buffer stop and never sets
 ## back in open country. It has an engine at each end, two goods wagons and a conductor (front_conductor.gd).
 ## T-585 (the owner: "add a route from the spur where the train activates its rocket boosters and blasts to the
-## moon map, only after round 37"): Kaltenbrunn's track runs on past its buffer and up a launch ramp
-## (front_moon_line.gd). From round 38 the squad can send the train up it: the match goes on on Mondlicht.
+## moon map, only after round 37", then T-621: "Make the rocket train available at round 25"): Kaltenbrunn's track runs on past its buffer and up a launch ramp
+## (front_moon_line.gd). From round 25 the squad can send the train up it: the match goes on on Mondlicht.
 const Train := preload("res://gravelight/world/front_train.gd")
 const Stock := preload("res://gravelight/world/front_express_art.gd")
 const DATA := "res://data/gravelight/front_express.json"

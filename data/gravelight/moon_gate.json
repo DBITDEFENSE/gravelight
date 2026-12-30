@@ -1,0 +1,27 @@
+{
+  "_doc": "T-622 (the owner, 30 December: \"Create a tele-porter between one front and the moon\", \"Put the tele-porter in underground area in one front\"): the Moon Gate (gravelight/world/moon_gate.gd). One stands under One Front, in its own chamber south of the Twin Galleries (crossroads_line.gd BAYS), one in the Rille on Mondlicht. price: what waking the gate costs, once for the squad and for both ends (the flag moon_gate_awake travels with the squad). Every living player stands within ring_m of the middle, one of them holds the desk's lever for hold_s; spin_s later everyone is on the other side. It needs One Front's power, does not run while a boss stands, and rests after a jump until the round there is over. The round goes on where it was: a jump skips none. sides: map id -> where the middle of its plate is (the map's own frame), which way its desk faces (degrees), the map it leads to and the scene to load when the squad has not been there yet. Everything on the other side is as it was left (gravelight/world/world_memory.gd).",
+  "price": 3000,
+  "hold_s": 0.8,
+  "ring_m": 5.6,
+  "spin_s": 6.5,
+  "stand_m": 1.7,
+  "sides": {
+    "map00_crossroads": {"at": [10, -10, 90], "yaw": 180, "target": "map04d_mondlicht", "scene": "res://gravelight/maps/map04_fernflug/map04d.tscn", "style": "deep"},
+    "map04d_mondlicht": {"at": [-108, -7.4, 148], "yaw": 180, "target": "map00_crossroads", "scene": "res://gravelight/maps/front_inn.tscn", "style": "moon"}
+  },
+  "sounds": {"wake": "gate_wake", "hum": "ring_tide", "spin": "gate_spin", "go": "gate_go", "land": "gate_go"},
+  "text": {
+    "dead": "Moon Gate   /   No line from this front",
+    "power": "Moon Gate   /   Needs the power on",
+    "wake": "Hold [%s]   Wake the Moon Gate   /   Both ends, for good   /   %s",
+    "rest": "Moon Gate   /   Charging until this round is over",
+    "boss": "Moon Gate   /   Not while a boss stands",
+    "ready_front": "Hold [%s]   To the Moon   /   Everyone in the ring   /   %d of %d",
+    "ready_moon": "Hold [%s]   Back to the front   /   Everyone in the ring   /   %d of %d",
+    "awake": "THE MOON GATE IS AWAKE   /   BOTH ENDS",
+    "marker": "Moon Gate",
+    "sign": "MONDTOR",
+    "sign_small": "BITTE IM KREIS BLEIBEN",
+    "state": ["SCHLÄFT", "LÄDT", "BEREIT"]
+  }
+}

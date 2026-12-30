@@ -424,6 +424,22 @@
       "placement": "fixed"
     },
     {
+      "id": "INT_M4_VOSSLOG",
+      "title": "Wire from the recorder of Wiederkehr 1",
+      "type": "TRANSCRIPT",
+      "map": "4d",
+      "placement": "quest",
+      "text": "Wire recorder, cockpit of WIEDERKEHR 1, 19 April 1944. One voice. The rocket went up from Totenhafen with one man in it; the files say it was never flown.\n\n[00:12] Down. Hard. The left bottle is gone. I can see my breath leave the cabin.\n\n[00:40] The set hears the Earth. It also hears something that is not the Earth. It comes from the stones.\n\n[02:10] Nine stones. Each has a face of the thing I am standing on. They light when I lay a hand on them, and when I am wrong they go dark and things get up. If anybody ever builds a dish out here: it will hear them in the right order. I only have my ears.\n\n[03:30] There is a basin in the middle. It is empty and it wants to be full. I do not know of what. I think I do.\n\n[04:50] Whatever sleeps under it has never seen the Sun. The stones stand so that no light falls in.\n\n[05:02] Air for eleven minutes. To whoever comes after me: I was the first. Do not let me be the last thing you hear.\n\n[05:09] (nine tones)"
+    },
+    {
+      "id": "INT_M4_NINE",
+      "title": "Survey of the ring, with a correction",
+      "type": "DOC",
+      "map": "4d",
+      "placement": "quest",
+      "text": "FIELD UNITS, SURVEY 9. Nine monoliths, local rock, not local work. Age: older than the anomaly. Purpose: none established. A tenth position is empty; it was never filled.\n\nObservation: the monoliths are not a calendar and not a grave. They are a fence. The tide on the Earth is drawn by the Moon. Something under the basin is what draws the Moon. The retained staff call it the King and will not walk between the stones.\n\nRecommendation: do not wake it. Do not feed it. Above all keep sunlight off the basin.\n\nIn pencil, below, a hand we know from the relay's own forms: \"Somebody has built the thing on the bench at the ice works again. Mirror, lens, cell. I have taken it apart twice. — D.M.\"\n\nAnd in ink, fresh: \"It is quiet now. The tide went out this morning and nobody was billed for it.\""
+    },
+    {
       "id": "INT_M4_MANIFEST",
       "title": "Consignment Manifest, Crate D/LANTERN",
       "type": "DOC",
