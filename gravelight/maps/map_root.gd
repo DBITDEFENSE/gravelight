@@ -317,7 +317,9 @@ func _ready() -> void:
 		LoadPump.tick(&"rides")
 	if one_front:
 		StartYards.build(self)   # T-614: the bigger start areas of Kaltenbrunn and Totenhafen (before the walk mesh is cut)
+	var silos: SiloField = null
 	if map_id == &"map00_crossroads":
+		silos = SiloField.build(self)   # T-615: the battery behind the launch clearing (before the walk mesh is cut)
 		InnTown.build(self)   # T-603: the great barn, the bank's hall, the stores, the town hall, Bruno (before the walk mesh is cut)
 	if has_node("TheDeep") or one_front or has_node("InnTown") or map_id == &"map01_kaltenbrunn":
 		preload("res://gravelight/world/underground_access.gd").build(self)
@@ -418,6 +420,8 @@ func _ready() -> void:
 		var desk := preload("res://gravelight/world/rocket/launch_desk.gd").new()
 		desk.name = "LaunchDesk"
 		add_child(desk)
+		if silos != null:
+			Barrage.attach(self, silos)   # T-615: round 35
 	elif Campaign.active and map_id in [&"map01_kaltenbrunn",&"map02_totenhafen"]:
 		preload("res://gravelight/world/rocket/launch_desk.gd").restore_site.call_deferred(self)
 	if power_on_at_start:

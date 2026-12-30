@@ -336,6 +336,9 @@ func resync_peer(pid: int) -> void:
 	var desk := map.get_node_or_null("LaunchDesk")
 	if desk != null and desk.has_method("resync_impacts"):
 		desk.resync_impacts(peer)
+	var barrage := map.get_node_or_null("Barrage") as Barrage
+	if barrage != null:
+		barrage.resync(peer)
 	for id: Variant in _zknown.keys():
 		var z: Zombie = _zknown[id] as Zombie
 		if z != null and is_instance_valid(z) and z.is_active() and not z.net_died:

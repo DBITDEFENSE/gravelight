@@ -47,6 +47,9 @@ func _go() -> void:
 	if _arg("plan", "") != "":
 		await _frames(20)
 		_plan(_arg("plan", ""))
+	if _arg("tall", "") != "":
+		await _frames(20)
+		_tall(_arg("tall", ""))
 	if _arg("views", "") != "" and DisplayServer.get_name() != "headless":
 		await _pictures(JSON.parse_string(FileAccess.get_file_as_string(_arg("views", ""))))
 	_finish()
@@ -83,6 +86,55 @@ func _what(one: String) -> void:
 			print("  %s  %s  %s..%s" % [str(_map.get_path_to(n)), more, str(b.position.snapped(Vector3.ONE * 0.01)), str(b.end.snapped(Vector3.ONE * 0.01))])
 		elif b.size.length() >= 60.0 and b.intersects(box):
 			print("  BIG %s %s" % [str(_map.get_path_to(n)), more])
+
+
+## --tall=x,z,width,depth,min height,name: every standing block of solid ground plan there (one metre cells whose top is
+## over the minimum), with its box, its top, whose colliders it is and how many triangles of the merged art stand in it.
+func _tall(one: String) -> void:
+	var a: PackedStringArray = one.split(",")
+	var r: Rect2i = Rect2i(int(a[0]), int(a[1]), int(a[2]), int(a[3]))
+	var low: float = float(a[4])
+	var space: PhysicsDirectSpaceState3D = _map.get_world_3d().direct_space_state
+	var top: Dictionary = {}
+	var owner_of: Dictionary = {}
+	var img: Image = Image.create(r.size.x * 3, r.size.y * 3, false, Image.FORMAT_RGB8)
+	for x: int in range(r.position.x, r.end.x):
+		for z: int in range(r.position.y, r.end.y):
+			var p: Vector3 = Vector3(x + 0.5, 60, z + 0.5)
+			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3.DOWN * 70.0, 1))
+			if hit.is_empty():
+				continue
+			var y: float = (hit["position"] as Vector3).y
+			img.fill_rect(Rect2i((x - r.position.x) * 3, (z - r.position.y) * 3, 3, 3), Color.from_hsv(0.6 - clampf(y * 0.04, 0.0, 0.6), 0.7 if y > low else 0.0, clampf(0.3 + y * 0.06, 0.1, 1.0)))
+			if y > low:
+				top[Vector2i(x, z)] = y
+				owner_of[Vector2i(x, z)] = str(_map.get_path_to(hit["collider"]))
+	img.save_png(LOOK + "tall_%s.png" % a[5])
+	var seen: Dictionary = {}
+	for c: Vector2i in top:
+		if seen.has(c):
+			continue
+		var line: Array[Vector2i] = [c]
+		seen[c] = true
+		var box: Rect2i = Rect2i(c, Vector2i.ONE)
+		var high: float = 0.0
+		var names: Dictionary = {}
+		var n: int = 0
+		while not line.is_empty():
+			var q: Vector2i = line.pop_back()
+			n += 1
+			box = box.merge(Rect2i(q, Vector2i.ONE))
+			high = maxf(high, top[q])
+			names[owner_of[q]] = int(names.get(owner_of[q], 0)) + 1
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if top.has(q + d) and not seen.has(q + d):
+					seen[q + d] = true
+					line.append(q + d)
+		if n < 6:
+			continue
+		var keys: Array = names.keys()
+		keys.sort_custom(func(k: String, l: String) -> bool: return names[k] > names[l])
+		print("[tall] %s top %.1f cells %d  %s" % [str(box), high, n, " | ".join(PackedStringArray(keys.slice(0, 5)))])
 
 
 ## --plan=x,z,width,depth,name[;...]: a plan of the ground there, 4 pixels to the half metre: height by grey, walk mesh green,
