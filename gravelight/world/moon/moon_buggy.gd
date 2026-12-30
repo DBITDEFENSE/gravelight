@@ -152,8 +152,8 @@ func _build_picture() -> void:
 	MoonKit.obox(g, Vector3(0.1, 0.94, -0.72), Vector3(0.62, 0.22, 0.06), "dark", Vector3(-28, 0, 0))
 	MoonKit.obox(g, Vector3(0.1, 0.96, -0.68), Vector3(0.5, 0.13, 0.03), "glow_teal", Vector3(-28, 0, 0))
 	# the dish on its mast, the whip, the lamps
-	MoonKit.strut(g, Vector3(0.58, 0.8, -1.3), Vector3(0.58, 2.05, -1.3), 0.045, "steel")
-	MoonKit.cone(g, Vector3(0.58, 2.2, -1.3), 0.4, 0.2, "gold", Vector3(150, 0, 0))
+	MoonKit.strut(g, Vector3(0.62, 1.1, 1.5), Vector3(0.62, 2.3, 1.5), 0.045, "steel")   # (behind the seats, out of the driver's sight)
+	MoonKit.cone(g, Vector3(0.62, 2.45, 1.5), 0.4, 0.2, "gold", Vector3(150, 0, 0))
 	MoonKit.strut(g, Vector3(-0.6, 1.1, 1.5), Vector3(-0.75, 2.9, 1.62), 0.018, "orange")
 	MoonKit.ball(g, Vector3(-0.75, 2.92, 1.62), Vector3.ONE * 0.07, "glow_orange")
 	for x: float in [-0.36, 0.36]:

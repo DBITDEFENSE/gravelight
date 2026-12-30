@@ -8,7 +8,7 @@ const TEX: String = "res://assets/third_party/polyhaven/%s/textures/%s_%s.png"
 
 ## key -> [albedo, roughness, metallic, glow colour or null, glow energy, alpha]
 const FLAT: Dictionary = {
-	"white": [Color(0.83, 0.84, 0.85), 0.36, 0.0, null, 0.0, 1.0],
+	"white": [Color(0.68, 0.69, 0.7), 0.36, 0.0, null, 0.0, 1.0],
 	"grey": [Color(0.46, 0.48, 0.51), 0.5, 0.05, null, 0.0, 1.0],
 	"dark": [Color(0.1, 0.11, 0.125), 0.5, 0.2, null, 0.0, 1.0],
 	"black": [Color(0.025, 0.027, 0.03), 0.6, 0.0, null, 0.0, 1.0],
@@ -50,7 +50,7 @@ const SETS: Dictionary = {
 	"floor_hall": ["granite-tile", "granite_tile", 2.4, Color(0.7, 0.64, 0.66), 0.08, 0.42, 0.0, 0.8, false],
 	"floor_core": ["marble-tiles", "marble_tiles", 1.4, Color(0.4, 0.33, 0.52), 0.06, 0.34, 0.0, 0.7, false],
 	"ribbed": ["box-profile-metal-sheet", "box_profile_metal_sheet", 2.4, Color(0.86, 0.87, 0.88), 0.32, 0.7, 0.25, 0.8, true],
-	"hull": ["box-profile-metal-sheet", "box_profile_metal_sheet", 3.0, Color(0.8, 0.81, 0.83), 0.36, 0.75, 0.2, 0.6, true],
+	"hull": ["box-profile-metal-sheet", "box_profile_metal_sheet", 3.0, Color(0.7, 0.71, 0.73), 0.36, 0.75, 0.2, 0.6, true],
 	"ribbed_orange": ["box-profile-metal-sheet", "box_profile_metal_sheet", 2.0, Color(0.9, 0.34, 0.08), 0.32, 0.7, 0.1, 0.9, true],
 	"ribbed_navy": ["box-profile-metal-sheet", "box_profile_metal_sheet", 2.0, Color(0.1, 0.17, 0.32), 0.32, 0.7, 0.2, 0.9, true],
 }
@@ -58,10 +58,10 @@ const SETS: Dictionary = {
 ## key -> [colour, metres across the picture, panels across, rows, staggered, seam px, seam brightness, how much panels
 ## differ, chips (terrazzo), roughness, bolts]: clean new panels, drawn at load
 const PANELS: Dictionary = {
-	"wall_reception": [Color(0.79, 0.8, 0.81), 4.8, 2, 4, true, 2, 0.6, 0.02, 0, 0.42, true],
-	"wall_garden": [Color(0.72, 0.78, 0.74), 4.8, 2, 4, true, 2, 0.6, 0.02, 0, 0.45, true],
+	"wall_reception": [Color(0.7, 0.71, 0.72), 4.8, 2, 4, true, 2, 0.6, 0.02, 0, 0.42, true],
+	"wall_garden": [Color(0.66, 0.72, 0.68), 4.8, 2, 4, true, 2, 0.6, 0.02, 0, 0.45, true],
 	"wall_hall": [Color(0.42, 0.37, 0.42), 4.8, 4, 2, true, 4, 0.45, 0.05, 0, 0.42, false],
-	"floor_white": [Color(0.7, 0.71, 0.73), 4.0, 2, 2, false, 3, 0.6, 0.03, 500, 0.2, false],
+	"floor_white": [Color(0.64, 0.65, 0.67), 4.0, 2, 2, false, 3, 0.6, 0.03, 500, 0.2, false],
 	"floor_garden": [Color(0.63, 0.61, 0.55), 3.0, 3, 3, true, 3, 0.62, 0.05, 1700, 0.26, false],
 	"floor_store": [Color(0.4, 0.405, 0.41), 6.0, 2, 2, false, 3, 0.6, 0.04, 260, 0.48, false],
 }

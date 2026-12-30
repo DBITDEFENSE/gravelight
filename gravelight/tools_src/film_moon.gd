@@ -31,16 +31,16 @@ func _body() -> void:
 	await _shot("dome", 3.6, Vector3(3.5, 1.5, 3.0), Vector3(-1.5, 2.0, 6.0), Vector3(-1, 7.5, 24), Vector3(0, 3.2, 24))
 	await _shot("garden", 4.2, Vector3(0, 1.3, 26.5), Vector3(0, 2.0, 35.6), Vector3(0, 5.5, 58), Vector3(0, 3.0, 58))
 	await _shot("store", 3.4, Vector3(14.8, 2.4, 30.2), Vector3(24.0, 3.0, 30.2), Vector3(34, 4.2, 46), Vector3(40, 4.4, 44))
-	await _shot("hall", 3.0, Vector3(28, 1.6, 21.0), Vector3(28, 2.2, 14.0), Vector3(28, 4.4, -14), Vector3(28, 3.6, -14))
+	await _shot("hall", 2.4, Vector3(28, 1.6, 21.0), Vector3(28, 2.2, 14.0), Vector3(28, 4.4, -14), Vector3(28, 3.6, -14))
 	await _tp(MoonGround.on(-3, 70, 0.1))
 	await _shot("door", 4.0, Vector3(0, 1.7, 61.2), Vector3(0.6, 3.6, 69.0), Vector3(3, 4.0, 90), Vector3(-6, 9.0, 130))
 	await _drive()
 	await _ram()
-	await _shot("drill", 3.6, MoonGround.on(17, 119, 2.4), MoonGround.on(21, 121, 1.8), Vector3(34, 1, 131), Vector3(34, 4, 131))
+	await _shot("drill", 3.4, MoonGround.on(40, 113, 2.6), MoonGround.on(33, 114.5, 2.2), Vector3(34, 0, 131), Vector3(34, 5, 131))
 	await _shot("lander", 3.2, MoonGround.on(61, 113, 1.6), MoonGround.on(64, 111.5, 1.8), Vector3(73, 4, 124), Vector3(73, 4.6, 124))
 	await _fly()
-	await _shot("halt", 4.2, MoonGround.on(-20, 152, 2.2), MoonGround.on(-34, 151.5, 2.4), Vector3(-40, 3.0, 166), Vector3(-60, 3.0, 166))
-	await _shot("sun", 3.0, MoonGround.on(-42, 100, 2.6), MoonGround.on(-47, 98, 3.4), Vector3(-62, 2, 113), Vector3(-62, 2, 116))
+	await _shot("halt", 3.8, MoonGround.on(-26, 153, 2.0), MoonGround.on(-38, 151.5, 2.4), Vector3(-40, 3.0, 166), Vector3(-60, 3.0, 166))
+	await _shot("sun", 2.4, MoonGround.on(-42, 100, 2.6), MoonGround.on(-47, 98, 3.4), Vector3(-62, 2, 113), Vector3(-62, 2, 116))
 	await _dead()
 	await _shot("above", 5.0, Vector3(34, 30, 66), Vector3(14, 52, 44), Vector3(4, 0, 130), Vector3(0, 6, 150))
 
@@ -164,7 +164,7 @@ func _fly() -> void:
 	await _begin("fly")
 	_p.global_position = pad.global_position + Vector3(0, 0.06, 0)
 	var t: float = 0.0
-	while t < 5.0:
+	while t < 4.1:
 		on[0] = _p.global_position + Vector3.UP * 1.65
 		_eye.global_position = _eye.global_position.lerp(on[0], 0.6)
 		var see: Transform3D = _eye.global_transform.looking_at(pad.target.lerp(Vector3(34, -4, 131), clampf(1.2 - t * 0.4, 0.0, 0.8)) + Vector3.UP * 1.5)
@@ -183,6 +183,6 @@ func _dead() -> void:
 	_dir.spawn_burst(at, 22)
 	await _secs(3.4)
 	var a: Vector3 = MoonGround.on(1, 92, 1.1)
-	await _shot("dead", 4.0, a, a + Vector3(0, 0.6, -5), Vector3(0, 9.0, 130), Vector3(0, 8.0, 130))
+	await _shot("dead", 2.7, a, a + Vector3(0, 0.6, -5), Vector3(0, 9.0, 130), Vector3(0, 8.0, 130))
 	_dir.kill_all(true)
 	await _secs(0.5)

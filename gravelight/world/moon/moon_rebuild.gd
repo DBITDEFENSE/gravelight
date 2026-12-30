@@ -37,7 +37,7 @@ static func _sky(root: MapRoot) -> void:
 	var sun: DirectionalLight3D = root.get_node_or_null("Moon") as DirectionalLight3D
 	if sun != null:
 		sun.light_color = Color(1.0, 0.985, 0.955)
-		sun.light_energy = 2.8
+		sun.light_energy = 2.55
 		sun.directional_shadow_max_distance = 170.0
 		sun.shadow_blur = 0.9
 		sun.set("indoor_rects", [[14.0, 42.0, -44.0, -16.0]])   # (everywhere but in the Account there is glass to the sky now)

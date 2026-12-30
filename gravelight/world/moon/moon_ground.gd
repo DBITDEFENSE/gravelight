@@ -338,7 +338,7 @@ static func ground_material() -> StandardMaterial3D:
 	var m: StandardMaterial3D = StandardMaterial3D.new()
 	m.resource_name = "moon_regolith"
 	m.vertex_color_use_as_albedo = true
-	m.albedo_color = Color(0.84, 0.875, 0.945)
+	m.albedo_color = Color(0.93, 0.965, 1.04)
 	m.albedo_texture = load("res://assets/third_party/polyhaven/moon-dusted-01/textures/moon_dusted_01_albedo.png") as Texture2D
 	m.normal_enabled = true
 	m.normal_texture = load("res://assets/third_party/polyhaven/moon-dusted-01/textures/moon_dusted_01_normal.png") as Texture2D

@@ -167,7 +167,7 @@ func _halt() -> void:
 	var y: float = HALT.y
 	var z: float = HALT.z
 	# the bed, the sleepers, the rails; a stop at either end
-	MoonKit.block(_g, Vector3(-77, y - 0.4, z - 1.9), Vector3(-13, y + 0.06, z + 1.9), "grey")
+	MoonKit.block(_g, Vector3(-77, y - 1.3, z - 1.9), Vector3(-13, y + 0.06, z + 1.9), "grey")
 	for i: int in 79:
 		MoonKit.block(_g, Vector3(-76.4 + i * 0.8, y + 0.06, z - 1.25), Vector3(-76.1 + i * 0.8, y + 0.16, z + 1.25), "dark")
 	for s: float in [-0.775, 0.775]:
@@ -181,7 +181,7 @@ func _halt() -> void:
 		MoonKit.ball(_g, Vector3(x, y + 1.75, z), Vector3.ONE * 0.24, "glow_red")
 		_solid(Vector3(x - 0.4, y, z - 1.3), Vector3(x + 0.4, y + 1.6, z + 1.3))
 	# the platform: paving, a yellow line, a roof of glass on white posts
-	MoonKit.block(_g, Vector3(-67, y - 0.4, z - 10.2), Vector3(-23, y + 0.05, z - 2.1), "floor_white")
+	MoonKit.block(_g, Vector3(-67, y - 1.3, z - 10.2), Vector3(-23, y + 0.05, z - 2.1), "floor_white")
 	MoonKit.block(_g, Vector3(-67, y + 0.05, z - 2.75), Vector3(-23, y + 0.058, z - 2.45), "yellow")
 	for x: float in [-59.0, -51.0, -43.0, -35.0]:
 		for dz: float in [-8.4, -4.2]:
