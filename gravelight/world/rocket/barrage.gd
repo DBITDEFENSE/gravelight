@@ -583,6 +583,38 @@ static func _halo_mat() -> StandardMaterial3D:
 
 ## The smoke it draws across the sky: big soft puffs, lit from the jet at first, that hang and drift for a quarter of a
 ## minute. One material and one process for all of them.
+static var _wisp_tex: ImageTexture
+
+
+## A torn puff: a soft disc eaten into by noise. A plain disc reads as a string of white balls behind a fast rocket.
+static func _wisp() -> ImageTexture:
+	if _wisp_tex != null:
+		return _wisp_tex
+	const N: int = 96
+	var noise: FastNoiseLite = FastNoiseLite.new()
+	noise.seed = 615
+	noise.frequency = 0.034
+	noise.fractal_octaves = 4
+	var v: PackedByteArray = noise.get_image(N, N).get_data()
+	var out: PackedByteArray = PackedByteArray()
+	out.resize(N * N * 4)
+	for y: int in N:
+		for x: int in N:
+			var k: float = v[y * N + x] / 255.0
+			var in_: float = 1.0 - Vector2(x - N * 0.5 + 0.5, y - N * 0.5 + 0.5).length() / (N * 0.5)
+			var a: float = smoothstep(0.0, 0.7, in_ * 1.5 - (1.0 - k) * 0.72) * smoothstep(0.0, 0.18, in_)
+			var lum: int = int(255.0 * (0.72 + 0.28 * k))
+			var i: int = (y * N + x) * 4
+			out[i] = lum
+			out[i + 1] = lum
+			out[i + 2] = lum
+			out[i + 3] = int(255.0 * a)
+	var im: Image = Image.create_from_data(N, N, false, Image.FORMAT_RGBA8, out)
+	im.generate_mipmaps()
+	_wisp_tex = ImageTexture.create_from_image(im)
+	return _wisp_tex
+
+
 static var _puff: QuadMesh
 static var _puffs: ParticleProcessMaterial
 
@@ -590,8 +622,9 @@ static var _puffs: ParticleProcessMaterial
 func _trail(at: Vector3) -> GPUParticles3D:
 	if _puff == null:
 		_puff = QuadMesh.new()
-		_puff.size = Vector2(5.6, 5.6)
+		_puff.size = Vector2(7.6, 7.6)
 		var m: StandardMaterial3D = Props._particle_mat(Color(0, 0, 0), Color(0, 0, 0), 0.0, false)
+		m.albedo_texture = _wisp()
 		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
 		m.distance_fade_min_distance = 3.0
 		m.distance_fade_max_distance = 14.0
@@ -673,8 +706,10 @@ static var _burst: ParticleProcessMaterial
 func _ball(at: Vector3, big: float) -> void:
 	if _flame == null:
 		_flame = QuadMesh.new()
-		_flame.size = Vector2(6.4, 6.4)
-		_flame.material = Props._particle_mat(Color(1.0, 0.34, 0.04), Color(1.0, 0.16, 0.01), 0.55, true)
+		_flame.size = Vector2(7.6, 7.6)
+		var m: StandardMaterial3D = Props._particle_mat(Color(1.0, 0.34, 0.04), Color(1.0, 0.16, 0.01), 0.55, true)
+		m.albedo_texture = _wisp()
+		_flame.material = m
 		_burst = ParticleProcessMaterial.new()
 		_burst.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 		_burst.emission_sphere_radius = 3.4
@@ -725,6 +760,7 @@ func _exit_tree() -> void:
 	_fire.clear()
 	_puff = null
 	_puffs = null
+	_wisp_tex = null
 	_flame = null
 	_burst = null
 	_halo = null
