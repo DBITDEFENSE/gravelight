@@ -14,6 +14,11 @@ var _heard := false
 ## T-565: the places past the first two stream by the same two means, each with its own rectangle and margins:
 ## {rect, warm, release, resident, cursor, leaves: [[mesh, its holder]], branches, view}.
 var _sets: Array[Dictionary] = []
+## T-610 (the owner, 29 December: "When in the air the map is glitched out and it doesn't load some parts"): the margins
+## are a walker's. From the air every district can be seen from every other, so while a flight camera looks, or any eye
+## is this high, none is put away, and what comes back is drawn for the air (FlightView.take_in).
+const HIGH_M := 22.0
+var _aloft := false
 const INN := 0
 const MINE := 1
 const ROAD := 2
@@ -106,8 +111,9 @@ func _more() -> void:
 # meshes and materials warm, restore the same instance references for ViewCells.
 # Never take a collider, script, net target or navigation region out of the world.
 func _stream_step() -> void:
+	var fv: FlightView = FlightView.of(get_tree()) if _aloft else null
 	for i in _containers.size():
-		var budget := int(cfg.stream.batch_per_frame)
+		var budget := int(cfg.stream.batch_per_frame) * (3 if _aloft else 1)
 		while budget > 0 and _cursor[i] < _static[i].size():
 			var item: Node = _static[i][_cursor[i]]
 			_cursor[i] += 1
@@ -115,11 +121,13 @@ func _stream_step() -> void:
 				continue
 			if _resident[i] and not item.get_parent():
 				_containers[i].add_child(item)
+				if fv != null:
+					fv.take_in(item)
 			elif not _resident[i] and item.get_parent() == _containers[i]:
 				_containers[i].remove_child(item)
 			budget -= 1
 	for s: Dictionary in _sets:
-		var budget := int(cfg.stream.batch_per_frame)
+		var budget := int(cfg.stream.batch_per_frame) * (3 if _aloft else 1)
 		var leaves: Array = s.leaves
 		while budget > 0 and int(s.cursor) < leaves.size():
 			var pair: Array = leaves[s.cursor]
@@ -130,6 +138,8 @@ func _stream_step() -> void:
 				continue
 			if s.resident and not item.get_parent():
 				home.add_child(item)
+				if fv != null:
+					fv.take_in(item)
 			elif not s.resident and item.get_parent() == home:
 				home.remove_child(item)
 			budget -= 1
@@ -144,7 +154,16 @@ func _exit_tree() -> void:
 			if is_instance_valid(pair[0]) and not (pair[0] as Node).get_parent():
 				(pair[0] as Node).free()
 
+## Whether this eye looks at the map from above (pure but for the group).
+static func aloft(camera: Camera3D) -> bool:
+	return camera != null and (camera.is_in_group(&"flight_camera") or camera.global_position.y > HIGH_M)
+
+
 func _process(dt: float) -> void:
+	var up := aloft(get_viewport().get_camera_3d())
+	if up != _aloft:   # (at once: a jet is off the ground before the next look round)
+		_aloft = up
+		_left = 0.0
 	_stream_step()
 	_left -= dt
 	if _left <= 0.0:
@@ -160,7 +179,7 @@ func _refresh() -> void:
 	var at := Vector2(eye.x,eye.z)
 	for i in 2:
 		var margin := float(cfg.stream.release_m if _resident[i] else cfg.stream.warm_m)
-		var active := rect(cfg.inn_rect if i == INN else cfg.valley_rect).grow(margin).has_point(at)
+		var active := _aloft or rect(cfg.inn_rect if i == INN else cfg.valley_rect).grow(margin).has_point(at)
 		if active != _resident[i]:
 			_resident[i] = active
 			_cursor[i] = 0
@@ -169,7 +188,7 @@ func _refresh() -> void:
 					item.visible = active
 	for s: Dictionary in _sets:
 		var margin := float(s.release if s.resident else s.warm)
-		var active := (s.rect as Rect2).grow(margin).has_point(at)
+		var active := _aloft or (s.rect as Rect2).grow(margin).has_point(at)
 		if active != bool(s.resident):
 			s.resident = active
 			s.cursor = 0

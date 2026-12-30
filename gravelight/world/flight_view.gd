@@ -64,6 +64,7 @@ var _glow_lamps: Array = []         # [Light3D, base energy]
 var _glow_t: float = 0.0
 var _key: DirectionalLight3D = null
 var _builder: FarCountry.Builder = null
+var _air_sea: StandardMaterial3D = null   # T-610
 var _sun_off: Array = []           # suns whose shadow the flight keeps off (ViewCells' moon switch may turn it back on)
 
 
@@ -174,6 +175,7 @@ func enter_profile(c: Camera3D) -> void:
 	_land = map.get_node_or_null("Landscape") as Landscape
 	if _land != null:
 		_enter_landscape()
+	_enter_sea()
 	_enter_glow()
 	tick(0.0)
 	print("[FlightView] flight profile on: %d cut-offs lifted, %d small things cut (T-373; the walk %.1f ms), %d values held, %d lamp glow cards" % [lifted, small_cut, enter_cut_us / 1000.0, _saved.size(), _glow_lamps.size()])
@@ -310,6 +312,47 @@ func _lift_cutoffs(c: Camera3D) -> int:
 	return n
 
 
+## T-610: a piece the joined map's streamer brings back while the flight looks (FrontStream): it was out of the tree when
+## the cut-offs were lifted, so it is given the air's here, the same way. Two whole districts come back like this, some
+## 3,500 things, most of them under 3 m: such a small one is drawn only while it is over a few pixels tall and casts no
+## moon shadow. This is not T-373's small cut, which stays off for T-380: that wrote
+## every thing on the map in the boarding frame; this touches a streamer's share a frame, and only what comes back.
+func take_in(n: Node) -> void:
+	if not active or cam == null or not is_instance_valid(cam) or n == null:
+		return
+	var ks: float = pixel_reach(cam.fov, float((cfg.get("streamed", {}) as Dictionary).get("min_px", 2.0)))
+	var keep: bool = false
+	var up: Node = n
+	while up != null and up != map and not keep:
+		keep = JetPerf.fought(up)
+		up = up.get_parent()
+	var stack: Array[Node] = [n]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		stack.append_array(node.get_children())
+		var gi: GeometryInstance3D = node as GeometryInstance3D
+		if gi == null or gi.visibility_range_begin > 0.0 or _saved_ix.has(gi.get_instance_id()):
+			continue
+		var end: float = gi.visibility_range_end
+		var ranged: bool = end > 0.0 and not String(gi.name).begins_with("ShadowProxy_")
+		if not ranged and keep:
+			continue
+		var box: AABB = gi.global_transform * (gi as VisualInstance3D).get_aabb()
+		if ranged:
+			var want: float = 0.0 if _in_container(gi) else maxf(end, box.get_longest_axis_size() * pixel_reach(cam.fov, float(cfg.get("min_pixels", 1.5))))
+			if want != end:
+				_put(gi, &"visibility_range_end", want)
+				lifted += 1
+				end = want
+		var r: float = JetPerf.small_cut(box, ks) if not keep else -1.0
+		if r <= 0.0:
+			continue
+		if end <= 0.0 or r < end:
+			_put(gi, &"visibility_range_end", r)
+		if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			_put(gi, &"cast_shadow", GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+
+
 ## T-373: writes the next small_props.per_frame small cuts (all of them in a few frames after the flight camera comes
 ## on: written in one go they made the boarding frame ~50 ms longer on Map 0).
 func _drain_small() -> void:
@@ -354,7 +397,9 @@ func _stretch_sun() -> void:
 			continue
 		var mode: int = DirectionalLight3D.SHADOW_ORTHOGONAL if splits <= 1 else (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if splits == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)
 		_put(sun, &"directional_shadow_mode", mode)
-		_put(sun, &"directional_shadow_max_distance", float(row[1]))
+		# (T-610: the joined map has every district in the light at once, and past 600 m a shadow is lost in the haze)
+		var reach: float = minf(float(row[1]), float(cfg.get("sun_joined_m", 600.0))) if map.has_node("FrontStream") else float(row[1])
+		_put(sun, &"directional_shadow_max_distance", reach)
 		_put(sun, &"directional_shadow_split_1", float(row[2]))
 		if _key == null:
 			_key = sun
@@ -414,6 +459,44 @@ func _enter_landscape() -> void:
 			var q: QuadMesh = fire.mesh as QuadMesh
 			var lift: float = q.size.y * 0.3 if q != null else 5.0
 			_put(fire, &"global_position", spots[spots.size() - 1 - i] + Vector3.UP * lift)
+
+
+## T-610: the joined map's sea (front_harbour.gd: SeaWater, TideWater, FarSea). Its ground materials are made to be seen
+## from a quay: from above the reflection they fake is gone and the far sheet is near black, so the cove read as a hole in
+## the world, and the small ripples broke up into a grid. The flight lays one plain moonlit water on all three.
+func _enter_sea() -> void:
+	for n: Node in _all(map, func(x: Node) -> bool: return x is MeshInstance3D and String(x.name) in ["SeaWater", "TideWater", "FarSea"]):
+		if _air_sea == null:
+			_air_sea = _make_air_sea(cfg.get("sea", {}))
+		_put(n, &"material_override", _air_sea)
+
+
+static func _make_air_sea(c: Dictionary) -> StandardMaterial3D:
+	var m: StandardMaterial3D = StandardMaterial3D.new()
+	m.albedo_color = Color(str(c.get("color", "#3b4d59")))
+	m.roughness = float(c.get("roughness", 0.42))
+	m.metallic_specular = 0.6
+	m.emission_enabled = true
+	m.emission = Color(str(c.get("glow", "#1b2a36")))
+	m.emission_energy_multiplier = float(c.get("glow_energy", 0.35))
+	var noise: FastNoiseLite = FastNoiseLite.new()
+	noise.seed = 610
+	noise.frequency = 0.012
+	noise.fractal_octaves = 3
+	var tex: NoiseTexture2D = NoiseTexture2D.new()
+	tex.width = 256
+	tex.height = 256
+	tex.seamless = true
+	tex.as_normal_map = true
+	tex.bump_strength = 6.0
+	tex.noise = noise
+	m.normal_enabled = true
+	m.normal_scale = float(c.get("swell", 0.7))
+	m.normal_texture = tex
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE / float(c.get("swell_m", 60.0))
+	return m
 
 
 func _enter_glow() -> void:
@@ -554,6 +637,7 @@ func tick(delta: float) -> void:
 	in_cloud = lerpf(in_cloud, target, 1.0 - exp(-6.0 * delta)) if delta > 0.0 else target
 	var fd: Vector3 = fog_depth(in_cloud)
 	var fog_col: Color = Color(0.07, 0.09, 0.15)
+	var linear: bool = false
 	var amb: Color = Color(0.1, 0.12, 0.18)
 	if _world_env != null and flight_env != null:
 		for k: String in ENV_COPY:
@@ -574,10 +658,13 @@ func tick(delta: float) -> void:
 	if _land != null and _land.sky_mat != null and _land.sky_mat.get_shader_parameter("horizon") is Vector3:
 		var hv: Vector3 = _land.sky_mat.get_shader_parameter("horizon")
 		fog_col = Color(hv.x, hv.y, hv.z)
+		linear = true
 	var cloud_col: Color = amb * 0.95 + key * 0.75
 	if flight_env != null:
 		_flight_fog(flight_env, in_cloud)
-		flight_env.fog_light_color = fog_col.lerp(cloud_col, in_cloud)
+		# (T-610: the dome's horizon is a linear colour, as its shader takes it; an Environment's is not. Unconverted the
+		# built-in fog was all but black, and the runways, the roofs and the sea went dark with distance, not hazy)
+		flight_env.fog_light_color = (fog_col.linear_to_srgb() if linear else fog_col).lerp(cloud_col, in_cloud)
 		flight_env.fog_light_energy = 1.0
 	if clouds != null and clouds.visible:
 		clouds.tick(delta, p, key, amb, fog_col, fd)

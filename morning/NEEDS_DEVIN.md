@@ -1,5 +1,9 @@
 # NEEDS DEVIN
 
+## The map from the air (T-610) | 29 December
+
+- [ ] **Fly once round the whole map** and say if anything is still missing, or if it feels slow.
+
 ## The town moved south, and the lag (T-606) | 29 December
 
 - [ ] **Walk the square and say if the size is right.** The new ground is 54 m by 64 m, with 27 m of open snow before the first shop. The great barn, the bank and Bruno's house stayed by the Inn.

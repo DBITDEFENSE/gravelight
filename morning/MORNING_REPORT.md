@@ -1,3 +1,9 @@
+# The map from the air (T-610) | 29 December
+- **From you.** "When in the air the map is glitched out and it doesn't load some parts"
+- **The missing parts.** The game took whole districts away as if you were on foot. In the air everything now stays: the Inn, Kaltenbrunn, the harbour.
+- **The black patches.** The sea is water now, the far ground fades into haze, and the black ring and shards round Kaltenbrunn are snow.
+- **The price.** High over the map a frame takes about 18 ms on your card (it was 11 with the Inn missing). Take-off is about the same as before.
+
 # The flicker, and more space before the town (T-609) | 29 December
 - **From you.** "there are some weird flickering graphical bugs especially in the new town, please fix it, also make more space inbetween the fence of the barn aread and the start of the town"
 - **The flicker.** Timber and plaster lay at exactly the same depth, on every door and window frame in the town. They are now set apart, in the town, on the train line and inside the old Inn.
