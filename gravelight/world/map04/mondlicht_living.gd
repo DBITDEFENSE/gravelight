@@ -249,7 +249,7 @@ func _place_units(dt: float) -> void:
 		var p: Vector3 = patrol_point(path, d)
 		var ahead: Vector3 = patrol_point(path, d + 0.5)
 		var u: Node3D = units[i]
-		u.global_position = p
+		u.global_position = Vector3(p.x, MoonGround.at(p, p.y), p.z)   # (T-618: over the rim's real ground)
 		var fl: Vector3 = Vector3(ahead.x - p.x, 0, ahead.z - p.z)
 		if fl.length_squared() > 0.0001:
 			u.rotation.y = atan2(fl.x, fl.z)

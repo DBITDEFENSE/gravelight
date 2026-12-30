@@ -2932,6 +2932,8 @@ func _update_air(delta: float) -> void:
 		return
 	air_max = float(vc.get("air_seconds", 25.0))
 	var vac: bool = ZoneVolume.vacuum_at(get_tree(), global_position) and not AirPost.near(get_tree(), global_position, float(vc.get("air_post_radius", 2.0)))
+	if vac and carry != null and carry.has_method("gives_air") and bool(carry.call("gives_air")):   # (T-620: the rover's bottles)
+		vac = false
 	if vac != in_vacuum:
 		in_vacuum = vac
 		if is_local:

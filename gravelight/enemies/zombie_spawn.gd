@@ -14,6 +14,8 @@ extends Marker3D
 ## T-080: not chosen while a living player on open ground (ZoneVolume.roam) is within this many metres (flat), so
 ## nobody sees a zombie appear in the field beside them. 0 = always allowed.
 @export var hide_from_m: float = 0.0
+## T-620 (the Moon's plain): only chosen while a living player is within this many metres of it (flat). 0 = from anywhere.
+@export var reach_m: float = 0.0
 
 
 func _ready() -> void:

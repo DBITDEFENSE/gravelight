@@ -1246,6 +1246,8 @@ func _choose_spawn(ground_only: bool = false, any_active: bool = false) -> Zombi
 			continue
 		if ground_only and sp.kind != &"ground":
 			continue
+		if sp.reach_m > 0.0 and not any_active and far_from_all(sp.global_position, _places(living_players), sp.reach_m):
+			continue
 		if sp.hide_from_m > 0.0 and not any_active and _seen_from(sp.global_position, sp.hide_from_m, roamers, get_world_3d().direct_space_state):
 			if GameState.map_id == &"map00_crossroads":
 				_watched_marker = true
@@ -1276,6 +1278,13 @@ func _choose_spawn(ground_only: bool = false, any_active: bool = false) -> Zombi
 		candidates.remove_at(idx)
 		weights.remove_at(idx)
 	return null
+
+
+static func _places(who: Array) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for p: Node3D in who:
+		out.append(p.global_position)
+	return out
 
 
 static func opening_variants() -> Dictionary:

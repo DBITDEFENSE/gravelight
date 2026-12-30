@@ -321,6 +321,8 @@ func _ready() -> void:
 	if map_id == &"map00_crossroads":
 		silos = SiloField.build(self)   # T-615: the battery behind the launch clearing (before the walk mesh is cut)
 		InnTown.build(self)   # T-603: the great barn, the bank's hall, the stores, the town hall, Bruno (before the walk mesh is cut)
+	if map_id == &"map04d_mondlicht":
+		MoonRebuild.build(self)   # T-617: the Moon's sky, ground, base and what stands on the plain
 	if has_node("TheDeep") or one_front or has_node("InnTown") or map_id == &"map01_kaltenbrunn":
 		preload("res://gravelight/world/underground_access.gd").build(self)
 		preload("res://gravelight/world/transit_site.gd").finish(self)

@@ -46,7 +46,7 @@ static func wave_points(rim: Array, yard_open: bool, fallback: Dictionary, open_
 	var out: Array = []
 	if yard_open:
 		for p: Array in rim:
-			out.append([Vector3(float(p[0]), float(p[1]), float(p[2])), true])
+			out.append([MoonGround.lie(Vector3(float(p[0]), float(p[1]), float(p[2]))), true])
 		return out
 	for z: String in fallback.keys():
 		if not open_zones.has(StringName(z)) and not open_zones.has(z):

@@ -383,7 +383,7 @@
       0.0,
       33.0
     ],
-    "from_s": -80.0,
+    "from_s": -135.0,
     "to_s": 66.0,
     "glide_seconds": 20.0,
     "sun_azimuth_deg": 24.0,
@@ -609,13 +609,8 @@
     "every": 6,
     "warn_seconds": 10.0,
     "seconds": 40.0,
-    "impacts_per_s": 1.4,
-    "yard_box": [
-      -39.0,
-      61.0,
-      39.0,
-      109.0
-    ],
+    "impacts_per_s": 2.4,
+    "yard_box": [-78.0, 63.0, 90.0, 177.0], "near_m": 42.0,
     "radius_m": 2.6,
     "player_damage": 90.0,
     "aim_every": 3,

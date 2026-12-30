@@ -39,7 +39,7 @@ static func damage_at(d: float, r: float, full: float) -> float:
 
 ## A random strike point in the yard box [x0, z0, x1, z1].
 static func point_in(box: Array, rx: float, rz: float) -> Vector3:
-	return Vector3(lerpf(float(box[0]), float(box[2]), rx), 0.0, lerpf(float(box[1]), float(box[3]), rz))
+	return MoonGround.lie(Vector3(lerpf(float(box[0]), float(box[2]), rx), 0.0, lerpf(float(box[1]), float(box[3]), rz)))
 
 
 func _ready() -> void:
@@ -180,7 +180,8 @@ func _capsule_land(pos: Vector3) -> void:
 		d.name = "CapsuleAmmo_%d_%d" % [capsules, i]
 		add_child(d)
 		var a: float = TAU * float(i) / maxf(1.0, float(cc.get("ammo_out", 2))) + 0.6
-		d.global_position = pos + Vector3(cos(a) * 1.6, 0.0, sin(a) * 1.6)
+		var by: Vector3 = pos + Vector3(cos(a) * 1.6, 0.0, sin(a) * 1.6)
+		d.global_position = Vector3(by.x, MoonGround.at(by, by.y), by.z)
 	var map: MapRoot = get_tree().current_scene as MapRoot
 	if map != null and map.hud != null and str(cc.get("banner", "")) != "":
 		map.hud.show_banner(str(cc.get("banner", "")), 3.0)
@@ -222,7 +223,8 @@ func _process(delta: float) -> void:
 func _pick_point() -> Vector3:
 	_n += 1
 	var box: Array = cfg.get("yard_box", [-39.0, 61.0, 39.0, 109.0])
-	if _n % maxi(1, int(cfg.get("aim_every", 3))) == 0:
+	var aimed: bool = _n % maxi(1, int(cfg.get("aim_every", 3))) == 0
+	if aimed or float(cfg.get("near_m", 0.0)) > 0.0:   # (T-620: the plain is wide: the rest fall round whoever is out on it)
 		var targets: Array[Vector3] = []
 		for n: Node in get_tree().get_nodes_in_group(&"players"):
 			var pl: Player = n as Player
@@ -231,7 +233,7 @@ func _pick_point() -> Vector3:
 		if not targets.is_empty():
 			var t: Vector3 = targets[_rng.randi() % targets.size()]
 			var a: float = _rng.randf() * TAU
-			var r: float = _rng.randf() * float(cfg.get("aim_m", 5.0))
+			var r: float = _rng.randf() * float(cfg.get("aim_m", 5.0) if aimed else cfg.get("near_m", 0.0))
 			return Vector3(clampf(t.x + cos(a) * r, float(box[0]), float(box[2])), 0.0, clampf(t.z + sin(a) * r, float(box[1]), float(box[3])))
 	return point_in(box, _rng.randf(), _rng.randf())
 
@@ -239,7 +241,7 @@ func _pick_point() -> Vector3:
 ## Host: a strike will land at `pos` in tele_s + fall_s (the ring now, the streak, the hit).
 func incoming(pos: Vector3) -> void:
 	var box: Array = cfg.get("yard_box", [-39.0, 61.0, 39.0, 109.0])
-	pos = Vector3(clampf(pos.x, float(box[0]), float(box[2])), 0.0, clampf(pos.z, float(box[1]), float(box[3])))   # never under a roof
+	pos = MoonGround.lie(Vector3(clampf(pos.x, float(box[0]), float(box[2])), 0.0, clampf(pos.z, float(box[1]), float(box[3]))))   # never under a roof
 	var tele: float = float(cfg.get("tele_s", 1.2))
 	_pending.append([tele, pos])
 	_ring(pos, tele)

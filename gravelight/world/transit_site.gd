@@ -30,6 +30,8 @@ static func finish(root: MapRoot) -> void:
 	var regions := root.get_children()
 	if root.has_node("FrontRoad/RoadNavigation"):   # (T-606: the Express crosses over the freight road on piers)
 		regions.append(root.get_node("FrontRoad/RoadNavigation"))
+	if root.map_id == &"map04d_mondlicht":   # (T-619: the Moon base's furniture)
+		regions.append_array(root.get_node("Navigation").get_children())
 	if root.one_front:
 		# (T-567: every mounted district's walk mesh, the harbour's included: the ropeway's platform stands on its quay)
 		for mounted: Node in root.districts.values():

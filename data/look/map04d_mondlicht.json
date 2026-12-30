@@ -1,88 +1,41 @@
 {
- "_doc": "Fernflug IV, Mondlicht: hard black and white; Nachtglas violet is the only colour (the amber lamps and the red go grey on purpose). T-207. T-222: the store, the retention hall and the Account lift their exposure inside (LookZones boxes; the yard and the domes by the yard keep the vacuum's hard exposure).",
+ "_doc": "Fernflug IV, Mondlicht. T-617 (the owner, 30 December: 're work the moon map it's really bad right now'): the hard black and white of T-207 is gone. The Moon is grey by itself; the Earth, the garden, the lamps and the suits have their colours. No air, no fog. T-222: the store, the hall and the Account lift their exposure inside (LookZones boxes).",
  "map": "map04d_mondlicht",
  "tonemap": "filmic",
- "exposure": 1.7,
+ "exposure": 1.25,
  "white": 6.0,
  "adjust": {
   "brightness": 1.0,
-  "contrast": 1.2,
+  "contrast": 1.1,
   "saturation": 1.0
  },
- "mono": 1.0,
- "keep": [
-  {
-   "hue": 270,
-   "width": 24,
-   "amount": 1.0,
-   "sat": [
-    0.5,
-    0.75
-   ],
-   "val": [
-    0.3,
-    0.5
-   ]
-  }
- ],
+ "mono": 0.0,
  "post": {
-  "grain": 0.05,
-  "vignette": 0.42,
+  "grain": 0.03,
+  "vignette": 0.28,
   "edge_soft": 0.16,
   "ca": 0.001
  },
  "accents": {
   "violet": "#8a4dff",
-  "red": "#000000"
+  "red": "#d8231a"
  },
  "web": {
   "adjust": {
-   "saturation": 0.15
+   "saturation": 0.85
   }
  },
  "ambient": {
-  "color": "#24262b"
+  "color": "#2c3038"
  },
  "env": {
   "sdfgi_energy": 1.2,
   "ssil_intensity": 0.6
  },
  "fog": {
-  "emission": "#030304"
- },
- "lights": {
-  "rules": [
-   {
-    "type": "spot",
-    "hue": 270,
-    "width": 12,
-    "min_sat": 0.4,
-    "energy_scale": 0.85,
-    "fog_scale": 0.4
-   },
-   {
-    "hue": 265,
-    "width": 30,
-    "min_sat": 0.25,
-    "min_range": 12,
-    "sat_scale": 0.12,
-    "energy_scale": 0.8,
-    "fog_scale": 0.25,
-    "pool": {
-     "range": 3.2,
-     "energy": 0.9
-    }
-   },
-   {
-    "hue": 265,
-    "width": 30,
-    "min_sat": 0.25,
-    "range_scale": 0.55,
-    "energy_scale": 0.7,
-    "fog_scale": 0.25,
-    "sat_scale": 0.35
-   }
-  ]
+  "density": 0.0,
+  "volumetric": 0.0,
+  "emission": "#000000"
  },
  "zones": {
   "t222_store": {
@@ -97,7 +50,7 @@
      60
     ]
    ],
-   "exposure": 2.4
+   "exposure": 1.73
   },
   "t222_hall": {
    "_doc": "T-222: the retention hall and the Account",
@@ -119,7 +72,7 @@
      -16
     ]
    ],
-   "exposure": 2.5
+   "exposure": 1.8
   }
  }
 }
