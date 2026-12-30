@@ -269,7 +269,7 @@
     }
   ],
   "climb_links": [
-    {"name": "Climb_Cab", "zone": "FLUGFELD", "from": [-49.2, 0.0, 41.4], "to": [-49.2, 13.7, 42.7], "bidirectional": true, "line": [-49.2, 41.45], "drop": true, "perch": 5.3},
+    {"name": "Climb_Cab", "at_load": "ControlTower", "zone": "FLUGFELD", "from": [-49.2, 0.0, 41.4], "to": [-49.2, 13.7, 42.7], "bidirectional": true, "line": [-49.2, 41.45], "drop": true, "perch": 5.3},
     {"name": "Climb_Choir", "zone": "KIRCHE", "line": [11.265, -43.1], "bidirectional": true, "drop": true, "perch": 8.8, "from": [11.265, 0.0, -43.1], "to": [9.75, 4.2, -43.1]},
     {
       "name": "Climb_Tower",

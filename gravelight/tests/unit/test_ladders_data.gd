@@ -205,7 +205,7 @@ func test_ladder_climb_links_are_valid() -> void:
 				if row.has("line") and Vector2(float(row["line"][0]), float(row["line"][1])).distance_to(line) < 0.05:
 					shared = true
 			assert_true(shared, nm + ": the players' LadderClimb is on the same line")
-			if map == "map00":
+			if map == "map00" and not l.has("at_load"):   # (T-613: the control tower's ground is laid at load; smoke_new_ground climbs it)
 				assert_true(_on_nav00(from), nm + ": the foot is on the baked navmesh")
 				assert_true(_on_nav00(to), nm + ": the head is on the baked navmesh")
 		if map == "map00":

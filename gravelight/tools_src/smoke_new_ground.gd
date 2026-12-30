@@ -56,6 +56,8 @@ func _go() -> void:
 	_check(_floor(Vector3(-49.2, 15.5, 46.5)) > 13.0, "the cab has a floor")
 	var gun: WallBuy = _map.get_node_or_null("WallBuys/WallBuy_TowerCab") as WallBuy
 	_check(gun != null and gun.global_position.y > 13.0, "a launcher hangs in the cab")
+	_walk_up("the field to the cab", Vector3(-62, 0.3, 40), Vector3(-49.2, 13.9, 42.7))
+	await _chase("the tower's cab", Vector3(-49.2, 13.9, 46.5), Vector3(-55, 0.2, 38))
 	# --- the dead rise on the new ground and get to a player there
 	for spot: Array in [["the timber yard", Vector3(163, 0.2, 185), &"A_MINEHEAD"], ["the wharf", Vector3(60, 0.2, -256), &"A_QUAY"], ["the battery", Vector3(98, 0.2, 1), &"STELLUNG"]]:
 		var n: int = 0
@@ -90,6 +92,12 @@ func _walk(what: String, a: Vector3, b: Vector3) -> void:
 	_check(ok and stop == "", "%s: %.0f m%s%s" % [what, far, "" if ok else " (does not arrive: %s)" % (str(path[-1]) if not path.is_empty() else "no path"), "" if stop == "" else " (blocked %s)" % stop])
 
 
+## A path that goes up a ladder: only where it ends is checked.
+func _walk_up(what: String, a: Vector3, b: Vector3) -> void:
+	var path: PackedVector3Array = NavigationServer3D.map_get_path(_map.get_world_3d().navigation_map, a, b, true, 0xFFFFFFFF)
+	_check(not path.is_empty() and path[-1].distance_to(b) < LANDING, "%s (ends at %s)" % [what, str(path[-1].snapped(Vector3.ONE * 0.1)) if not path.is_empty() else "-"])
+
+
 var _hit_name: String = ""
 var _mask: int = 1 | 1 << 10
 
@@ -110,8 +118,8 @@ func _floor(p: Vector3) -> float:
 	return (hit["position"] as Vector3).y if not hit.is_empty() else -INF
 
 
-## A zombie let loose 14 m from a player on the new ground reaches him.
-func _chase(where: String, at: Vector3) -> void:
+## One of the dead out of the nearest spawn place (or risen at `from`) reaches a player on the new ground.
+func _chase(where: String, at: Vector3, from: Vector3 = Vector3.INF) -> void:
 	var p: Player = _map.get_node("Player1") as Player
 	p.global_position = at
 	p.velocity = Vector3.ZERO
@@ -122,12 +130,17 @@ func _chase(where: String, at: Vector3) -> void:
 		var sp: ZombieSpawn = s as ZombieSpawn
 		if sp != null and sp.enabled and (by == null or sp.global_position.distance_to(at) < by.global_position.distance_to(at)):
 			by = sp
-	var z: Zombie = dir._free.pop_back() as Zombie if dir != null and by != null and dir.free_count() > 0 else null
+	var z: Zombie = null
+	if from.is_finite():
+		z = dir.rise_at(from, "soldier", 1.0)
+	elif by != null and dir.free_count() > 0:
+		z = dir._free.pop_back() as Zombie
 	if z == null:
 		_check(false, "the dead rise at %s" % where)
 		return
-	z.activate({"enemy_id": "ganger", "tier": "walk", "health": 150.0, "variant": "soldier"}, by, p)
-	print("[ground] at %s one comes from %s, %.1f m off" % [where, by.name, by.global_position.distance_to(at)])
+	if not from.is_finite():
+		z.activate({"enemy_id": "ganger", "tier": "walk", "health": 150.0, "variant": "soldier"}, by, p)
+		print("[ground] at %s one comes from %s, %.1f m off" % [where, by.name, by.global_position.distance_to(at)])
 	var near: float = INF
 	for i: int in 2400:
 		await get_tree().process_frame

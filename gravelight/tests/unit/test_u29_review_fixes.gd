@@ -572,7 +572,7 @@ func test_17_a_map_without_zone_layers_keeps_its_ladders_off_the_bots_walk_layer
 	var holder: Node3D = Node3D.new()
 	add_child_autofree(holder)
 	var links: Array[NavigationLink3D] = ClimbLink.spawn_all(holder, &"map00_crossroads", {})
-	assert_eq(links.size(), 4, "two tower climbs, cellar and choir loft")
+	assert_eq(links.size(), 5, "two tower climbs, cellar, choir loft and the control tower (T-613)")
 	var director: ZombieDirector = ZombieDirector.new()
 	director.recompute_nav_mask()
 	for l: NavigationLink3D in links:
