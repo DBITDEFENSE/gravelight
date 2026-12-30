@@ -148,7 +148,8 @@ func _rille() -> void:
 		if p.z < 64.0 or p.z > 176.0 or absf(p.z - BRIDGE_Z) < 4.0:
 			continue
 		var up: Vector3 = (MoonGround.normal(p.x, p.z) + Vector3.UP * 0.4).normalized()
-		Props.crystal_cluster(_g, p + Vector3.DOWN * 0.15, 100 + i, _rng.randf_range(0.9, 2.1) * (1.25 if near else 1.0), "crystal_violet" if i % 4 else "crystal_blue", up)
+		var big: float = _rng.randf_range(0.9, 2.1) * (1.25 if near else 1.0)
+		Props.crystal_cluster(_g, p - up * 0.32 * big, 100 + i, big, "nachtglas_crystal" if i % 4 else "nachtglas_dim", up)
 	# the way from the gate to the ramps: lamps low on stakes
 	for r: Array in [[-100.5, 152.6], [-95.5, 155.0], [-116.0, 144.4], [-120.6, 142.0], [-107.0, 136.0], [-105.6, 126.0], [-103.6, 114.0], [-102.8, 104.0], [-105.0, 92.0]]:
 		var p: Vector3 = MoonGround.on(r[0], r[1])

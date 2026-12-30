@@ -102,11 +102,13 @@ static func go(tree: SceneTree, scene: String, id: String = "", lore_override: S
 
 ## U10 §3 (T-157): the line for a transition (tips.json transition_lines "<from prefix>><to prefix>", e.g.
 ## "map04b>map04c" for the Kranich's crash), "" when it has none (the map's own lore line then).
-static func transition_line(from_id: String, to_id: String) -> String:
+## `by` = how they went when a pair of maps has more than one way (T-622: "<from>><to>@gate", the Moon Gate).
+static func transition_line(from_id: String, to_id: String, by: String = "") -> String:
 	if from_id == "" or to_id == "":
 		return ""
 	var key: String = "%s>%s" % [from_id.get_slice("_", 0), to_id.get_slice("_", 0)]
-	var l: Array = (cfg().get("transition_lines", {}) as Dictionary).get(key, []) as Array
+	var all: Dictionary = cfg().get("transition_lines", {})
+	var l: Array = all.get("%s@%s" % [key, by], all.get(key, [])) as Array
 	return str(l[randi() % l.size()]) if not l.is_empty() else ""
 
 

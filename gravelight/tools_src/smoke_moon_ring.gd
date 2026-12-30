@@ -100,6 +100,9 @@ func _hold(it: Interactable, what: String) -> bool:
 
 
 func _go() -> void:
+	if DisplayServer.get_name() != "headless":   # (a hidden window is held to a few frames a second otherwise)
+		Engine.max_fps = 0
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _frames(80)
 	_p = _map.get_node("Player1") as Player
 	_dir = get_tree().get_first_node_in_group(&"director") as ZombieDirector

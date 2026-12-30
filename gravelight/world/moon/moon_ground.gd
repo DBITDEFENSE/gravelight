@@ -580,6 +580,9 @@ static func free_ground(x: float, z: float, r: float) -> bool:
 			return false
 	if x < -60.0 and x > -146.0 and rille(x, z) > 0.0:
 		return false
+	for s: Array in MoonPlaces.SPAWNS:   # (a rock on the spot the dead rise from is a rock they rise inside)
+		if Vector2(x - float(s[0]), z - float(s[1])).length() < r + 2.6:
+			return false
 	return track_distance(Vector2(x, z)) > r + 1.8 and Vector2(x - 34.0, z - 131.0).length() > r + 9.0 \
 			and Vector2(x - 82.0, z - 160.0).length() > r + 14.0   # (the drill, the ice works)
 

@@ -60,6 +60,47 @@ static func in_sun(p: Player) -> bool:
 	return p.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+## A bot's beam: one tick of it from `from` along `fwd` (BotAim.fire paces them), drawn as the player's is; with the Sun
+## on him he drinks between ticks.
+static func bot_burn(p: Player, w: WeaponInstance, from: Vector3, fwd: Vector3) -> void:
+	var c: Dictionary = cfg(w)
+	var space: PhysicsDirectSpaceState3D = p.get_world_3d().direct_space_state
+	var far: float = float(c.get("range", 48.0))
+	var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + fwd * far, MASK_WALL, [p.get_rid()]))
+	var reach: float = far if hit.is_empty() else from.distance_to(hit["position"])
+	var dir: Array = []
+	var d: ZombieDirector = p.get_tree().get_first_node_in_group(&"director") as ZombieDirector
+	if d != null:
+		dir.append_array(d.active_zombies())
+	strike(p, w, from, fwd, reach, dir, 1.0)
+	if Engine.get_physics_frames() % 5 == 0 and in_sun(p):
+		w.reserve = mini(w.reserve_max(), w.reserve + int(ceilf(float(c.get("fill_per_s", 6.0)) * 0.5)))
+	var beam: SunBeam = p.get_meta("bot_beam", null) as SunBeam if is_instance_valid(p.get_meta("bot_beam", null)) else null
+	if beam == null:
+		beam = SunBeam.new()
+		beam.wide = float(c.get("wide", 1.0))
+		p.get_parent().add_child(beam)
+		p.set_meta("bot_beam", beam)
+	beam.left = 0.22
+	beam.lay(from + fwd * 0.7 + Vector3.DOWN * 0.18, from + fwd * reach)
+
+
+## Everybody in the beam's corridor burns for one tick.
+static func strike(p: Player, w: WeaponInstance, from: Vector3, fwd: Vector3, reach: float, dir: Array, mult: float) -> void:
+	var c: Dictionary = cfg(w)
+	var pts: Array = []
+	for z: Zombie in dir:
+		pts.append(z.global_position + Vector3.UP * (0.35 if z.is_crawler else (1.6 if Undertow.is_boss(z) else 1.1)))
+	var dmg: float = tick_damage(float(RoundManager.current_health()), c) * w.f("damage", 1.0) * mult
+	for i: int in Undertow.pierce_line(from, fwd, pts, reach + 0.6, float(c.get("corridor_m", 0.62)), 99):
+		var z: Zombie = dir[i] as Zombie
+		var boss: bool = Undertow.is_boss(z)
+		var dead: bool = z.take_damage(float(c.get("boss_dps", 1500.0)) / float(c.get("ticks_per_s", 10.0)) if boss else dmg, &"torso", w.id, p.player_id, &"wonder")
+		if not dead and not boss:
+			z.ignite(dmg * 1.5, 1.6, p.player_id, 0)
+		GLBus.enemy_hit_feedback.emit(p.player_id, dead, false)
+
+
 # ---------------------------------------------------------------- the tick
 
 func tick(w: WeaponInstance, delta: float, held: bool, pressed: bool) -> void:
@@ -100,18 +141,7 @@ func _burn(w: WeaponInstance, c: Dictionary) -> void:
 	holder._fired_this_frame = true
 	var fwd: Vector3 = -cam.global_basis.z
 	var reach: float = _reach(cam, fwd, float(c.get("range", 48.0)))
-	var dir: Array = holder._director_zombies()
-	var pts: Array = []
-	for z: Zombie in dir:
-		pts.append(z.global_position + Vector3.UP * (0.35 if z.is_crawler else (1.6 if Undertow.is_boss(z) else 1.1)))
-	var dmg: float = tick_damage(float(RoundManager.current_health()), c) * w.f("damage", 1.0) * PerkManager.shot_mult(p.player_id, holder.ads_t >= 0.95)
-	for i: int in Undertow.pierce_line(cam.global_position, fwd, pts, reach + 0.6, float(c.get("corridor_m", 0.62)), 99):
-		var z: Zombie = dir[i] as Zombie
-		var boss: bool = Undertow.is_boss(z)
-		var dead: bool = z.take_damage(float(c.get("boss_dps", 1500.0)) / float(c.get("ticks_per_s", 10.0)) if boss else dmg, &"torso", w.id, p.player_id, &"wonder")
-		if not dead and not boss:
-			z.ignite(dmg * 1.5, 1.6, p.player_id, 0)
-		GLBus.enemy_hit_feedback.emit(p.player_id, dead, false)
+	strike(p, w, cam.global_position, fwd, reach, holder._director_zombies(), PerkManager.shot_mult(p.player_id, holder.ads_t >= 0.95))
 	var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position + fwd * (reach + 0.4), MASK_WALL | (1 << 3), [p.get_rid()])
 	q.collide_with_areas = true
 	var hit: Dictionary = p.get_world_3d().direct_space_state.intersect_ray(q)
@@ -176,6 +206,7 @@ func stop() -> void:
 class SunBeam:
 	extends Node3D
 	var wide: float = 1.0
+	var left: float = INF            # a bot's: seconds until it goes out unless it is laid again
 	var _parts: Array[MeshInstance3D] = []
 	var _mats: Array[StandardMaterial3D] = []
 	var _end: OmniLight3D
@@ -185,12 +216,13 @@ class SunBeam:
 	var _spark: float = 0.0
 
 	func _ready() -> void:
-		for e: Array in [[0.02, Color(1.0, 0.98, 0.9, 1.0)], [0.055, Color(1.0, 0.75, 0.3, 0.55)], [0.13, Color(1.0, 0.45, 0.1, 0.22)]]:
+		# (narrow at the muzzle: seen from behind the gun a wide open end is a disc in the holder's face)
+		for e: Array in [[0.022, Color(1.0, 0.98, 0.9, 1.0), 0.01], [0.07, Color(1.0, 0.75, 0.3, 0.5), 0.016], [0.17, Color(1.0, 0.45, 0.1, 0.16), 0.024]]:
 			var cm: CylinderMesh = CylinderMesh.new()
 			cm.top_radius = float(e[0])
-			cm.bottom_radius = float(e[0])
+			cm.bottom_radius = float(e[2])
 			cm.height = 1.0
-			cm.radial_segments = 12
+			cm.radial_segments = 20
 			cm.cap_top = false
 			cm.cap_bottom = false
 			var m: StandardMaterial3D = StandardMaterial3D.new()
@@ -243,6 +275,9 @@ class SunBeam:
 
 	func _process(delta: float) -> void:
 		_t += delta
+		left -= delta
+		if left <= 0.0:
+			fade()
 		_flare.scale = Vector3.ONE * wide * (0.9 + 0.25 * sin(_t * 61.0))
 		_spark -= delta
 		if _gone < 0.0 and _spark <= 0.0:

@@ -339,7 +339,7 @@ static func travel(payload: Dictionary, tree: SceneTree) -> void:
 	tree.paused = false
 	# T-144: the next map's art, a tip, a lore line (U10 §3, T-157: the transition's own line when it has one, e.g. the
 	# Kranich's crash II -> III and the rocket III -> IV); it awaits MapPacks.ensure (T-139)
-	LoadingScreen.go(tree, scene, String(target), LoadingScreen.transition_line(str(payload.get("from", "")), String(target)))
+	LoadingScreen.go(tree, scene, String(target), LoadingScreen.transition_line(str(payload.get("from", "")), String(target), str(payload.get("by", ""))))
 
 
 ## UPDATE 10 §3 (T-156 + T-157, polish item 6): the transitions as events. While the exfil cutscene plays (the

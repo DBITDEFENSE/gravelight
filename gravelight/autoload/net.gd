@@ -596,7 +596,7 @@ func _begin_match(scene: String, seed_value: int, campaign: bool = false) -> voi
 	# instead of a bare scene change; LoadingScreen reuses the exfil cutscene's preload (Campaign.preload_next) when there is one
 	var from_id: String = str(Campaign.carry.get("from", "")) if campaign else ""
 	var to_id: String = str(Campaign.carry.get("to", "")) if campaign else ""
-	LoadingScreen.go(get_tree(), scene, to_id, LoadingScreen.transition_line(from_id, to_id))
+	LoadingScreen.go(get_tree(), scene, to_id, LoadingScreen.transition_line(from_id, to_id, str(Campaign.carry.get("by", "")) if campaign else ""))
 
 
 func _to_lobby() -> void:

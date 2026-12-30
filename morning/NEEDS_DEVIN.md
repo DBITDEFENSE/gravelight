@@ -1,14 +1,21 @@
 # NEEDS DEVIN
 
+## The Moon Gate, guns, bosses, the egg (T-621 to T-626) | 30 December
+
+- [ ] **Say "push and merge" when you want it in the game.** It is on the branch `moon-teleporter` on your PC only.
+- [ ] **Go to the Moon and back once** and say if 3,000 is the right price. That is one number in `data/gravelight/moon_gate.json`.
+- [ ] **Fight the First Man and the Weaver** and say if they are too hard or too soft. The numbers are in `data/gravelight/bosses/moon.json`.
+- [ ] **Try the Easter egg without looking it up** and say where you got stuck.
+
 ## The Moon (T-617 to T-620) | 30 December
 
-- [ ] **Say "push and merge" when you want it in the game.** It is on the branch `moon-rework` on your PC only, on top of round 35.
+- [x] **Say "push and merge" when you want it in the game.** Done on 30 December.
 - [ ] **Say if you want any of the black and white back.** The old Moon had one colour, violet, on purpose. That is gone.
 - [ ] **Drive the rover** and say if it is quick enough. I drove it in test runs, not by hand.
 
 ## Round 35 and the new ground (T-611 to T-616) | 30 December
 
-- [ ] **Say "push and merge" when you want this in the game.** It is on the branch `round35` on your PC only.
+- [x] **Say "push and merge" when you want this in the game.** Done on 30 December.
 - [ ] **Play to round 35 once.** Say if the barrage is long enough and loud enough. I checked it in test runs, not in a played match.
 - [ ] **Say if the colours are right.** I took about a third of the grey out of the picture. One number per map puts it back.
 - [ ] **Say if the ruins should be flat.** Walls up to chest height stay, so doors, perks and the Crucible still work after round 35.

@@ -459,6 +459,29 @@
       }
     },
     {
+      "id": "card_md_ring",
+      "name": "The Ring of Nine",
+      "unlock": {
+        "egg": "map04d_ring"
+      },
+      "art": {
+        "scene": "skyline",
+        "sky": [
+          "#07010f",
+          "#2a1148"
+        ],
+        "ground": "moon",
+        "moon": [
+          0.5,
+          0.42
+        ],
+        "fx": [
+          "stars",
+          "grain"
+        ]
+      }
+    },
+    {
       "id": "card_md_smile",
       "name": "The Smile",
       "unlock": {

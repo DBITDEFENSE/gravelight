@@ -401,6 +401,10 @@ func max_range(w: WeaponInstance) -> float:
 		return float(g.get("lift_ahead", 5.0)) + float(g.get("lift_radius", 4.0))
 	if w.data.has("harpoon"):   # the Undertow: the harpoon's flight, a little short so the line has bodies in it (T-153)
 		return float((w.data["harpoon"] as Dictionary).get("range", 25.0)) * 0.8
+	if w.data.has("sickle"):   # T-624: the Moon Sickle's bow, the Suncatcher's beam
+		return float((w.data["sickle"] as Dictionary).get("reach", 20.0)) * 0.9
+	if w.data.has("sunbeam"):
+		return float((w.data["sunbeam"] as Dictionary).get("range", 48.0)) * 0.7
 	return float((_a.get("max_range_m", {}) as Dictionary).get(String(w.weapon_class()), 30.0))
 
 
@@ -688,6 +692,17 @@ func fire(w: WeaponInstance) -> void:
 	if w.data.has("harpoon"):   # the Undertow (T-153): one harpoon down the facing; the line skewers what is behind
 		Undertow.bot_fire(player, w, origin, fwd, false)   # fire() above already spent the round
 		fire_cd = maxf(fire_cd, float((w.data["harpoon"] as Dictionary).get("cooldown", 0.35)) + 0.6)
+		if w.mag <= 0 and w.reserve > 0:
+			start_reload()
+		return
+	if w.data.has("sickle"):   # T-624: one blade down the facing; it comes back into the magazine by itself
+		MoonSickle.launch(player, w, origin + fwd * 0.6, fwd)
+		fire_cd = maxf(fire_cd, float(_sk.get("sickle_gap_s", 0.7)))
+		if w.mag <= 0 and w.reserve > 0:
+			start_reload()
+		return
+	if w.data.has("sunbeam"):   # T-624: a tenth of a second of the beam
+		Suncatcher.bot_burn(player, w, origin, fwd)
 		if w.mag <= 0 and w.reserve > 0:
 			start_reload()
 		return

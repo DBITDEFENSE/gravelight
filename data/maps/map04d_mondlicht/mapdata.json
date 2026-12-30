@@ -5,17 +5,17 @@
   "style": "ink",
   "display_name": "Fernflug — Act IV: Mondlicht",
   "world_rect": [
-    -94.0,
+    -180.0,
     -56.0,
-    200.0,
+    286.0,
     248.0
   ],
   "px_per_m": 5.0,
   "image_size": [
-    1000,
+    1430,
     1240
   ],
-  "baked_at": "2026-12-30T14:18:47",
+  "baked_at": "2026-12-30T16:59:59",
   "poi_signature": "a588d957a3bcb90451cc32a45cb70ef6",
   "floors": [
     {

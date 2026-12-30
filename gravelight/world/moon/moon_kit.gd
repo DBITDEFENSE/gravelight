@@ -37,8 +37,6 @@ const FLAT: Dictionary = {
 	"glass_dark": [Color(0.05, 0.08, 0.12), 0.05, 0.3, null, 0.0, 0.62],
 	"ring_slab": [Color(0.29, 0.275, 0.335), 0.82, 0.0, null, 0.0, 1.0],
 	"ring_slab_dark": [Color(0.165, 0.15, 0.205), 0.7, 0.0, null, 0.0, 1.0],
-	"ice": [Color(0.42, 0.66, 0.82), 0.1, 0.0, Color(0.1, 0.3, 0.45), 0.35, 1.0],
-	"ice_sheet": [Color(0.3, 0.52, 0.66), 0.05, 0.1, null, 0.0, 1.0],
 	"ice_clear": [Color(0.5, 0.76, 0.92), 0.04, 0.0, null, 0.0, 0.34],
 	"glow_ice": [Color(0.4, 0.8, 1.0), 0.3, 0.0, Color(0.3, 0.74, 1.0), 1.7, 1.0],
 	"glow_white": [Color(0.9, 0.93, 1.0), 0.4, 0.0, Color(0.9, 0.95, 1.0), 3.2, 1.0],
@@ -95,6 +93,8 @@ static func mat(key: String) -> Material:
 		m = _solar()
 	elif key == "boulder":
 		m = MoonGround.rock_material()
+	elif key == "ice" or key == "ice_sheet":
+		m = _icy(key == "ice_sheet")
 	elif key == "dish":
 		m = _flat(FLAT["white"])
 		(m as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -125,6 +125,57 @@ static func _flat(e: Array) -> Material:
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		m.metallic_specular = 0.7
 	m.albedo_color = c
+	return m
+
+
+## T-623: the ice works' ice: deep blue with white cracks and clouds of frost in it, wet on top; `sheet` = the floor's,
+## darker and smoother. The pictures are noise, made on a worker thread.
+static func _icy(sheet: bool) -> Material:
+	var cracks: FastNoiseLite = FastNoiseLite.new()
+	cracks.seed = 31 if sheet else 17
+	cracks.noise_type = FastNoiseLite.TYPE_CELLULAR
+	cracks.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	cracks.frequency = 0.012
+	cracks.fractal_type = FastNoiseLite.FRACTAL_FBM
+	cracks.fractal_octaves = 2
+	cracks.domain_warp_enabled = true
+	cracks.domain_warp_amplitude = 22.0
+	var ramp: Gradient = Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.05, 0.14, 0.5, 1.0])
+	ramp.colors = PackedColorArray([Color(0.9, 0.96, 1.0), Color(0.62, 0.8, 0.88), Color(0.46, 0.67, 0.78), Color(0.38, 0.59, 0.72), Color(0.6, 0.78, 0.87)])
+	var a: NoiseTexture2D = NoiseTexture2D.new()
+	a.width = 512
+	a.height = 512
+	a.seamless = true
+	a.generate_mipmaps = true
+	a.noise = cracks
+	a.color_ramp = ramp
+	var lumps: FastNoiseLite = FastNoiseLite.new()
+	lumps.seed = 5
+	lumps.frequency = 0.016
+	lumps.fractal_octaves = 4
+	var n: NoiseTexture2D = NoiseTexture2D.new()
+	n.width = 512
+	n.height = 512
+	n.seamless = true
+	n.generate_mipmaps = true
+	n.as_normal_map = true
+	n.bump_strength = 5.0
+	n.noise = lumps
+	var m: StandardMaterial3D = StandardMaterial3D.new()
+	m.albedo_texture = a
+	m.albedo_color = Color(0.7, 0.78, 0.86) if sheet else Color.WHITE
+	m.normal_enabled = true
+	m.normal_texture = n
+	m.normal_scale = 0.25 if sheet else 0.4
+	m.roughness = 0.1 if sheet else 0.24
+	m.metallic_specular = 0.65
+	m.emission_enabled = not sheet
+	m.emission = Color(0.05, 0.17, 0.26)
+	m.emission_energy_multiplier = 0.35
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * (0.16 if sheet else 0.25)
 	return m
 
 

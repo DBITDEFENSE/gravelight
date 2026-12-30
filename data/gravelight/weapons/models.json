@@ -1345,6 +1345,24 @@
    "world_glb": "res://assets/ours/wonder/lodestone/world.glb",
    "world_tris": 5187
   },
+  "frost_fan": {
+   "source": null,
+   "asset": null,
+   "parts": {},
+   "notes": "T-624: built in code (weapon_models.gd _w_frost_fan)."
+  },
+  "moon_sickle": {
+   "source": null,
+   "asset": null,
+   "parts": {},
+   "notes": "T-624: built in code (weapon_models.gd _w_moon_sickle)."
+  },
+  "suncatcher": {
+   "source": null,
+   "asset": null,
+   "parts": {},
+   "notes": "T-624: built in code (weapon_models.gd _w_suncatcher)."
+  },
   "undertow": {
    "source": "ours",
    "asset": "ours/weapons/undertow",
@@ -1581,7 +1599,7 @@
    "notes": "Left-side 32-round box magazine with its rounds (Mag), cocking handle (Bolt), skeleton stock in the Body. Converted 2026-11-14 (T-248)."
   }
  },
- "greybox": [],
+ "greybox": ["frost_fan", "moon_sickle", "suncatcher"],
  "assets": {
   "sketchfab/thompson-artem-goyko": {
    "glb": "res://assets/third_party/sketchfab/thompson-artem-goyko/model.glb",
@@ -4350,7 +4368,8 @@
     "springfield": "7_62x51mm",
     "m1_carbine": "7_62x39mm",
     "lamplighter": "7_62x39mm",
-    "trench_gun": "12_Gauge",
+    "frost_fan": "12_Gauge",
+     "trench_gun": "12_Gauge",
     "sawed_off": "12_Gauge",
     "ptrs41": "50_BMG",
     "fg42": "7_62x54mmR",

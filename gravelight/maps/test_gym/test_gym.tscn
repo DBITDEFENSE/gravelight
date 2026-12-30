@@ -1868,171 +1868,186 @@ script = ExtResource("7_f1xm0")
 weapon_id = &"m1911"
 
 [node name="WallBuy_walther_p38" type="Node3D" parent="Gameplay" unique_id=814406339]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 4.9)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 4.7)
 script = ExtResource("7_f1xm0")
 weapon_id = &"walther_p38"
 
 [node name="WallBuy_webley" type="Node3D" parent="Gameplay" unique_id=1359378925]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 7.5)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 7.1)
 script = ExtResource("7_f1xm0")
 weapon_id = &"webley"
 
 [node name="WallBuy_luger_p08" type="Node3D" parent="Gameplay" unique_id=255029595]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 10.1)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 9.5)
 script = ExtResource("7_f1xm0")
 weapon_id = &"luger_p08"
 
 [node name="WallBuy_kar98k" type="Node3D" parent="Gameplay" unique_id=2083863579]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 12.7)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 11.9)
 script = ExtResource("7_f1xm0")
 
 [node name="WallBuy_m1_garand" type="Node3D" parent="Gameplay" unique_id=1886603178]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 15.3)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 14.3)
 script = ExtResource("7_f1xm0")
 weapon_id = &"m1_garand"
 
 [node name="WallBuy_gewehr43" type="Node3D" parent="Gameplay" unique_id=1602844439]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 17.9)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 16.7)
 script = ExtResource("7_f1xm0")
 weapon_id = &"gewehr43"
 
 [node name="WallBuy_m1_carbine" type="Node3D" parent="Gameplay" unique_id=679651632]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 20.5)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 19.1)
 script = ExtResource("7_f1xm0")
 weapon_id = &"m1_carbine"
 
 [node name="WallBuy_mp40" type="Node3D" parent="Gameplay" unique_id=1838052378]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 23.1)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 21.5)
 script = ExtResource("7_f1xm0")
 weapon_id = &"mp40"
 
 [node name="WallBuy_thompson" type="Node3D" parent="Gameplay" unique_id=2087560]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 25.7)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 23.9)
 script = ExtResource("7_f1xm0")
 weapon_id = &"thompson"
 
 [node name="WallBuy_stg44" type="Node3D" parent="Gameplay" unique_id=2026902723]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 28.3)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 26.3)
 script = ExtResource("7_f1xm0")
 weapon_id = &"stg44"
 
 [node name="WallBuy_lamplighter" type="Node3D" parent="Gameplay" unique_id=1665722037]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 30.9)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 31.1)
 script = ExtResource("7_f1xm0")
 weapon_id = &"lamplighter"
 
 [node name="WallBuy_trench_gun" type="Node3D" parent="Gameplay" unique_id=2021544811]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 2.3)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 1.5, 28.7)
 script = ExtResource("7_f1xm0")
 weapon_id = &"trench_gun"
 
 [node name="WallBuy_bar" type="Node3D" parent="Gameplay" unique_id=787360121]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 4.9)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 2.3)
 script = ExtResource("7_f1xm0")
 weapon_id = &"bar"
 
 [node name="WallBuy_ppsh41" type="Node3D" parent="Gameplay" unique_id=327087852]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 7.5)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 4.7)
 script = ExtResource("7_f1xm0")
 weapon_id = &"ppsh41"
 
 [node name="WallBuy_mg42" type="Node3D" parent="Gameplay" unique_id=1024972534]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 10.1)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 7.1)
 script = ExtResource("7_f1xm0")
 weapon_id = &"mg42"
 
 [node name="WallBuy_m1919" type="Node3D" parent="Gameplay" unique_id=257328841]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 12.7)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 9.5)
 script = ExtResource("7_f1xm0")
 weapon_id = &"m1919"
 
 [node name="WallBuy_sawed_off" type="Node3D" parent="Gameplay" unique_id=1850226686]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 15.3)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 11.9)
 script = ExtResource("7_f1xm0")
 weapon_id = &"sawed_off"
 
 [node name="WallBuy_type100" type="Node3D" parent="Gameplay" unique_id=2054867756]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 17.9)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 14.3)
 script = ExtResource("7_f1xm0")
 weapon_id = &"type100"
 
 [node name="WallBuy_fg42" type="Node3D" parent="Gameplay" unique_id=1476608246]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 20.5)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 16.7)
 script = ExtResource("7_f1xm0")
 weapon_id = &"fg42"
 
 [node name="WallBuy_mosin_nagant" type="Node3D" parent="Gameplay" unique_id=1145226256]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 23.1)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 19.1)
 script = ExtResource("7_f1xm0")
 weapon_id = &"mosin_nagant"
 
 [node name="WallBuy_bren" type="Node3D" parent="Gameplay" unique_id=576238765]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 25.7)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 21.5)
 script = ExtResource("7_f1xm0")
 weapon_id = &"bren"
 
 [node name="WallBuy_sten" type="Node3D" parent="Gameplay" unique_id=560074236]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 28.3)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 23.9)
 script = ExtResource("7_f1xm0")
 weapon_id = &"sten"
 
 [node name="WallBuy_bellwether" type="Node3D" parent="Gameplay" unique_id=1665722038]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 30.9)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 31.1)
 script = ExtResource("7_f1xm0")
 weapon_id = &"bellwether"
 
 [node name="WallBuy_ptrs41" type="Node3D" parent="Gameplay" unique_id=253614274]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 2.3)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 26.3)
 script = ExtResource("7_f1xm0")
 weapon_id = &"ptrs41"
 
 [node name="WallBuy_springfield" type="Node3D" parent="Gameplay" unique_id=1820809040]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 4.9)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 2.45, 28.7)
 script = ExtResource("7_f1xm0")
 weapon_id = &"springfield"
 
 [node name="WallBuy_panzerschreck" type="Node3D" parent="Gameplay" unique_id=229122257]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 7.5)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 2.3)
 script = ExtResource("7_f1xm0")
 weapon_id = &"panzerschreck"
 
 [node name="WallBuy_flamethrower" type="Node3D" parent="Gameplay" unique_id=2022374388]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 10.1)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 4.7)
 script = ExtResource("7_f1xm0")
 weapon_id = &"flamethrower"
 
 [node name="WallBuy_ashlight" type="Node3D" parent="Gameplay" unique_id=754437996]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 12.7)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 7.1)
 script = ExtResource("7_f1xm0")
 weapon_id = &"ashlight"
 
 [node name="WallBuy_totenglocke" type="Node3D" parent="Gameplay" unique_id=379479481]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 15.3)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 9.5)
 script = ExtResource("7_f1xm0")
 weapon_id = &"totenglocke"
 
 [node name="WallBuy_elmsfeuer" type="Node3D" parent="Gameplay" unique_id=1500231220]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 17.9)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 11.9)
 script = ExtResource("7_f1xm0")
 weapon_id = &"elmsfeuer"
 
 [node name="WallBuy_lodestone" type="Node3D" parent="Gameplay" unique_id=523250438]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 20.5)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 14.3)
 script = ExtResource("7_f1xm0")
 weapon_id = &"lodestone"
 
 [node name="WallBuy_undertow" type="Node3D" parent="Gameplay" unique_id=1639092681]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 23.1)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 16.7)
 script = ExtResource("7_f1xm0")
 weapon_id = &"undertow"
 
+[node name="WallBuy_frost_fan" type="Node3D" parent="Gameplay" unique_id=624084633]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 19.1)
+script = ExtResource("7_f1xm0")
+weapon_id = &"frost_fan"
+
+[node name="WallBuy_moon_sickle" type="Node3D" parent="Gameplay" unique_id=624101388]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 21.5)
+script = ExtResource("7_f1xm0")
+weapon_id = &"moon_sickle"
+
+[node name="WallBuy_suncatcher" type="Node3D" parent="Gameplay" unique_id=624094255]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 23.9)
+script = ExtResource("7_f1xm0")
+weapon_id = &"suncatcher"
+
 [node name="WallBuy_frag" type="Node3D" parent="Gameplay" unique_id=1414432420]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 25.7)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 26.3)
 script = ExtResource("7_f1xm0")
 weapon_id = &"frag"
 
 [node name="WallBuy_etool" type="Node3D" parent="Gameplay" unique_id=1817231973]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 28.3)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 55.98, 3.4, 28.7)
 script = ExtResource("7_f1xm0")
 weapon_id = &"etool"
 

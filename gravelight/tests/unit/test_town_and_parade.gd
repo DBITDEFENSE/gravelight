@@ -85,6 +85,31 @@ func test_the_shelves_sell_things_that_exist() -> void:
 		assert_true((w["weapons"] as Dictionary).has(g["weapon"]) or (w["lethal"] as Dictionary).has(g["weapon"]))
 
 
+## T-625: the Moon deals its own; the egg's king is not dealt; every one has its rows.
+func test_the_moon_has_bosses_of_its_own() -> void:
+	var c: Dictionary = BossParade.table()
+	var o: Dictionary = c["by_map"]["map04d_mondlicht"]
+	var mine: PackedStringArray = ["first_man", "weaver", "first_weaver"]
+	var d: Dictionary = BossParade.dealt_for(c, o, 26)
+	assert_eq(BossParade.pick(26, 9, d, mine)[0], "", "the round one arrives in is quiet")
+	assert_eq([BossParade.pick(27, 9, d, mine)[0], BossParade.pick(28, 9, d, mine)[0], BossParade.pick(29, 9, d, mine)[0]], ["first_man", "weaver", "first_weaver"])
+	assert_ne(BossParade.pick(33, 9, d, mine)[1], {}, "later ones have a twist")
+	assert_eq(BossParade.pick(5, 9, BossParade.dealt_for(c, o, 1), mine)[0], "", "a match that begins there keeps the first five quiet")
+	assert_eq(BossParade.pick(6, 9, BossParade.dealt_for(c, o, 1), mine)[0], "first_man")
+	assert_false(bool(c["entries"]["tide_king"].get("deck", true)))
+	for k: String in ["first_man", "weaver", "tide_king"]:
+		assert_eq(CloseQuarters.flag_rows()[k]["shove"], CloseQuarters.IMMUNE, k)
+		assert_true((GLData.load_json("res://data/gravelight/moments.json")["bosses"] as Dictionary).has(k), k)
+		assert_true((Takedowns.sec("boss")["bosses"] as Dictionary).has(k), k)
+		assert_true(bool(GLData.load_json("res://data/gravelight/ai/ai_counters.json")[k]["boss"]), k)
+		var b: Dictionary = MoonBoss.block(k)
+		assert_eq(str(b["boss_id"]), k)
+		for m: Variant in b.values():
+			if m is Dictionary and (m as Dictionary).has("cooldown"):
+				assert_gte(float(m["telegraph"]), 0.5, "%s: nothing comes without a warning" % k)
+				assert_lte(float(m.get("damage", 0.0)), 80.0, "%s: no blow kills a whole man" % k)
+
+
 func test_the_new_bodies_have_their_rows() -> void:
 	assert_eq(CloseQuarters.flag_rows()["hoellenhund"]["shove"], CloseQuarters.IMMUNE)
 	assert_true((GLData.load_json("res://data/gravelight/moments.json")["bosses"] as Dictionary).has("hoellenhund"))

@@ -98,9 +98,11 @@ func _build_dust() -> void:
 	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	pm.vertex_color_use_as_albedo = true
+	pm.albedo_texture = BossFx._soft(true)   # (T-623: with no picture on them the puffs were grey squares)
 	pm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	pm.billboard_keep_scale = true
 	var qm: QuadMesh = QuadMesh.new()
-	qm.size = Vector2(0.35, 0.35)
+	qm.size = Vector2(0.5, 0.5)
 	qm.material = pm
 	var grad: Gradient = Gradient.new()
 	grad.set_color(0, Color(0.62, 0.6, 0.62, 0.0))

@@ -1361,7 +1361,10 @@
       "totenglocke": "none",
       "elmsfeuer": "none",
       "lodestone": "none",
-      "undertow": "none"
+      "undertow": "none",
+      "frost_fan": "12ga_green",
+      "moon_sickle": "none",
+      "suncatcher": "none"
     },
     "kind_default": {
       "pistol": "9mm",

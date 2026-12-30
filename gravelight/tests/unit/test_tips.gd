@@ -6,9 +6,9 @@ const BANNED: Array = ["call of duty", "treyarch", "activision", "nazi zombies",
 	"juggernog", "quick revive", "mystery box", "gravelight zombies"]
 
 
-func test_thirty_tips() -> void:
+func test_the_tips() -> void:
 	var tips: Array = LoadingScreen.tips()
-	assert_eq(tips.size(), 30, "30 tips")
+	assert_eq(tips.size(), 34, "34 tips")
 	var seen: Dictionary = {}
 	for t: Variant in tips:
 		var s: String = str(t)
@@ -31,7 +31,7 @@ func test_every_map_has_lore_lines() -> void:
 
 func test_picks() -> void:
 	assert_eq(LoadingScreen.pick_tip(0), str(LoadingScreen.tips()[0]))
-	assert_eq(LoadingScreen.pick_tip(30), str(LoadingScreen.tips()[0]), "the pick wraps")
+	assert_eq(LoadingScreen.pick_tip(LoadingScreen.tips().size()), str(LoadingScreen.tips()[0]), "the pick wraps")
 	assert_ne(LoadingScreen.pick_tip(), "")
 	assert_ne(LoadingScreen.lore_line("map00_crossroads"), "")
 	assert_eq(LoadingScreen.lore_line("no_such_map"), "")

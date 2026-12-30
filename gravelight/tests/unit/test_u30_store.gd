@@ -540,14 +540,14 @@ func test_no_weapon_ships_and_the_test_item_is_behind_the_dev_switch() -> void:
 	StoreWallet.own(ProfileSave.profile, ["store_weapon_test"])   # even a profile that claims it
 	assert_eq(StoreCatalog.crate_rows(_b.owned()), [], "adds nothing to a match")
 	CrateManager.reset_match()
-	assert_eq(CrateManager.pool().size(), (CrateManager.cfg()["pool"] as Array).size())
+	assert_eq(CrateManager.pool().size(), CrateManager.here(CrateManager.cfg()["pool"], GameState.map_id).size())
 	StoreCatalog.dev_override = 1
 	assert_eq(StoreCatalog.shelf("weapon"), ["store_weapon_test"])
 
 
 func test_the_host_owning_it_puts_the_weapon_in_the_crate_for_everyone() -> void:
 	StoreCatalog.dev_override = 1
-	var base: Array = CrateManager.cfg()["pool"]
+	var base: Array = CrateManager.here(CrateManager.cfg()["pool"], GameState.map_id)   # (T-624: what this map's crate may hold)
 	CrateManager.reset_match()
 	assert_eq(CrateManager.pool().size(), base.size(), "not owned: the plain pool")
 	_give(1000)
@@ -558,7 +558,7 @@ func test_the_host_owning_it_puts_the_weapon_in_the_crate_for_everyone() -> void
 	var row: Dictionary = pool[pool.size() - 1]
 	assert_eq(str(row["id"]), "luger_p08")
 	assert_eq(str(row["tier"]), "C")
-	assert_eq((CrateManager.cfg()["pool"] as Array).size(), base.size(), "crate.json's own table is not changed")
+	assert_eq(CrateManager.here(CrateManager.cfg()["pool"], GameState.map_id).size(), base.size(), "crate.json's own table is not changed")
 	# the weapon is the weapons.json row everyone already has: no new stats, the crate's usual price
 	var before: String = JSON.stringify(GLData.table("weapons")["weapons"]["luger_p08"])
 	var got: Dictionary = CrateManager.pick(pool, [], PackedStringArray(["C"]), 0, 0.999)
@@ -576,7 +576,7 @@ func test_the_host_owning_it_puts_the_weapon_in_the_crate_for_everyone() -> void
 
 func test_a_client_cannot_bring_a_store_weapon_the_host_does_not_own() -> void:
 	StoreCatalog.dev_override = 1
-	var base: Array = CrateManager.cfg()["pool"]
+	var base: Array = CrateManager.here(CrateManager.cfg()["pool"], GameState.map_id)   # (T-624: what this map's crate may hold)
 	# this peer is a client that owns the weapon: its own pool stays plain (the host rolls the crate)
 	StoreWallet.own(ProfileSave.profile, ["store_weapon_test"])
 	var mode: Variant = Net.mode

@@ -119,6 +119,14 @@
       "quest": "map04c_cage"
     },
     {
+      "id": "egg_map04d_ring",
+      "name": "The Ring of Nine",
+      "desc": "Wake the Ring on the Moon, let the Sun into it and beat the Tide King.",
+      "map": "map04d_mondlicht",
+      "event": "quest",
+      "quest": "map04d_ring"
+    },
+    {
       "id": "egg_map04d_smile",
       "name": "The Smile",
       "desc": "Complete the easter egg.",

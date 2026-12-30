@@ -1,3 +1,12 @@
+# The Moon Gate, new guns, new bosses, an Easter egg (T-621 to T-626) | 30 December
+- **From you.** "Now create an Easter egg, custom bosses, new moon weapons, rework and add locations to the moon map. Create a tele-porter between one front and the moon. Make the rocket train available at round 25. Put the tele-porter in underground area in one front"
+- **The Moon Gate.** Under the Inn, by the underground line. Wake it once for 3,000, stand in the ring, pull the lever. You can go back and forth, and both maps stay as you left them.
+- **The rocket train** leaves from round 25.
+- **New places.** A canyon with a bridge, a ring of standing stones, a listening station, a crashed ship and an ice mine. The map and minimap are 80 m wider.
+- **Three guns.** The Frost Fan freezes, the Moon Sickle flies out and comes back, the Suncatcher is a beam that recharges in sunlight.
+- **Three bosses.** The First Man, the Weaver, and the Tide King at the end of the egg.
+- **The Easter egg.** Eight steps, starting at the crashed ship. The reward is every tonic, 5,000 Scrip each, and the gate for free.
+
 # The Moon, rebuilt (T-617 to T-620) | 30 December
 - **From you.** "Re work the moon map it's really bad right now."
 - **The look.** It was black and white on purpose. It is in colour now: black sky, stars, a blue Earth, white sunlight, real craters and mountains.

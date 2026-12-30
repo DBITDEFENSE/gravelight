@@ -48,6 +48,9 @@ func _go() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--night="):   # (Mondlicht: how far the night has come, 0 to 1)
 			get_tree().call_group(&"terminator", &"debug_progress", float(a.trim_prefix("--night=")))
+	if OS.get_cmdline_user_args().has("--power"):
+		GameState.power_on = true
+		GLBus.power_activated.emit()
 	if OS.get_cmdline_user_args().has("--env"):
 		_env_dump()
 	if _arg("set", "") != "":
@@ -239,7 +242,7 @@ func _pictures(views: Array) -> void:
 		var here: bool = (v[1] as Array).size() == 1
 		var a: Vector3 = (_map.get_node("Player1") as Node3D).global_position + Vector3(0, 1.65, 0) if here else Vector3(v[1][0], v[1][1], v[1][2])
 		_eye.fov = float(v[3]) if v.size() > 3 else 70.0
-		_p.global_position = Vector3(a.x, maxf(a.y - 1.6, 0.05), a.z)   # (the viewer's own district is what streams)
+		_p.global_position = Vector3(a.x, maxf(a.y - 1.6, 0.05) if a.y > -3.0 else a.y - 1.6, a.z)   # (the viewer's own district is what streams)
 		_p.velocity = Vector3.ZERO
 		_eye.global_position = a
 		_eye.look_at(Vector3(v[2][0], v[2][1], v[2][2]) + (a if here else Vector3.ZERO))
@@ -247,7 +250,7 @@ func _pictures(views: Array) -> void:
 		_eye.reset_physics_interpolation()
 		for i: int in 130:
 			await get_tree().process_frame
-			_p.global_position = Vector3(a.x, maxf(a.y - 1.6, 0.05), a.z)
+			_p.global_position = Vector3(a.x, maxf(a.y - 1.6, 0.05) if a.y > -3.0 else a.y - 1.6, a.z)
 			_eye.make_current()
 		var t0: int = Time.get_ticks_usec()
 		var gpu: float = 0.0

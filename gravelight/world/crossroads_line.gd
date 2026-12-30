@@ -19,8 +19,10 @@ const BAYS := [
 ]
 const HOLES := {0:Vector2(-65,46),4:Vector2(36.55,46),5:Vector2(45,50),7:Vector2(96,46)}
 const PITS := 19
-## What stands on the chamber's floor (x, z, width, depth): the gate's coil towers and its desk (MoonGate).
-const STANDING := [[9.3,93.7,1.5,1.5],[13.1,87.0,1.5,1.5],[5.4,87.0,1.5,1.5],[8.9,85.4,2.2,1.0]]
+## What stands on the chamber's floor (x, z, width, depth): the gate's coil towers and its desk (MoonGate), the
+## condensers and the booth (gate_chamber.gd).
+const STANDING := [[9.3,93.7,1.5,1.5],[13.1,87.0,1.5,1.5],[5.4,87.0,1.5,1.5],[8.9,85.4,2.2,1.0],
+	[-1.1,90.05,1.5,5.8],[21.1,90.05,1.5,5.8],[18.5,82.6,4.3,2.5]]
 const RISES := [Vector2(0,97),Vector2(20,97),Vector2(-66,56),Vector2(-37,62),Vector2(-18,49),Vector2(4,73),
 	Vector2(18,49),Vector2(40,73),Vector2(69,64),Vector2(98,56)]
 var deep: Node
@@ -87,6 +89,7 @@ func build(owner_deep: Node) -> void:
 	Props.bake(art)
 	preload("res://gravelight/world/headframe.gd").build(self)
 	preload("res://gravelight/world/gallery_branches.gd").build(self)
+	preload("res://gravelight/world/gate_chamber.gd").build(self)   # T-622
 	if cfg.cart:
 		var cart := preload("res://gravelight/world/rail_cart.gd").new()
 		cart.name = "Shuttle"

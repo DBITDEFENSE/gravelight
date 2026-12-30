@@ -46,23 +46,29 @@ static func damage_at(round_hp: float, c: Dictionary) -> float:
 
 ## Throws what `w` carries: one blade, or as many as "count", fanned by "fan_deg".
 static func throw(h: WeaponHolder, w: WeaponInstance) -> void:
-	var c: Dictionary = w.data["sickle"]
 	var cam: Camera3D = h.player.camera
+	var fwd: Vector3 = -cam.global_basis.z
+	launch(h.player, w, h.spawn_point(cam.global_position, cam.global_position + fwd * 0.7 - cam.global_basis.y * 0.12), fwd)
+
+
+## The blades themselves, from `from` along `fwd` (a player's throw, a bot's).
+static func launch(p: Player, w: WeaponInstance, from: Vector3, fwd: Vector3) -> void:
+	var c: Dictionary = w.data["sickle"]
 	var n: int = int(c.get("count", 1))
 	for i: int in n:
 		var s: MoonSickle = MoonSickle.new()
-		s.by = h.player
+		s.by = p
 		s.gun = w if i == 0 else null
 		s.cfg = c
 		s.weapon_id = w.id
-		s.damage = damage_at(float(RoundManager.current_health()), c) * w.f("damage", 1.0) * PerkManager.shot_mult(h.player.player_id, false)
+		s.damage = damage_at(float(RoundManager.current_health()), c) * w.f("damage", 1.0) * PerkManager.shot_mult(p.player_id, false)
 		s.fly_s = float(c.get("fly_s", 1.5))
 		s._side = 1.0 if i % 2 == 0 else -1.0
 		s._tilt = 0.0 if n == 1 else (float(i) / (n - 1) - 0.5) * 0.9
 		var a: float = 0.0 if n == 1 else deg_to_rad((float(i) / (n - 1) - 0.5) * float(c.get("fan_deg", 28.0)))
-		s._fwd = (-cam.global_basis.z).rotated(Vector3.UP, a)
-		s._from = h.spawn_point(cam.global_position, cam.global_position + s._fwd * 0.7 - cam.global_basis.y * 0.12)
-		h.player.get_parent().add_child(s)
+		s._fwd = fwd.rotated(Vector3.UP, a)
+		s._from = from
+		p.get_parent().add_child(s)
 
 
 func _ready() -> void:

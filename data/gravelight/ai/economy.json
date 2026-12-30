@@ -95,7 +95,10 @@
     "walther_p38": 0.5,
     "webley": 0.5,
     "luger_p08": 0.5,
-    "undertow": 6.5
+    "undertow": 6.5,
+    "frost_fan": 4.2,
+    "moon_sickle": 6.0,
+    "suncatcher": 7.0
   },
   "upgraded_tier_bonus": 1.5,
   "reteach_tier_bonus": 0.6,

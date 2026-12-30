@@ -57,7 +57,7 @@ func test_every_wonder_weapon_has_a_bot_fire_branch() -> void:
 		if w == null or w.weapon_class() != &"wonder":
 			continue
 		n += 1
-		var handled: bool = w.data.has("bell") or w.data.has("harpoon") or w.data.has("gravity") or BotAim.wonder_bolt(w)
+		var handled: bool = w.data.has("bell") or w.data.has("harpoon") or w.data.has("gravity") or w.data.has("sickle") or w.data.has("sunbeam") or BotAim.wonder_bolt(w)
 		assert_true(handled, "%s: the bot fires it through its own branch" % wid)
 	assert_gt(n, 3, "the wonder weapons are in the data")
 	assert_true(BotAim.wonder_bolt(WeaponInstance.create(&"ashlight")), "the Ashlight flies as a bolt")

@@ -333,7 +333,7 @@ static func base_mat(kind: String) -> StandardMaterial3D:
 			m.metallic_specular = 0.8
 			m.emission_enabled = true
 			m.emission = Color(0.12, 0.42, 0.62)
-			m.emission_energy_multiplier = 0.7
+			m.emission_energy_multiplier = 0.28
 			m.normal_enabled = true
 			m.normal_texture = _noise_tex("ice_normal", 27, 0.05, null, true)
 			m.normal_scale = 0.6
@@ -351,7 +351,7 @@ static func base_mat(kind: String) -> StandardMaterial3D:
 			m.albedo_color = gc
 			m.emission_enabled = true
 			m.emission = gc
-			m.emission_energy_multiplier = 4.0
+			m.emission_energy_multiplier = 1.9 if kind == "glow_ice" else 4.0
 		"red_paint", "white", "cream", "navy", "gold_trim", "chalk", "skin", "sleeve", "glove":
 			m.albedo_color = {"red_paint": Color(0.55, 0.06, 0.05), "white": Color(0.85, 0.84, 0.8), "cream": Color(0.82, 0.74, 0.58),
 				"navy": Color(0.08, 0.1, 0.22), "gold_trim": Color(0.85, 0.66, 0.2), "chalk": Color(0.92, 0.94, 0.9),
@@ -2123,8 +2123,24 @@ func _w_frag() -> void:
 ## T-624: the Frost Fan. Five barrels spread like a hand over a block of ice in a steel cage; a cold line runs from it
 ## to every barrel.
 func _w_frost_fan() -> void:
-	prof(P([[0.13, 0.055], [-0.17, 0.06], [-0.2, 0.045], [-0.2, 0.0], [-0.12, -0.012], [0.13, 0.0]]), 0.046, "steel")
-	box(Vector3(0.05, 0.012, 0.3), Vector3(0, 0.062, -0.03), "teal_paint")
+	prof(P([[0.13, 0.046], [0.1, 0.055], [-0.17, 0.056], [-0.2, 0.045], [-0.2, 0.0], [-0.12, -0.012], [0.13, 0.0]]), 0.04, "blued")
+	for sx: float in [-1.0, 1.0]:   # an enamel plate on each side, its slots, its screws
+		prof(P([[0.105, 0.047], [-0.155, 0.049], [-0.18, 0.04], [-0.18, 0.012], [-0.12, 0.004], [0.105, 0.008]]), 0.004, "teal_paint", sx * 0.0215)
+		for i: int in 6:
+			box(Vector3(0.002, 0.022, 0.0045), Vector3(sx * 0.0236, 0.0265, -0.075 - i * 0.0135), "black", Vector3(24, 0, 0))
+		for at: Vector2 in [Vector2(0.095, 0.04), Vector2(0.095, 0.0145), Vector2(-0.05, 0.043), Vector2(-0.05, 0.011), Vector2(-0.168, 0.026)]:
+			tube(0.0032, 0.0032, 0.0025, Vector3(sx * 0.0242, at.y, at.x), "brass", "x")
+		box(Vector3(0.0016, 0.013, 0.05), Vector3(sx * 0.0238, 0.0275, 0.05), "brass")   # the maker's plate
+		for i: int in 3:
+			box(Vector3(0.0006, 0.0012, 0.038 - i * 0.008), Vector3(sx * 0.0248, 0.0315 - i * 0.0038, 0.05 + i * 0.004), "black")
+	box(Vector3(0.03, 0.008, 0.25), Vector3(0, 0.058, -0.045), "steel")   # the cooler along its back
+	for i: int in 13:
+		box(Vector3(0.046, 0.013, 0.0045), Vector3(0, 0.0625, 0.06 - i * 0.0185), "blued" if i < 8 else "moonice")
+	tube(0.0042, 0.0042, 0.25, Vector3(-0.0265, 0.056, -0.05), "copper")
+	tube(0.0042, 0.0042, 0.25, Vector3(0.0265, 0.056, -0.05), "copper")
+	tube(0.0145, 0.0145, 0.011, Vector3(-0.03, 0.0665, 0.098), "brass")   # what the cold is doing, for whoever holds it
+	tube(0.0122, 0.0122, 0.0016, Vector3(-0.03, 0.0665, 0.1042), "cream")
+	box(Vector3(0.0014, 0.0098, 0.001), Vector3(-0.0326, 0.0692, 0.1054), "glow_red", Vector3(0, 0, 42))
 	for i: int in 5:   # the fan
 		var a: float = (i - 2) * 7.0
 		var g: Node3D = group("Fan%d" % i, Vector3((i - 2) * 0.0125, 0.032, -0.19))
@@ -2133,7 +2149,8 @@ func _w_frost_fan() -> void:
 		tube(0.0085, 0.0085, 0.004, Vector3(0, 0, -0.341), "black", "z", g)
 		ring(0.0125, 0.0168, Vector3(0, 0, -0.33), "brass", "z", g)
 		ring(0.0125, 0.0158, Vector3(0, 0, -0.17), "steel", "z", g)
-		tube(0.0035, 0.0035, 0.2, Vector3(0, 0.0165, -0.13), "glow_ice", "z", g)
+		tube(0.0026, 0.0026, 0.15, Vector3(0, 0.0148, -0.19), "glow_ice", "z", g)
+		tube(0.0148, 0.0134, 0.05, Vector3(0, 0, -0.292), "moonice", "z", g)
 	for i: int in 9:   # the bar across their mouths
 		var a: float = deg_to_rad((i - 4) * 3.9)
 		box(Vector3(0.026, 0.008, 0.012), Vector3(sin(a) * 0.33, 0.018, -0.17 - cos(a) * 0.33), "steel", Vector3(0, -rad_to_deg(a), 0))
@@ -2150,7 +2167,8 @@ func _w_frost_fan() -> void:
 	tube(0.02, 0.02, 0.012, Vector3(0.036, 0.045, -0.01), "brass", "x")
 	tube(0.016, 0.016, 0.004, Vector3(0.0435, 0.045, -0.01), "cream", "x")
 	box(Vector3(0.002, 0.012, 0.002), Vector3(0.046, 0.049, -0.01), "glow_red", Vector3(30, 0, 0))
-	prof(P([[0.12, 0.05], [0.3, 0.02], [0.42, 0.012], [0.43, -0.1], [0.39, -0.11], [0.2, -0.035], [0.12, 0.0]]), 0.038, "wood")
+	prof(P([[0.12, 0.044], [0.16, 0.034], [0.3, 0.018], [0.42, 0.012], [0.43, -0.1], [0.39, -0.11], [0.2, -0.035], [0.12, 0.0]]), 0.034, "wood")
+	box(Vector3(0.0385, 0.05, 0.008), Vector3(0, 0.02, 0.128), "steel", Vector3(-8, 0, 0))   # the tang between them
 	box(Vector3(0.04, 0.12, 0.012), Vector3(0, -0.045, 0.43), "rubber", Vector3(-5, 0, 0))
 	box(Vector3(0.042, 0.02, 0.05), Vector3(0, 0.015, 0.36), "teal_paint")
 	trigger_group(-0.005, -0.002, "steel")
@@ -2228,8 +2246,8 @@ func _w_suncatcher() -> void:
 	tube(0.0085, 0.012, 0.4, Vector3(0, 0.04, -0.37), "glow_gold")
 	ring(0.016, 0.034, Vector3(0, 0.04, -0.6), "brass")
 	tube(0.02, 0.026, 0.03, Vector3(0, 0.04, -0.615), "bronze")
-	var dish: Node3D = group("Dial", Vector3(0, 0.115, 0.045))   # the mirror, tipped back to the sky
-	dish.rotation_degrees.x = -52.0
+	var dish: Node3D = group("Dial", Vector3(-0.092, 0.02, 0.03))   # the mirror, out to the left and tipped to the sky, clear of the sights
+	dish.basis = Basis.looking_at(-Vector3(-0.7, 0.62, 0.35).normalized(), Vector3.UP)
 	for j: int in 4:
 		var r0: float = 0.018 + j * 0.017
 		var y: float = 0.0009 * (j + 1) * (j + 1) * 1.6
@@ -2237,7 +2255,7 @@ func _w_suncatcher() -> void:
 	ring(0.076, 0.083, Vector3(0, 0, -0.026), "brass", "z", dish)
 	tube(0.0035, 0.0035, 0.07, Vector3(0, 0, -0.035), "brass", "z", dish)
 	ball(0.0095, Vector3(0, 0, -0.072), "glow_gold", Vector3.ONE, dish)
-	_rod(Vector3(0, 0.07, 0.05), Vector3(0, 0.112, 0.047), 0.007, "steel")
+	_rod(Vector3(-0.02, 0.035, 0.03), Vector3(-0.085, 0.012, 0.028), 0.0075, "steel")
 	var mag: Node3D = group("Mag", Vector3(0, 0.0, -0.085))   # the cell
 	tube(0.02, 0.02, 0.1, Vector3(0, -0.05, 0), "glass", "y", mag)
 	tube(0.0125, 0.0125, 0.085, Vector3(0, -0.05, 0), "glow_gold", "y", mag)

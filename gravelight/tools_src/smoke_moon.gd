@@ -101,7 +101,7 @@ func _body() -> void:
 	GameState.god_mode = true
 	# --- the rover
 	var m: MoonBuggy = _first(&"moon_buggies") as MoonBuggy
-	_check(get_tree().get_nodes_in_group(&"moon_buggies").size() == 2, "two rovers stand ready")
+	_check(get_tree().get_nodes_in_group(&"moon_buggies").size() == MoonPlaces.ROVERS.size(), "every rover stands ready")
 	await _tp(m.global_position + Vector3(-1.9, 0.1, 0))
 	_check(m.can_use(_p) and m.prompt_for(_p).contains("rover"), "it can be driven: %s" % m.prompt_for(_p))
 	m.on_use(_p)

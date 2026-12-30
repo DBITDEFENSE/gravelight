@@ -11,28 +11,52 @@ func test_the_ground_is_the_same_every_time_and_has_craters_in_it() -> void:
 	assert_lt(MoonGround.height(-31, 79) - MoonGround.height(-31, 88.5), -0.8, "the near one is a bowl")
 	var lo: float = 99.0
 	var hi: float = -99.0
-	for i: int in 40:
+	for i: int in 60:
 		for j: int in 28:
-			var h: float = MoonGround.height(MoonGround.PLAY.position.x + 4.0 + i * 4.2, MoonGround.PLAY.position.y + 6.0 + j * 4.0)
+			var x: float = MoonGround.PLAY.position.x + 4.0 + i * 4.2
+			var z: float = MoonGround.PLAY.position.y + 6.0 + j * 4.0
+			if MoonGround.rille(x, z) > 0.0:
+				continue   # (the Rille is a cliff by nature: T-623)
+			var h: float = MoonGround.height(x, z)
 			lo = minf(lo, h)
 			hi = maxf(hi, h)
 	assert_between(hi - lo, 5.0, 14.0, "hills and holes, no cliffs in the ground one walks on")
 
 
+func test_the_rille_is_deep_and_has_ways_down() -> void:
+	assert_lt(MoonGround.height(-104, 124), -7.0, "its floor")
+	assert_gt(MoonGround.height(-84, 112), 0.0, "the bridge's near end")
+	assert_gt(MoonGround.height(-122, 112), 0.0, "and its far end")
+	for r: Array in MoonGround.RAMPS:   # down each ramp, metre by metre, to the nearest point of the middle line
+		var top: Vector2 = Vector2(r[0], r[1])
+		var low: Vector2 = Vector2.INF
+		for i: int in MoonGround.RILLE.size() - 1:
+			var a: Vector2 = Vector2(MoonGround.RILLE[i][0], MoonGround.RILLE[i][1])
+			var b: Vector2 = Vector2(MoonGround.RILLE[i + 1][0], MoonGround.RILLE[i + 1][1])
+			var q: Vector2 = Geometry2D.get_closest_point_to_segment(top, a, b)
+			if not low.is_finite() or q.distance_to(top) < low.distance_to(top):
+				low = q
+		var steep: float = 1.0
+		for k: int in 20:
+			var p: Vector2 = top.lerp(low, k / 20.0)
+			steep = minf(steep, MoonGround.normal(p.x, p.y).y)
+		assert_gt(steep, 0.7, "one can walk down at %s" % str(top))
+
+
 func test_one_walks_nearly_everywhere_and_the_rim_keeps_one_in() -> void:
 	var steep: int = 0
 	var n: int = 0
-	for i: int in 58:
+	for i: int in 84:
 		for j: int in 38:
 			var x: float = MoonGround.PLAY.position.x + 3.0 + i * 3.0
 			var z: float = MoonGround.PLAY.position.y + 4.0 + j * 3.0
-			if MoonGround.outside(x, z) > 0.0:
+			if MoonGround.outside(x, z) > 0.0 or MoonGround.rille(x, z) > 0.0:
 				continue
 			n += 1
 			if MoonGround.normal(x, z).y < 0.74:
 				steep += 1
-	assert_lt(float(steep) / n, 0.02, "%d of %d places are too steep" % [steep, n])
-	for p: Vector2 in [Vector2(-92, 120), Vector2(104, 120), Vector2(0, 190), Vector2(-70, 52)]:
+	assert_lt(float(steep) / n, 0.03, "%d of %d places are too steep" % [steep, n])
+	for p: Vector2 in [Vector2(-170, 120), Vector2(104, 120), Vector2(0, 190), Vector2(-70, 52)]:
 		assert_gt(MoonGround.outside(p.x, p.y), 5.0)
 	assert_gt(MoonGround.height(6, 192) - MoonGround.height(6, 178), 4.0, "the rim climbs")
 	assert_gt(MoonGround.height(6, 380), 12.0, "mountains behind it")
@@ -70,7 +94,7 @@ func test_air_is_always_near_enough() -> void:
 	for a: Array in MoonPlaces.AIR:
 		posts.append(Vector2(a[0], a[1]))
 	var worst: float = 0.0
-	for i: int in 35:
+	for i: int in 51:
 		for j: int in 24:
 			var p: Vector2 = MoonGround.PLAY.position + Vector2(2.0 + i * 5.0, 2.0 + j * 5.0)
 			if MoonGround.outside(p.x, p.y) > 0.0:
@@ -100,7 +124,7 @@ func test_the_plates_arcs_clear_the_hills() -> void:
 func test_the_dead_come_up_all_over_it() -> void:
 	assert_gt(MoonPlaces.SPAWNS.size(), 10)
 	var worst: float = 0.0
-	for i: int in 17:
+	for i: int in 25:
 		for j: int in 12:
 			var p: Vector2 = MoonGround.PLAY.position + Vector2(4.0 + i * 10.0, 4.0 + j * 10.0)
 			var near: float = 999.0

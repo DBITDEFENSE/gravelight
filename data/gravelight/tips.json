@@ -30,7 +30,11 @@
     "The intel you find is kept in the Archive between matches. Read it: it is all true.",
     "Challenges rotate. Finish one in a match and its reward is yours for good.",
     "On a new map, walk it once before the round starts: windows, doors, the way out.",
-    "The account is never closed by them. You close it."
+    "The account is never closed by them. You close it.",
+    "Under One Front there is a gate to the Moon. Bring power, Scrip and your whole squad.",
+    "Vacuum drinks your air. Stand by an air post, or get indoors, before the gauge turns red.",
+    "Nine stones stand west of the relay on the Moon. Somebody wrote down what they are for.",
+    "The 03 Express leaves the ground from round 25. Hold on to something."
   ],
   "transition_lines": {
     "map04a>map04b": ["The ramp closed behind you. Nobody at Thalbach pressed the button.", "Werk Thalbach falls away under the netting. The Kranich knows the way."],
@@ -38,7 +42,9 @@
     "map04b>map04c": ["The Kranich came down on a dry lake in Nevada at 05:41. The salt burned black for fifty metres. Nobody on the range had been told to expect her.", "Down on the salt. The fire is still going. Something under a tarp in the hangar heard her land."],
     "map04c>map04d": ["LANTERN cleared the gantry at 06:41 on a stolen engine and a burn read off a dead man's radio. Nobody on the range saw it come down, because it didn't.", "Groom Lake fell away under them. The relay did not."],
     "_moon_line": "T-585: the Express's Moon line leaves the joined map (map00) for Mondlicht.",
-    "map00>map04d": ["The 03 left Kaltenbrunn on time. It was not built to stop where it is going.", "The conductor punched every ticket twice, to be safe. Nobody asked about the return."]
+    "map00>map04d": ["The 03 left Kaltenbrunn on time. It was not built to stop where it is going.", "The conductor punched every ticket twice, to be safe. Nobody asked about the return."],
+    "map00>map04d@gate": ["The hoops came down and the cellar went white. When it was dark again the ceiling was gone, and so was most of their weight.", "No ticket, no timetable. The needle on the booth's wall says 384,000 kilometres and has not been wrong yet."],
+    "map04d>map00@gate": ["White to white, and there is weather again. The dust on their boots is older than the road.", "The gate put them back where it found them. The dead had kept their places."]
   },
   "lore_lines": {
     "map00_crossroads": [

@@ -416,7 +416,7 @@ func build_greybox() -> void:
 		var z: float = DESK_Z + (0.062 if s == 0.0 else -0.062)
 		MoonKit.text(self, str(words["sign"]), Vector3(0, 2.46, z), s, 0.25, Color(1.0, 0.93, 0.74))
 		MoonKit.text(self, str(words["sign_small"]), Vector3(0, 2.23, z), s, 0.095, Color(0.86, 0.8, 1.0))
-	_state = MoonKit.text(self, "", Vector3(-0.2, 1.12, DESK_Z + 0.32), 0.0, 0.1, Color.WHITE, -30.0)
+	_state = MoonKit.text(self, "", Vector3(0.0, 0.7, DESK_Z + 0.29), 0.0, 0.13, Color.WHITE)
 	for x: float in [-1.2, 1.2]:
 		var l: MeshInstance3D = MoonKit.ball(self, Vector3(x, 2.4, DESK_Z), Vector3.ONE * 0.17, "glow_red")
 		_lamps.append(l)

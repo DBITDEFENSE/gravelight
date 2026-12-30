@@ -222,7 +222,7 @@ func _run() -> void:
 	_check(get_tree().get_first_node_in_group(&"cancel_sign") != null and int(get_tree().get_first_node_in_group(&"cancel_sign").call("lit_letters")) == 13, "NOBODY CANCELS: 13 letters lit")
 	var console: AccountConsole = get_tree().get_first_node_in_group(&"account_console") as AccountConsole
 	_check(console != null and console.state == AccountConsole.C.DARK, "the console is dark before the Manager")
-	_check(get_tree().get_nodes_in_group(&"air_posts").size() == 2 + MoonPlaces.AIR.size() and AirPost.count_active(get_tree()) == 2 + MoonPlaces.AIR.size(), "the 2 air posts by the base and the plain's own, all working")
+	_check(get_tree().get_nodes_in_group(&"air_posts").size() == 3 + MoonPlaces.AIR.size() and AirPost.count_active(get_tree()) == 2 + MoonPlaces.AIR.size(), "the 2 air posts by the base and the plain's own, all working; the Ring's (T-626) asleep")
 	var sky: EarthSky = get_tree().get_first_node_in_group(&"earth_sky") as EarthSky
 	_check(sky != null and sky.points.size() == 7, "the Earth hangs over the yard")
 	var da: Node = _g("Door_Account")

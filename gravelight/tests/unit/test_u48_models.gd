@@ -7,8 +7,15 @@ func test_all_render_pairs_and_rig_anchors() -> void:
 	var saved: bool = bool(GLSettings.values.get("greybox_guns",false))
 	GLSettings.values.greybox_guns = false
 	var db: Dictionary = GLData.table("weapons").weapons
-	assert_eq(db.size(),33)
+	var built: Array = GLData.load_json("res://data/gravelight/weapons/models.json").get("greybox", [])   # (T-624: the Moon's three are made in code)
+	assert_eq(db.size() - built.size(),33)
 	for id: String in db:
+		if built.has(id):
+			var made := WeaponModels.build(StringName(id))
+			for socket in SOCKETS:
+				assert_not_null(made.find_child(socket,true,false),id+" "+socket)
+			made.free()
+			continue
 		var entry := WeaponGLB.entry(StringName(id))
 		# The guns restored to their original models have no separate world mesh: the world view reuses the model.
 		for world in [false,true]:
