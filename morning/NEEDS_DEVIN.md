@@ -1,5 +1,11 @@
 # NEEDS DEVIN
 
+## The Moon (T-617 to T-620) | 30 December
+
+- [ ] **Say "push and merge" when you want it in the game.** It is on the branch `moon-rework` on your PC only, on top of round 35.
+- [ ] **Say if you want any of the black and white back.** The old Moon had one colour, violet, on purpose. That is gone.
+- [ ] **Drive the rover** and say if it is quick enough. I drove it in test runs, not by hand.
+
 ## Round 35 and the new ground (T-611 to T-616) | 30 December
 
 - [ ] **Say "push and merge" when you want this in the game.** It is on the branch `round35` on your PC only.

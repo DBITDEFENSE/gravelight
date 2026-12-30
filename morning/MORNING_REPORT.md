@@ -1,3 +1,10 @@
+# The Moon, rebuilt (T-617 to T-620) | 30 December
+- **From you.** "Re work the moon map it's really bad right now."
+- **The look.** It was black and white on purpose. It is in colour now: black sky, stars, a blue Earth, white sunlight, real craters and mountains.
+- **The base.** A glass dome over the reception, a garden under glass, a tall store with a crane, sunlight in the hall. Every door, price and machine is where it was.
+- **Outside.** Five times the ground. Two rovers to drive, the Express at its own halt, a lander, a sun farm, a drill in the big crater, a hut with air, long launch plates.
+- **The price.** A frame takes 3 to 5.5 ms on your card (it was 3 to 4). Loading takes about 3 s longer.
+
 # Round 35, the silos, bigger starts, the tower, hangar two, the lights (T-611 to T-616) | 30 December
 - **From you.** "Audit the lighting of every light in the game. Goals increase graphics and decrease performance. Allow the player to shoot down v2 with rocket launcher. Fix the exfil hanger currently it looks bad and the doors suck and don't make sense. Add another building. Tall tower for flight controllers. The starting area in Kaltenbrunn and toten need to be expanded and larger. At round 35 I want a barage of v2s launch from underground silos in the v2 launch area (add it if needed) and destroy every building on the map except the train station I want this to look like a spectacle."
 - **Round 35.** Alarms, six silo lids open, and 30 rockets take down every building one by one. Only the train station is left standing. The ruins burn for the rest of the match.

@@ -86,6 +86,9 @@ static func build(row: Dictionary, scan: Dictionary) -> MapData:
 		i += 1
 	# world rect: walkable bounds + margin, snapped to whole pixels
 	var b2: Rect2 = scan.get("bounds", Rect2(-50, -50, 100, 100))
+	if cfg.has("ground"):   # [x, z, w, d]: ground that is built at load (T-618, the Moon's plain), which the scene does not have
+		var g: Array = cfg["ground"]
+		b2 = b2.merge(Rect2(float(g[0]), float(g[1]), float(g[2]), float(g[3])))
 	var margin: float = float(cfg.get("margin_m", 6.0))
 	b2 = b2.grow(margin)
 	var ppm: float = float(cfg.get("px_per_m", 6.0))

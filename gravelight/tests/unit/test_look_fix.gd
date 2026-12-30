@@ -43,8 +43,8 @@ func test_pink_cast_is_suppressed() -> void:
 	assert_gt(vio.s, 0.6, "Nachtglas violet is untouched")
 
 
-func test_mondlicht_keeps_only_strong_violet() -> void:
-	var spec: Dictionary = LookGrade.lut_spec(LookGrade.data("map04d_mondlicht"))
+func test_a_mono_grade_keeps_only_strong_violet() -> void:
+	var spec: Dictionary = LookGrade.lut_spec({"mono": 1.0, "keep": [{"hue": 270, "width": 24, "amount": 1.0, "sat": [0.5, 0.75], "val": [0.3, 0.5]}]})   # (what Mondlicht had until T-617)
 	assert_gt(LookGrade.lut_color(Color.html("#8c33ff"), spec).s, 0.6, "the tubes stay violet")
 	assert_lt(LookGrade.lut_color(Color(0.35, 0.33, 0.5), spec).s, 0.05, "a violet-washed wall goes grey")
 	assert_lt(LookGrade.lut_color(Color(0.3, 0.32, 0.6), spec).s, 0.05, "a blue wall goes grey")

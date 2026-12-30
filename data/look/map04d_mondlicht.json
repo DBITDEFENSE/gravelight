@@ -12,7 +12,7 @@
  "mono": 0.0,
  "post": {
   "grain": 0.03,
-  "vignette": 0.28,
+  "vignette": 0.3,
   "edge_soft": 0.16,
   "ca": 0.001
  },

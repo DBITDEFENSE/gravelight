@@ -165,6 +165,7 @@ static func build(root: MapRoot) -> MoonGround:
 	var t0: int = Time.get_ticks_msec()
 	g._draw_all()
 	g._rocks()
+	LoadPump.tick(&"moon rocks")
 	g._smile()
 	print("[MoonGround] drawn in %d ms" % (Time.get_ticks_msec() - t0))
 	return g
@@ -225,11 +226,13 @@ func _draw_all() -> void:
 	var mat: StandardMaterial3D = ground_material()
 	var near: ArrayMesh = _sheet(NEAR, NEAR_M, Rect2(), true)
 	_add("Near", near, mat, true)
+	LoadPump.tick(&"moon plain")
 	_add("Mid", _sheet(MID, MID_M, Rect2(), false), mat, true)
 	var far: StandardMaterial3D = mat.duplicate() as StandardMaterial3D   # (seen from far off: broad grain, or it swims)
 	far.uv1_scale = Vector3.ONE * 0.045
 	far.normal_scale = 0.8
 	_add("Far", _far_sheet(), far, false)
+	LoadPump.tick(&"moon mountains")
 	var body: StaticBody3D = StaticBody3D.new()
 	body.name = "Solid"
 	body.collision_layer = 1
@@ -243,6 +246,7 @@ func _draw_all() -> void:
 	for w: Array in [[PLAY.position.x - 5.0, 120.0, 1.0, 130.0], [PLAY.end.x + 5.0, 120.0, 1.0, 130.0], [6.0, PLAY.end.y + 5.0, 190.0, 1.0],
 			[(PLAY.position.x + FRONT_W) * 0.5 - 2.0, 59.0, absf(PLAY.position.x - FRONT_W) + 10.0, 1.0], [(PLAY.end.x + FRONT_E) * 0.5 + 2.0, 59.0, PLAY.end.x - FRONT_E + 10.0, 1.0]]:
 		var wall: StaticBody3D = StaticBody3D.new()
+		wall.name = "Edge%d" % get_child_count()
 		wall.collision_layer = 1 << 10
 		wall.collision_mask = 0
 		var ws: CollisionShape3D = CollisionShape3D.new()
@@ -556,11 +560,7 @@ func _rocks() -> void:
 		var r: float = _rng.randf_range(1.0, 2.9) if placed.size() > 8 else _rng.randf_range(2.6, 3.8)
 		var x: float = _rng.randf_range(PLAY.position.x + 4.0, PLAY.end.x - 4.0)
 		var z: float = _rng.randf_range(70.0, PLAY.end.y - 4.0)
-		if placed.is_empty():   # the one by the way in with the smile scratched on it
-			r = 2.3
-			x = -6.0
-			z = 101.5
-		var ok: bool = free_ground(x, z, r) or placed.is_empty()
+		var ok: bool = free_ground(x, z, r)
 		for q: Vector3 in placed:
 			ok = ok and Vector2(x - q.x, z - q.z).length() > r + q.y + 5.0
 		if not ok:

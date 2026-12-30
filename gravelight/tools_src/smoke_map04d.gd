@@ -206,7 +206,8 @@ func _run() -> void:
 			continue
 		var want: Dictionary = cfg["spawn_table"][zone]
 		var have: Dictionary = counts.get(zone, {"windows": 0, "ground": 0, "catwalk": 0})
-		_check(int(have["windows"]) == int(want.get("windows", 0)) and int(have["ground"]) == int(want.get("ground", 0)) and int(have["catwalk"]) == int(want.get("catwalk", 0)),
+		var plain: int = MoonPlaces.SPAWNS.size() if zone == "C_YARD" else 0   # (T-620: the plain's own)
+		_check(int(have["windows"]) == int(want.get("windows", 0)) and int(have["ground"]) == int(want.get("ground", 0)) + plain and int(have["catwalk"]) == int(want.get("catwalk", 0)),
 			"%s spawns match the table (w%d g%d c%d)" % [zone, int(have["windows"]), int(have["ground"]), int(have["catwalk"])])
 
 	# --- 4. the placed systems
@@ -221,7 +222,7 @@ func _run() -> void:
 	_check(get_tree().get_first_node_in_group(&"cancel_sign") != null and int(get_tree().get_first_node_in_group(&"cancel_sign").call("lit_letters")) == 13, "NOBODY CANCELS: 13 letters lit")
 	var console: AccountConsole = get_tree().get_first_node_in_group(&"account_console") as AccountConsole
 	_check(console != null and console.state == AccountConsole.C.DARK, "the console is dark before the Manager")
-	_check(get_tree().get_nodes_in_group(&"air_posts").size() == 2 and AirPost.count_active(get_tree()) == 2, "2 air posts, both working")
+	_check(get_tree().get_nodes_in_group(&"air_posts").size() == 2 + MoonPlaces.AIR.size() and AirPost.count_active(get_tree()) == 2 + MoonPlaces.AIR.size(), "the 2 air posts by the base and the plain's own, all working")
 	var sky: EarthSky = get_tree().get_first_node_in_group(&"earth_sky") as EarthSky
 	_check(sky != null and sky.points.size() == 7, "the Earth hangs over the yard")
 	var da: Node = _g("Door_Account")
@@ -340,7 +341,7 @@ func _part_flare() -> void:
 	RoundManager.round_total = 9
 	RoundManager.alive = 0
 	flare._on_round_started(31, true)
-	_check(AirPost.count_active(get_tree()) == 0, "the flare: both air posts fail")
+	_check(AirPost.count_active(get_tree()) == 0, "the flare: every air post fails")
 	flare.tick_special(10.0)
 	await _frames(3)
 	var suited: int = 0
@@ -352,7 +353,7 @@ func _part_flare() -> void:
 	RoundManager.is_special_round = false
 	RoundManager.state = RoundManager.State.IDLE
 	RoundManager.to_spawn = 0
-	_check(AirPost.count_active(get_tree()) == 2, "the round over: the posts come back")
+	_check(AirPost.count_active(get_tree()) == 2 + MoonPlaces.AIR.size(), "the round over: the posts come back")
 	_dir.kill_all(true)
 	await _frames(2)
 

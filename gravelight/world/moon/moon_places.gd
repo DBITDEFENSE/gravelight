@@ -27,7 +27,7 @@ const SPAWNS: Array = [
 	[84.0, 100.0], [62.0, 74.0], [44.0, 112.0], [-50.0, 90.0], [6.0, 112.0]]
 const SPAWN_REACH: float = 62.0
 ## The rovers' stands: x, z, heading (degrees; 180 = away from the base).
-const ROVERS: Array = [[9.0, 71.0, 180.0], [-16.0, 157.5, 0.0]]
+const ROVERS: Array = [[9.0, 71.0, 180.0], [-14.0, 160.5, 0.0]]
 const MASTS: Array = [[-15.0, 86.0], [30.0, 92.0], [-28.0, 124.0], [52.0, 122.0], [-64.0, 142.0], [18.0, 160.0], [82.0, 82.0]]
 const HUT := Vector3(-34.0, 0.0, 139.0)
 const HALT := Vector3(-45.0, 0.6, 166.0)         # the middle of the Express, on its rails
@@ -53,9 +53,13 @@ static func build(root: MapRoot, on: MoonGround) -> MoonPlaces:
 	p._plates()
 	p._spawns()
 	p._halt()
+	LoadPump.tick(&"moon halt")
 	p._lander()
+	LoadPump.tick(&"moon lander")
 	p._sun_farm()
+	LoadPump.tick(&"moon sun farm")
 	p._drill()
+	LoadPump.tick(&"moon drill")
 	p._hut()
 	p._small_things()
 	p._rovers()
@@ -515,7 +519,7 @@ func _small_things() -> void:
 			MoonKit.strut(_g, p + Vector3.UP * 8.4, p + Vector3.UP * 8.7 + d * 0.9, 0.07, "steel")
 			MoonKit.obox(_g, p + Vector3.UP * 8.66 + d * 1.0, Vector3(0.55, 0.12, 0.4), "dark", Vector3(0, -a, -24))
 			MoonKit.obox(_g, p + Vector3.UP * 8.58 + d * 0.98, Vector3(0.46, 0.04, 0.32), "glow_white", Vector3(0, -a, -24))
-		MoonKit.lamp(self, "Mast%d" % i, p + Vector3.UP * 7.6, Color(0.84, 0.92, 1.0), 5.5, 21.0, &"C_YARD")
+		MoonKit.lamp(self, "Mast%d" % i, p + Vector3.UP * 7.6, Color(0.84, 0.92, 1.0), 9.0, 26.0, &"C_YARD")
 		_solid(p + Vector3(-0.3, -0.2, -0.3), p + Vector3(0.3, 8.0, 0.3), false)
 	# which way to what
 	var s: Vector3 = MoonGround.on(3.4, 72.0)
@@ -533,6 +537,12 @@ func _small_things() -> void:
 		MoonKit.text(self, label, mid + n, yaw, 0.17, Color.WHITE)
 		MoonKit.text(self, label, mid - n, yaw + 180.0, 0.17, Color.WHITE)
 	_solid(s + Vector3(-0.1, 0, -0.1), s + Vector3(0.1, 3.7, 0.1), false)
+	# the board at the rim (the smile's story card hangs on it)
+	MoonKit.block(_g, Vector3(-4.65, 1.55, 102.66), Vector3(-3.4, 2.55, 102.72), "navy")
+	MoonKit.block(_g, Vector3(-4.69, 2.55, 102.62), Vector3(-3.36, 2.62, 102.76), "orange")
+	for x: float in [-4.6, -3.45]:
+		MoonKit.strut(_g, Vector3(x, -0.2, 102.74), Vector3(x, 2.6, 102.74), 0.08, "steel")
+	_solid(Vector3(-4.7, 0, 102.6), Vector3(-3.35, 2.6, 102.8), false)
 	# the freight box the rifle is chalked on
 	var b: Vector3 = Vector3(-41.2, 0.0, 80.0)
 	MoonKit.block(_g, b + Vector3(-1.2, 0, -3.0), b + Vector3(1.45, 2.7, 3.0), "ribbed_navy")

@@ -27,16 +27,26 @@ static func build(root: MapRoot) -> MoonBase:
 	b._rng.seed = 619
 	root.add_child(b)
 	b._open_roofs()
+	LoadPump.tick(&"moon open roofs")
 	b._paint()
+	LoadPump.tick(&"moon paint")
 	b._lights()
 	b._dome()
+	LoadPump.tick(&"moon dome")
 	b._vault()
+	LoadPump.tick(&"moon vault")
 	b._high_bay()
+	LoadPump.tick(&"moon high bay")
 	b._reception()
+	LoadPump.tick(&"moon reception")
 	b._garden()
+	LoadPump.tick(&"moon garden")
 	b._store()
+	LoadPump.tick(&"moon store")
 	b._hall()
+	LoadPump.tick(&"moon hall")
 	b._account()
+	LoadPump.tick(&"moon account")
 	b._outside()
 	return b
 
@@ -750,7 +760,7 @@ class Globe extends Node3D:
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.albedo_color = Color(0.25, 0.52, 1.0, 0.75)
+		m.albedo_color = Color(0.55, 1.0, 1.9, 0.9)
 		m.albedo_texture = load("res://assets/third_party/polyhaven/moon-dusted-01/textures/moon_dusted_01_albedo.png") as Texture2D
 		m.uv1_scale = Vector3(2, 1, 1)
 		m.rim_enabled = true

@@ -14,20 +14,12 @@ func _init() -> void:
 func _body() -> void:
 	var cfg: Dictionary = GLData.load_json("res://data/gravelight/map04d.json").get("low_g", {})
 	var pads: Array[Node] = get_tree().get_nodes_in_group(&"jump_pads")
-	_check(pads.size() == (cfg.get("pads", []) as Array).size(), "the launch plates are placed (%d)" % pads.size())
-	var crater: int = 0
-	var cpos: Vector3 = Vector3(-31, 0, 79)
-	for n: Node in _map.find_children("Rim_Crater*", "", true, false):
-		crater += 1
-	_check(crater >= 1, "the crater's rim is in the scene (%d blocks)" % crater)
+	_check(pads.size() == (cfg.get("pads", []) as Array).size() + MoonPlaces.PADS.size(), "the launch plates are placed (%d)" % pads.size())
+	var cpos: Vector3 = MoonGround.on(-31, 79)
+	_check(cpos.y < -0.8, "the near crater is a bowl (%.1f m)" % cpos.y)   # (T-618: a real one, no ring of blocks round it)
 	var rid: RID = _map.get_world_3d().navigation_map
-	var walk: PackedVector3Array = NavigationServer3D.map_get_path(rid, cpos + Vector3(0, 0, -9.5), cpos + Vector3(0, 0, 10.0), true, 1 << 2)
-	var walk_len: float = 0.0
-	for i: int in walk.size() - 1:
-		walk_len += walk[i].distance_to(walk[i + 1])
-	_check(walk.size() > 1 and walk_len > 21.0, "on foot the crater is a detour (%.1f m for a 19.5 m crossing)" % walk_len)
 	var inside: PackedVector3Array = NavigationServer3D.map_get_path(rid, cpos + Vector3(14, 0, 0), cpos, true, 1 << 2)
-	_check(not inside.is_empty() and inside[inside.size() - 1].distance_to(cpos) < 1.5, "the bowl is reachable through the gap")
+	_check(not inside.is_empty() and inside[inside.size() - 1].distance_to(cpos) < 1.5, "and walked into")
 	var catwalks: int = 0
 	for n2: Node in get_tree().get_nodes_in_group(&"zombie_spawns"):
 		if String(n2.name).begins_with("Catwalk_E_HALL"):

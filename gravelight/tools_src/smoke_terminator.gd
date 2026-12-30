@@ -1,6 +1,6 @@
 extends "res://gravelight/tools_src/smoke_m4d_u10_base.gd"
-## UPDATE 10 §3 Act IV (T-158): the terminator and the heaters, headless. In order: the Terminator is configured
-## and starts in full day; the line moves with the act round; at 55 % the yard, the concourse and reception are night
+## UPDATE 10 Â§3 Act IV (T-158): the terminator and the heaters, headless. In order: the Terminator is configured
+## and starts in full day; the line moves with the act round; at 70 % the yard, the concourse and reception are night
 ## (flags, the director's spawn boost, the Sun turned, the shadow wall on the line), the store is still day; the
 ## Operator speaks once per zone crossed; the suit heater's strain drains the gauge faster on the night side; the
 ## visor kills the glare; the heater switch's spectacle (the flag, the domes' lights up one by one, the mast surge,
@@ -21,7 +21,7 @@ func _body() -> void:
 	var r10: float = Terminator.line_s_for(10, 16, float(t.cfg["from_s"]), float(t.cfg["to_s"]))
 	_check(r10 > float(t.cfg["from_s"]) and r10 < float(t.cfg["to_s"]), "the line for act round 10 is between its ends (%.1f)" % r10)
 	var sun0: Vector3 = t.sun_dir()
-	t.debug_progress(0.55)
+	t.debug_progress(0.7)
 	await _frames(40)
 	var agree: bool = true
 	for zn: String in (t.cfg["zone_centres"] as Dictionary).keys():
@@ -29,8 +29,8 @@ func _body() -> void:
 		if bool(t.night_zones.get(zn, false)) != Terminator.is_night(Vector3(float(c[0]), 0, float(c[2])), t.center(), t.normal(), t.s):
 			agree = false
 	_check(agree, "every zone's night matches the line (%s)" % str(t.night_zones))
-	_check(bool(t.night_zones.get("C_YARD", false)) and bool(t.night_zones.get("B_CONCOURSE", false)), "at 55 %: the yard and the concourse are night")
-	_check(not bool(t.night_zones.get("E_HALL", false)) and not bool(t.night_zones.get("F_CORE", false)), "at 55 %: the hall and the Account are still in day")
+	_check(bool(t.night_zones.get("C_YARD", false)) and bool(t.night_zones.get("B_CONCOURSE", false)), "at 70 %: the yard and the concourse are night")
+	_check(not bool(t.night_zones.get("E_HALL", false)) and not bool(t.night_zones.get("F_CORE", false)), "at 70 %: the hall and the Account are still in day")
 	_check(GameState.has_flag(&"night_c_yard") and GameState.has_flag(&"night_b_concourse"), "the night flags are set (night_c_yard, night_b_concourse)")
 	_check(is_equal_approx(float(_dir._boost.get(&"C_YARD", 1.0)), float(t.cfg["shadow_spawn_mult"])), "the yard's spawns get the shadow boost (x%.2f)" % float(_dir._boost.get(&"C_YARD", 1.0)))
 	_check(sun0.angle_to(t.sun_dir()) > deg_to_rad(5.0), "the Sun has swung and sunk (%.1f deg)" % rad_to_deg(sun0.angle_to(t.sun_dir())))

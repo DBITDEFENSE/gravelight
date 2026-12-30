@@ -106,6 +106,9 @@ func _bake(row: Dictionary) -> void:
 		root = scan["root"]
 	var md: MapData = MapBake.build(row, scan)
 	var cfg: Dictionary = MapBake.config_for(map_id, game)
+	if int(cfg.get("live_round", 0)) > 0:   # (what the map builds over its scene at load is drawn too)
+		root.free()
+		root = await _live(row, int(cfg["live_round"]))
 	var excl: Array = cfg.get("exclude", [])
 	# the bake world: copies of every visible mesh with the encoder override
 	_enc_cache.clear()
@@ -183,6 +186,26 @@ func _bake(row: Dictionary) -> void:
 		md.floors.size(), md.zones.size(), md.pois.size(), md.connectors.size(), md.world_rect, (Time.get_ticks_msec() - t0) / 1000.0])
 
 
+## The map as a match has it, started at `round_`, nobody hurt and nothing coming.
+func _live(row: Dictionary, round_: int) -> Node:
+	ProfileSave.path = "user://_bake_profile.json"
+	ProfileSave.profile = ProfileSave.new_profile()
+	GLSettings.path = "user://_bake_settings.cfg"
+	GameState.bot_count = 0
+	Campaign.begin_at(row["map_id"], round_, Campaign.arrival_kit(row["map_id"]))
+	var map: Node = (load(str(row["scene"])) as PackedScene).instantiate()
+	get_tree().root.add_child(map)
+	get_tree().current_scene = map
+	await _frames(60)
+	RoundManager.stop()
+	for h: String in ["StaticBatches", "ZoneBatches"]:   # (ViewCells puts away what the player does not see)
+		if map.has_node(h):
+			for n: Node in map.get_node(h).get_children():
+				if n is Node3D:
+					(n as Node3D).visible = not String(n.name).begins_with("ShadowProxy")
+	return map
+
+
 ## Copies every drawable mesh under `n` into the bake viewport (counts them; widens _geo_y to the meshes' heights
 ## inside the world rect).
 func _copy_geometry(root: Node, n: Node, sv: SubViewport, excl: Array, rect: Rect2) -> int:
@@ -221,7 +244,7 @@ func _copy_geometry(root: Node, n: Node, sv: SubViewport, excl: Array, rect: Rec
 				mmi.material_override = _enc_for(m0)
 				sv.add_child(mmi)
 				count += 1
-	if n is CollisionShape3D and n.get_parent() is StaticBody3D and not (n as CollisionShape3D).disabled:
+	if n is CollisionShape3D and n.get_parent() is StaticBody3D and not (n as CollisionShape3D).disabled and (n.get_parent() as StaticBody3D).collision_layer != 0:
 		count += _copy_collider(n as CollisionShape3D, sv, rect)
 	for c: Node in n.get_children():
 		count += _copy_geometry(root, c, sv, excl, rect)

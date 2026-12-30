@@ -114,14 +114,16 @@ func test_replacement_cuts_keep_their_grade_in_theatre_and_campaign() -> void:
 
 
 func test_the_lut_keeps_violet_and_greys_the_rest_in_mono() -> void:
-	var spec: Dictionary = LookGrade.lut_spec(LookGrade.data("map04d_mondlicht"))
-	assert_true(spec.has("mono"), "Mondlicht is mono")
+	# (T-617: Mondlicht itself is in colour now; the rule stays, asked here with the numbers it had)
+	var spec: Dictionary = LookGrade.lut_spec({"mono": 1.0, "keep": [{"hue": 270, "width": 24, "amount": 1.0, "sat": [0.5, 0.75], "val": [0.3, 0.5]}]})
+	assert_true(spec.has("mono"), "a mono block makes a mono LUT")
+	assert_eq(float(LookGrade.data("map04d_mondlicht").get("mono", 0.0)), 0.0, "the Moon keeps its colours")
 	var violet: Color = LookGrade.lut_color(Color.html("#8c33ff"), spec)
 	var green: Color = LookGrade.lut_color(Color(0.2, 0.7, 0.2), spec)
 	var red: Color = LookGrade.lut_color(Color(0.55, 0.08, 0.08), spec)
 	assert_gt(violet.s, 0.6, "Nachtglas violet keeps its colour: s %.2f" % violet.s)
 	assert_lt(green.s, 0.05, "green goes grey: s %.2f" % green.s)
-	assert_lt(red.s, 0.05, "on Mondlicht even red goes grey (violet the only colour): s %.2f" % red.s)
+	assert_lt(red.s, 0.05, "even red goes grey (violet the only colour): s %.2f" % red.s)
 	var spec0: Dictionary = LookGrade.lut_spec(LookGrade.data("map00_crossroads"))
 	var red0: Color = LookGrade.lut_color(Color(0.55, 0.08, 0.08), spec0)
 	var green0: Color = LookGrade.lut_color(Color(0.2, 0.7, 0.2), spec0)

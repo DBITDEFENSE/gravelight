@@ -94,7 +94,7 @@ Allies carry no insignia colours: plain cloth, stitched names. No real-world emb
 | Fernflug I Thalbach | ![#352c24](https://placehold.co/16x16/352c24/352c24.png) `#352c24` soot | ![#1b1714](https://placehold.co/16x16/1b1714/1b1714.png) `#1b1714` | ![#cfa865](https://placehold.co/16x16/cfa865/cfa865.png) `#cfa865` ochre |
 | Fernflug II der Kranich | ![#232c38](https://placehold.co/16x16/232c38/232c38.png) `#232c38` dawn | ![#1c2736](https://placehold.co/16x16/1c2736/1c2736.png) `#1c2736` | ![#d4dce8](https://placehold.co/16x16/d4dce8/d4dce8.png) `#d4dce8` aluminium, bay lamps red |
 | Fernflug III Groom Lake | ![#d1bca6](https://placehold.co/16x16/d1bca6/d1bca6.png) `#d1bca6` dust | ![#4a3d30](https://placehold.co/16x16/4a3d30/4a3d30.png) `#4a3d30` | ![#ece0c8](https://placehold.co/16x16/ece0c8/ece0c8.png) `#ece0c8` bleached |
-| Fernflug IV Mondlicht | ![#000000](https://placehold.co/16x16/000000/000000.png) `#000000` vacuum | ![#404040](https://placehold.co/16x16/404040/404040.png) grey, no hue | ![#8a4dff](https://placehold.co/16x16/8a4dff/8a4dff.png) violet, the only colour |
+| Fernflug IV Mondlicht | ![#000000](https://placehold.co/16x16/000000/000000.png) `#000000` vacuum | ![#d9dce0](https://placehold.co/16x16/d9dce0/d9dce0.png) white panels, grey dust, garden green | ![#bd3809](https://placehold.co/16x16/bd3809/bd3809.png) orange on the works, ![#8a4dff](https://placehold.co/16x16/8a4dff/8a4dff.png) violet where the Darkmatter is (T-617: in colour since 30 December) |
 | Menu / prologue / the reels | ![#101214](https://placehold.co/16x16/101214/101214.png) `#101214` print black | ![#6e7378](https://placehold.co/16x16/6e7378/6e7378.png) silver grey | ![#d6dbe3](https://placehold.co/16x16/d6dbe3/d6dbe3.png) `#d6dbe3` silver, no colour at all |
 
 ## 3. Value ranges (display luma, 0–255, of a 1280x720 frame after the grade)
@@ -172,7 +172,7 @@ practical that isn't a lamp with a reason; no red fog; the fire is orange (`#ff8
 | A normal frame on any map | ≤ 5% of the pixels past saturation 0.5 | ≤ 3% |
 | A frame built around the accent (the Crucible room, a Nachtglas pickup in hand, a kill) | ≤ 12% | ≤ 8% |
 | The climax rooms (Kaltenbrunn's Core, Mondlicht's hall, the Earth over the yard) | up to 25%, and nothing else in the frame is coloured | ≤ 3% |
-| Mondlicht | the only colour on the map (the grade's `mono` 1.0 keeps hue 268 ± 36° and greys everything else, red included) | 0% |
+| Mondlicht | the columns, the Account, the beam, the plates, the crack in the mountain (T-617: no longer the only colour) | 0% |
 | The reels / menu | 0% (the menu's Moon point is the exception: one pixel-sized dot) | 0% |
 
 Both accents are **kept, not added, by the grade**: every map's grade desaturates the frame by 40–60% through a
@@ -250,7 +250,7 @@ merges `_web.json` (no LUT on Compatibility) and the file's own `web` block. `--
 | Fernflug I Thalbach (`map04a_thalbach`) | **industrial ochre and soot**: Filmic 1.7, contrast 1.10, mono 0.50, split tone `#1f1a14` → `#cfa865` at 0.45 (brown shadows, not blue), ambient 0.85x, fog 0.011 `#3a2f26`, volumetric 0.015 albedo `#c9b89a` | `frames/map04a_thalbach_*` |
 | Fernflug II der Kranich (`map04b_kranich`) | **dawn blue over cloud, cold aluminium inside**: Filmic 1.7, contrast 1.12, mono 0.45, split tone `#1c2736` → `#d4dce8` at 0.3, fog `#232c38`; the ambient is left alone (the unpowered bay is black in any grade); the bay's red lamps kept | `frames/map04b_kranich_*` (the cockpit) |
 | Fernflug III Groom Lake (`map04c_groomlake`) | **bleached desert, dust brown**: Filmic 1.7, contrast 1.06, mono 0.60 with the violet keep at half (the impeller crater lights the salt), split tone `#4a3d30` → `#ece0c8` at 0.5, fog colour `#5a4e40` and albedo `#d8c8b0` (dust); the density left to the dust storm | `frames/map04c_groomlake_*` (the hull from the salt) |
-| Fernflug IV Mondlicht (`map04d_mondlicht`) | **hard black and white, violet the only colour**: Filmic 1.7, contrast 1.2, mono 1.0 keeping hue 268 ± 36° only (the amber lamps and the red go grey on purpose); no tint, no fog change | `frames/map04d_mondlicht_*` |
+| Fernflug IV Mondlicht (`map04d_mondlicht`) | **black sky, white Sun, everything in its own colour** (T-617): Filmic 1.25, contrast 1.1, no mono, no fog; the vacuum's blacks stay at 0 | `frames/map04d_mondlicht_*` (from before T-617) |
 | Menu / prologue (`menu`), the reels (`cinema_reel`: `lazarus_saturday`, `fourth_day`, `staub`) | **archive black-and-white**: saturation 0, contrast 1.16, silver split tone `#101214` → `#d6dbe3` at 0.25, black lifted 0.04 like a print; grain 0.14–0.16, vignette 0.5, flicker | `frames/menu_*` |
 
 The LUT's keep rule (§6) only keeps a *saturated* violet or red (saturation past 0.3–0.55, hue 268 ± 20°): moonlit
@@ -280,7 +280,7 @@ grade); `sheet.jpg` is all of them side by side for the blind review.
 | Soot in the air of a factory town: the ochre comes from the raid glow and the sodium, the shadows are brown. | Blue shadows in Thalbach (it's an industrial night, not a snowfield). | `map04a_thalbach_after` |
 | Dawn blue through the windows, aluminium inside, the red bay lamps the only warmth. | Orange cabin light: der Kranich is cold at altitude. | `map04b_kranich_after` |
 | Bleach the desert: lifted blacks, dusty highlights, brown shadows. | Saturated sand and a blue sky: it's the one day map and it should look tired, not like a postcard. | `map04c_groomlake_after` |
-| Black and white with violet as the only colour on the Moon. | Any other hue on Mondlicht, including red: the mono rule greys it on purpose. | `map04d_mondlicht_after`: the station lamps stay violet, the Earth's blue is gone |
+| The Moon: white and orange works, green under glass, violet for the Darkmatter. | A haze on the plain, a lit sky, a brown ground. | `morning` pictures of 30 December (T-617) |
 | The menu and the reels as an archive print: silver, grain, a gate vignette, a lifted black. | Colour in the menu's backdrop: the menu is a 1944 newsreel, the game is the colour that follows it. | `menu_after` |
 | Keep Nachtglas and blood at full saturation through the grade (the LUT's `keep`). | Desaturate with `adjust.saturation` on a map with violet in it: that greys the one colour that must stay. | `map01` Core and `map04d`: violet kept, the rest grey |
 | Read the frame after the grade: a zombie 20 m away separates from the ground, a buyable is brighter than its wall. | Chase mood until the HUD is the only readable thing. | `frames/25_close_zombie_before|after` (the `u05 close_zombie` camera: the risen Ganger in the stable at 3.4 m, still readable at 0.7x ambient); the `u05_objects` cameras after any grade change |

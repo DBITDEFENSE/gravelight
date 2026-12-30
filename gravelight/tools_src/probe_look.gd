@@ -45,6 +45,9 @@ func _go() -> void:
 			(n as BuyDoor).open(0)
 	for f: String in _arg("flags", "").split(",", false):
 		GameState.set_flag(StringName(f), true)
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--night="):   # (Mondlicht: how far the night has come, 0 to 1)
+			get_tree().call_group(&"terminator", &"debug_progress", float(a.trim_prefix("--night=")))
 	if OS.get_cmdline_user_args().has("--env"):
 		_env_dump()
 	if _arg("set", "") != "":
