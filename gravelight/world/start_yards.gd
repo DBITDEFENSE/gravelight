@@ -41,8 +41,10 @@ static func build(root: MapRoot) -> void:
 		y._rng.seed = 614 + id.length()
 		if id == "Kaltenbrunn":
 			y._timber_yard(d)
+			mind_piers(root, YARD)
 		else:
 			y._wharf(d)
+			mind_piers(root, WHARF)
 
 
 # ---------------------------------------------------------------- taking down
@@ -96,6 +98,35 @@ static func rest(box: AABB, hole: AABB) -> Array[AABB]:
 		b.size[axis] = after
 		out.append(b)
 	return out
+
+
+## The train's piers that stand on new ground: the walk mesh goes round them too (they stood in the sea or the wood).
+static func mind_piers(root: Node3D, ground: Rect2) -> int:
+	var line: Node = root.get_node_or_null("FrontExpress")
+	if line == null:
+		return 0
+	var n_piers: int = 0
+	for n: Node in line.find_children("*", "CollisionShape3D", true, false):
+		var cs: CollisionShape3D = n as CollisionShape3D
+		if cs.disabled or not cs.shape is BoxShape3D or cs.is_in_group(Site.GROUP):
+			continue
+		var size: Vector3 = (cs.shape as BoxShape3D).size
+		var box: AABB = cs.global_transform * AABB(-size * 0.5, size)
+		if box.position.y > 1.6 or box.end.y < 0.6 or not ground.intersects(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)):
+			continue
+		# (its outline on the mesh is square to the world, on the navigation server's lattice, from the ground up: T-606)
+		var mark: CollisionShape3D = CollisionShape3D.new()
+		var square: BoxShape3D = BoxShape3D.new()
+		square.size = Vector3(snappedf(box.size.x + 0.9, 0.5) - 0.9, 2.0, snappedf(box.size.z + 0.9, 0.5) - 0.9)
+		mark.shape = square
+		mark.disabled = true
+		mark.set_meta("aprons", Vector2.ZERO)
+		mark.set_meta("stage", true)
+		mark.add_to_group(Site.GROUP)
+		cs.add_sibling(mark)
+		mark.global_transform = Transform3D(Basis.IDENTITY, Vector3(snappedf(box.get_center().x, 0.25), 1.0, snappedf(box.get_center().z, 0.25)))
+		n_piers += 1
+	return n_piers
 
 
 ## A window the dead come in by, with its boards and its spawn place, moved as one.
@@ -456,8 +487,9 @@ func _wharf(d: Node3D) -> void:
 	var south: float = _border(old, Rect2(38.0, -251.0, 17.0, 4.0), Vector3.AXIS_Z, true)
 	if not is_finite(south):
 		south = -249.5
-	_walk("WharfWalk", [Rect2(34.3, -265.7, 59.0, 15.0), Rect2(34.3, -250.7, 21.0, south + 250.7)], old.navigation_layers,
-		_lines([34.3, 55.3, 93.3]), _lines([-265.7, -250.7, south]))
+	# (round the cannery's net loft: the closed shed at its north wall the dead tear a window open from)
+	_walk("WharfWalk", [Rect2(34.3, -265.7, 34.5, 15.0), Rect2(68.8, -265.7, 4.4, 12.0), Rect2(73.2, -265.7, 20.1, 15.0), Rect2(34.3, -250.7, 21.0, south + 250.7)],
+		old.navigation_layers, _lines([34.3, 55.3, 68.8, 73.2, 93.3]), _lines([-265.7, -253.7, -250.7, south]))
 	# --- the deck: planks on a frame of beams, piles, the fender wall toward the sea
 	_part("Deck")
 	var r: Rect2 = WHARF

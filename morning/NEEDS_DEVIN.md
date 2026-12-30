@@ -1,5 +1,12 @@
 # NEEDS DEVIN
 
+## Round 35 and the new ground (T-611 to T-616) | 30 December
+
+- [ ] **Say "push and merge" when you want this in the game.** It is on the branch `round35` on your PC only.
+- [ ] **Play to round 35 once.** Say if the barrage is long enough and loud enough. I checked it in test runs, not in a played match.
+- [ ] **Say if the colours are right.** I took about a third of the grey out of the picture. One number per map puts it back.
+- [ ] **Say if the ruins should be flat.** Walls up to chest height stay, so doors, perks and the Crucible still work after round 35.
+
 ## The map from the air (T-610) | 29 December
 
 - [ ] **Fly once round the whole map** and say if anything is still missing, or if it feels slow.

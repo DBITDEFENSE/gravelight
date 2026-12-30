@@ -9,7 +9,9 @@ extends RefCounted
 ## The authored state is kept in meta "light_range_base", so changing the setting in a match re-applies from it.
 
 ## Metres from the camera at which a lamp is gone (0 = never).
-const END_M: Dictionary = {"low": 36.0, "medium": 56.0, "high": 0.0, "ultra": 0.0}
+## T-616: High and Ultra fade too, far out (they never did outside the Crossroads: at the mine 185 lamps of 188 were
+## drawn from any distance).
+const END_M: Dictionary = {"low": 36.0, "medium": 56.0, "high": 110.0, "ultra": 170.0}
 const BASE: StringName = &"light_range_base"
 
 

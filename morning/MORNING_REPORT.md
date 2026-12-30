@@ -1,3 +1,12 @@
+# Round 35, the silos, bigger starts, the tower, hangar two, the lights (T-611 to T-616) | 30 December
+- **From you.** "Audit the lighting of every light in the game. Goals increase graphics and decrease performance. Allow the player to shoot down v2 with rocket launcher. Fix the exfil hanger currently it looks bad and the doors suck and don't make sense. Add another building. Tall tower for flight controllers. The starting area in Kaltenbrunn and toten need to be expanded and larger. At round 35 I want a barage of v2s launch from underground silos in the v2 launch area (add it if needed) and destroy every building on the map except the train station I want this to look like a spectacle."
+- **Round 35.** Alarms, six silo lids open, and 30 rockets take down every building one by one. Only the train station is left standing. The ruins burn for the rest of the match.
+- **Shoot them down.** The launcher works on every rocket now, the round-35 ones too. Each pays 500, and its building is fired at again at the end.
+- **Hangar two.** Two big rolling steel doors as wide as the plane. Buy either small door and both roll open.
+- **Control tower.** Almost 14 m up by ladder, glass all round, with a launcher for sale at the top. The dead climb it too.
+- **Bigger starts.** A timber yard at Kaltenbrunn and a wharf at Totenhafen. Each start is nearly twice the size, with new ways in for the dead.
+- **Lights.** Lamps you can't see are no longer drawn, 46 lamps cast shadows (7 did), and the picture is less milky. The Inn runs about a tenth faster; everywhere else the speed is the same, because lamps were never the slow part.
+
 # The map from the air (T-610) | 29 December
 - **From you.** "When in the air the map is glitched out and it doesn't load some parts"
 - **The missing parts.** The game took whole districts away as if you were on foot. In the air everything now stays: the Inn, Kaltenbrunn, the harbour.

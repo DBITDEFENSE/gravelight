@@ -2,7 +2,8 @@ extends "res://gravelight/tools_src/film_town.gd"
 ## T-611: pictures of any place on any map, and the census of its lights. In a window for pictures, headless for a census:
 ##   godot --fixed-fps 60 --resolution 1920x1080 --audio-driver Dummy --path . res://gravelight/tools_src/probe_look.tscn --
 ##     --scene=front_inn --views=C:/views.json --label=x [--census=C:/lights.json] [--doors] [--flags=a,b] [--bright]
-## views.json: [["name", [eye], [target], fov?], ...]. Pictures: .smoke_logs/look/<label>_<name>.jpg.
+## views.json: [["name", [eye], [target], fov?], ...]; an eye of ["here"] is where the player starts, its target a
+## direction. Pictures: .smoke_logs/look/<label>_<name>.jpg.
 
 const LOOK := "res://.smoke_logs/look/"
 
@@ -25,6 +26,11 @@ func _ready() -> void:
 	_go.call_deferred()
 
 
+func _out() -> int:
+	var a: LampAudit = _map.get_node_or_null("LampAudit") as LampAudit
+	return int(a.stats["out"]) if a != null else 0
+
+
 func _go() -> void:
 	Engine.max_fps = 0
 	if DisplayServer.get_name() != "headless":
@@ -39,6 +45,16 @@ func _go() -> void:
 			(n as BuyDoor).open(0)
 	for f: String in _arg("flags", "").split(",", false):
 		GameState.set_flag(StringName(f), true)
+	if OS.get_cmdline_user_args().has("--env"):
+		_env_dump()
+	if _arg("set", "") != "":
+		_env_set(_arg("set", ""))
+	if _arg("lights", "") == "none":
+		for n: Node in _map.find_children("*", "Light3D", true, false):
+			if not n is DirectionalLight3D:
+				(n as Light3D).light_cull_mask = 0
+				(n as Light3D).visible = false
+				(n as Node).process_mode = Node.PROCESS_MODE_DISABLED
 	if _arg("census", "") != "":
 		await _frames(30)
 		_census(_arg("census", ""))
@@ -86,6 +102,40 @@ func _what(one: String) -> void:
 			print("  %s  %s  %s..%s" % [str(_map.get_path_to(n)), more, str(b.position.snapped(Vector3.ONE * 0.01)), str(b.end.snapped(Vector3.ONE * 0.01))])
 		elif b.size.length() >= 60.0 and b.intersects(box):
 			print("  BIG %s %s" % [str(_map.get_path_to(n)), more])
+
+
+func _env() -> Environment:
+	for n: Node in _map.find_children("*", "WorldEnvironment", true, false):
+		return (n as WorldEnvironment).environment
+	return null
+
+
+## --env: what the picture's environment is set to now.
+func _env_dump() -> void:
+	var e: Environment = _env()
+	if e == null:
+		return
+	for p: Dictionary in e.get_property_list():
+		var n: String = str(p["name"])
+		if int(p["usage"]) & PROPERTY_USAGE_STORAGE and not n.begins_with("glow_levels") and e.get(n) != ClassDB.class_get_property_default_value("Environment", n):
+			print("[env] %s = %s" % [n, str(e.get(n))])
+	for n: Node in _map.find_children("*", "DirectionalLight3D", true, false):
+		print("[env] sun %s energy %.2f colour %s shadow %s vol %.2f visible %s" % [n.name, (n as Light3D).light_energy, str((n as Light3D).light_color), str((n as Light3D).shadow_enabled), (n as Light3D).light_volumetric_fog_energy, str((n as Node3D).is_visible_in_tree())])
+	for n: Node in _map.find_children("*", "FogVolume", true, false):
+		print("[env] fog volume %s at %s size %s" % [str(_map.get_path_to(n)), str((n as Node3D).global_position), str((n as FogVolume).size)])
+
+
+## --set=name:value,name:value: the environment for a trial picture (kept over whatever writes it each frame).
+func _env_set(all: String) -> void:
+	var e: Environment = _env()
+	var want: Dictionary = {}
+	for one: String in all.split(",", false):
+		want[one.get_slice(":", 0)] = str_to_var(one.get_slice(":", 1))
+	for n: String in want:
+		e.set(n, want[n])
+	get_tree().process_frame.connect(func() -> void:
+		for n: String in want:
+			e.set(n, want[n]))
 
 
 ## --tall=x,z,width,depth,min height,name: every standing block of solid ground plan there (one metre cells whose top is
@@ -183,12 +233,13 @@ func _pictures(views: Array) -> void:
 	var vp: RID = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
 	for v: Array in views:
-		var a: Vector3 = Vector3(v[1][0], v[1][1], v[1][2])
+		var here: bool = (v[1] as Array).size() == 1
+		var a: Vector3 = (_map.get_node("Player1") as Node3D).global_position + Vector3(0, 1.65, 0) if here else Vector3(v[1][0], v[1][1], v[1][2])
 		_eye.fov = float(v[3]) if v.size() > 3 else 70.0
 		_p.global_position = Vector3(a.x, maxf(a.y - 1.6, 0.05), a.z)   # (the viewer's own district is what streams)
 		_p.velocity = Vector3.ZERO
 		_eye.global_position = a
-		_eye.look_at(Vector3(v[2][0], v[2][1], v[2][2]))
+		_eye.look_at(Vector3(v[2][0], v[2][1], v[2][2]) + (a if here else Vector3.ZERO))
 		_eye.make_current()
 		_eye.reset_physics_interpolation()
 		for i: int in 130:
@@ -203,8 +254,8 @@ func _pictures(views: Array) -> void:
 		var ms: float = float(Time.get_ticks_usec() - t0) / 60000.0
 		var img: Image = get_viewport().get_texture().get_image()
 		img.save_jpg(LOOK + "%s_%s.jpg" % [_arg("label", "now"), v[0]], 0.92)
-		print("[look] %-16s %5.1f ms gpu %4.1f draws %5d lights in sight %4d luma %.3f" % [v[0], ms, gpu / 60.0,
-			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), _in_sight().size(), _luma(img)])
+		print("[look] %-16s %5.1f ms gpu %4.1f draws %5d lights in sight %4d (%d of the map put away) luma %.3f" % [v[0], ms, gpu / 60.0,
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), _in_sight().size(), _out(), _luma(img)])
 
 
 static func _luma(img: Image) -> float:

@@ -444,6 +444,7 @@ func _ready() -> void:
 	(func() -> void: LampGlow.attach(self)).call_deferred()   # lamp glass dims with its light (T-057)
 	print("[ShadowProxies] %s: %s" % [map_id, str(ShadowProxies.build_all(self))])   # the batches' shadows drawn from a few merged depth meshes (T-070; T-266: every batch container)
 	LoadPump.tick(&"shadow proxies")
+	LampAudit.attach(self)   # T-616: no lamp shines through the ground, and the strongest cast a shadow
 	ShadowBudget.attach(self)   # T-258: only the lamps nearest the camera draw shadows, within the Shadows setting's budget
 	var view_tier := str(GLSettings.gfx("gfx_view"))
 	var view_factor := DetailRange.factor(view_tier)

@@ -9,7 +9,7 @@
   "contrast": 1.12,
   "saturation": 0.95
  },
- "mono": 0.45,
+ "mono": 0.33,
  "keep": [
   {
    "hue": 268,
@@ -35,9 +35,9 @@
   "energy_scale": 0.72
  },
  "fog": {
-  "density": 0.011,
+  "density": 0.0092,
   "color": "#2a3a33",
-  "volumetric": 0.015,
+  "volumetric": 0.011,
   "albedo": "#b8c4bb"
  },
  "post": {

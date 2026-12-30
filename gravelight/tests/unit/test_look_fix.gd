@@ -24,7 +24,8 @@ func test_red_keep_is_blood_not_a_warm_board() -> void:
 	var blood: Color = LookGrade.lut_color(Color(0.55, 0.06, 0.06), spec)
 	var board: Color = LookGrade.lut_color(Color(0.42, 0.2, 0.12), spec)   # a warm-lit tan board in the filmic toe
 	assert_gt(blood.s, 0.6, "blood red keeps its colour: s %.2f" % blood.s)
-	assert_lt(board.s, 0.3, "a warm board does not: s %.2f" % board.s)
+	assert_lt(board.s, 0.5, "a warm board does not: s %.2f of 0.71 (T-616: a little of it, lamplight on wood is warm)" % board.s)
+	assert_lt(board.s, blood.s - 0.2, "blood stays well ahead of it")
 
 
 func test_pink_cast_is_suppressed() -> void:

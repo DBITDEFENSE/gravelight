@@ -1,6 +1,7 @@
 extends GutTest
 ## T-266: what the Shadows and Level of detail settings take off the render load below High (the sun's cascades and
-## reach, small things' shadows, the lamps' draw distance) and that High and Ultra stay the map as authored.
+## reach, small things' shadows, the lamps' draw distance) and that High and Ultra stay the map as authored (T-616: but
+## for the lamps, which fade there too, further off).
 
 var _was: bool = true
 
@@ -109,8 +110,8 @@ func test_switched_off_the_node_leaves_sun_and_casters_alone() -> void:
 func test_light_range_per_setting() -> void:
 	assert_gt(LightRange.end_for("low"), 0.0)
 	assert_gt(LightRange.end_for("medium"), LightRange.end_for("low"), "Medium draws lamps further than Low")
-	assert_eq(LightRange.end_for("high"), 0.0, "High: no draw distance")
-	assert_eq(LightRange.end_for("ultra"), 0.0)
+	assert_gt(LightRange.end_for("high"), 100.0, "High: past anything a lamp can be told apart at (T-616)")
+	assert_gt(LightRange.end_for("ultra"), LightRange.end_for("high"))
 	assert_eq(LightRange.end_for("nonsense"), 0.0)
 	var f: Vector2 = LightRange.fade_for(36.0, 4.0)
 	assert_almost_eq(f.x + f.y, 40.0, 0.001, "gone at the distance plus the lamp's own reach")
@@ -144,7 +145,7 @@ func test_light_range_applies_and_goes_back() -> void:
 	assert_false(torch.distance_fade_enabled, "a light a character carries is left alone")
 	assert_eq(LightRange.apply(root, LightRange.end_for("medium")), 2)
 	assert_almost_eq(lamp.distance_fade_begin + lamp.distance_fade_length, 60.0, 0.001, "re-applied from the setting")
-	assert_eq(LightRange.apply(root, LightRange.end_for("high")), 0)
-	assert_false(lamp.distance_fade_enabled, "High: as authored")
+	assert_eq(LightRange.apply(root, 0.0), 0)
+	assert_false(lamp.distance_fade_enabled, "no distance: as authored")
 	assert_false(spot.distance_fade_enabled)
 	assert_true(own.distance_fade_enabled)

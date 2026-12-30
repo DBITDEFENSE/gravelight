@@ -9,7 +9,7 @@
   "contrast": 1.16,
   "saturation": 0.92
  },
- "mono": 0.5,
+ "mono": 0.34,
  "keep": [
   {
    "hue": 268,
@@ -39,9 +39,9 @@
   "energy_scale": 0.62
  },
  "fog": {
-  "density": 0.013,
+  "density": 0.0105,
   "color": "#10161f",
-  "volumetric": 0.016,
+  "volumetric": 0.0115,
   "sky_affect": 1.0
  },
  "post": {
@@ -153,8 +153,8 @@
     ]
    ],
    "fog": {
-    "density": 0.006,
-    "volumetric": 0.008
+    "density": 0.005,
+    "volumetric": 0.006
    }
   }
  }

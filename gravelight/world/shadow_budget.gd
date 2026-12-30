@@ -18,7 +18,7 @@ extends Node
 const LEVELS: Dictionary = {
 	"low": [4, 20.0, false],
 	"medium": [8, 30.0, false],
-	"high": [14, 40.0, false],
+	"high": [10, 40.0, false],     # (T-616: 14 until the lamps of every place could have one; the nearest five do)
 	"ultra": [24, 60.0, true],
 }
 ## T-266: what else the Shadows setting takes off the shadow passes below High. The census (round 15, the heaviest
@@ -281,7 +281,7 @@ func _rerank() -> void:
 		if not l.shadow_enabled and not l.has_meta(OFF):
 			continue   # its own script turned the shadow off: let it go
 		live.append(l)
-		if not l.is_visible_in_tree():
+		if not l.is_visible_in_tree() or l.has_meta(LampAudit.OUT):
 			entries.append({"d": INF, "cost": cost(l, cube), "on": false})
 			continue
 		var reach: float = (l as OmniLight3D).omni_range if l is OmniLight3D else (l as SpotLight3D).spot_range

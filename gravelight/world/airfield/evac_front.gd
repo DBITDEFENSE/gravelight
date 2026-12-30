@@ -56,10 +56,17 @@ func _take_out(root: Node3D) -> void:
 	var geo: Node = root.get_node_or_null("NavigationAirfield/Geometry")
 	if geo == null:
 		return
-	for n: Node in geo.get_children():
-		if n is StaticBody3D and absf((n as Node3D).global_position.z - 28.8) < 1.0 and (n as Node3D).global_position.x > -122.0 and (n as Node3D).global_position.x < -98.0 \
-				and String(n.name).contains("Hangar2S"):
-			(n as StaticBody3D).collision_layer = 0
+	# every piece of the wall that stood in the opening, the one between the two wickets too (most have no name of their
+	# own); `_solids` puts back what still stands
+	for n: Node in geo.find_children("*", "CollisionShape3D", true, false):
+		var cs: CollisionShape3D = n as CollisionShape3D
+		var body: StaticBody3D = cs.get_parent() as StaticBody3D
+		if body == null or not cs.shape is BoxShape3D:
+			continue
+		var size: Vector3 = (cs.shape as BoxShape3D).size
+		var box: AABB = cs.global_transform * AABB(-size * 0.5, size)
+		if box.position.z > 28.0 and box.end.z < 29.6 and box.end.y > 1.0 and box.intersects(hole.grow(0.02)):
+			body.collision_layer = 0
 
 
 ## The paid doors' planks and chain go (the wicket is drawn on the leaf); their price plates move out onto it.

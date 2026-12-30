@@ -40,6 +40,7 @@ static func build(root: MapRoot) -> SiloField:
 	s._open_side()
 	s._ground()
 	s._walk()
+	StartYards.mind_piers(root, FIELD)
 	for i: int in SILOS.size():
 		s._silo(i)
 	s._fence()
@@ -181,6 +182,38 @@ func _walk() -> void:
 	region.navigation_mesh = nav
 	region.navigation_layers = old.navigation_layers
 	map.add_child(region)
+	# the map keeps a second mesh for its opened passage, with the same edges, switched off: an edge can be joined to one
+	# other only, so no edge margin joins this field to the clearing. Links do, one every four metres.
+	var x: float = x0 + 1.2
+	while x < x1 - 0.6:
+		var on: Vector3 = _on_old(old, Vector3(x, NAV_Y, south + 0.8))
+		if on != Vector3.INF:
+			var l: NavigationLink3D = NavigationLink3D.new()
+			l.name = "SiloSeam%d" % int(x)
+			l.start_position = Vector3(x, NAV_Y, south - 0.7)
+			l.end_position = on
+			l.bidirectional = true
+			l.navigation_layers = old.navigation_layers
+			map.add_child(l)
+		x += 4.0
+
+
+## The nearest place on the clearing's own mesh within a metre and a half of `p` (INF: there is none).
+static func _on_old(old: NavigationRegion3D, p: Vector3) -> Vector3:
+	var best: Vector3 = Vector3.INF
+	var vs: PackedVector3Array = old.navigation_mesh.get_vertices()
+	for i: int in old.navigation_mesh.get_polygon_count():
+		var poly: PackedInt32Array = old.navigation_mesh.get_polygon(i)
+		for k: int in range(1, poly.size() - 1):
+			var a: Vector3 = old.global_transform * vs[poly[0]]
+			var b: Vector3 = old.global_transform * vs[poly[k]]
+			var c: Vector3 = old.global_transform * vs[poly[k + 1]]
+			if minf(a.z, minf(b.z, c.z)) > p.z + 1.5 or maxf(a.z, maxf(b.z, c.z)) < p.z - 1.5 or minf(a.x, minf(b.x, c.x)) > p.x + 1.5 or maxf(a.x, maxf(b.x, c.x)) < p.x - 1.5:
+				continue
+			for q: Vector3 in [p, p + Vector3(0, 0, 0.6), p + Vector3(0.7, 0, 0.3), p + Vector3(-0.7, 0, 0.3)]:
+				if Geometry2D.point_is_inside_triangle(Vector2(q.x, q.z), Vector2(a.x, a.z), Vector2(b.x, b.z), Vector2(c.x, c.z)) and (best == Vector3.INF or q.distance_to(p) < best.distance_to(p)):
+					best = q
+	return best
 
 
 ## One silo: apron, collar, shaft, rails, two leaves, vents, lamps.
@@ -218,8 +251,8 @@ func _silo(i: int) -> void:
 		_solid(v + Vector3(-1.5, 0, -0.45), v + Vector3(1.5, 0.7, 0.45))
 	for k: int in 6:   # rungs, a hand rail
 		Props.pipe(_g, c + Vector3(-0.3 + 2.2, 0.25 + k * 0.23, 2.72), c + Vector3(0.3 + 2.2, 0.25 + k * 0.23, 2.72), 0.022, "iron")
-	Props.stencil(_g, c + Vector3(0, 0.86, 3.12), 180, "SILO  %d" % (i + 1), 88, Color("e9dfb4"), 0.0066)
-	Props.stencil(_g, c + Vector3(0, 0.86, -3.12), 0, "SILO  %d" % (i + 1), 88, Color("e9dfb4"), 0.0066)
+	Props.stencil(_g, c + Vector3(0, 0.86, 3.21), 180, "SILO  %d" % (i + 1), 88, Color("e9dfb4"), 0.0066)
+	Props.stencil(_g, c + Vector3(0, 0.86, -3.21), 0, "SILO  %d" % (i + 1), 88, Color("e9dfb4"), 0.0066)
 	for s: float in [-1.0, 1.0]:   # the two warning lamps
 		var p: Vector3 = c + Vector3(s * 3.75, 0, -s * 3.75)
 		Props.cyl(_g, p + Vector3.UP * 1.2, 0.05, 2.4, "iron")

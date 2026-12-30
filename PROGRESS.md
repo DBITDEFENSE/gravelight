@@ -1,6 +1,8 @@
 # PROGRESS
 
-RESUME HERE (the map from the air, T-610, 29 December) `FrontStream` puts no district away while a flight camera looks or an eye is above 22 m; `FlightView.take_in` readies what comes back, and `flight_view.json` holds the flight's sea, ridges and shadow reach. `probe_air.tscn` (`-- --front --label=x`, `--cost=1` prices a frame) checks twelve views. Open: a flight by a person, co-op, the Mac. Next free T-611.
+RESUME HERE (round 35's barrage, bigger starts, the tower, hangar two, the lamps, T-611 to T-616, 30 December) `Barrage`, `SiloField` and `FrontRuins` (`gravelight/world/rocket/`, `data/gravelight/barrage.json`), `StartYards`, `ControlTower`, `EvacFront`, `LampAudit`. `smoke_barrage.tscn` plays round 35 (`--views`, `--stand`, `--shoot`), `smoke_new_ground.tscn` walks the new ground, `probe_look.tscn` takes views and prices lamps. Open: a match by a person to round 35, co-op, the Mac. Next free T-617.
+
+RESUME HERE (the map from the air, T-610, 29 December) `FrontStream` puts no district away while a flight camera looks or an eye is above 22 m; `FlightView.take_in` readies what comes back, and `flight_view.json` holds the flight's sea, ridges and shadow reach. `probe_air.tscn` (`-- --front --label=x`, `--cost=1` prices a frame) checks twelve views. Open: a flight by a person, co-op, the Mac.
 
 RESUME HERE (flicker, and more ground before the town, T-609, 29 December) Faces of two materials in one plane flashed: `Props.settle` (before a bake), `DetailBatch.PROUD` and `BatchSettle` (`data/gravelight/map00_flush.json`) keep them apart. `probe_flicker.tscn` with `tools/flicker/coplanar.py` and `shimmer.py` finds new ones. The town, station and line moved 16 m further south (`TownGround.AREA` is 64 m deep). Open: a played match by a person, co-op, the Mac.
 
