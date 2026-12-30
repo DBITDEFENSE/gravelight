@@ -129,6 +129,7 @@ func _process(delta: float) -> void:
 	if visor_down and vac:
 		tint = 0.34 if night else 0.16
 	_visor_rect.color.a = move_toward(_visor_rect.color.a, tint, delta * 2.0)
+	_state.offset_top = Hud.air_top + 50.0   # (under the AIR gauge)
 	_t -= delta
 	if _t > 0.0:
 		return
@@ -140,7 +141,6 @@ func _process(delta: float) -> void:
 		if night:
 			lines.append("HEATER STRAIN" if not heaters else "HEATER ON")
 	_state.text = "   ".join(lines)
-	_state.offset_top = WeaponBar.clear_y(28.0) + 50.0   # (under the AIR gauge, which is under the weapon bar)
 	if vac and glare > 0.3 and not _hint_said and Net.is_authority():
 		_hint_said = true
 		var g: Node = get_tree().get_first_node_in_group(&"mondlicht_controller")

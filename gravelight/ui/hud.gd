@@ -52,6 +52,8 @@ var _zombie_markers: ZombieMarkers
 var _denied_t: float = 0.0
 var _minimap: Minimap   # Update 04 section 2 (T-065): top-left, the zone stamped under it
 var _toasts: int = 0     # T-078: bonus toasts on screen (they stack above the Scrip)
+static var air_top: float = 28.0      # where the AIR gauge starts, and
+static var stack_bottom: float = 0.0  # the lowest edge of what stands top centre: weapon bar, boss bars, AIR, the suit's line, banner (T-626)
 var _air_box: VBoxContainer = null   # UPDATE 07 Map 4 Act IV (T-112): the AIR gauge, top centre, while the suit breathes from it
 var _air_bar: ProgressBar = null
 var _air_label: Label = null
@@ -588,8 +590,14 @@ func _update_air(delta: float) -> void:
 	var vac: bool = bool(player.get("in_vacuum"))
 	var frac: float = float(player.call("air_fraction")) if player.has_method("air_fraction") else 1.0
 	_visor.modulate.a = lerpf(_visor.modulate.a, 1.0 if vac else 0.0, clampf(delta * 4.0, 0.0, 1.0))
-	_air_box.offset_top = WeaponBar.clear_y(28.0)   # T-356: under the weapon bar
+	# top centre, from the top: the weapon bar (T-356), the bosses' bars, the gauge, the suit's own line, a banner
+	air_top = maxf(WeaponBar.clear_y(28.0), BossHud.bars_bottom + 10.0)
+	_air_box.offset_top = air_top
 	var show: bool = vac or frac < 0.999
+	var under: float = maxf(float(MenuKit.hud("banner_y", 140.0)), air_top + 84.0 if show else BossHud.bars_bottom + 10.0)
+	_banner.offset_top = under
+	_banner.offset_bottom = under + 120.0
+	stack_bottom = under + 46.0 if _banner.modulate.a > 0.02 else (under if show else 0.0)
 	if show != _air_box.visible:
 		_air_box.visible = show
 	if not show:

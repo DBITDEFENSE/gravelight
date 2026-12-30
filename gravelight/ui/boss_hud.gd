@@ -15,6 +15,7 @@ const PAPER: Color = Color(0.93, 0.89, 0.8)
 const BRASS: Color = Color(0.72, 0.55, 0.25)
 const BRASS_DARK: Color = Color(0.36, 0.25, 0.1)
 
+static var bars_bottom: float = 0.0        # the lowest bar's edge while bars show, else 0 (Hud puts the AIR gauge and the banners under it)
 var cards_shown: Array[String] = []        # big names stamped so far (tests / the smoke)
 var _root: Control
 var _bars: VBoxContainer
@@ -219,8 +220,13 @@ func is_struck(key: String) -> bool:
 	return _rows.has(key) and ((_rows[key] as Dictionary)["strike"] as Control).visible
 
 
+func _exit_tree() -> void:
+	bars_bottom = 0.0
+
+
 func _process(_delta: float) -> void:
 	_bars.offset_top = WeaponBar.clear_y(float(MenuKit.hud("boss_top", 22.0)))   # literal-ok: the data default of ui.json hud.boss_top (T-356: under the weapon bar)
+	bars_bottom = _bars.offset_top + _bars.get_combined_minimum_size().y if visible and not _rows.is_empty() else 0.0
 	for key: Variant in _rows.keys():
 		var r: Dictionary = _rows[key]
 		var b: Variant = r["boss"]

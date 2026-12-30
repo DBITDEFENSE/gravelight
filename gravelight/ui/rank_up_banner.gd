@@ -78,6 +78,7 @@ func _apply() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_box.offset_top = maxf(0.0, Hud.stack_bottom - _box.anchor_top * _box.get_viewport_rect().size.y)   # (under a banner, not on it)
 	if _t > HOLD_S:
 		_box.modulate.a = clampf(1.0 - (_t - HOLD_S) / FADE_S, 0.0, 1.0)
 	if _t > HOLD_S + FADE_S:
