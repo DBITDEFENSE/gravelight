@@ -30,6 +30,16 @@
     "pad_health": 4500.0,
     "pad_reach_m": 1.0
   },
+  "launcher": {
+    "_doc": "T-611: a rocket out of a player's launcher (the Panzerschreck) against a rocket in the sky (RocketHunt). Fired within cone_deg of one no further than reach_m, the shot flies speed_mult times as fast for up to reach_s seconds, turns after it at turn_deg_s degrees a second and goes off within fuse_m of its body. damage: what that does to the Wiederkehr rocket (one is enough).",
+    "cone_deg": 14.0,
+    "reach_m": 420.0,
+    "speed_mult": 2.4,
+    "reach_s": 6.0,
+    "turn_deg_s": 26.0,
+    "fuse_m": 3.5,
+    "damage": 5000.0
+  },
   "impact": {
     "_doc": "Crossroads terminal dive and surface blast. The powered ascent remains interceptable. Distances in metres, times in seconds.",
     "terminal_speed_mps": 1900.0,
@@ -86,7 +96,7 @@
   },
   "text": {
     "warn_banner": "WIEDERKEHR LAUNCH IN ONE MINUTE",
-    "warn_small": "Get airborne and shoot it down while it climbs",
+    "warn_small": "Shoot it down as it climbs: a jet, or a Panzerschreck from the ground",
     "up_banner": "WIEDERKEHR LAUNCH AT THE STELLUNG",
     "up_small": "Shoot it down while it climbs",
     "count": "WIEDERKEHR  ·  %d",

@@ -19,6 +19,7 @@ var destroyed: bool = false
 func _ready() -> void:
 	name = "V2Target"
 	add_to_group(JetTargets.GROUP)
+	add_to_group(RocketHunt.GROUP)
 
 
 ## &"off", &"pad" (armed for a launch, the rocket still on the table) or &"air" (flying and not shot down).
@@ -47,6 +48,26 @@ func jet_target_info() -> Dictionary:
 		"label": str(names.get("short", "")),
 		"remote": launch != null and launch.puppet,
 	}
+
+
+## T-611: the body a launcher's shot may meet: the flying rocket's, never the one on its table (a blast there is
+## sabotage, RocketLaunch.blast_at).
+func launcher_axis() -> Array:
+	if mode() != &"air" or launch == null:
+		return []
+	var up: Vector3 = launch.rocket.global_transform.basis.y.normalized()
+	return [launch.rocket.global_position, launch.rocket.global_position + up * V2Model.LENGTH]
+
+
+## T-611: a launcher's rocket went off beside it: one brings it down. A client asks the host.
+func launcher_struck(by_player: int, _at: Vector3) -> void:
+	if launch == null:
+		return
+	if launch.puppet:
+		if Net.session != null:
+			Net.session.request_call(launch, &"net_by_launcher", [])
+		return
+	take_hit(float(RocketHunt.cfg().get("damage", 5000.0)), by_player, &"explosive")
 
 
 func is_alive() -> bool:

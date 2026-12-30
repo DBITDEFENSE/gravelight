@@ -283,6 +283,7 @@ func _ready() -> void:
 		var hangars := preload("res://gravelight/world/airfield/hangar_refit.gd").new()
 		hangars.name = "HangarRefit"
 		add_child(hangars)
+		ControlTower.build(self)   # T-613
 		preload("res://gravelight/world/ride_routes.gd").dress_roads(self)
 		preload("res://gravelight/world/c47/impact_detail.gd").break_field_tree(self)
 		TownGround.clear(self)   # T-606: the old south edge comes away before its fence is dressed
@@ -314,6 +315,8 @@ func _ready() -> void:
 				(load(ride) as GDScript).call(&"build", self, districts[key])
 		preload("res://gravelight/world/front_stream.gd").attach(self, links)
 		LoadPump.tick(&"rides")
+	if one_front:
+		StartYards.build(self)   # T-614: the bigger start areas of Kaltenbrunn and Totenhafen (before the walk mesh is cut)
 	if map_id == &"map00_crossroads":
 		InnTown.build(self)   # T-603: the great barn, the bank's hall, the stores, the town hall, Bruno (before the walk mesh is cut)
 	if has_node("TheDeep") or one_front or has_node("InnTown") or map_id == &"map01_kaltenbrunn":

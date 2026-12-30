@@ -19,7 +19,7 @@
       "start_zone": "A_MINEHEAD"},
     {"id": "harbour", "place": "map02_totenhafen", "name": "Totenhafen", "region": 3, "node": "Totenhafen",
       "scene": "res://gravelight/maps/map02_totenhafen/map02.tscn", "adapter": "res://gravelight/world/front_harbour.gd",
-      "origin": [24,0,-250], "rects": [[-22,-270,124,112]], "spawns": [[24,0,20],[26,0,20],[24,0,22],[26,0,22]],
+      "origin": [24,0,-250], "rects": [[-22,-292,124,134]], "spawns": [[24,0,20],[26,0,20],[24,0,22],[26,0,22]],
       "spawn_yaw": 180, "road": "coast_road", "road_region": 4, "chart_floors": [0, 1, 2, 3], "ride": "res://gravelight/world/front_coast_line.gd", "start_zone": "A_QUAY"}
   ],
   "valley_origin": [190,0,150],
@@ -50,7 +50,7 @@
     "type": "fighter", "points": [[-315,0,66],[440,0,181]],
     "cost": 0, "cooldown": 0, "requires": ["jet"]
   },
-  "valley_rect": [162,138,142,163],
+  "valley_rect": [148,138,156,163],
   "strip_rect": [270,173,340,16],
   "inn_rect": [-485,-70,630,166],
   "valley_spawns": [[7,0,28.3],[13,0,28.3],[7,0,29.7],[13,0,29.7]],

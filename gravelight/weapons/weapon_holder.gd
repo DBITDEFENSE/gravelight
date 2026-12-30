@@ -1145,6 +1145,7 @@ func _fire_projectile(w: WeaponInstance) -> void:
 		p.cfg = {"damage": w.f("damage", 1000.0), "radius": float(pd["radius"]), "edge_mult": float(pd["edge_mult"]),
 			"self_damage_near": float(pd["self_damage"]), "self_near_m": float(pd["self_radius"]), "self_damage_far": 0,
 			"sound": "explosion_large"}
+		p.hunting = w.weapon_class() == "launcher"   # T-611: it can bring down a rocket in the sky
 		if w.has_property("cluster"):
 			p.cluster = w.property("cluster") as Dictionary
 	player.get_parent().add_child(p)

@@ -4,6 +4,7 @@ extends Node3D
 var indicator: StandardMaterial3D
 var legend: Label3D
 var guides: Node3D
+var glow: OmniLight3D
 var _entrances: Array[BuyDoor] = []
 
 
@@ -17,6 +18,7 @@ func _ready() -> void:
 		_front(bay,evac)
 		_inside(bay,evac)
 		Props.bake(bay)
+	EvacFront.build(get_parent())   # T-612: the great leaves, hung where the boarded wall was
 	_boarding()
 	GLBus.flag_changed.connect(_refresh)
 	_refresh()
@@ -62,37 +64,26 @@ func _front(g: Node3D, evac: bool) -> void:
 		Props.obox(g,Vector3(0,y,29.5),Vector3(span*2+.18,.116,.24),"iron")
 	Props.obox(g,Vector3(0,6.74,29.64),Vector3(span*2+.54,.18,1.49),enamel)
 	Props.obox(g,Vector3(0,6.87,29.66),Vector3(span*2+.49,.09,1.46),"snow")
+	if evac:   # T-612: under the canopy the front is EvacFront's; the office keeps its window
+		_panel(g,-8.75,29.32,5.5,enamel)
+		for x: float in [-11.3,-3.1,8.9,11.3]:
+			Props.obox(g,Vector3(x,6.5,30.05),Vector3(.3,.1,.42),"iron",Vector3(-14,0,0))
+			Props.obox(g,Vector3(x,6.44,30.07),Vector3(.22,.05,.3),"bulb_warm",Vector3(-14,0,0))
+		return
 	for s: float in [-1,1]:
 		# Paired hanging carriages and guide lamps.
 		for x: float in [5.9,10.84]:
 			Props.obox(g,Vector3(x*s,5.94,29.72),Vector3(.53,.52,.24),"iron")
 			Props.cyl(g,Vector3(x*s,5.98,29.87),.158,.1,"steel",Vector3(90,0,0))
 			Props.obox(g,Vector3(x*s,5.74,29.86),Vector3(.41,.07,.18),"bulb_warm")
-		var edge := 11.62 if evac else 10.34
+		var edge := 10.34
 		Props.obox(g,Vector3(edge*s,2.8,29.33),Vector3(.45,5.56,.22),enamel)
 		for i in 6:
 			Props.obox(g,Vector3(edge*s,.24+i*.34,29.47),Vector3(.47,.13,.035),"yellow_paint",Vector3(0,0,-22*s))
-	if evac:
-		for i in 6:
-			_panel(g,-9.5+i*3.8,29.32,3.75,enamel)
-		# Keep the amber guide posts just outside the clear openings.
-		for door in _entrances:
-			var dx := door.position.x - g.position.x
-			for side: float in [-1,1]:
-				var x := dx + side * (door.size.x * .5 + .14)
-				Props.obox(g,Vector3(x,1.27,29.52),Vector3(.23,2.54,.41),"crane_yellow")
-			Props.obox(g,Vector3(dx,2.85,29.52),Vector3(3.91,.76,.45),"iron")
-			Props.obox(g,Vector3(dx,3.31,29.87),Vector3(4.31,.13,1.71),"red_paint")
-			Props.obox(g,Vector3(dx,3.41,29.87),Vector3(4.27,.073,1.67),"snow")
-			if door.door_id == &"door_hangar2_west":
-				Props.stencil(g,Vector3(dx,2.85,29.78),180,"SERVICE   /   02",38,Color("efe6be"),.007)
-		for x: float in [-7.8,0.2,8.2]:
-			Props.strut(g,Vector3(x-1.7,.4,29.34),Vector3(x+1.52,3.43,29.34),.14,"steel")
-	else:
-		for s: float in [-1,1]:
-			_panel(g,14.56*s,29.72,4.95,enamel)
-			Props.obox(g,Vector3(14.56*s,2.04,29.8),Vector3(4.81,1.4,.13),enamel)
-			Props.stencil(g,Vector3(14.56*s,2.04,29.89),180,"WERFT  01",64,Color("f2eccd"),.009)
+	for s: float in [-1,1]:
+		_panel(g,14.56*s,29.72,4.95,enamel)
+		Props.obox(g,Vector3(14.56*s,2.04,29.8),Vector3(4.81,1.4,.13),enamel)
+		Props.stencil(g,Vector3(14.56*s,2.04,29.89),180,"WERFT  01",64,Color("f2eccd"),.009)
 
 
 func _panel(g: Node3D,x: float,z: float,w: float,enamel: String) -> void:
@@ -125,6 +116,10 @@ func _inside(g: Node3D,evac: bool) -> void:
 					Props.obox(g,Vector3(dx+1.14*s,.025,24.3+i*.56),Vector3(.114,.013,.4),"paint_cream")
 			else:
 				Props.obox(g,Vector3(8.58*s,.025,13+i*1.35),Vector3(.114,.013,.95),"paint_cream")
+	if evac:
+		_waiting(g)
+		_battery(Vector3(-99.3,2.7,22.7),2.3,8.5,"ffc27a")
+		_battery(Vector3(-107.5,4.6,14.2),1.5,12.0,"9fb9dc")
 	# A travelling bridge over the aircraft, clear of both tails.
 	var rail := 25.92 if evac else 15.15
 	for z: float in [rail-.46,rail+.46]:
@@ -140,17 +135,76 @@ func _inside(g: Node3D,evac: bool) -> void:
 	Props.obox(g,hook-Vector3.UP*1.73,Vector3(.55,.35,.26),"crane_yellow")
 
 
+## T-612: battery lamps, on before the field has power: the waiting corner and the bay behind the tail were black.
+func _battery(at: Vector3,energy: float,reach: float,tint: String) -> void:
+	var l := OmniLight3D.new()
+	l.position = at
+	l.light_color = Color(tint)
+	l.light_energy = energy
+	l.omni_range = reach
+	l.omni_attenuation = 1.1
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 34.0
+	l.distance_fade_length = 10.0
+	add_child(l)
+
+
+## T-612: where the squad waits for its aircraft: the bay's east side (local to the hangar's middle, x -110).
+func _waiting(g: Node3D) -> void:
+	for z: float in [20.6,22.7,24.8]:
+		Props.bench(g,Vector3(11.1,0,z),90,1.8)
+	for row: Array in [[10.35,20.2,.62,.3,"leather"],[10.3,23.8,.7,.36,"walnut"],[10.42,25.6,.5,.27,"leather"]]:
+		Props.trunk(g,Vector3(float(row[0])-.19,0,float(row[1])-float(row[2])*.5),Vector3(float(row[0])+.19,float(row[3]),float(row[1])+float(row[2])*.5))
+	Props.crate(g,Vector3(10.7,0,18.6),.8,12)
+	Props.crate(g,Vector3(10.75,.8,18.55),.55,-20)
+	# the departures board on the east wall, and the wall's own lamp over it
+	Props.obox(g,Vector3(11.56,2.15,22.7),Vector3(.06,1.25,2.5),"walnut")
+	Props.obox(g,Vector3(11.52,2.15,22.7),Vector3(.04,1.1,2.34),"black_paint")
+	Props.stencil(g,Vector3(11.49,2.5,22.7),90,"DEPARTURES",44,Color("efe6be"),.0065)
+	Props.stencil(g,Vector3(11.49,2.18,22.7),90,"02    COURIER    CREW + SQUAD",26,Color("d9d3bd"),.0052)
+	Props.stencil(g,Vector3(11.49,1.92,22.7),90,"WHEN THE INN IS GONE",26,Color("ffb257"),.0052)
+	Props.obox(g,Vector3(11.3,2.95,22.7),Vector3(.5,.05,1.5),"enamel_green",Vector3(0,0,-14))
+	Props.obox(g,Vector3(11.3,2.91,22.7),Vector3(.3,.03,1.2),"bulb_warm",Vector3(0,0,-14))
+	# a yellow way from the leaves to the foot of the stair, with posts and rope beside it
+	for i in 9:
+		Props.obox(g,Vector3(3.76,.026,29.0-i*.62),Vector3(.62,.012,.34),"yellow_paint",Vector3(0,0,0))
+	for z: float in [24.6,26.4,28.2]:
+		Props.cyl(g,Vector3(5.1,.5,z),.028,1.0,"brass")
+		Props.cyl(g,Vector3(5.1,.03,z),.15,.06,"iron")
+	for z: float in [24.6,26.4]:
+		Props.cable(g,Vector3(5.1,.94,z),Vector3(5.1,.94,z+1.8),.18,.022,8,"rope")
+
+
 func _boarding() -> void:
-	legend = Props.stencil(self,Vector3(-106,2.85,29.78),180,"",38,Color.WHITE,.007)
+	# T-612: one lit board over the opening says what the courier is doing, with a lamp at each end and one on each
+	# jamb. Its letters read from the runway.
+	var board := Props.group(self,"EvacBoard",Vector3(-107.1,7.62,29.86))
+	Props.obox(board,Vector3.ZERO,Vector3(7.4,1.12,.2),"olive_steel")
+	Props.obox(board,Vector3(0,0,.09),Vector3(7.1,.88,.06),"black_paint")
+	Props.obox(board,Vector3(0,.6,.12),Vector3(7.6,.07,.55),"zinc")
+	Props.obox(board,Vector3(0,.66,.12),Vector3(7.55,.07,.5),"snow")
+	for x: float in [-3.3,-1.1,1.1,3.3]:
+		Props.strut(board,Vector3(x,-.5,-.08),Vector3(x,-.85,-.5),.07,"iron")
+		Props.strut(board,Vector3(x,.45,-.08),Vector3(x,-.4,-1.0),.06,"iron")
+	Props.bake(board)
+	legend = Props.stencil(self,Vector3(-107.1,7.62,30.0),180,"",96,Color.WHITE,.0085)
 	legend.shaded = false
 	indicator = StandardMaterial3D.new()
 	indicator.albedo_color = Color("121516")
 	indicator.emission_enabled = true
 	indicator.emission_energy_multiplier = 1.48
-	for door in _entrances:
-		for side: float in [-1,1]:
-			var lens := Props.cyl(self,Vector3(door.position.x+side*1.65,2.86,29.79),.141,.09,"iron",Vector3(90,0,0))
-			lens.material_override = indicator
+	for at: Vector3 in [Vector3(-110.4,7.62,30.0),Vector3(-103.8,7.62,30.0),Vector3(EvacFront.X0-.13,3.5,29.1),Vector3(EvacFront.X1+.13,3.5,29.1)]:
+		var lens := Props.cyl(self,at,.17,.12,"iron",Vector3(90,0,0))
+		lens.material_override = indicator
+	glow = OmniLight3D.new()
+	glow.position = Vector3(-107.1,6.9,31.2)
+	glow.omni_range = 9.0
+	glow.light_energy = 1.7
+	glow.omni_attenuation = 1.3
+	glow.distance_fade_enabled = true
+	glow.distance_fade_begin = 60.0
+	glow.distance_fade_length = 20.0
+	add_child(glow)
 	guides = Props.group(self,"BoardingLights",Vector3(-106,0,0))
 	for z: float in [24.94,26.38,27.82,30.33,31.77,33.21]:
 		for s: float in [-1,1]:
@@ -168,3 +222,4 @@ func _refresh(flag: StringName = &"",_value: Variant = null) -> void:
 	legend.text = "BOARD   /   02" if ready_now else ("STANDBY" if powered else "NO POWER")
 	indicator.emission = Color("24e07e") if ready_now else (Color("ff941a") if powered else Color("e32115"))
 	legend.modulate = indicator.emission
+	glow.light_color = indicator.emission

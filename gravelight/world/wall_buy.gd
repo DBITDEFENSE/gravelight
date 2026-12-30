@@ -21,8 +21,12 @@ func _weapon_data() -> Dictionary:
 	return {}
 
 
+## T-613: this spot's own price (the row's "price"), for a weapon no other wall sells.
+var set_price: int = 0
+
+
 func price() -> int:
-	return int(_weapon_data().get("wall_price", 0))
+	return set_price if set_price > 0 else int(_weapon_data().get("wall_price", 0))
 
 
 func ammo_price(player: Player) -> int:
@@ -83,6 +87,7 @@ static func spawn_all(root: Node3D, map_id: StringName) -> Array[WallBuy]:
 		var wb: WallBuy = WallBuy.new()
 		wb.name = str(row.get("name", "WallBuy_%s_%d" % [wid, i]))
 		wb.weapon_id = StringName(wid)
+		wb.set_price = int(row.get("price", 0))
 		wb.position = ClimbLink._v3(row.get("pos", [0, 0, 0]))
 		wb.rotation.y = deg_to_rad(float(row.get("yaw", 0.0)))
 		holder.add_child(wb)

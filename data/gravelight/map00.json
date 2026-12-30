@@ -46,6 +46,8 @@
     "vo_missed": "OPR_EXFIL_MISSED_M0_01"
   },
   "ladders": [
+    {"name": "TowerCab_Foot", "_doc": "T-613 the airfield control tower (ControlTower): one caged ladder up the north face to the gallery, 13.7 m.", "pos": [-49.2, 0.0, 41.45], "yaw": 0.0, "to": [-49.2, 13.7, 42.7], "target": "the control tower", "zone": "FLUGFELD", "climb_s": 5.6, "line": [-49.2, 41.45], "surface": "metal"},
+    {"name": "TowerCab_Head", "pos": [-49.2, 13.7, 42.7], "yaw": 180.0, "down": true, "to": [-49.2, 0.0, 41.2], "target": "to the airfield", "zone": "FLUGFELD", "climb_s": 4.4, "line": [-49.2, 41.45], "surface": "metal", "face": 180.0},
     {"name": "ChoirFoot", "pos": [11.265, 0.0, -43.1], "to": [9.75, 4.2, -43.1], "yaw": -90.0, "target": "to the organ loft", "exit_face": 0.0, "zone": "KIRCHE", "line": [11.265, -43.1], "face": 90.0, "surface": "wood"},
     {"name": "ChoirHead", "pos": [9.75, 4.2, -43.1], "to": [11.265, 0.0, -43.1], "yaw": 90.0, "target": "to the nave", "down": true, "zone": "KIRCHE", "line": [11.265, -43.1], "face": 90.0, "surface": "wood"},
     {
@@ -267,6 +269,7 @@
     }
   ],
   "climb_links": [
+    {"name": "Climb_Cab", "zone": "FLUGFELD", "from": [-49.2, 0.0, 41.4], "to": [-49.2, 13.7, 42.7], "bidirectional": true, "line": [-49.2, 41.45], "drop": true, "perch": 5.3},
     {"name": "Climb_Choir", "zone": "KIRCHE", "line": [11.265, -43.1], "bidirectional": true, "drop": true, "perch": 8.8, "from": [11.265, 0.0, -43.1], "to": [9.75, 4.2, -43.1]},
     {
       "name": "Climb_Tower",
@@ -411,6 +414,7 @@
     }
   ],
   "wall_buy_spawns": [
+    {"name": "WallBuy_TowerCab", "weapon": "panzerschreck", "price": 2500, "pos": [-47.42, 15.2, 43.88], "yaw": 180.0, "_doc": "T-613 the control tower's cab, inside its north wall: the tube that brings a Wiederkehr rocket down (v2_intercept.json launcher)."},
     {"name": "WallBuy_Airfield", "weapon": "fg42", "pos": [-52.92, 1.5, 39], "yaw": -90.0, "_doc": "East face of the control hut. Field resupply before either hangar."},
     {"name": "WallBuy_bowie", "weapon": "bowie", "pos": [24.66, -1.7, -17.0], "yaw": 90.0, "_doc": "T-412 the Bowie knife's chalk (3000 Scrip; WallBuy.spawn_all builds the chalks listed here that the saved scene lacks). In the T-411 smugglers' tunnel: the store chamber's east wall at chest height (MapChurchGen.WALL_SPOT, already 0.04 m off the wall face; the dressing keeps z -18.2 .. -15.8 bare), yaw 90 = it faces west (-X) into the chamber. Zone SCHMUGGLERGANG."},
     {"name": "WallBuy_Lamplighter", "weapon": "lamplighter", "pos": [20.64, -1.88, -7.6], "yaw": -90.0, "_doc": "Church tunnel, south run. Between the timber sets on the west wall."},

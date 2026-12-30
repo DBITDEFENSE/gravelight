@@ -762,8 +762,19 @@ func net_by_pad_blast(pid: int, dmg: float) -> void:
 	target.take_hit(clampf(dmg, 0.0, float(V2Schedule.sec("flight").get("pad_health", 4500.0))), pid, &"explosive")
 
 
+## Client -> host (T-611): player `pid` says a rocket out of his launcher met the flying one. Believed while it flies,
+## for a living player who has a launcher in his hands or on his back and stands within the launcher's reach of it.
+func net_by_launcher(pid: int) -> void:
+	if puppet or target == null or target_mode() != &"air":
+		return
+	var p: Player = JetHub.player_by_id(get_tree(), pid)
+	if p == null or not p.is_alive() or p.global_position.distance_to(rocket_center()) > float(RocketHunt.cfg().get("reach_m", 420.0)) * 1.3:
+		return
+	target.launcher_struck(pid, rocket_center())
+
+
 func net_callable() -> Array:
-	return ["net_by_pad_blast"]
+	return ["net_by_pad_blast", "net_by_launcher"]
 
 
 ## Host: V2Target's health ran out (`m` the mode it was in). `damagers`: player id -> damage dealt.

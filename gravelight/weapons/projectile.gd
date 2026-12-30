@@ -20,6 +20,11 @@ var chain_radius: float = 6.0
 var chain_mult: float = 0.7
 var cluster: Dictionary = {}    # Stovepipe Sermon: bomblets {count, dmg, r}
 var _age: float = 0.0
+# T-611: the rocket in the sky this shot was fired at (RocketHunt), if any
+var hunting: bool = false
+var _prey: Node3D = null
+var _prey_was: Vector3 = Vector3.INF
+var _reach_s: float = LIFETIME
 
 
 func _ready() -> void:
@@ -47,11 +52,20 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
-	if _age > LIFETIME:
+	if _age > _reach_s:
 		queue_free()
 		return
+	if hunting:
+		_hunt(delta)
 	var from: Vector3 = global_position
 	var to: Vector3 = from + velocity * delta
+	if _prey != null:
+		var near: Vector3 = RocketHunt.touch(from, to, _prey.call(&"launcher_axis"), float(RocketHunt.cfg().get("fuse_m", 3.5)))
+		if near.is_finite():
+			_prey.call(&"launcher_struck", by_player, near)
+			_impact(near)
+			queue_free()
+			return
 	var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to, MASK, exclude)
 	q.collide_with_areas = true
 	var res: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
@@ -86,6 +100,28 @@ func _physics_process(delta: float) -> void:
 		global_position = hit_pos + n * 0.05
 		return
 	queue_free()
+
+
+## The first tick picks what it was fired at and gives it the longer, faster burn; from then on it bends after it.
+func _hunt(delta: float) -> void:
+	var c: Dictionary = RocketHunt.cfg()
+	if _prey == null:
+		hunting = false
+		_prey = RocketHunt.pick(get_tree(), global_position, velocity.normalized())
+		if _prey == null:
+			return
+		hunting = true
+		velocity *= float(c.get("speed_mult", 2.4))
+		_reach_s = float(c.get("reach_s", 6.0))
+	if not is_instance_valid(_prey) or (_prey.call(&"launcher_axis") as Array).is_empty():
+		_prey = null
+		hunting = false
+		return
+	var axis: Array = _prey.call(&"launcher_axis")
+	var mid: Vector3 = ((axis[0] as Vector3) + (axis[1] as Vector3)) * 0.5
+	var v: Vector3 = (mid - _prey_was) / maxf(delta, 0.001) if _prey_was.is_finite() else Vector3.ZERO
+	_prey_was = mid
+	velocity = RocketHunt.steer(global_position, velocity, mid, v, float(c.get("turn_deg_s", 26.0)), delta)
 
 
 func _impact(pos: Vector3) -> void:
