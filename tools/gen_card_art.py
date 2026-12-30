@@ -503,7 +503,7 @@ def ground(d, kind, w, h, col, warm, rng, extra):
             d.line([(x - 6, y - 6), (x + 6, y + 6)], fill=(0, 0, 0, 120), width=1)
         icon(d, "dish", 0.2 * w, h * 0.38, h * 0.14, col)
         d.rectangle([0, h * 0.92, w, h], fill=col)
-    elif kind == "moon":
+    elif kind in ("moon", "moon_ring"):
         grey = (int(col[0] * 0.6 + 70), int(col[1] * 0.6 + 70), int(col[2] * 0.6 + 72), 255)
         pts = [(0, h)]
         for i in range(41):
@@ -515,6 +515,21 @@ def ground(d, kind, w, h, col, warm, rng, extra):
             y = rng.uniform(h * 0.84, h * 0.98)
             r = rng.uniform(8, 30) * SS
             d.ellipse([x - r, y - r * 0.3, x + r, y + r * 0.3], fill=(grey[0] - 30, grey[1] - 30, grey[2] - 30, 255))
+        if kind == "moon_ring":   # T-626: nine stones in a ring seen from the ground, each with its mark lit
+            d.ellipse([w * 0.27, h * 0.8, w * 0.73, h * 1.04], fill=(58, 38, 84, 255))
+            d.ellipse([w * 0.45, h * 0.86, w * 0.55, h * 0.94], fill=(196, 140, 255, 255))
+            stones = []
+            for i in range(9):
+                a = (i + 0.5) / 9 * math.tau - math.pi / 2
+                stones.append((math.sin(a), math.cos(a)))
+            for sa, ca in sorted(stones, key=lambda s: s[0]):   # the far ones first
+                x = w * 0.5 + ca * w * 0.25
+                y = h * 0.92 + sa * h * 0.11
+                ht = h * (0.4 + 0.16 * sa)
+                b = ht * 0.17
+                d.polygon([(x - b, y), (x - b * 0.8, y - ht * 0.86), (x + b * 0.1, y - ht), (x + b * 0.8, y - ht * 0.8), (x + b, y)], fill=(30, 22, 44, 255), outline=(108, 72, 160, 255))
+                r = b * 0.55
+                d.ellipse([x - r, y - ht * 0.58 - r, x + r, y - ht * 0.58 + r], fill=(214, 168, 255, 255))
     elif kind == "hangar":
         d.pieslice([0.35 * w, h * 0.35, 0.9 * w, h * 1.65], 180, 360, fill=col)
         d.rectangle([0, h * 0.95, w, h], fill=col)

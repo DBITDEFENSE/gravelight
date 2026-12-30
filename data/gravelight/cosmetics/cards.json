@@ -470,10 +470,10 @@
           "#07010f",
           "#2a1148"
         ],
-        "ground": "moon",
+        "ground": "moon_ring",
         "moon": [
           0.5,
-          0.42
+          0.26
         ],
         "fx": [
           "stars",
