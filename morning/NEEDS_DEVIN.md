@@ -2,7 +2,8 @@
 
 ## Banks and guns (T-627, T-628) | 30 December
 
-- [ ] **Say if the three banks stand right**, and say "push and merge" when you want them and the guns in the game. They are on your PC only.
+- [x] **Say "push and merge" when you want the banks and guns in the game.** Done on 30 December.
+- [ ] **Say if the three banks stand right** once you have played with them.
 - [ ] **Say if a bank should start with more or less than 5,000.** One number per bank in `data/gravelight/bank.json`.
 - [ ] **Shoot the eight new guns** (all are in the gym) and say which are too strong or too weak.
 
