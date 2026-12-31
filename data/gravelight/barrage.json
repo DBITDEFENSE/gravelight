@@ -31,7 +31,7 @@
     {"id": "watchtower", "name": "THE WATCHTOWER", "aim": [5.4, 11, 45], "wall": "beam",
       "pieces": [{"rect": [1.9, 41.5, 7.0, 7.0], "low": 6.75, "high": 7.7}]},
     {"id": "bank", "name": "THE BANK", "aim": [-5.4, 5.6, 116.2], "wall": "stone",
-      "pieces": [{"rect": [-12.4, 111.5, 14.6, 9.4], "low": 1.5, "high": 3.2}]},
+      "pieces": [{"rect": [-12.4, 111.5, 13.2, 9.4], "low": 1.5, "high": 3.2}]},
     {"id": "house0", "name": "THE YARD HOUSE", "aim": [5, 6.4, 55.2], "wall": "brick",
       "pieces": [{"rect": [1.0, 51.2, 8.0, 8.2], "low": 1.1, "high": 3.1}]},
     {"id": "hall", "name": "THE TOWN HALL", "aim": [-2.5, 8.4, 102.5], "wall": "brick",

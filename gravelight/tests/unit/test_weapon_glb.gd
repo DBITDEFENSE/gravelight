@@ -52,7 +52,7 @@ func test_conventional_roster_and_tunnel_variants_are_mapped() -> void:
 	for variant: String in ["bellwether", "lamplighter"]:
 		assert_true(ids.has(variant), variant + " has a fitted model")
 		ids.erase(variant)
-	assert_eq(ids.size(), 26, "all 28 conventional guns including both variants are mapped")
+	assert_eq(ids.size(), 34, "all 36 conventional guns including both variants are mapped (T-628: eight more)")
 
 
 func test_every_glb_gun_builds_with_the_contract() -> void:
@@ -65,6 +65,8 @@ func test_every_glb_gun_builds_with_the_contract() -> void:
 			assert_true(m.has_meta(meta), "%s has meta %s" % [id, meta])
 		var kind: String = str(m.get_meta("reload"))
 		for part: String in PARTS_FOR_RELOAD.get(kind, []):
+			if part == "Pump" and id == "auto5":
+				part = "Bolt"   # (T-628: it loads itself: no fore-end to work, a bolt that runs back)
 			assert_not_null(m.get_node_or_null(part), "%s (%s reload) has its %s part" % [id, kind, part])
 		# real length: the model's extent along the barrel within 10 % of models.json real_length_m (the Sawed-Off
 		# is cut down on purpose: its own model_fit length)

@@ -246,6 +246,48 @@
       "step": 0.05,
       "section": "recoil"
     },
+    "weapons.recoil.weapons.schnellfeuer.keep": {
+      "label": "Aim recoil kept after a burst: schnellfeuer",
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "section": "recoil"
+    },
+    "weapons.recoil.weapons.auto5.keep": {
+      "label": "Aim recoil kept after a burst: auto5",
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "section": "recoil"
+    },
+    "weapons.recoil.weapons.drilling.keep": {
+      "label": "Aim recoil kept after a burst: drilling",
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "section": "recoil"
+    },
+    "weapons.recoil.weapons.svt40.keep": {
+      "label": "Aim recoil kept after a burst: svt40",
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "section": "recoil"
+    },
+    "weapons.recoil.weapons.dp28.keep": {
+      "label": "Aim recoil kept after a burst: dp28",
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "section": "recoil"
+    },
+    "weapons.recoil.weapons.bazooka.keep": {
+      "label": "Aim recoil kept after a burst: bazooka",
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "section": "recoil"
+    },
     "weapons.recoil.weapons.mg42.keep": {
       "label": "Aim recoil kept after a burst: mg42",
       "min": 0.0,
@@ -317,6 +359,12 @@
       "weapons.recoil.weapons.thompson.keep": 0.0,
       "weapons.recoil.weapons.fg42.keep": 0.0,
       "weapons.recoil.weapons.bren.keep": 0.0,
+      "weapons.recoil.weapons.schnellfeuer.keep": 0.0,
+      "weapons.recoil.weapons.auto5.keep": 0.0,
+      "weapons.recoil.weapons.drilling.keep": 0.0,
+      "weapons.recoil.weapons.svt40.keep": 0.0,
+      "weapons.recoil.weapons.dp28.keep": 0.0,
+      "weapons.recoil.weapons.bazooka.keep": 0.0,
       "weapons.recoil.weapons.mg42.keep": 0.0,
       "weapons.recoil.weapons.bar.keep": 0.0
     }

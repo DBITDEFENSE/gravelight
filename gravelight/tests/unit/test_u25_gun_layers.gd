@@ -294,7 +294,7 @@ func test_heavy_ads_times_and_the_keep_list() -> void:
 				assert_true(want.has(cls), "%s: a class the Heavy rule names (%s)" % [id2, cls])
 				assert_almost_eq(now, float(want.get(cls, -1.0)), 0.0001, "%s (%s): Heavy ads_time" % [id2, cls])
 				n += 1
-	assert_eq(n, 44, "22 guns and their upgraded rows get a Heavy ads_time")
+	assert_eq(n, 54, "27 guns and their upgraded rows get a Heavy ads_time (T-628: five more)")
 
 
 func test_no_heavy_layer_moves_an_aimed_sight() -> void:
