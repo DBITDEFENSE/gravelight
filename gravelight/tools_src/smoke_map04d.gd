@@ -1,21 +1,7 @@
 extends Node
-## Headless smoke test for Map 4 Act IV "Mondlicht" (UPDATE 07). The act is entered the way the launcher's "skip to
-## Act IV" does (Campaign.begin_at at match round 30 with the arrival kit). In order:
-##   1. the begin_at start: round 30 next, "ACT IV · 1", the kit (the Lodestone, a Thompson III, five perks), 0.38 g,
-##      the vacuum rules, power on, no exfil (the act ends the campaign)
-##   2. per-zone navigation with layer gating: reception → concourse → yard / store → hall → the Account
-##   3. every ground / catwalk spawn stands on the navmesh; the per-zone counts match map04d.json
-##   4. the placed systems: 8 perk machines, 2 crate spots, the Crucible, 3 columns, the sign, the console, 2 air
-##      posts, the Earth, the Account's door shut by its flag
-##   5. low gravity: a jump goes higher and hangs longer than at 1 g; the vacuum: the gauge runs down in the yard,
-##      refills at a post, the suit mix is on the buses; the Suited die in vacuum from a cracked visor; a pressurized
-##      Gänger hops at its target
-##   6. the columns: three reads drop the sign's letters and open the Account; the door takes the flag
-##   7. the Solar Flare: the posts fail, waves rise on the rim (the Suited), the posts come back at the round's end
-##   8. the Account Manager: summoned when the Account opens; the arms, the renewal clock at 70 %, the trial, the
-##      shield-cells at 35 % (one flung into the shaft), never dies: escalates at 0 and unlocks the console
-##   9. the console: the cover, the vote, the key; the cancel ending at cutscene speed (relay cut, dioramas, cards,
-##      credits) ends the run; then a second run: `renewal now` → the Retained state (perks kept, dust storms)
+## Direct Act IV launch. Check movement, air, combat, the field receiver,
+## transmitter interlocks, retryable command defence and the campaign ending.
+## Append -- --loss to test losing the signal during the defence.
 ## Usage: godot --headless --audio-driver Dummy --path . res://gravelight/tools_src/smoke_map04d.tscn
 
 const MAP: String = "res://gravelight/maps/map04_fernflug/map04d.tscn"
@@ -177,9 +163,9 @@ func _run() -> void:
 	_path_check("store -> hall (E open)", Vector3(28, 0, 38), Vector3(28, 0, 8), "D,E", true)
 	_path_check("store -> hall with E shut", Vector3(28, 0, 38), Vector3(28, 0, 8), "D", false)
 	_path_check("hall: round the columns", Vector3(14, 0, 8), Vector3(42, 0, 8), "E", true)
-	_path_check("hall -> the Account (F open)", Vector3(28, 0, 8), Vector3(28, 0, -26), "E,F", true)
-	_path_check("hall -> the Account with F shut", Vector3(28, 0, 8), Vector3(28, 0, -26), "E", false)
-	_path_check("reception -> the Account (everything open)", Vector3(0, 0, 8), Vector3(28, 0, -36), "A,B,C,D,E,F", true)
+	_path_check("hall -> the bunker (F open)", Vector3(28, 0, 8), Vector3(28, 0, -26), "E,F", true)
+	_path_check("hall -> the bunker with F shut", Vector3(28, 0, 8), Vector3(28, 0, -26), "E", false)
+	_path_check("reception -> the bunker (everything open)", Vector3(0, 0, 8), Vector3(28, 0, -36), "A,B,C,D,E,F", true)
 
 	# --- 3. spawn points
 	var rid: RID = _map.get_world_3d().navigation_map
@@ -218,15 +204,16 @@ func _run() -> void:
 	_check(perks == 9, "9 perk machines (%d; Ledger Lager T-141)" % perks)
 	_check(get_tree().get_nodes_in_group(&"crate_spots").size() == 2, "2 crate spots")
 	_check(_g("Crucible") != null, "the first Crucible stands in the concourse")
-	_check(get_tree().get_nodes_in_group(&"retention_columns").size() == 3, "3 retention columns")
-	_check(get_tree().get_first_node_in_group(&"cancel_sign") != null and int(get_tree().get_first_node_in_group(&"cancel_sign").call("lit_letters")) == 13, "NOBODY CANCELS: 13 letters lit")
+	_check(get_tree().get_nodes_in_group(&"retention_columns").size() == 3, "3 transmitters")
+	var sign := get_tree().get_first_node_in_group(&"cancel_sign") as CancelSign
+	_check(sign != null and sign._display.text == "SENDER  3/3", "three transmitters on air")
 	var console: AccountConsole = get_tree().get_first_node_in_group(&"account_console") as AccountConsole
-	_check(console != null and console.state == AccountConsole.C.DARK, "the console is dark before the Manager")
+	_check(console != null and console.state == AccountConsole.C.DARK, "the radio is off before the interlocks release")
 	_check(get_tree().get_nodes_in_group(&"air_posts").size() == 3 + MoonPlaces.AIR.size() and AirPost.count_active(get_tree()) == 2 + MoonPlaces.AIR.size(), "the 2 air posts by the base and the plain's own, all working; the Ring's (T-626) asleep")
 	var sky: EarthSky = get_tree().get_first_node_in_group(&"earth_sky") as EarthSky
 	_check(sky != null and sky.points.size() == 7, "the Earth hangs over the yard")
 	var da: Node = _g("Door_Account")
-	_check(da != null and da.get("requires_flag") == &"account_open", "the Account's door waits for account_open")
+	_check(da != null and da.get("requires_flag") == &"account_open", "the bunker's door waits for account_open")
 	var yard_vac: bool = ZoneVolume.vacuum_at(get_tree(), Vector3(0, 0.5, 85))
 	_check(yard_vac and not ZoneVolume.vacuum_at(get_tree(), Vector3(0, 0.5, 40)), "the yard is vacuum, the concourse is not")
 	for z in ["B_CONCOURSE", "C_YARD", "D_FULFILLMENT", "E_HALL"]:
@@ -267,8 +254,9 @@ func _run() -> void:
 	await _part_enemies()
 	await _part_columns()
 	await _part_flare()
-	await _part_manager()
-	await _part_endings()
+	await _part_defence()
+	if not "--loss" in OS.get_cmdline_user_args():
+		await _part_endings()
 	_finish()
 
 
@@ -310,23 +298,35 @@ func _part_columns() -> void:
 	var sign: Node = get_tree().get_first_node_in_group(&"cancel_sign")
 	var c1: RetentionColumn = cols[0] as RetentionColumn
 	await _tp(c1.global_position + Vector3(0, 0, 2.0), 180.0)
-	_check(c1.get_prompt(_p).contains("read the terms") and is_equal_approx(c1.hold_time(_p), 4.0), "column I: 'read the terms', a 4 s hold")
+	_check(not c1.can_interact(_p), "cannot pull the fuse before the intercept")
+	var rx := _g("FieldReceiver") as QuestInteract
+	_check(rx != null and rx.can_interact(_p), "the field receiver is active")
+	if rx == null:
+		return
+	_p.set_look_pitch(-0.25)
+	await _tp(rx.global_position + Vector3(0, 0, -1.6), 180.0)
+	_check(_p._probe_interactable() == rx, "receiver is reachable from the yard")
+	_p.use_interactable(rx)
+	await _frames(3)
+	_check(GameState.has_flag(&"callsigns_known") and not rx.can_interact(_p), "the call signs are shared once")
+	await _tp(c1.global_position + Vector3(0, 0, 2.0), 0.0)
+	_check(_p._probe_interactable() == c1, "the fuse is in reach")
+	_check(c1.get_prompt(_p).contains("ADLER") and is_equal_approx(c1.hold_time(_p), 4.0), "the Adler fuse takes four seconds")
 	c1.lift_cap()
-	_check(is_equal_approx(c1.hold_time(_p), 1.0) and GameState.has_flag(&"cap_lifted_1"), "the cap lifted: a 1 s read")
+	_check(is_equal_approx(c1.hold_time(_p), 1.0), "exposed fuse takes one second")
 	_p.use_interactable(c1)
 	await _frames(3)
-	_check(c1.dark and GameState.has_flag(&"column_1_dark"), "column I read: dark, flag column_1_dark")
+	_check(c1.dark and GameState.has_flag(&"column_1_dark"), "Adler off air")
+	_check((sign as CancelSign)._display.text == "SENDER  2/3", "the board follows the interlock")
+	(cols[1] as RetentionColumn).interact(_p)
+	_check(not GameState.has_flag(&"account_open"), "two fuses cannot open the bunker")
+	(cols[2] as RetentionColumn).interact(_p)
 	await _secs(1.5)
-	_check(int(sign.call("lit_letters")) == 12, "one letter fell off the sign (%d lit)" % int(sign.call("lit_letters")))
-	_check(not GameState.has_flag(&"account_open"), "the Account stays shut after one")
-	(cols[1] as RetentionColumn).read_terms(1)
-	(cols[2] as RetentionColumn).read_terms(0)
-	await _secs(1.5)
-	_check(GameState.has_flag(&"account_open"), "three dark: account_open")
-	_check(int(sign.call("lit_letters")) == 7, "N B D  C N  LS: 7 letters left (%d)" % int(sign.call("lit_letters")))
+	_check(GameState.has_flag(&"account_open"), "three transmitters release the bunker lock")
+	_check((sign as CancelSign)._display.text == "FUNKSTILLE", "the board reads Funkstille")
 	var da: Node = _g("Door_Account")
 	await _tp(Vector3(28, 0, -14), 0.0)
-	_check(da != null and da.call("can_interact", _p), "the Account's door takes the flag")
+	_check(da != null and da.call("can_interact", _p), "the bunker's door takes the flag")
 	_dir.kill_all(true)
 
 
@@ -358,75 +358,39 @@ func _part_flare() -> void:
 	await _frames(2)
 
 
-func _part_manager() -> void:
-	var ctl: Node = _ctl()
-	GameState.open_zone(&"F_CORE")
+func _part_defence() -> void:
+	var ctl := _ctl()
+	(_g("Door_Account") as BuyDoor).open(1)
 	_dir.recompute_nav_mask()
 	await _frames(4)
-	var am: Node = ctl.get("boss")
-	if am == null:
-		print("[m4d] (the Account Manager is not built yet: the finale parts are skipped)")
+	var radio := _g("AccountConsole") as AccountConsole
+	_check(not GameState.has_flag(&"manager_present") and float(ctl.get("renewal_left")) > 0, "the countdown starts without a boss")
+	await _tp(Vector3(28, 0, -28), 0.0)
+	_check(_p._probe_interactable() == radio, "command radio in reach at the desk")
+	_check(radio.state == AccountConsole.C.READY and radio.can_interact(_p), "command radio can be tuned")
+	_p.use_interactable(radio)
+	await _frames(2)
+	_check(radio.state == AccountConsole.C.TUNING and not radio.can_interact(_p), "cannot bypass the defence")
+	if "--loss" in OS.get_cmdline_user_args():
+		ctl.set("renewal_left", 0.1)
+		await _secs(0.5)
+		_check(GameState.has_flag(&"renewed") and not GameState.has_flag(&"holdout") and not GameState.has_flag(&"radio_tuned"), "timeout cancels the defence")
+		_check(radio.state == AccountConsole.C.DONE and not radio.can_interact(_p), "reserve signal locks the command radio")
+		var survived := await _until(func() -> bool: return GameState.retained, 30.0)
+		_check(survived and not GameState.has_flag(&"cancelled"), "the enemy broadcast leads to survival")
 		return
-	_check(GameState.has_flag(&"manager_present") and am.is_active(), "the Account Manager attends when the Account opens")
-	var console: AccountConsole = get_tree().get_first_node_in_group(&"account_console") as AccountConsole
-	_check(console.state == AccountConsole.C.SHIELDED and not console.can_interact(_p), "the console is shielded while she attends")
-	await _tp(Vector3(28, 0, -26), 180.0)
-	var armed: bool = await _until(func() -> bool: return int(am.get("arms_done")) > 0, 20.0)
-	_check(armed, "ONBOARDING: the welcome arms swept (%d)" % int(am.get("arms_done")))
-	am._present(1)
-	var hp_a: float = am.hp
-	am.take_damage(1000.0, &"torso", &"kar98k", 1, &"bullet")
-	_check(am.hp < hp_a - 1000.0, "the contract presented: the torso takes x2.5 (%.0f)" % (hp_a - am.hp))
-	am.hp = am.max_hp * 0.65
-	await _frames(3)
-	_check(int(am.get("phase")) == 2, "at 65 %%: RENEWAL (phase %d)" % int(am.get("phase")))
-	_check(float(ctl.get("renewal_left")) > 0.0, "the renewal clock runs (%.0f s)" % float(ctl.get("renewal_left")))
-	var trial: Node = get_tree().get_first_node_in_group(&"trial_offer")
-	_check(trial != null, "the trial is offered")
-	if trial != null:
-		var owned0: int = PerkManager.owned(1).size()
-		_p.use_interactable(trial)
-		await _frames(2)
-		_check(PerkManager.owned(1).size() > owned0, "taking the trial: every perk (%d)" % PerkManager.owned(1).size())
-		am.call("end_trial")
-		await _frames(2)
-		_check(PerkManager.owned(1).size() < owned0 + 1, "the trial ended: the perks are stripped (%d left)" % PerkManager.owned(1).size())
-	am.hp = am.max_hp * 0.32
-	await _frames(3)
-	_check(int(am.get("phase")) == 3, "at 32 %%: COLLECTIONS (phase %d)" % int(am.get("phase")))
-	var cells: Array = am.call("live_cells")
-	_check(cells.size() == 3, "three shield-cells orbit her (%d)" % cells.size())
-	if cells.size() > 0:
-		var c0: Zombie = cells[0] as Zombie
-		am.presenting = 0.0
-		var hp1: float = am.hp
-		am.take_damage(1000.0, &"torso", &"kar98k", 1, &"bullet")
-		_check(am.hp > hp1 - 400.0, "with cells up she takes a fifth of the damage (%.0f)" % (hp1 - am.hp))
-		c0.global_position = Vector3(28, 8.5, -30)
-		await _frames(3)
-		_check((not is_instance_valid(c0) or not c0.is_active()) and int(am.get("cells_lost")) >= 1, "a cell carried into the shaft is gone for good")
-		_check((am.call("live_cells") as Array).size() == 2, "two cells left (%d)" % (am.call("live_cells") as Array).size())
-	var priced: bool = await _until(func() -> bool: return int(am.get("prices_done")) > 0, 20.0)
-	_check(priced, "COLLECTIONS: she priced a player (%d)" % int(am.get("prices_done")))
-	am.take_damage(am.max_hp * 2.0, &"torso", &"console", 1, &"world")
-	await _frames(3)
-	_check(bool(am.get("escalated")) and GameState.has_flag(&"manager_escalated"), "at 0 %: she escalates, never dies")
-	_check(am.hp > 0.0 and not bool(am.get("gone")), "and stays on the floor, folded")
-	_check(console.state == AccountConsole.C.COVER, "the console's cover is unlocked")
-	_check(float(ctl.get("renewal_left")) > 0.0, "the clock keeps running until the key turns")
+	var tuned := await _until(func() -> bool: return GameState.has_flag(&"radio_tuned"), 42.0)
+	_check(tuned and radio.state == AccountConsole.C.VOTE and not GameState.has_flag(&"holdout"), "defence leaves the radio ready to transmit")
+	_dir.kill_all(true)
 
 
 func _part_endings() -> void:
-	var console: AccountConsole = get_tree().get_first_node_in_group(&"account_console") as AccountConsole
-	var ctl: Node = _ctl()
-	if console.state != AccountConsole.C.COVER:
-		GameState.set_flag(&"manager_escalated")
-		await _frames(2)
-	await _tp(Vector3(28, 0, -28), 180.0)
-	_check(console.can_interact(_p) and console.get_prompt(_p).contains("cover"), "the cover: '" + console.get_prompt(_p) + "'")
-	_p.use_interactable(console)
-	await _frames(2)
-	_check(console.state == AccountConsole.C.VOTE and console.get_prompt(_p).contains("CANCEL"), "the vote: '" + console.get_prompt(_p) + "'")
+	var console := _g("AccountConsole") as AccountConsole
+	var ctl := _ctl()
+	await _tp(Vector3(28, 0, -28), 0.0)
+	_check(console.can_interact(_p) and console.get_prompt(_p).contains("stand-down"), "send order prompt")
+	if not console.can_interact(_p):
+		return
 	_p.use_interactable(console)
 	await _frames(3)
 	_check(console.state == AccountConsole.C.DONE and GameState.has_flag(&"cancelled"), "solo: one hold turns the key")

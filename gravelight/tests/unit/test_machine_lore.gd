@@ -59,3 +59,17 @@ func test_no_forbidden_words_in_world_text() -> void:
 	for r: Dictionary in MachineLore.archive_rows():
 		var t: String = (str(r["title"]) + " " + str(r["text"])).to_lower()
 		assert_false(t.contains("subscription") or t.contains("darkmatter"), str(r["id"]) + " keeps the writer rule (LORE.md 2.4)")
+
+
+func test_mondlicht_issues_garrison_plates_even_when_the_cabinet_moves() -> void:
+	var saved_map: StringName = GameState.map_id
+	GameState.map_id = &"map04d_mondlicht"
+	var machine := PerkMachine.new()
+	add_child_autofree(machine)
+	machine.set_panel_side(-1)
+	await wait_physics_frames(2)   # ArtCollider releases the original box after fitting the cabinet.
+	assert_not_null(machine.get_node_or_null("MakersPlatePlaque"))
+	assert_string_contains((machine.get_node("MakersPlate") as Label3D).text, "FUNKSTELLE 7")
+	assert_null(machine.get_node_or_null("PlanStencil"))
+	assert_null(machine.get_node_or_null("FinePrintPanel"))
+	GameState.map_id = saved_map

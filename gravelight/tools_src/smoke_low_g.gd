@@ -67,8 +67,8 @@ func _body() -> void:
 		_check(int(res.get("flung", 0)) >= 1 and int(res.get("orbited", 0)) >= 1, "the fling sends it to orbit (%s)" % str(res))
 		_check(lg.orbit_count == 1 and (z.state == Zombie.State.DEAD or not z.is_active()), "a kill: SENT TO ORBIT 1")
 		_check(get_tree().current_scene.find_children("*", "Node3D", false, false).filter(func(n: Node) -> bool: return n is MoonLowG.OrbitStreak).size() >= 1, "the streak and the scream rise from the yard")
-		var orbit_line: bool = await _until(func() -> bool: return _said("OPR_M4D_ORBIT_01"), 25.0)
-		_check(orbit_line, "the Operator: relocated off-site")
+		var orbit_line: bool = await _until(func() -> bool: return _said("OPR_M4D_FUNK_ORBIT"), 25.0)
+		_check(orbit_line, "the Operator reports contact lost")
 		await _secs(1.0)
 		_check(not z.is_active() or z.state == Zombie.State.DEAD, "no corpse left on the regolith")
 		# indoors: a fling only throws

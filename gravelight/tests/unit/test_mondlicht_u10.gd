@@ -87,7 +87,7 @@ func test_the_earth_reverses_by_cancel_steps() -> void:
 	assert_eq(EarthSky.reversed_spread(0.4, 4, 4), 0.0, "CANCEL: none left")
 	assert_eq(EarthSky.reversed_spread(0.4, 9, 4), 0.0, "clamped")
 	var e: Dictionary = _m4d()["earth"]
-	assert_eq(e.get("reverse_steps", []), ["s15_columns", "s16_account", "s17_manager", "s18_cancel"], "the Kündigung's steps 15-18")
+	assert_eq(e.get("reverse_steps", []), ["s15_columns", "s16_account", "s17_manager", "s18_cancel"], "Operation Funkstille steps 15-18")
 	var q: Dictionary = GLData.load_json("res://data/gravelight/quests/map04_kuendigung.json")
 	var ids: Array = []
 	for s: Dictionary in q["steps"]:

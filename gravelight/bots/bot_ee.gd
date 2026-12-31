@@ -759,11 +759,16 @@ func snapshot(qid: StringName, sid: StringName, t: Dictionary, focus: Variant, o
 			w["is_agent"] = brain.is_player_bot   # U08 (T-131): the agent starts a holdout that is the player's to start
 			var sn: Interactable = _first(t.get("target", {}), null) as Interactable
 			w["start_node"] = sn if sn != null and sn.can_interact(player) else null
-			var pts: Array = params.get("points", [])
-			var sum: Vector3 = Vector3.ZERO
-			for pt: Variant in pts:
-				sum += Vector3(float(pt[0]), float(pt[1]), float(pt[2]))
-			w["center"] = sum / float(pts.size()) if not pts.is_empty() else (Vector3(float(params["center"][0]), float(params["center"][1]), float(params["center"][2])) if params.has("center") else player.global_position)
+			# In Mondlicht the attackers spawn in the hall outside the defended bunker.
+			if params.has("center"):
+				var center: Array = params["center"]
+				w["center"] = Vector3(float(center[0]), float(center[1]), float(center[2]))
+			else:
+				var pts: Array = params.get("points", [])
+				var sum: Vector3 = Vector3.ZERO
+				for pt: Variant in pts:
+					sum += Vector3(float(pt[0]), float(pt[1]), float(pt[2]))
+				w["center"] = sum / float(pts.size()) if not pts.is_empty() else player.global_position
 			var arows: Array = []
 			if t.has("anchors") and hub_ok:
 				var near_m: float = float(t.get("start_needs_player_m", 0.0))

@@ -1,8 +1,8 @@
 class_name TagSlot
 extends Interactable
-## The console's tag slot (UPDATE 10 §3 Act IV, the Bar's rows 5 and 20, T-158): a brass slot on the Account
-## console's dais, stamped RETURNS. Obergefreiter Pohl (ExtraPerson "pohl", people_extra.json) asks you to carry
-## his tag here and read it into the record before CANCEL, so that he is a name and not a number. Holding Use here
+## The console's tag slot (UPDATE 10 §3 Act IV, the Bar's rows 5 and 20, T-158): a brass slot on the command
+## console's dais, stamped MELDEBUCH. Obergefreiter Pohl (ExtraPerson "pohl", people_extra.json) asks you to carry
+## his tag here and read it into the record before sending the order, so that he is a name and not a number. Holding Use here
 ## with his tag ends his favour (ExtraPerson.give_item: his line, the reward). Shut once `cancelled` is set.
 ## Group `tag_slot` (the bots' fetch target, C7).
 
@@ -22,8 +22,10 @@ func build_greybox() -> void:
 	add_box(self, Vector3(0.5, 1.05, 0.4), Vector3(0, 0.52, 0), greybox_mat(Color(0.14, 0.13, 0.17)))
 	add_box(self, Vector3(0.42, 0.05, 0.3), Vector3(0, 1.07, 0), greybox_mat(Color(0.7, 0.55, 0.25)))
 	add_box(self, Vector3(0.2, 0.012, 0.03), Vector3(0, 1.1, 0), greybox_mat(Color(0.02, 0.02, 0.02)))
-	var lb: Label3D = add_label(self, "RETURNS", Vector3(0, 1.3, 0), 20, Color(0.95, 0.8, 0.45, 0.9))
-	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	var lb := add_label(self, "MELDEBUCH", Vector3(-0.255, 0.93, 0), 19, Color(0.95, 0.8, 0.45), SurfaceText.PRINT)
+	lb.rotation.y = -PI * 0.5
+	lb.pixel_size = 0.0027
+	lb.shaded = false
 
 
 func person() -> Node:
@@ -44,7 +46,7 @@ func get_prompt(player: Player) -> String:
 		return ""
 	if _carrying(person()):
 		return "Hold [%s] to read Pohl's tag into the record" % prompt_key(&"interact")
-	return "A slot for tags, stamped RETURNS"
+	return "A slot for tags, stamped MELDEBUCH"
 
 
 func can_interact(player: Player) -> bool:

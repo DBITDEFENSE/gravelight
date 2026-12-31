@@ -972,134 +972,112 @@ Chalked on the bomb casings in the aft bay, low on the shackle side where a fitt
 
 ## 10. Map 4, Act IV: Mondlicht (`map04d_mondlicht`)
 
-<!-- Parsed by tools/build_perk_lore.py like §4–§9 (UPDATE 07, docs/MAP4_FERNFLUG.md §6, §13.1). The relay's
-     cabinets are field-unit issue: bare steel, the plates stamped not engraved, every one a "prototype" because
-     the Provider never paid for a finished pattern on the Moon. The writer rule holds: no company name, no
-     "subscription"; the Provider is "the Provider", the Plan is "the Plan". -->
-
 **Archive map:** 4d
 
 ### perk.second_wind
-**Plate:** Relay RR-7 · Cabinet 1 · landing dome · field pattern · "RETURNS ACCEPTED"
-**Archive:** Maker's Plate: Second Wind (the landing dome)
+**Plate:** Funkstelle 7 · Sanitätsdienst · Nr. 1 · WACHE
+**Archive:** Second Wind • Guard Post
 
-The pale-blue apothecary cabinet by the reception desk, its enamel sand-blasted grey by seven years of regolith, a field unit's stamp where Basel's plate should be.
+A first aid card in a sleeve of cloudy celluloid. Someone has rubbed the lunar dust off with a thumb.
 
-HELVETIA AUTOMATEN AG · BASEL. Hygienic beverage dispenser, cabinet pattern, field issue. Formula: Schw. A. W. Shipped 1939 with the relay's first consignment; the only cabinet in the building the field units were told to fill.
-
-The Provider calls a second wind a "return": the customer comes back. On the Moon it is the one tonic the relay was built to have in stock, because a customer who stays down is a customer who stops engaging, and nothing here is allowed to stop.
+11 May. Night watch. Sent a stretcher party out for the two men at the wire. The orderly came back alone. Said both men sat up when the wireless came on. I asked him which way they went. “Towards the aerials, sir.”
 
 ### perk.skyhook_sekt
-**Plate:** Relay RR-7 · Cabinet 2 · concourse, port · PROTOTYPE · ELEVATION · J. Maurer (by consignment)
-**Archive:** Maker's Plate: Skyhook Sekt (the concourse)
+**Plate:** Funkstelle 7 · Nr. 2 · Versuchsmuster · Werk Thalbach
+**Archive:** Skyhook Sekt • Barracks
 
-A glider-nosed cabinet in bare steel beside the relay's model, no enamel, the little propeller frozen, the terms plate on its back readable from the front because someone turned it round.
+A brass plate stamped with the crane and cog of Werk Thalbach. A little glider, folded from a leave pass, rests between the hinges.
 
-HELVETIA AUTOMATEN AG · BASEL. Glider pattern, prototype. Formula: H. Maurer, Windkanal Thalbach. The Provider's shipping note calls it "lift (customer-generated)": the formula came up from Thalbach in the consignment, not down from Legal.
-
-Jette Maurer never knew her Sekt went to the Moon. In a sixth of a gravity it does what she made it for on Earth and more: the floor is a suggestion here anyway; the Sekt makes the landing a decision. The cabinet's back was turned to the room by a hand that wanted the terms read.
+Test report, initialled J.M. “We flew it in the tunnel for six minutes on Tuesday. They want to know how the men will land without air. I said they had better send me the place they mean to try it.”
 
 ### perk.magpie_mead
-**Plate:** Relay RR-7 · Cabinet 3 · concourse, starboard · PROTOTYPE · RECOVERY · "repainted by the customer"
-**Archive:** Maker's Plate: Magpie Mead (the concourse)
+**Plate:** Funkstelle 7 · Nr. 3 · Bergungstrupp · FUNDSTÜCKE
+**Archive:** Magpie Mead • Barracks
 
-The bandit-striped cabinet across the concourse from the Sekt, its export-pattern paint scraped back to the plate by someone with a knife and time, the bird on the glass looking down as always.
+The salvage section used the back of the case as a lost property board. Hooks hold a mess spoon, a cap badge and a wedding ring on a bootlace.
 
-HELVETIA AUTOMATEN AG · BASEL. Export pattern, prototype, field issue. The formula came back up the chain from a range in Nevada with a note the Provider filed as feedback: "nothing on the range goes to waste." The Provider agreed, and meant something else.
-
-Dee's mead, by way of Groom Lake's recovered crates, by way of a fold pad: the Provider ships what the customers bring. On the Moon the Magpie finds what seven years of inventory dropped on the regolith, and the pencil note under the panel, READ THIS, is the first thing in the building written to be read.
+One square of paper remains. “Found in the east air post, a small key tied to a length of red thread. The man who asked for it yesterday, please ask again. I did not know it was you in the suit.”
 
 ### perk.ironhide_stout
-**Plate:** Relay RR-7 · Cabinet 4 · fulfillment, west aisle · field pattern · O. Kessler (by consignment)
-**Archive:** Maker's Plate: Ironhide Stout (the store)
+**Plate:** Funkstelle 7 · Nr. 4 · Schutzanzüge · O. Kessler
+**Archive:** Ironhide Stout • Supply Depot
 
-The armour-plated cabinet at the head of the store's first aisle, bolted to the rack's upright as if it were inventory, its plate stamped on the same tag the suits wear.
+Several layers of grey paint flake away from the barrel hoops. A fitter has pinned a section of a punctured sleeve beneath the inspection stamp.
 
-HELVETIA AUTOMATEN AG · BASEL. Hygienic beverage dispenser, armour pattern, field issue. Formula: O. Kessler, Prüfstand Thalbach. Consigned with the store's fittings: "for the retention of the retained."
-
-The Provider stocked the stout in the store because the inventory on the racks takes damage in transit, and a Plan that holds the dead upright a little longer is a Plan that renews. The Kessler formula, meant for test-stand crews, does the same for the living, which the Provider calls a feature.
+His note reads, “The man came in from the yard under his own steam. I can put my finger through both sides of the sleeve. Kessler, what on earth have you put in this stuff?”
 
 ### perk.trigger_tonic
-**Plate:** Relay RR-7 · Cabinet 5 · fulfillment, east wall · field pattern · Dr. I. Vogt (by consignment)
-**Archive:** Maker's Plate: Trigger Tonic (the store)
+**Plate:** Funkstelle 7 · Nr. 5 · Nachtschicht · Dr. I. Vogt
+**Archive:** Trigger Tonic • Supply Depot
 
-The crate-shaped cabinet under the store's east hatches, the tin hare on its glass running toward the conveyor, its pour-time dial set to a watch no one on the Moon keeps.
+A watch dial with a red mark at twelve is screwed to the crate. The watch runs a little fast. Below it a depot clerk has kept time in pencil.
 
-HELVETIA AUTOMATEN AG · BASEL. Formula: Dr. I. Vogt, Kaltwerk Chemie. Field issue, 5 of 8. The dial reads "fulfillment shift": the Provider timed it to the conveyor, not to a day.
-
-Vogt's reload tonic, set to a conveyor that moves the dead from the pad to the racks and back out to the Earth. The hare has a scratch across its eye here too; someone carried the same cabinet pattern up the chain, scratch and all, which is how patterns travel.
+“Every six minutes, the same three call signs. Adler. Falke. Wolf. I set the watch by the first one at the start of my shift. By morning it is always a minute ahead.”
 
 ### perk.hawkeye_brandy
-**Plate:** Relay RR-7 · Cabinet 6 · retention hall, west · field pattern · "LINE OF SIGHT"
-**Archive:** Maker's Plate: Hawkeye Brandy (the retention hall)
+**Plate:** Funkstelle 7 · Nr. 6 · Beobachtung · OSTPOSTEN
+**Archive:** Hawkeye Brandy • Transmitter Hall
 
-The tall narrow cabinet against the nave's west rib, its glass etched with the relay's own symbol, a dish, where the hawk should be.
+The glass bears a tiny drawing of a man at a tripod. On the reverse, an observer has sketched the east air post and the slope behind it.
 
-HELVETIA AUTOMATEN AG · BASEL. Hygienic beverage dispenser, long-sight pattern, field issue. Consigned "for the hall's line of sight to the dish": the Provider wanted its customers to see the columns from the door.
-
-A brandy for seeing far, in a hall built to be looked down. The columns hum at the far end; the sign hangs over the door to the Account. Whoever drinks here sees the terms plates from the threshold, which is the opposite of what the Provider sells and exactly what the plates are for.
+“Three lamps on the ridge again tonight. I flashed the challenge twice. The men at the post swear the ridge is empty. Told them to listen at their receiver instead.”
 
 ### perk.blastproof_bock
-**Plate:** Relay RR-7 · Cabinet 7 · retention hall, east · field pattern · "SHOCK TESTED"
-**Archive:** Maker's Plate: Blastproof Bock (the retention hall)
+**Plate:** Funkstelle 7 · Nr. 7 · Luftschutz · Geprüft 8.V.45
+**Archive:** Blastproof Bock • Transmitter Hall
 
-The bunker-grey cabinet under the hall's east chutes, its casing dented where something came through the chute and did not stop.
+A dent runs the length of the steel cabinet. Someone has drawn a careful chalk line round it, dated 8 May.
 
-HELVETIA AUTOMATEN AG · BASEL. Shock pattern, field issue. Consigned with the hall: the Provider's note reads "customers may experience turbulence on cancellation."
-
-The Bock for standing in a blast, placed by the Provider where the Backorders come in thickest, because a customer who is knocked down in the hall tends to read the floor and not the plates. The dent is from the first delivery. It still pours.
+“The first stone went clean through the roof. The second one rang this thing like a church bell. During the noise the set fell silent for two seconds. All along the gallery the sentries dropped where they stood.”
 
 ### perk.packmule_porter
-**Plate:** Relay RR-7 · Cabinet 8 · the Account · field pattern · "CARRY-OVER"
-**Archive:** Maker's Plate: Packmule Porter (the Account)
+**Plate:** Funkstelle 7 · Nr. 8 · Funktrupp · RESERVE
+**Archive:** Packmule Porter • Command Bunker
 
-The heavy two-door cabinet inside the Account's door, the only cabinet in the room, its plate stamped with the Provider's own motto on the back where a customer would not look.
+Two leather carrying straps have been cut off a wireless pack and buckled round the handles. The signalman has tucked a copy of his orders behind the plate.
 
-HELVETIA AUTOMATEN AG · BASEL. Carrier pattern, field issue, 8 of 8. The stamp on the back reads NOBODY CANCELS, and under it, in Vendelin's hand, a smaller stamp: "...except you."
-
-A porter for carrying more, in the one room where what you carry is the point. The Provider installed it for the Account Manager's guests, who were expected to arrive with a great deal and leave with nothing. The small stamp was not on the consignment.
+“If you hear nothing from the three transmitters, carry the reserve set to the watch officer. Keep the door shut against the men in the hall. They have no orders to enter.”
 
 ### perk.ledger_lager
-**Plate:** Relay RR-7 · Cabinet 9 · concourse, east wall · DIVIDEND (RETAINED)
-**Archive:** Maker's Plate: Ledger Lager (the concourse)
+**Plate:** Funkstelle 7 · Nr. 9 · Feldkasse · ZAHLTAG
+**Archive:** Ledger Lager • Barracks
 
-The register on the concourse wall facing Accounts, brass and amber under a tarnish of lunar dust, its drum of violet digits still turning with the power from the relay.
+A folded pay sheet sits in the brass drawer. The clerk has entered every man's pay in a small, round hand. None of the men has signed for it.
 
-HELVETIA AUTOMATEN AG · BASEL. Formula: R. Fenske. Fitted by the Provider's fulfillment teams with Accounts: the dividend instrument. The account holder's name on the tally label has been left blank.
-
-The Provider counts what its customers earn, and the drum is where it does it. It posts a fifth over, because that is what the formula says, and nobody on the relay has ever audited the formula. The window card that says ZAHLTAG has been turned to face the wall once, and turned back, by a hand that knew what the word means.
+At the foot of the page, in blue pencil, “Send their pay home. If anyone at headquarters wants to know where we are, tell them to put their head out of the window after dark.”
 
 ### crucible
-**Plate:** MOD. R-E · PAT. PEND. BLZ-40417 · UNIT 001 · CONCOURSE · NEVER LIT
-**Archive:** The first Crucible (the concourse)
+**Plate:** Funkstelle 7 · Versuchsgerät 001 · Werkstatt
+**Archive:** The first Crucible • Barracks
 
-The original violet forge, the first of the pattern, shipped to the relay in 1939 before Kaltenbrunn, the U-boat, the bunker or the Kranich got theirs, bolted under the concourse's violet strips and never once lit.
+The workshop forge bears a single stamp, 001. The brass around it is still bright. The crew at Kaltenbrunn would later fit the same plate to their own machine.
 
-MOD. R-E · PAT. PEND. BLZ-40417 · UNIT 001. The same brass plaque as every forge after it, but stamped, not engraved, and with a field unit's tally beside it: one stroke, for the one time someone tried the door and found it locked.
-
-The relay was built to receive, not to make; the forge was shipped so the building would be complete on paper. Seven years of standby cell behind the louvres and nothing ever forged. The Operator asks, for once without a slip, that it be used.
+An inspection slip dated 1939 hangs inside the service hatch. The fitter has recorded the weight, the dimensions and the current drawn on standby. The line for the first firing is blank.
 
 ### chalk
-**Plate:** Three strokes and a hook, scratched, not chalked, on the rack tags in the store
-**Archive:** Scratches on the Moon: the labourers' mark in the store
+**Plate:** Three strokes and a hook on the suit rack tags
+**Archive:** The labourers’ mark • Supply Depot
 
-Scratched into the metal tags of the suited inventory in the store, on the side a fitter would not look, three strokes and a hook: the Kaltenbrunn gangs' mark for "weak, ours, don't trust it." There is no chalk on the Moon. Someone did it with a nail, in a pressure suit, in the dark, on every tag that belonged to a man they knew. Standing Order 17 forbade marking inventory; the order is not in force here, and was not obeyed there either.
+On the inside of each metal tag, three strokes and a hook. The gangs at Kaltenbrunn put that mark on anything they wanted the next shift to know was weak.
+
+Standing Order 17 forbade chalk marks in the works. Up here somebody used the point of a nail instead. One of the tags is signed J. Pilch.
 
 ### chalk.kar98k
-**Plate:** Scratched by the landing dome's rack: "ANOMALOUS INVENTORY · 1 Stück"
-**Archive:** Scratches: the dome's Kar98k
+**Plate:** Scratched beside the guard rack, “Wache bis 05.00” (on watch until five)
+**Archive:** Guard Post • Kar98k
 
 ### chalk.thompson
-**Plate:** Scratched on the concourse rib: "Beute · funktioniert noch" (captured, still works)
-**Archive:** Scratches: the concourse's Thompson
+**Plate:** Scratched on a barracks rib, “Beute · funktioniert noch” (captured, still works)
+**Archive:** Barracks • Thompson
 
 ### chalk.springfield
-**Plate:** Scratched into the rim rock by the yard's rack: "25 s" and a hook
-**Archive:** Scratches: the yard's Springfield
+**Plate:** Scratched into the rim rock by the yard rack, “25 s” and a hook
+**Archive:** Antenna Yard • Springfield
 
 ### chalk.bar
-**Plate:** Scratched under the store's east rack: "Reserve, Lager 7" (spare, store 7)
-**Archive:** Scratches: the store's BAR
+**Plate:** Under the depot rack, “Reserve, Lager 7” (spare, store 7)
+**Archive:** Supply Depot • BAR
+
 ## 11. Map 4, Act III: Groom Lake (`map04c_groomlake`)
 
 <!-- Parsed by tools/build_perk_lore.py like §4–§7 (UPDATE 07, docs/MAP4_FERNFLUG.md §5.2, §13.1). The Allies bought

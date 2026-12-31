@@ -9308,6 +9308,76 @@
     "category": "M4A_CHALK",
     "text": "Three strokes and a hook. That is ours. Someone from the Nine wrote that. On a bomb. ...Good {lad}."
   },
+  "OPR_M4D_FUNK_BASE": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_BASE",
+    "text": "German Army wireless station seven. The war is over, but their last order is still going out."
+  },
+  "OPR_M4D_FUNK_POST": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_POST",
+    "text": "Find the field receiver at the east air post. We need their call signs."
+  },
+  "OPR_M4D_FUNK_WARN_1": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_WARN_1",
+    "text": "Three minutes before the next signal reaches Earth."
+  },
+  "OPR_M4D_FUNK_WARN_2": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_WARN_2",
+    "text": "One minute left. Get to the command radio."
+  },
+  "OPR_M4D_FUNK_DIM": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_DIM",
+    "text": "Last carrier fading. Send the stand-down order now."
+  },
+  "OPR_M4D_FUNK_SUN": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_SUN",
+    "text": "Lower your visor. You are looking straight into the sun."
+  },
+  "OPR_M4D_FUNK_FLARE": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_FLARE",
+    "text": "Solar flare. Air posts offline. Fall back to the barracks."
+  },
+  "OPR_M4D_FUNK_HEAT": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_HEAT",
+    "text": "Heaters running. Power restored to the yard."
+  },
+  "OPR_M4D_FUNK_ORBIT": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_ORBIT",
+    "text": "Contact lost. That one is well clear of the wire."
+  },
+  "OPR_M4D_FUNK_FALL": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_FALL",
+    "text": "Incoming debris. Ten seconds to impact."
+  },
+  "OPR_M4D_FUNK_SHELTER": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_SHELTER",
+    "text": "The yard is taking hits. Stay under cover."
+  },
+  "OPR_M4D_FUNK_CLEAR": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_CLEAR",
+    "text": "All clear. The yard is open."
+  },
+  "OPR_M4D_FUNK_VENT": {
+    "speaker": "OPR",
+    "category": "M4D_FUNK_VENT",
+    "text": "Vent open. Keep off the grate."
+  },
+  "OPR_BANK_GREET_M4D_FELDKASSE": {
+    "speaker": "OPR",
+    "category": "M4D_FELDKASSE",
+    "text": "Garrison pay office. Leave your valuables in the strongbox."
+  },
   "OPR_M4D_ARRIVE_01": {
     "speaker": "OPR",
     "category": "M4D_ARRIVE",

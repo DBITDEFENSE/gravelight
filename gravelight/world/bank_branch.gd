@@ -24,7 +24,7 @@ const COUNTER_D: float = 0.5      # its depth
 var cfgb: Dictionary = {}         # this branch's bank.json row
 var tcfg: Dictionary = {}         # this branch's teller row (bank.json tellers; T-141)
 var account: String = ""          # whose money it keeps (bank.json accounts; "" the main account)
-var construct: bool = false       # Darkmatter's Accounts window: a speaking tube, no person (T-141)
+var construct: bool = false       # The garrison pay office: a speaking tube, no person (T-141)
 var map: MapRoot
 var teller: PatronBody
 var counter: BankCounter
@@ -655,8 +655,8 @@ func _flush_batch() -> void:
 		add_child(mi)
 
 
-## T-141: Darkmatter's Accounts window (Mondlicht's concourse): no clerk, a brass plate on the wall behind the grille
-## with three speaking tubes (the Operator answers), a violet pilot lamp and a brass bell pull. The Operator is "the
+## T-141: The garrison pay office (Mondlicht's concourse): no clerk, a brass plate on the wall behind the grille
+## with three speaking tubes (the Operator answers), an amber pilot lamp and a brass bell pull. The Operator is "the
 ## teller": his lines play from the plate.
 func _build_construct_window() -> void:
 	var z: float = float(cfgb.get("teller_z", -0.5))
@@ -672,12 +672,12 @@ func _build_construct_window() -> void:
 	sm.radius = 0.035
 	sm.height = 0.07
 	pilot.mesh = sm
-	pilot.material_override = Mats.get_mat("nachtglas")
+	pilot.material_override = Interactable.greybox_mat(Color(1, 0.65, 0.26), 1.5)
 	pilot.position = Vector3(0.6, 1.88, z - 0.05)
 	add_child(pilot)
 	var vl: OmniLight3D = OmniLight3D.new()
 	vl.name = "AccountsGlow"
-	vl.light_color = Color(0.62, 0.4, 1.0)
+	vl.light_color = Color(1, 0.65, 0.26)
 	vl.light_energy = 0.5
 	vl.omni_range = 3.0
 	add_child(vl)

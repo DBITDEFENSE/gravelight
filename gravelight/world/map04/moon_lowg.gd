@@ -203,7 +203,7 @@ func send_to_orbit(z: Zombie, vel: Vector3, pid: int, weapon_id: StringName) -> 
 	_streak(at, dir, orbit_count)
 	Net.mirror(self, &"_streak", [at, dir, orbit_count])
 	if orbit_count == 1:
-		GLVO.play(StringName(str(cfg.get("vo_orbit", "OPR_M4D_ORBIT_01"))))
+		GLVO.play(StringName(str(cfg.get("vo_orbit", "OPR_M4D_FUNK_ORBIT"))))
 	elif orbit_count % 5 == 0:
 		var more: Array = cfg.get("vo_orbit_more", [])
 		if not more.is_empty():

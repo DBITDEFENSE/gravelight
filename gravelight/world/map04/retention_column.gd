@@ -1,16 +1,12 @@
 class_name RetentionColumn
 extends Interactable
-## One of the three retention columns in the hall (UPDATE 07 Map 4 Act IV, docs/MAP4_FERNFLUG.md §6.6, T-113): a
-## lattice pylon of Nachtglas with a cap and a terms plate that quotes one of Vendelin's fine-print panels
-## (`panel_key`). Hold Use for `read_seconds` (map04d.json "columns"): the reader reads the panel aloud (the
-## speaker's `TERMS_READ_<index>` line, or the Operator's `OPR_M4D_TERMS_<index>` when no survivor can), the cap
-## lifts, the lattice goes dark and the flag `column_<index>_dark` is set (the MondlichtController drops a letter
-## off the sign and opens the Account at three). A Lodestone shot at the cap (`cap_lifted_<index>`) lifts the cap
-## first and shortens the hold to `lifted_read_seconds`. Bots read too (their voice); every read wakes the dead.
+## One of Funkstelle 7's shortwave transmitters. A Lodestone shot lifts the
+## cutout cover, exposing the fuse. The same flags drive the host and the
+## clients, including players who arrive after a fuse was already pulled.
 
 @export var column_id: StringName = &"column_1"
 @export var index: int = 1
-@export var panel_key: String = "panel.skyhook_sekt"
+@export var panel_key: String = "ADLER"
 
 var dark: bool = false
 var cap_lifted: bool = false
@@ -18,6 +14,8 @@ var cfg: Dictionary = {}
 var _cap: Node3D
 var _glow: OmniLight3D
 var _lattice: Array[MeshInstance3D] = []
+var _fuse: MeshInstance3D
+var _number: Label3D
 var _hum: AudioStreamPlayer3D = null
 
 
@@ -28,8 +26,16 @@ func _ready() -> void:
 	add_to_group(&"retention_columns")
 	cfg = _load_cfg()
 	GLBus.weapon_fired.connect(_on_weapon_fired)
+	GLBus.flag_changed.connect(_on_flag_changed)
 	if AudioDirector.has_sound("hum"):
 		_hum = AudioDirector.make_loop_3d("hum", self, -10.0)
+
+
+func _on_flag_changed(flag: StringName, value: Variant) -> void:
+	if flag == StringName("cap_lifted_%d" % index) and bool(value):
+		_raise_cover()
+	elif flag == StringName("column_%d_dark" % index) and bool(value):
+		_power_down()
 
 
 func _load_cfg() -> Dictionary:
@@ -45,78 +51,80 @@ func build_greybox() -> void:
 	add_child(lat)
 	var h: float = 6.0
 	for c: Vector2 in [Vector2(-0.6, -0.6), Vector2(0.6, -0.6), Vector2(-0.6, 0.6), Vector2(0.6, 0.6)]:
-		_lattice.append(Props.strut(lat, Vector3(c.x, 0.0, c.y), Vector3(c.x * 0.6, h, c.y * 0.6), 0.08, "nachtglas"))
+		_lattice.append(Props.strut(lat, Vector3(c.x, 0.0, c.y), Vector3(c.x * 0.6, h, c.y * 0.6), 0.08, "steel"))
 	for k: int in 5:
 		var y: float = 1.0 + 1.1 * float(k)
 		var s: float = 0.6 - 0.07 * float(k)
-		_lattice.append(Props.strut(lat, Vector3(-s, y, -s), Vector3(s, y, s), 0.05, "nachtglas"))
-		_lattice.append(Props.strut(lat, Vector3(s, y, -s), Vector3(-s, y, s), 0.05, "nachtglas"))
+		_lattice.append(Props.strut(lat, Vector3(-s, y, -s), Vector3(s, y, s), 0.05, "steel"))
+		_lattice.append(Props.strut(lat, Vector3(s, y, -s), Vector3(-s, y, s), 0.05, "steel"))
 	Props.block(lat, Vector3(-0.9, 0.0, -0.9), Vector3(0.9, 0.25, 0.9), "steel")
 	_cap = Node3D.new()
 	_cap.name = "Cap"
 	_cap.position = Vector3(0, h, 0)
 	add_child(_cap)
-	# the cap (U09 s5, T-149): a chrome capital in steps, the violet glass drum with an amber crack, the finial
+	# Ceramic insulators stacked above the windings and their copper bands.
+	for step in 5:
+		Props.cyl(lat, Vector3(0, 1.5 + step * 0.8, 0), 0.24, 0.55, "machine_grey")
+		for ring in 3:
+			Props.cyl(lat, Vector3(0, 1.29 + step * 0.8 + ring * 0.19, 0), 0.27, 0.05, "brass")
 	Props.block(_cap, Vector3(-0.62, 0.0, -0.62), Vector3(0.62, 0.12, 0.62), "chrome")
-	Props.block(_cap, Vector3(-0.5, 0.12, -0.5), Vector3(0.5, 0.42, 0.5), "nachtglas_dim")
+	Props.block(_cap, Vector3(-0.5, 0.12, -0.5), Vector3(0.5, 0.42, 0.5), "machine_grey")
 	Props.block(_cap, Vector3(-0.56, 0.42, -0.56), Vector3(0.56, 0.52, 0.56), "chrome")
 	for s: float in [-1.0, 1.0]:
-		Props.obox(_cap, Vector3(s * 0.12, 0.27, 0.505), Vector3(0.03, 0.26, 0.01), "nachtglas_vein", Vector3(0, 0, s * 22.0))
+		Props.obox(_cap, Vector3(s * 0.12, 0.27, 0.505), Vector3(0.03, 0.26, 0.01), "brass", Vector3(0, 0, s * 22.0))
 	Props.block(_cap, Vector3(-0.2, 0.52, -0.2), Vector3(0.2, 0.62, 0.2), "steel")
-	Props.obox(_cap, Vector3(0, 0.84, 0), Vector3(0.3, 0.3, 0.3), "nachtglas", Vector3(45, 0, 45))
+	for i in 3:
+		Props.cyl(_cap, Vector3(0, 0.68 + i * 0.15, 0), 0.18, 0.1, "chrome")
 	_glow = OmniLight3D.new()
 	_glow.position = Vector3(0, 3.0, 0)
-	_glow.light_color = Color(0.62, 0.3, 1.0)
+	_glow.light_color = Color(1.0, 0.61, 0.23)
 	_glow.light_energy = 1.8
 	_glow.omni_range = 9.0
 	_glow.light_volumetric_fog_energy = 1.0
 	_glow.shadow_enabled = false
 	add_child(_glow)
-	# the terms plate: a brass plate on a chrome lectern at the plinth's front, facing +Z (the nave's way in),
-	# tilted to the reader, the text large enough to read from the hold distance (U09 s5, T-149)
-	var stand: MeshInstance3D = add_box(self, Vector3(0.08, 0.95, 0.08), Vector3(0, 0.475, 0.84), Mats.get_mat("chrome"))
-	stand.name = "PlateStand"
-	var plate: Node3D = Node3D.new()
-	plate.name = "Plate"
-	plate.position = Vector3(0, 1.05, 0.9)
-	plate.rotation_degrees.x = -35.0
-	add_child(plate)
-	var pm: StandardMaterial3D = StandardMaterial3D.new()
-	pm.albedo_color = Color(0.66, 0.53, 0.28)
-	pm.metallic = 0.7
-	pm.roughness = 0.4
-	add_box(plate, Vector3(0.86, 0.5, 0.025), Vector3.ZERO, pm)
-	add_box(plate, Vector3(0.9, 0.035, 0.035), Vector3(0, 0.265, 0.0), Mats.get_mat("chrome"))
-	add_box(plate, Vector3(0.9, 0.035, 0.035), Vector3(0, -0.265, 0.0), Mats.get_mat("chrome"))
-	var l: Label3D = add_label(plate, "TERMS · %s of III\n%s" % [["I", "II", "III"][clampi(index - 1, 0, 2)], _panel_title()], Vector3(0, 0.02, 0.0135), 24, Color(0.12, 0.08, 0.04, 1.0), SurfaceText.PRINT)
-	l.pixel_size = 0.0021
-	l.outline_size = 0
-	l.width = 380.0
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var num: Label3D = add_label(self, ["I", "II", "III"][clampi(index - 1, 0, 2)], Vector3(0, 4.2, 1.0), 64, Color(0.75, 0.55, 1.0, 0.9))
-	num.pixel_size = 0.008
-
-
-func _panel_title() -> String:
-	match panel_key:
-		"panel.skyhook_sekt":
-			return "CONDITIONS OF USE: SKYHOOK SEKT"
-		"panel.magpie_mead":
-			return "CONDITIONS OF USE: MAGPIE MEAD"
-		_:
-			return "CONDITIONS OF USE: FINE PRINT FERNET"
+	Props.obox(self, Vector3(0, 0.82, 0.71), Vector3(0.94, 1.13, 0.38), "machine_grey")
+	Props.obox(self, Vector3(0, 1.15, 0.916), Vector3(0.87, 0.36, 0.04), "brass")
+	# The cabinet faces away from the coil light. A hooded pilot illuminates
+	# the actual pull point, including during the hall's night phase.
+	Props.obox(self, Vector3(0, 1.41, 0.94), Vector3(0.92, 0.08, 0.24), "steel")
+	var pilot := OmniLight3D.new()
+	pilot.position = Vector3(0, 1.34, 1.17)
+	pilot.light_color = Color(1.0, 0.79, 0.49)
+	pilot.light_energy = 0.48
+	pilot.omni_range = 1.5
+	pilot.set_meta("zone", &"E_HALL")
+	add_child(pilot)
+	var plate := add_label(self, "SENDER  %02d\n%s" % [index, panel_key], Vector3(0, 1.15, 0.94), 42,
+		Color(0.12, 0.08, 0.04), SurfaceText.PRINT)
+	plate.rotation.y = 0.0
+	plate.pixel_size = 0.0028
+	plate.outline_size = 0
+	plate.shaded = false
+	for side: float in [-1.0, 1.0]:
+		Props.cyl(self, Vector3(side * 0.23, 0.71, 0.98), 0.07, 0.19, "brass", Vector3(90, 0, 0))
+	_fuse = Props.cyl(self, Vector3(0, 0.71, 1.07), 0.06, 0.52, "chrome", Vector3(0, 0, 90))
+	# Rivet the call sign to the steel frame, readable across the room.
+	Props.obox(lat, Vector3(0, 4.2, 0.49), Vector3(1.84, 0.54, 0.11), "steel")
+	add_box(lat, Vector3(1.76, 0.46, 0.02), Vector3(0, 4.2, 0.555), greybox_mat(Color(0.08, 0.1, 0.08)))
+	for x: float in [-0.82, 0.82]:
+		Props.cyl(lat, Vector3(x, 4.2, 0.57), 0.026, 0.02, "brass", Vector3(90, 0, 0))
+	_number = add_label(self, panel_key, Vector3(0, 4.2, 0.575), 58, Color(1.0, 0.87, 0.59), SurfaceText.PRINT)
+	_number.shaded = false
+	_number.rotation.y = 0.0
+	_number.pixel_size = 0.006
 
 
 func get_prompt(player: Player) -> String:
-	if dark:
+	if dark or player == null or GameState.has_flag(&"renewed"):
 		return ""
-	if player == null:
-		return ""
-	return "Hold [%s] to read the terms (%d of 3)%s" % [prompt_key(&"interact"), index, "\nThe cap is lifted: a short read" if cap_lifted else ""]
+	if not GameState.has_flag(&"callsigns_known"):
+		return "Intercept the call signs at the east air post"
+	return "Hold [%s] to pull the %s fuse%s" % [prompt_key(&"interact"), panel_key, "   •   Cover lifted" if cap_lifted else ""]
 
 
 func can_interact(_player: Player) -> bool:
-	return not dark
+	return not dark and GameState.has_flag(&"callsigns_known") and not GameState.has_flag(&"renewed")
 
 
 func hold_time(_player: Player) -> float:
@@ -124,42 +132,45 @@ func hold_time(_player: Player) -> float:
 
 
 func interact(player: Player) -> void:
-	if dark:
+	if can_interact(player):
+		disable_transmitter()
+
+
+func disable_transmitter() -> void:
+	if dark or not Net.is_authority():
 		return
-	read_terms(player.player_id if player != null else 0)
+	lift_cap()
+	GameState.set_flag(StringName("column_%d_dark" % index))
 
 
-## The reading: the speaker's line, else the Operator's; the cap lifts, the lattice goes dark, the flag is set.
-func read_terms(pid: int) -> void:
+func _power_down() -> void:
 	if dark:
 		return
 	dark = true
-	var cat: String = "TERMS_READ_%d" % index
-	var spoke: bool = false
-	if pid > 0:
-		spoke = GLVO.say_as(pid, cat, 1.0)
-	if not spoke:
-		GLVO.play(StringName("OPR_M4D_TERMS_%d" % index))
-	lift_cap()
+	if _fuse != null:
+		_fuse.hide()
+		_number.text = "AUS"
+		_number.modulate = Color(0.54, 0.57, 0.48)
 	for m: MeshInstance3D in _lattice:
 		if is_instance_valid(m):
-			m.material_override = Mats.get_mat("nachtglas_dim")
+			m.material_override = Mats.get_mat("machine_grey")
 	if _glow != null:
 		var tw: Tween = create_tween()
 		tw.tween_property(_glow, "light_energy", 0.0, 1.6)
 	if _hum != null and is_instance_valid(_hum):
 		_hum.stop()
 	AudioDirector.play_3d("board_slam", global_position + Vector3.UP * 2.0, -2.0, 0.6)
-	GameState.set_flag(StringName("column_%d_dark" % index))
-	GLBus.flag_changed.emit(StringName("column_%d_dark" % index), true)
 
 
-## The cap rises (a Lodestone lift, or the read itself).
 func lift_cap() -> void:
+	if not cap_lifted and Net.is_authority():
+		GameState.set_flag(StringName("cap_lifted_%d" % index))
+
+
+func _raise_cover() -> void:
 	if cap_lifted:
 		return
 	cap_lifted = true
-	GameState.set_flag(StringName("cap_lifted_%d" % index))
 	if _cap != null:
 		var tw: Tween = create_tween()
 		tw.tween_property(_cap, "position:y", _cap.position.y + 1.4, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

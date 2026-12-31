@@ -214,7 +214,8 @@ func _halt() -> void:
 	for s: float in [-0.9, 0.9]:
 		MoonKit.cyl(_g, b + Vector3(0, 1.2, s), 0.06, 2.4, "steel")
 	MoonKit.block(_g, b + Vector3(-0.08, 1.0, -1.1), b + Vector3(0.08, 2.5, 1.1), "black")
-	for row: Array in [["DEPARTURES", 2.3, 0.2, Color(1.0, 0.75, 0.3)], ["EARTH    384 400 KM    ON TIME", 1.98, 0.13, Color(0.9, 0.95, 1.0)], ["THE SUN    149 600 000 KM    DELAYED", 1.72, 0.11, Color(0.9, 0.95, 1.0)], ["PLEASE HOLD ON TO YOUR HAT", 1.3, 0.12, Color(1.0, 0.45, 0.25)]]:
+	# The lunar halt is a landmark. The return crossing is through the gate in the Rille.
+	for row: Array in [["BEFEHL  07", 2.3, 0.2, Color(1.0, 0.75, 0.3)], ["FUNKSTELLE  7    /    MONDLICHT", 1.98, 0.12, Color(0.9, 0.95, 1.0)], ["RETURN TO EARTH", 1.68, 0.15, Color(0.9, 0.95, 1.0)], ["MOON GATE   /   RILLE WEST", 1.3, 0.13, Color(1.0, 0.63, 0.28)]]:
 		MoonKit.text(self, row[0], b + Vector3(-0.1, row[1], 0), -90.0, row[2], row[3])
 	_solid(b + Vector3(-0.1, 0, -1.1), b + Vector3(0.1, 2.5, 1.1), false)
 	_done()
@@ -337,7 +338,7 @@ func _sun_farm() -> void:
 	var k: Vector3 = Vector3(-44.4, y, 114.6)
 	MoonKit.block(_g, k + Vector3(-0.6, 0, -1.2), k + Vector3(0.6, 2.1, 1.2), "ribbed_orange")
 	MoonKit.block(_g, k + Vector3(0.6, 1.2, -0.8), k + Vector3(0.64, 1.8, 0.8), "glow_green")
-	MoonKit.text(self, "SUN FARM   DANGER 11 kV", k + Vector3(0.63, 0.8, 0), 90.0, 0.2, Color.WHITE)
+	MoonKit.text(self, "ACHTUNG   /   11 kV", k + Vector3(0.63, 0.8, 0), 90.0, 0.2, Color.WHITE)
 	_solid(k + Vector3(-0.6, 0, -1.2), k + Vector3(0.6, 2.1, 1.2))
 	_done()
 
@@ -490,7 +491,7 @@ func _hut() -> void:
 	MoonKit.block(_g, c + Vector3(hx - 0.93, 0.3, 0.8), c + Vector3(hx - 0.9, 0.8, 1.6), "glow_orange")
 	MoonKit.block(_g, c + Vector3(-1.2, 2.62, -0.1), c + Vector3(1.2, 2.68, 0.1), "glow_warm")
 	MoonKit.lamp(self, "HutLamp", c + Vector3(0, 2.3, 0), Color(1.0, 0.8, 0.55), 3.4, 9.0, &"C_YARD")
-	MoonKit.text(self, "HUT 1", c + Vector3(0, 2.52, -hz - 0.03), 180.0, 0.3, Color(0.85, 0.3, 0.06))
+	MoonKit.text(self, "HÜTTE  1   /   HUT  1", c + Vector3(0, 2.52, -hz - 0.03), 180.0, 0.3, Color(0.85, 0.3, 0.06))
 	MoonKit.text(self, "AIR INSIDE", c + Vector3(2.85, 1.7, -hz - 0.03), 180.0, 0.24, Color(0.1, 0.3, 0.6))
 	_done()
 	for w: Array in [[Vector3(-hx, 0, hz - 0.2), Vector3(hx, 3.4, hz)], [Vector3(-hx, 0, -hz), Vector3(-hx + 0.2, 3.4, hz)], [Vector3(hx - 0.2, 0, -hz), Vector3(hx, 3.4, hz)],
@@ -542,7 +543,7 @@ func _small_things() -> void:
 		MoonKit.text(self, label, mid + n, yaw, 0.17, Color.WHITE)
 		MoonKit.text(self, label, mid - n, yaw + 180.0, 0.17, Color.WHITE)
 	_solid(s + Vector3(-0.1, 0, -0.1), s + Vector3(0.1, 3.7, 0.1), false)
-	# the board at the rim (the smile's story card hangs on it)
+	# the patrol report board by the logbook
 	MoonKit.block(_g, Vector3(-4.65, 1.55, 102.66), Vector3(-3.4, 2.55, 102.72), "navy")
 	MoonKit.block(_g, Vector3(-4.69, 2.55, 102.62), Vector3(-3.36, 2.62, 102.76), "orange")
 	for x: float in [-4.6, -3.45]:

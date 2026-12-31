@@ -675,6 +675,13 @@ func _start_holdout(qid: StringName, sid: StringName) -> void:
 	holdout_changed.emit(qid, sid, true)
 
 
+## A mission ending can interrupt a defence without firing its retry actions.
+func cancel_holdout(qid: StringName, sid: StringName) -> void:
+	var key := "%s/%s" % [qid, sid]
+	if Net.is_authority() and _holdouts.has(key):
+		_end_holdout(key)
+
+
 func _end_holdout(key: String) -> void:
 	RoundManager.set_hold(StringName("quest_" + key), false)
 	var h: Dictionary = _holdouts[key]

@@ -1,9 +1,8 @@
 class_name MoonBase
 extends Node3D
 ## T-619 (the owner, 30 December: "Re work the moon map it's really bad right now"): the relay itself. The rooms were
-## five grey boxes under flat lids. The reception now stands under a glass dome and looks out at the Earth; the
-## concourse is a garden under a glass vault; the store is a high bay with a crane; the retention hall has tall windows
-## toward the Sun; the Account keeps its dark, with gold in it. Doors, windows, prices, machines and the quest's places
+## five grey boxes under flat lids. The guard post looks out through a glass dome, the barracks has a greenhouse
+## under a glass vault and the depot has a crane. Doors, windows, prices, machines and the quest's places
 ## have not moved. The scene's roofs are cut out of its merged meshes (match-local copies); what is new is baked by
 ## material. Furniture is solid and cut from the walk mesh (TransitSite).
 
@@ -13,7 +12,6 @@ const DAY := Color(0.95, 0.98, 1.0)
 const LEAF := Color(0.86, 1.0, 0.84)
 const COOL := Color(0.8, 0.9, 1.0)
 const GOLD := Color(1.0, 0.72, 0.36)
-const VIOLET := Color(0.66, 0.36, 1.0)
 
 var map: MapRoot
 var _g: Node3D
@@ -28,8 +26,6 @@ static func build(root: MapRoot) -> MoonBase:
 	root.add_child(b)
 	b._open_roofs()
 	LoadPump.tick(&"moon open roofs")
-	b._paint()
-	LoadPump.tick(&"moon paint")
 	b._lights()
 	b._dome()
 	LoadPump.tick(&"moon dome")
@@ -45,8 +41,8 @@ static func build(root: MapRoot) -> MoonBase:
 	LoadPump.tick(&"moon store")
 	b._hall()
 	LoadPump.tick(&"moon hall")
-	b._account()
-	LoadPump.tick(&"moon account")
+	b._command_bunker()
+	LoadPump.tick(&"moon command bunker")
 	b._outside()
 	return b
 
@@ -98,46 +94,8 @@ func _open_roofs() -> void:
 		_cut(AABB(Vector3(43.3, 2.7, z - 1.3), Vector3(2.4, 4.9, 2.6)))
 
 
-## Every surface of one paint in the old scene takes a new one.
-func _swap(from: Material, key: String) -> void:
-	if from == null:
-		return
-	for h: String in ["StaticBatches", "ZoneBatches"]:
-		var holder: Node = map.get_node_or_null(h)
-		if holder == null:
-			continue
-		for n: Node in holder.get_children():
-			var mi: MeshInstance3D = n as MeshInstance3D
-			if mi != null and mi.mesh != null and mi.mesh.get_surface_count() > 0 and mi.get_active_material(0) == from:
-				mi.material_override = MoonKit.mat(key)
-
-
-func _paint_of(batch: String) -> Material:
-	var mi: MeshInstance3D = map.get_node_or_null("StaticBatches/" + batch) as MeshInstance3D
-	return mi.get_active_material(0) if mi != null and mi.mesh != null and mi.mesh.get_surface_count() > 0 else null
-
-
-func _named(key: String) -> Material:
-	for n: Node in map.get_node("ZoneBatches").get_children():
-		var mi: MeshInstance3D = n as MeshInstance3D
-		if mi != null and mi.mesh != null and mi.mesh.get_surface_count() > 0:
-			var m: Material = mi.get_active_material(0)
-			if m != null and m.resource_name == key:
-				return m
-	return null
-
-
-func _paint() -> void:
-	_swap(_paint_of("Batch_1"), "wall_reception")
-	_swap(_paint_of("Batch_8"), "wall_garden")
-	_swap(_paint_of("Batch_37"), "wall_hall")
-	_swap(_paint_of("Batch_44"), "wall_core")
-	_swap(_named("m4d_wall_d"), "ribbed")
-	_swap(_named("m4d_hull"), "hull")
-	for f: Array in [["m4d_floor_a", "floor_white"], ["m4d_floor_b", "floor_garden"], ["m4d_floor_d", "floor_store"], ["m4d_floor_e", "floor_hall"], ["m4d_floor_f", "floor_core"]]:
-		_swap(_named(f[0]), f[1])
-
-
+## Wall and floor PBR materials come from the generated scene. Avoid swapping
+## them by batch index, which changes when props or wall finishes change.
 ## The lamps that hang in the scene get the light of their room; the new ones are placed with the rooms.
 func _lights() -> void:
 	for n: Node in map.get_children():
@@ -160,7 +118,7 @@ func _lights() -> void:
 			l.light_color = GOLD
 			l.light_energy *= 1.6
 		elif s.begins_with("T222_Hall_Ridge") or s.begins_with("Lamp_E") or s.begins_with("KeySpot_E"):
-			l.light_color = VIOLET.lerp(Color(1.0, 0.92, 0.86), 0.72)
+			l.light_color = WARM
 			l.light_energy *= 1.7
 		elif s.begins_with("T222_Account") or s.begins_with("Lamp_F_Wash"):
 			l.light_color = GOLD
@@ -375,47 +333,49 @@ func _bench(c: Vector3, yaw: float, length: float, key: String) -> void:
 
 func _reception() -> void:
 	_part("Reception")
-	_wall_run(Vector3(-11.9, 0, 0.2), Vector3(-11.9, 0, 23.8), Vector3.RIGHT, "orange", 6.6, [[6.6, 9.0], [12.1, 17.4]])
-	_wall_run(Vector3(11.9, 0, 0.2), Vector3(11.9, 0, 23.8), Vector3.LEFT, "orange", 6.6, [[2.8, 4.8], [6.6, 9.0], [12.6, 15.6]])
-	_wall_run(Vector3(-11.8, 0, 0.2), Vector3(11.8, 0, 0.2), Vector3.BACK, "orange", 6.6, [[15.8, 18.9]])
+	_wall_run(Vector3(-11.9, 0, 0.2), Vector3(-11.9, 0, 23.8), Vector3.RIGHT, "ochre", 6.6, [[6.6, 9.0], [12.1, 17.4]])
+	_wall_run(Vector3(11.9, 0, 0.2), Vector3(11.9, 0, 23.8), Vector3.LEFT, "ochre", 6.6, [[2.8, 4.8], [6.6, 9.0], [12.6, 15.6]])
+	_wall_run(Vector3(-11.8, 0, 0.2), Vector3(11.8, 0, 0.2), Vector3.BACK, "ochre", 6.6, [[7.8, 18.9]])
 	# the globe in the middle: the Moon in light, on a round desk
-	MoonKit.cyl(_g, Vector3(0, 0.4, 12.0), 1.25, 0.8, "white")
+	MoonKit.cyl(_g, Vector3(0, 0.4, 12.0), 1.25, 0.8, "olive")
 	MoonKit.cyl(_g, Vector3(0, 0.83, 12.0), 1.36, 0.08, "dark")
 	MoonKit.cyl(_g, Vector3(0, 0.9, 12.0), 0.8, 0.07, "glow_blue")
-	MoonKit.cyl(_g, Vector3(0, 0.5, 12.0), 1.27, 0.06, "glow_teal")
+	MoonKit.cyl(_g, Vector3(0, 0.5, 12.0), 1.27, 0.06, "copper")
 	_solid(Vector3(-1.3, 0, 10.7), Vector3(1.3, 1.0, 13.3))
 	var globe: Node3D = Globe.new()
 	globe.position = Vector3(0, 2.35, 12.0)
 	add_child(globe)
 	MoonKit.lamp(self, "Globe", Vector3(0, 2.3, 12.0), Color(0.4, 0.68, 1.0), 2.2, 8.0, &"A_RECEPTION")
-	# where one waits
+	# benches and field packs beside the briefing globe
 	for z: float in [15.6, 18.8]:
 		_bench(Vector3(-6.4, 0, z), 0.0, 3.0, "leather")
 	_bench(Vector3(5.4, 0, 19.4), 180.0, 3.0, "leather")
 	MoonKit.cyl(_g, Vector3(-6.4, 0.2, 17.2), 0.5, 0.4, "chrome")
 	MoonKit.cyl(_g, Vector3(-6.4, 0.42, 17.2), 0.62, 0.05, "wood")
 	_solid(Vector3(-6.9, 0, 16.7), Vector3(-5.9, 0.45, 17.7))
-	# palms in tubs in the corners
+	# Field chests occupy the four corner footprints without obscuring the signs.
 	for p: Vector3 in [Vector3(-10.4, 0, 22.4), Vector3(10.4, 0, 22.4), Vector3(10.4, 0, 1.6), Vector3(-3.2, 0, 1.4)]:
-		_tub(p, 0.62)
-		_palm(p + Vector3.UP * 0.55, 3.4 + _rng.randf() * 1.1)
+		_chest(p)
 	# freight by the capsule
 	_crates([Vector3(-10.6, 0, 7.4 + 3.6), Vector3(-9.3, 0, 11.4)], 0.95)
 	# banners from the ring of the dome
 	for x: float in [-6.0, 6.0]:
-		_banner(Vector3(x, 6.7, 0.42), 0.0, 1.5, 3.4, "orange" if x < 0.0 else "teal")
-	MoonKit.text(self, "MONDLICHT", Vector3(0, 5.7, 0.36), 0.0, 0.78, Color(0.95, 0.96, 1.0))
-	MoonKit.text(self, "384 400 KM FROM HOME", Vector3(0, 4.95, 0.36), 0.0, 0.26, Color(1.0, 0.62, 0.3))
+		_banner(Vector3(x, 6.7, 0.5), 0.0, 1.5, 3.4, "olive")
 	for x: float in [-7.0, 7.0]:
 		for z: float in [5.0, 19.0]:
 			MoonKit.lamp(self, "Dome_%d_%d" % [int(x), int(z)], Vector3(x, 6.0, z), WARM, 2.6, 11.0, &"A_RECEPTION")
 	_done()
 
 
-func _tub(c: Vector3, r: float) -> void:
-	MoonKit.cyl(_g, c + Vector3.UP * 0.28, r, 0.56, "white")
-	MoonKit.cyl(_g, c + Vector3.UP * 0.5, r * 0.9, 0.14, "soil")
-	_solid(c - Vector3(r, 0, r) * 0.85, c + Vector3(r * 0.85, 0.6, r * 0.85))
+func _chest(c: Vector3) -> void:
+	for y: float in [0.0, 0.52]:
+		MoonKit.obox(_g, c + Vector3(0, y + 0.25, 0), Vector3(1.04, 0.5, 0.86), "wood")
+		MoonKit.obox(_g, c + Vector3(0, y + 0.45, 0), Vector3(1.07, 0.105, 0.88), "olive")
+		for x: float in [-0.36, 0.36]:
+			MoonKit.obox(_g, c + Vector3(x, y + 0.26, 0), Vector3(0.08, 0.52, 0.9), "dark")
+		for z: float in [-0.45, 0.45]:
+			MoonKit.obox(_g, c + Vector3(0, y + 0.28, z), Vector3(0.18, 0.06, 0.055), "steel")
+	_solid(c - Vector3(0.53, 0, 0.45), c + Vector3(0.53, 1.04, 0.45))
 
 
 func _crates(at: Array, s: float) -> void:
@@ -423,7 +383,7 @@ func _crates(at: Array, s: float) -> void:
 		var y: float = 0.0
 		for i: int in _rng.randi_range(1, 2):
 			var k: float = s * _rng.randf_range(0.85, 1.05)
-			MoonKit.obox(_g, p + Vector3.UP * (y + k * 0.42), Vector3(k * 1.1, k * 0.84, k), "orange" if i == 0 else "white", Vector3(0, _rng.randf_range(-12, 12), 0))
+			MoonKit.obox(_g, p + Vector3.UP * (y + k * 0.42), Vector3(k * 1.1, k * 0.84, k), "olive" if i == 0 else "wood", Vector3(0, _rng.randf_range(-12, 12), 0))
 			MoonKit.obox(_g, p + Vector3.UP * (y + k * 0.42), Vector3(k * 1.12, k * 0.12, k * 1.02), "dark", Vector3(0, _rng.randf_range(-3, 3), 0))
 			y += k * 0.84
 		_solid(p - Vector3(s, 0, s) * 0.56, p + Vector3(s * 0.56, y, s * 0.56))
@@ -519,8 +479,8 @@ func _many(mesh: Mesh, key: String, xfs: Array, gone: float = 60.0) -> void:
 
 func _garden() -> void:
 	_part("Garden")
-	_wall_run(Vector3(-11.9, 0, 24.3), Vector3(-11.9, 0, 59.6), Vector3.RIGHT, "teal", 4.7, [[4.8, 14.0], [14.9, 17.4], [19.4, 25.6], [30.6, 32.8]])
-	_wall_run(Vector3(11.9, 0, 24.3), Vector3(11.9, 0, 59.6), Vector3.LEFT, "teal", 4.7, [[4.6, 13.6], [16.2, 19.2], [26.2, 29.2]])
+	_wall_run(Vector3(-11.9, 0, 24.3), Vector3(-11.9, 0, 59.6), Vector3.RIGHT, "olive", 4.7, [[4.8, 14.0], [14.9, 17.4], [19.4, 25.6], [30.6, 32.8]])
+	_wall_run(Vector3(11.9, 0, 24.3), Vector3(11.9, 0, 59.6), Vector3.LEFT, "olive", 4.7, [[4.6, 13.6], [16.2, 19.2], [26.2, 29.2]])
 	var ferns: Array = []
 	var bushes: Array = [[], [], []]
 	var fruits: Array = []
@@ -587,7 +547,7 @@ func _garden() -> void:
 	_many(berry, "fruit", fruits, 22.0)
 	_bench(Vector3(8.9, 0, 47.4), 90.0, 2.6, "wood")
 	_bench(Vector3(-8.6, 0, 30.6), -90.0, 2.4, "wood")
-	MoonKit.text(self, "GREENHOUSE 1   /   PLEASE DO NOT FEED THE STAFF", Vector3(4.3, 0.3, 26.52), 180.0, 0.13, Color(0.1, 0.14, 0.14))
+	MoonKit.text(self, "GEWÄCHSHAUS   •   RATIONEN  01", Vector3(4.3, 0.3, 26.52), 180.0, 0.13, Color(0.1, 0.14, 0.14))
 	_done()
 
 
@@ -639,7 +599,7 @@ func _store() -> void:
 
 func _hall() -> void:
 	_part("Hall")
-	# three tall windows toward the Sun: a deep frame, violet and gold in the head, clear below
+	# three tall windows toward the Sun: a deep frame, amber pilot glass in the head, clear below
 	for z: float in [-9.4, 6.0, 17.6]:
 		MoonKit.block(_g, Vector3(43.5, 2.55, z - 1.45), Vector3(45.5, 2.72, z + 1.45), "white")
 		MoonKit.block(_g, Vector3(43.5, 7.6, z - 1.45), Vector3(45.5, 7.78, z + 1.45), "white")
@@ -651,11 +611,11 @@ func _hall() -> void:
 			MoonKit.block(_g, Vector3(43.9, y - 0.035, z - 1.3), Vector3(44.0, y + 0.035, z + 1.3), "dark")
 		MoonKit.block(_g, Vector3(43.94, 2.7, z - 1.3), Vector3(43.96, 6.3, z + 1.3), "glass")
 		for i: int in 3:
-			MoonKit.block(_g, Vector3(43.94, 6.34, z - 1.3 + i * 0.88), Vector3(43.96, 7.6, z - 0.46 + i * 0.86), "glow_violet" if i != 1 else "glow_warm")
-	# long banners between the ribs, gold on violet
+			MoonKit.block(_g, Vector3(43.94, 6.34, z - 1.3 + i * 0.88), Vector3(43.96, 7.6, z - 0.46 + i * 0.86), "glow_warm" if i != 1 else "glow_orange")
+	# The fictional signals detachment’s diamond pennants hang between the ribs.
 	for z: float in [-6.0, 2.0, 10.0, 18.0]:
-		_banner(Vector3(12.5, 7.6, z), 90.0, 1.7, 4.6, "violet")
-	# rows of seats, as for a service, clear of the columns and the walk down the middle
+		_banner(Vector3(12.5, 7.6, z), 90.0, 1.7, 4.6, "olive")
+	# Squadron benches clear of the transmitters and the main aisle.
 	for x: float in [20.6, 35.4]:
 		for z: float in [-8.6, -5.6, 11.4, 14.4]:
 			_bench(Vector3(x, 0, z), 180.0, 4.2, "wood")
@@ -669,33 +629,35 @@ func _hall() -> void:
 	_done()
 
 
-func _account() -> void:
-	_part("Account")
-	# drawers up to the ceiling, a file for everybody
-	for i: int in 13:
-		var z: float = -42.6 + i * 2.05
-		if z > -17.6:
-			break
-		for x: Array in [[14.25, 1.0], [41.75, -1.0]]:
-			if float(x[1]) > 0.0 and (absf(z + 24.0) < 1.7 or absf(z + 31.0) < 1.7):   # (the tonic machines' places)
+func _command_bunker() -> void:
+	_part("CommandBunker")
+	# Field switchboards line the two side walls. Leave the west perk bays clear
+	# and the south wall free for the static plotting board and transmitter racks.
+	for side: float in [-1.0, 1.0]:
+		var yaw := -90.0 * side
+		for i: int in 12:
+			var z := -42.0 + i * 2.1
+			if side < 0 and (absf(z + 24.0) < 1.7 or absf(z + 31.0) < 1.7):
 				continue
-			var at: float = float(x[0])
-			var s: float = float(x[1])
-			MoonKit.block(_g, Vector3(at, 0.25, z - 0.92), Vector3(at + s * 0.32, 4.3, z + 0.92), "wood")
-			for r: int in 8:
-				for k: int in 3:
-					var y: float = 0.42 + r * 0.48
-					var zz: float = z - 0.6 + k * 0.6
-					MoonKit.block(_g, Vector3(at + s * 0.32, y, zz - 0.26), Vector3(at + s * 0.345, y + 0.4, zz + 0.26), "leather" if (r * 3 + k * 5 + i) % 7 else "wood")
-					MoonKit.block(_g, Vector3(at + s * 0.345, y + 0.16, zz - 0.06), Vector3(at + s * 0.37, y + 0.22, zz + 0.06), "gold")
-	# gold in the floor round the console
-	for r: float in [4.6, 9.4]:
-		for i: int in 48:
-			var a: float = TAU * i / 48.0
-			MoonKit.obox(_g, Vector3(28 + cos(a) * r, 0.006, -30 + sin(a) * r), Vector3(0.07, 0.012, TAU * r / 48.0 * 1.03), "gold", Vector3(0, -rad_to_deg(a), 0))
-	for i: int in 8:
-		var a: float = TAU * (i + 0.5) / 8.0
-		MoonKit.obox(_g, Vector3(28 + cos(a) * 7.0, 0.006, -30 + sin(a) * 7.0), Vector3(4.7, 0.012, 0.05), "gold", Vector3(0, -rad_to_deg(a), 0))
+			var c := Vector3(28 + side * 13.66, 0, z)
+			var rack := Props.group(_g, "Vermittlung", c, yaw)
+			MoonKit.obox(rack, Vector3(0, 1.94, 0), Vector3(1.94, 3.88, 0.24), "olive")
+			MoonKit.obox(rack, Vector3(0, 0.42, 0.13), Vector3(1.75, 0.65, 0.04), "dark")
+			MoonKit.obox(rack, Vector3(0, 3.55, 0.13), Vector3(1.75, 0.46, 0.04), "dark")
+			MoonKit.text(self, "LINIE   %02d" % (i + (1 if side < 0 else 13)), c + Vector3(-side * 0.16, 3.55, 0), yaw, 0.21, WARM)
+			for row: int in 4:
+				var y := 1.1 + row * 0.6
+				MoonKit.obox(rack, Vector3(0, y, 0.13), Vector3(1.76, 0.53, 0.04), "grey")
+				for x: float in [-0.6, -0.28, 0.04]:
+					MoonKit.cyl(rack, Vector3(x, y, 0.19), 0.105, 0.08, "rubber", Vector3(90, 0, 0))
+					MoonKit.obox(rack, Vector3(x, y + 0.045, 0.232), Vector3(0.022, 0.08, 0.006), "cloth")
+				MoonKit.obox(rack, Vector3(0.5, y, 0.16), Vector3(0.46, 0.31, 0.045), "dark")
+				MoonKit.obox(rack, Vector3(0.5, y, 0.19), Vector3(0.39, 0.23, 0.02), "cloth")
+				MoonKit.obox(rack, Vector3(0.5, y - 0.025, 0.205), Vector3(0.025, 0.17, 0.012), "black", Vector3(0, 0, -42 + (i * 19 + row * 13) % 84))
+			for x: float in [-0.72, 0.72]:
+				MoonKit.cyl(rack, Vector3(x, 3.55, 0.18), 0.052, 0.07, "glow_orange" if (i + int(side * x * 2)) % 4 == 0 else "red", Vector3(90, 0, 0))
+		for y: float in [4.0, 4.2]:
+			MoonKit.strut(_g, Vector3(28 + side * 13.54, y, -43.4), Vector3(28 + side * 13.54, y, -16.6), 0.08, "copper")
 	_done()
 
 
@@ -703,13 +665,13 @@ func _account() -> void:
 
 func _outside() -> void:
 	_part("Hull")
-	# the front toward the plain: portholes, a stripe, the name in letters a man high
+	# the front toward the plain: keep the portholes under the wide Funkstelle sign
 	for x: float in [-37.0, -31.0, -25.0, -19.0, -9.0, -5.6, 5.6, 9.0, 16.0, 21.0, 35.0, 40.0]:
-		MoonKit.cyl(_g, Vector3(x, 1.9, 60.27), 0.62, 0.16, "white", Vector3(90, 0, 0))
-		MoonKit.cyl(_g, Vector3(x, 1.9, 60.34), 0.46, 0.1, "glow_warm" if absf(x) < 13.0 or x > 13.0 else "glass_dark", Vector3(90, 0, 0))
+		var y := 1.25 if x < -15.0 else 1.9
+		MoonKit.cyl(_g, Vector3(x, y, 60.27), 0.62, 0.16, "white", Vector3(90, 0, 0))
+		MoonKit.cyl(_g, Vector3(x, y, 60.34), 0.46, 0.1, "glow_warm" if x > -13.0 else "glass_dark", Vector3(90, 0, 0))
 	for s: Array in [[-40.0, -1.9], [1.9, 26.4], [29.6, 44.1]]:
-		MoonKit.block(_g, Vector3(s[0], 3.0, 60.2), Vector3(s[1], 3.3, 60.25), "orange")
-	MoonKit.text(self, "MONDLICHT", Vector3(-26.0, 4.1, 60.26), 0.0, 1.35, Color(0.9, 0.36, 0.1))
+		MoonKit.block(_g, Vector3(s[0], 0.3, 60.2), Vector3(s[1], 0.51, 60.25), "ochre")
 	# where the crew lives: three long tubs behind the front, a passage from the garden to them
 	for x: float in [-37.0, -28.0, -19.0]:
 		var pts: Array = []
@@ -729,7 +691,7 @@ func _outside() -> void:
 		MoonKit.cyl(_g, Vector3(x, 1.7, 34.5), 3.3, 0.3, "white", Vector3(90, 0, 0))
 	MoonKit.block(_g, Vector3(-37.0, -0.8, 45.6), Vector3(-11.9, 2.9, 48.4), "hull")
 	MoonKit.block(_g, Vector3(-37.0, 2.9, 45.4), Vector3(-11.9, 3.1, 48.6), "white")
-	# plant on the roofs of the hall and the Account: radiators, tanks, masts
+	# plant on the roofs of the hall and the bunker: radiators, tanks, masts
 	for i: int in 5:
 		MoonKit.obox(_g, Vector3(16.0 + i * 5.6, 10.6, 22.6), Vector3(4.2, 2.2, 0.12), "white", Vector3(-24, 0, 0))
 	for x: float in [16.5, 19.0, 37.0, 39.5]:

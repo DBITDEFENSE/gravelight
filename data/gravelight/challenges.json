@@ -1562,7 +1562,7 @@
   },
   {
    "id": "s_egg_notice",
-   "name": "Notice of Termination",
+   "name": "Radio Silence",
    "desc": "Finish the main egg of the Fernflug.",
    "event": "egg_done",
    "target": 1,
@@ -1576,7 +1576,7 @@
     "id": "title_plan_breaker",
     "name": "Plan Breaker"
    },
-   "hint": "Cancel the plan."
+   "hint": "Silence the lunar transmitters."
   }
  ]
 }

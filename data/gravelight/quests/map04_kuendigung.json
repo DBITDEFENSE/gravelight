@@ -1,6 +1,6 @@
 {
   "id": "map04_kuendigung",
-  "display_name": "Kündigung",
+  "display_name": "Operation Funkstille",
   "map": "map04a_thalbach",
   "maps": [
     "map04a_thalbach",
@@ -9,7 +9,7 @@
     "map04d_mondlicht"
   ],
   "version": 1,
-  "_doc": "Map 4's main egg (UPDATE 07, docs/MAP4_FERNFLUG.md §9.1; T-114): one quest spanning the four acts. Each step carries the act it lives on (`act`); a skip to a later act marks earlier acts' steps done, a campaign arrival carries the real progress (Campaign.snapshot 'quests'). Acts I and II here; Acts III and IV follow their builds. No hidden hard-fails: every step is retryable, every step has a dev skip and a bot_task. T-115 adds the Act III group (s11a Dee's radio, s11b the core carry and Peg's choice (any of peg_resigned / peg_delivered), s12 the Lodestone build, s12b Fasbender's burn, s13 the Test Pilot caught once by a lift, s14 the console → rocket_ready) and the Act IV group (s15a the yard airlock, s15 the three columns read (all dark), s16a the crew's tags (optional), s16 the Account opens, s17 the Manager escalates, s18 CANCEL). Flag steps may name `any`, `all` or `zone` (QuestManager.flag_step_satisfied).",
+  "_doc": "One quest spanning all four acts. At Funkstelle 7 intercept the call signs, disable three transmitters, enter the bunker, hold the radio and send the stand-down order. Preserve internal step IDs for saved campaign progress.",
   "bot_knowledge": {
     "files": {
       "label": "read the three Fernflug files (the PA extension)",
@@ -657,26 +657,35 @@
     },
     {
       "id": "s15a_yard",
-      "type": "flag",
+      "type": "interact",
       "act": 4,
       "requires": [
         "s14_rocket"
       ],
       "params": {
-        "zone": "C_YARD"
+        "target": "field_receiver"
       },
       "bot_task": {
         "type": "interact_sequence",
         "target": {
-          "class": "BuyDoor",
+          "class": "QuestInteract",
           "where": {
-            "door_id": "door_yard"
+            "target": "field_receiver"
           }
         },
-        "what": "the yard's airlock",
-        "ping": "DOOR"
+        "what": "the field receiver at the east air post",
+        "ping": "RADIO"
       },
-      "debug_skip": "open_doors"
+      "debug_skip": "quest skip map04_kuendigung s15a_yard",
+      "on_complete": [
+        {
+          "flag": "callsigns_known"
+        },
+        {
+          "banner": "INTERCEPT   /   ADLER · FALKE · WOLF\nPull all three fuses in the transmitter hall.",
+          "banner_s": 5
+        }
+      ]
     },
     {
       "id": "s15_columns",
@@ -700,12 +709,15 @@
             "dark": false
           }
         },
-        "what": "the terms on the three columns, read aloud",
-        "ping": "READ"
+        "what": "the three transmitter fuses",
+        "ping": "FUSE"
       },
       "on_complete": [
         {
           "save_point": true
+        },
+        {
+          "banner": "ALL THREE OFF AIR   /   Open the command bunker."
         }
       ],
       "debug_skip": "flag column_1_dark"
@@ -718,7 +730,7 @@
         "s15_columns"
       ],
       "params": {
-        "flag": "account_open"
+        "zone": "F_CORE"
       },
       "bot_task": {
         "type": "interact_sequence",
@@ -728,28 +740,90 @@
             "door_id": "door_account"
           }
         },
-        "what": "the Account's door, once the sign goes dark",
+        "what": "the command bunker door",
         "ping": "DOOR"
       },
-      "debug_skip": "flag account_open"
+      "debug_skip": "open_doors"
     },
     {
       "id": "s17_manager",
-      "type": "flag",
+      "type": "holdout",
       "act": 4,
       "requires": [
         "s16_account"
       ],
       "params": {
-        "flag": "manager_escalated"
+        "start_target": "command_radio",
+        "duration": 35.0,
+        "zone": "F_CORE",
+        "abort_after": 8.0,
+        "wave_every": 9.0,
+        "wave_special_solo": 2,
+        "wave_special_coop": 4,
+        "wave_gangers": 2,
+        "points": [
+          [
+            24,
+            0,
+            -11
+          ],
+          [
+            32,
+            0,
+            -11
+          ],
+          [
+            28,
+            0,
+            -9
+          ]
+        ],
+        "timeline": {
+          "20": [
+            {
+              "banner": "INCOMING   /   Hold the bunker for 15 more seconds."
+            }
+          ]
+        },
+        "center": [
+          28,
+          0,
+          -24
+        ]
       },
       "bot_task": {
-        "type": "escort",
-        "boss": "account_manager",
-        "what": "the Account Manager, until she escalates",
-        "ping": "BOSS"
+        "type": "hold_zone",
+        "while": "holdout",
+        "start": "player",
+        "final": true,
+        "radius": 5.0,
+        "target": {
+          "class": "AccountConsole"
+        },
+        "what": "the command radio",
+        "ping": "DEFEND"
       },
-      "debug_skip": "flag manager_escalated"
+      "debug_skip": "quest skip map04_kuendigung s17_manager",
+      "on_holdout_start": [
+        {
+          "banner": "TUNING THE RADIO   /   Hold the bunker for 35 seconds."
+        }
+      ],
+      "fail": {
+        "default": [
+          {
+            "banner": "Signal lost. Return to the command radio and tune it again."
+          }
+        ]
+      },
+      "on_complete": [
+        {
+          "flag": "radio_tuned"
+        },
+        {
+          "banner": "FREQUENCY LOCKED   /   Send the stand-down order."
+        }
+      ]
     },
     {
       "id": "s18_cancel",
@@ -767,7 +841,7 @@
           "class": "AccountConsole"
         },
         "player_only": "final",
-        "what": "the console: CANCEL",
+        "what": "the command radio to send the stand-down order",
         "ping": "EXFIL"
       },
       "on_complete": [
@@ -785,7 +859,7 @@
       "archive:INT_M4_KUENDIGUNG",
       "calling_card:kuendigung",
       "mutator:low_gravity_all",
-      "title:Cancelled",
+      "title:Radio Silence",
       "dossier_page:10"
     ]
   },
@@ -811,7 +885,7 @@
     {
       "profile_list": [
         "titles",
-        "Cancelled"
+        "Radio Silence"
       ]
     },
     {

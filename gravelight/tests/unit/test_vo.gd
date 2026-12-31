@@ -18,6 +18,18 @@ func after_each() -> void:
 	GLVO.reset_match()
 
 
+func test_mondlicht_leaves_the_story_channel_for_the_field_radio() -> void:
+	GLVO._on_match_started(&"map04d_mondlicht")
+	assert_eq(GLVO.current_line(&"story"), &"")
+	var arrival: Dictionary = GLData.load_json("res://data/gravelight/map04d.json")["arrival"]
+	var first := StringName(arrival["vo_arrive"][0])
+	assert_eq(first, &"OPR_M4D_FUNK_BASE")
+	assert_true(GLVO.play(first))
+	assert_eq(GLVO.current_line(&"story"), first)
+	GLVO._on_match_started(&"map01_kaltenbrunn")
+	assert_true(String(GLVO.current_line(&"story")).begins_with("OPR_MATCH_START"))
+
+
 func test_lines_loaded() -> void:
 	var lines: Dictionary = GLData.load_json("res://data/gravelight/vo/lines.json")
 	assert_gt(lines.size(), 300)

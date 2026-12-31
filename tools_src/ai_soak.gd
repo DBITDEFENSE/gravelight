@@ -67,7 +67,7 @@ const MAPS: Dictionary = {
 }
 ## fernflug: [map key, map id, first match round] per act (the launcher's / console's act skips).
 const ACT_STARTS: Array = [["map04a", "map04a_thalbach", 1], ["map04b", "map04b_kranich", 15], ["map04c", "map04c_groomlake", 21], ["map04d", "map04d_mondlicht", 30]]
-const BOSS_IDS: Array[StringName] = [&"kranfuehrer", &"bordwart", &"testpilot", &"account_manager"]
+const BOSS_IDS: Array[StringName] = [&"kranfuehrer", &"bordwart", &"testpilot"]
 const Dummy: GDScript = preload("res://tools_src/soak_dummy.gd")
 
 var scenario: String = "player3"

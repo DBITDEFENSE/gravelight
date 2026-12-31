@@ -104,6 +104,10 @@ const KEY_LOOK: Dictionary = {
 	"leather": [Color(0.2, 0.13, 0.08), 0.6, 0.0, 0.0],
 	"metal": [Color(0.3, 0.3, 0.31), 0.45, 0.7, 0.0],
 	"helmet": [Color(0.27, 0.3, 0.25), 0.55, 0.45, 0.0],
+	"painted_steel": [Color(0.66, 0.67, 0.6), 0.51, 0.24, 0.0],
+	"rim_steel": [Color(0.53, 0.5, 0.42), 0.36, 0.84, 0.0],
+	"gasket": [Color(0.09, 0.09, 0.085), 0.74, 0.0, 0.0],
+	"port": [Color(0.14, 0.24, 0.29), 0.12, 0.28, 0.0],
 	"wood": [Color(0.42, 0.3, 0.18), 0.85, 0.0, 0.0],
 	"lens": [Color(0.9, 0.75, 0.4), 0.2, 0.0, 0.6],
 	"white": [Color(0.86, 0.84, 0.8), 0.9, 0.0, 0.0],
@@ -705,6 +709,12 @@ uniform sampler2D fabric_normal : hint_normal, filter_linear_mipmap_anisotropic,
 uniform sampler2D fabric_orm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D leather_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D leather_orm : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D steel_albedo : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
+uniform sampler2D steel_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D steel_orm : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float steel_scale = 0.0;
+uniform float steel_mean = 1.0;
+uniform float steel_normal_strength = 0.0;
 uniform float fabric_normal_strength = 0.0;
 uniform float leather_normal_strength = 0.0;
 uniform float fabric_roughness_floor = 0.7;
@@ -829,7 +839,21 @@ void fragment() {
 	float material_roughness = v_cus.r;
 	float cloth_ao = 1.0;
 	float material_metal = v_cus.g;
-	if (cls > 0.5) {
+	// Class 6 is weathered headgear. Sample only on those fragments, anchored to the head's rest pose.
+	if (cls > 5.5 && steel_scale > 0.0) {
+		vec3 weights = pow(abs(v_rest_nrm), vec3(4.0));
+		weights /= max(0.00001, weights.x + weights.y + weights.z);
+		vec3 paint = tri(steel_albedo, v_pos, weights, steel_scale);
+		vec3 orm = tri_detail_orm(steel_orm, v_pos, weights, steel_scale);
+		float l = dot(paint, vec3(0.2126, 0.7152, 0.0722)) / max(steel_mean, 0.001);
+		// Keep field paint and bare rolled edges distinct. Duller patches expose the warm oxide colour.
+		float oxide = smoothstep(0.62, 0.82, orm.g) * (1.0 - orm.b) * smoothstep(0.03, 0.13, paint.r - paint.b);
+		base = mix(base * mix(1.0, clamp(l, 0.38, 1.55), 0.54), paint, 0.52 * oxide);
+		cloth_ao = mix(1.0, orm.r, ao_amount);
+		material_roughness = clamp(material_roughness + (orm.g - 0.55) * roughness_amount, 0.22, 0.95);
+		material_metal = mix(material_metal, orm.b, 0.5) * (1.0 - oxide);
+		NORMAL = tri_detail_normal(steel_normal, v_pos, weights, NORMAL, VERTEX, steel_scale, steel_normal_strength);
+	} else if (cls > 0.5 && cls < 5.5) {
 		bool leathery = cls > 2.5 && cls < 4.5;
 		float sc = cls > 1.5 && cls < 2.5 ? knit_scale : (leathery ? leather_scale : fabric_scale);
 		vec3 weights = v_nrm;
@@ -1018,11 +1042,26 @@ static func kit_material(zombie_detail: bool = false) -> ShaderMaterial:
 			m.set_shader_parameter("detail_amount", 0.55)
 	if zombie_detail and not legacy_bodies and not "--legacy-zombie-materials" in OS.get_cmdline_user_args():
 		bind_fabric_pbr(m)
+		_bind_steel_pbr(m)
 		m.set_shader_parameter("decay_strength", 1.0)
 	if zombie_detail:
 		_look_uniforms(m)
 	_mats[mkey] = m
 	return m
+
+
+static func _bind_steel_pbr(m: ShaderMaterial) -> void:
+	var data: Dictionary = GLData.load_json("res://data/gravelight/zombie_materials.json")
+	if not bool(data.get("enabled", false)):
+		return
+	var steel: Dictionary = data["steel"]
+	for key: String in ["albedo", "normal", "orm"]:
+		var tex := load(str(steel[key])) as Texture2D
+		m.set_shader_parameter("steel_" + key, tex)
+		if key == "albedo":
+			m.set_shader_parameter("steel_mean", _linear_mean(tex))
+	m.set_shader_parameter("steel_scale", float(steel["scale"]))
+	m.set_shader_parameter("steel_normal_strength", float(steel["normal_strength"]))
 
 
 ## Also usable on a living portrait's private kit without applying undead effects.
@@ -1106,9 +1145,10 @@ static var legacy_bodies: bool = false
 static var _base: Dictionary = {}      # "m_medium" / "living:f_thin" -> {object name: arrays (bones remapped to the rig)}
 
 ## Detail class per part key for the kit shader's tiling fabric (CUSTOM0.a): 0 none, 1 wool, 2 knit, 3 leather,
-## 4 rubber / oilskin, 5 canvas / linen.
+## 4 rubber / oilskin, 5 canvas / linen, 6 weathered steel.
 const DETAIL: Dictionary = {"cloth": 1, "cloth2": 1, "navy": 1, "hat": 1, "armband": 1, "knit": 2, "leather": 3,
-	"glove": 4, "rubber": 4, "oilskin": 4, "white": 5, "patch": 5, "rope": 5}
+	"glove": 4, "rubber": 4, "oilskin": 4, "gasket": 4, "white": 5, "patch": 5, "rope": 5,
+	"helmet": 6, "painted_steel": 6, "rim_steel": 6}
 
 
 static func char_cfg() -> Dictionary:
@@ -2149,14 +2189,177 @@ static func stump_mesh() -> ArrayMesh:
 const EMBLEM_TEX: String = "res://assets/ours/characters/zombie_base/tex_armband_wiederkehr.png"
 
 
+## A continuous rolled skirt. At the forehead it lifts clear of the eyes,
+## with deeper protection around the ears and neck on the field helmet.
+static func _helmet_band(profile: Array[Vector3], key: String) -> Array:
+	const SIDES := 24
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ring: int in profile.size():
+		var row: Vector3 = profile[ring]   # radius, brow height, drop at the sides
+		var d := profile[mini(profile.size() - 1, ring + 1)] - profile[maxi(0, ring - 1)]
+		for i: int in SIDES:
+			var angle := TAU * float(i) / SIDES
+			var x := sin(angle)
+			var z := -cos(angle)
+			var t := clampf((z + 0.86) / 0.79, 0.0, 1.0)
+			var drop := t * t * (3.0 - 2.0 * t)
+			var tangent := Vector3(-z * row.x, -row.z * 6.0 * t * (1.0 - t) * x / 0.79, x * row.x * 1.06)
+			var down := Vector3(x * d.x, d.y - drop * d.z, z * d.x * 1.06)
+			st.set_normal(tangent.cross(down).normalized())
+			st.set_uv(Vector2(float(i) / SIDES, float(ring) / (profile.size() - 1)))
+			st.add_vertex(Vector3(x * row.x, row.y - drop * row.z, z * row.x * 1.06 + 0.008))
+			if ring == 0:
+				continue
+			var a := (ring - 1) * SIDES + i
+			var b := (ring - 1) * SIDES + (i + 1) % SIDES
+			for ix: int in [a, a + SIDES, b, b, a + SIDES, b + SIDES]:
+				st.add_index(ix)
+	return [st.commit(), Transform3D.IDENTITY, key]
+
+
+static func _steel_helmet(short_rim: bool) -> Array:
+	var radius := 0.148 if short_rim else 0.14
+	var crown := 0.156 if short_rim else 0.175
+	var drop := 0.0 if short_rim else 0.053
+	var edge := 0.163 if short_rim else 0.158
+	var y := 0.142 if short_rim else 0.154
+	var parts := [
+		_sph(radius, Vector3(0, crown, 0.008), "helmet", Vector3(1, 0.82 if short_rim else 0.74, 1.06), true, 24),
+		_helmet_band([Vector3(radius, crown, 0), Vector3(radius + 0.001, y + 0.01, drop * 0.68),
+			Vector3(radius + 0.005, y + 0.005, drop), Vector3(edge, y, drop)], "helmet"),
+		_helmet_band([Vector3(edge, y, drop), Vector3(edge + 0.001, y - 0.002, drop),
+			Vector3(edge - 0.002, y - 0.005, drop), Vector3(radius - 0.006, y - 0.002, drop)], "rim_steel"),
+		_helmet_band([Vector3(radius - 0.006, y - 0.002, drop), Vector3(0.105, y + 0.006, drop * 0.5)], "leather"),
+	]
+	for side: float in [-1.0, 1.0]:
+		var axis := Vector3(0, 0, PI * 0.5)
+		# Rolled air vent, hollow centre and liner rivet.
+		parts.append(_cyl(0.009, 0.009, 0.008, Vector3(side * (radius - 0.003), crown + 0.021, 0.006), "rim_steel", axis, Vector3.ONE, 10))
+		parts.append(_cyl(0.005, 0.005, 0.009, Vector3(side * (radius - 0.003), crown + 0.021, 0.006), "gasket", axis, Vector3.ONE, 8))
+		parts.append(_sph(0.008, Vector3(side * (radius - 0.014), crown + 0.003, -0.055), "rim_steel", Vector3.ONE, false, 7))
+		# One hanging strap is broken off just below its loop.
+		var h := 0.116 if side < 0 else 0.05
+		parts.append(_box(Vector3(0.009, h, 0.021), Vector3(side * 0.108, 0.129 - h * 0.5, -0.012), "leather", Vector3(0.15, 0, -0.06 * side)))
+		parts.append(_box(Vector3(0.012, 0.012, 0.026), Vector3(side * 0.11, 0.096, -0.017), "brass"))
+	return parts
+
+
+static func _field_cap(lamp: bool) -> Array:
+	var parts := [
+		_sph(0.128, Vector3(0, 0.208, 0), "hat", Vector3(1.0, 0.36, 1.07), true, 18),
+		_cyl(0.128, 0.121, 0.044, Vector3(0, 0.188, 0), "hat", Vector3.ZERO, Vector3(1, 1, 1.07), 18, false),
+		_cyl(0.125, 0.125, 0.015, Vector3(0, 0.174, 0), "leather", Vector3.ZERO, Vector3(1, 1, 1.07), 18, false),
+		_cyl(0.13, 0.13, 0.004, Vector3(0, 0.209, 0), "knit", Vector3.ZERO, Vector3(1, 1, 1.07), 18, false),
+		_cyl(0.1, 0.102, 0.009, Vector3(0, 0.166, -0.114), "leather", Vector3(-0.15, 0, 0), Vector3(1, 1, 0.72), 18),
+	]
+	for side: float in [-1.0, 1.0]:
+		parts.append(_cyl(0.007, 0.008, 0.008, Vector3(side * 0.117, 0.177, -0.049), "brass", Vector3(0, 0, PI * 0.5), Vector3.ONE, 8))
+	if lamp:
+		var axis := Vector3(PI * 0.5, 0, 0)
+		parts.append(_box(Vector3(0.05, 0.071, 0.023), Vector3(0, 0.211, -0.129), "leather"))
+		parts.append(_cyl(0.032, 0.031, 0.058, Vector3(0, 0.219, -0.155), "helmet", axis, Vector3.ONE, 14))
+		parts.append(_cyl(0.036, 0.036, 0.009, Vector3(0, 0.219, -0.184), "rim_steel", axis, Vector3.ONE, 14))
+		parts.append(_cyl(0.027, 0.027, 0.01, Vector3(0, 0.219, -0.186), "lens", axis, Vector3.ONE, 14))
+	else:
+		parts.append(_cyl(0.009, 0.01, 0.005, Vector3(0, 0.193, -0.136), "brass", Vector3(PI * 0.5, 0, 0), Vector3.ONE, 10))
+	return parts
+
+
+## A flanged pressure shell turned around the viewing port (-Z). The centre
+## stays open so the face and eyes show through the visor. Each profile is
+## [radius, depth], from the inner edge towards the back of the helmet.
+static func _pressure_band(profile: Array, key: String) -> Array:
+	const SIDES := 24
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in profile.size():
+		var p: Vector2 = profile[row]
+		var d: Vector2 = profile[mini(row + 1, profile.size() - 1)] - profile[maxi(row - 1, 0)]
+		for i in SIDES:
+			var angle := TAU * float(i) / SIDES
+			var x := cos(angle)
+			var y := sin(angle)
+			st.set_normal(Vector3(x * d.y, y * d.y / 0.94, -d.x).normalized())
+			st.set_uv(Vector2(float(i) / SIDES, float(row) / (profile.size() - 1)))
+			st.add_vertex(Vector3(x * p.x, 0.107 + y * p.x * 0.94, p.y))
+			if row == 0:
+				continue
+			var a := (row - 1) * SIDES + i
+			var b := (row - 1) * SIDES + (i + 1) % SIDES
+			for ix: int in [a, a + SIDES, b, b, a + SIDES, b + SIDES]:
+				st.add_index(ix)
+	return [st.commit(), Transform3D.IDENTITY, key]
+
+
+## Cached with the other gear in ZombieBody. All the collar, seal, fasteners
+## and helmet hardware merge into a single surface on the common head bone.
+static func _lunar_helmet_parts() -> Array:
+	var parts: Array = [
+		# A dark inner liner closes the gap below the chin when the head pitches down.
+		_pressure_band([Vector2(0.0, 0.158), Vector2(0.145, 0.083), Vector2(0.165, -0.018),
+			Vector2(0.145, -0.117), Vector2(0.110, -0.153)], "gasket"),
+		_pressure_band([Vector2(0.110, -0.153), Vector2(0.112, -0.184), Vector2(0.123, -0.189)], "port"),
+		_pressure_band([Vector2(0.123, -0.189), Vector2(0.129, -0.191), Vector2(0.135, -0.184)], "gasket"),
+		_pressure_band([Vector2(0.135, -0.184), Vector2(0.137, -0.189), Vector2(0.155, -0.189),
+			Vector2(0.161, -0.183), Vector2(0.161, -0.162)], "rim_steel"),
+		_pressure_band([Vector2(0.161, -0.162), Vector2(0.158, -0.151), Vector2(0.158, -0.134)], "gasket"),
+		_pressure_band([Vector2(0.158, -0.134), Vector2(0.173, -0.093), Vector2(0.185, -0.025),
+			Vector2(0.181, 0.045), Vector2(0.162, 0.094), Vector2(0.128, 0.138),
+			Vector2(0.081, 0.167), Vector2(0.038, 0.179), Vector2(0, 0.183)], "painted_steel"),
+		_cyl(0.165, 0.194, 0.054, Vector3(0, -0.046, 0), "gasket", Vector3.ZERO, Vector3.ONE, 20),
+		_cyl(0.198, 0.210, 0.028, Vector3(0, -0.082, 0), "rim_steel", Vector3.ZERO, Vector3.ONE, 20),
+		_cyl(0.208, 0.207, 0.009, Vector3(0, -0.100, 0), "brass", Vector3.ZERO, Vector3.ONE, 20),
+	]
+	for i in 12:
+		var a := TAU * i / 12.0
+		parts.append(_cyl(0.007, 0.008, 0.007, Vector3(0.146 * cos(a), 0.107 + 0.137 * sin(a), -0.191),
+			"brass", Vector3(PI * 0.5, 0, 0), Vector3.ONE, 6))
+	for side: float in [-1.0, 1.0]:
+		var axis := Vector3(0, 0, PI * 0.5)
+		parts.append(_cyl(0.066, 0.066, 0.037, Vector3(side * 0.181, 0.101, 0.003), "rim_steel", axis, Vector3.ONE, 14))
+		parts.append(_cyl(0.052, 0.052, 0.017, Vector3(side * 0.205, 0.101, 0.003), "gasket", axis, Vector3.ONE, 14))
+		parts.append(_cyl(0.031, 0.031, 0.012, Vector3(side * 0.218, 0.101, 0.003), "brass", axis, Vector3.ONE, 8))
+		parts.append(_box(Vector3(0.031, 0.057, 0.021), Vector3(side * 0.078, -0.076, -0.189), "brass"))
+		parts.append(_box(Vector3(0.036, 0.014, 0.013), Vector3(side * 0.078, -0.061, -0.203), "gasket"))
+	return parts
+
+
 ## Gear pieces hung on a bone attachment: name -> [bone, ArrayMesh]. Rolled per instance from the kit's gear table.
-static func gear_mesh(piece: String, female: bool = false) -> Array:
+static func gear_mesh(piece: String, female: bool = false, undead: bool = false) -> Array:
+	# Living characters use the original kit. Keep their cached geometry separate
+	# only for the pieces where the undead have a different silhouette.
+	var detailed := undead and piece in ["helmet", "ssh40", "cap", "lamp_cap", "sailor_cap", "goggles"]
 	var key: String = "gear:%s:%s" % [piece, "f" if female else "m"]
+	if detailed:
+		key += ":undead"
 	if _meshes.has(key):
 		return _meshes[key]
 	var bone: String = "Head"
 	var parts: Array = []
 	match piece:
+		"lunar_helmet":
+			parts = _lunar_helmet_parts()
+		"helmet", "ssh40" when detailed:
+			parts = _steel_helmet(piece == "ssh40")
+		"cap", "lamp_cap" when detailed:
+			parts = _field_cap(piece == "lamp_cap")
+		"sailor_cap" when detailed:
+			parts = [_sph(0.145, Vector3(0, 0.217, 0.002), "navy", Vector3(1.0, 0.26, 1.07), true, 18),
+				_cyl(0.145, 0.121, 0.036, Vector3(0, 0.199, 0.002), "navy", Vector3.ZERO, Vector3(1, 1, 1.07), 18),
+				_cyl(0.146, 0.146, 0.004, Vector3(0, 0.215, 0.002), "patch", Vector3.ZERO, Vector3(1, 1, 1.07), 18, false),
+				_cyl(0.124, 0.123, 0.023, Vector3(0, 0.174, 0), "gasket", Vector3.ZERO, Vector3(1, 1, 1.07), 18, false),
+				_box(Vector3(0.032, 0.011, 0.005), Vector3(0, 0.175, -0.132), "brass")]
+			for side: float in [-1.0, 1.0]:
+				parts.append(_box(Vector3(0.021, 0.135, 0.004), Vector3(side * 0.025, 0.111, 0.14), "navy", Vector3(-0.18, 0, side * 0.23)))
+		"goggles" when detailed:
+			parts = [_cyl(0.118, 0.118, 0.023, Vector3(0, 0.17, 0), "leather", Vector3(0.1, 0, 0), Vector3(0.9, 1, 1.01), 18, false),
+				_box(Vector3(0.034, 0.012, 0.009), Vector3(0, 0.178, -0.132), "brass")]
+			for side: float in [-1.0, 1.0]:
+				var axis := Vector3(PI * 0.5 + 0.3, 0, 0)
+				parts.append(_cyl(0.036, 0.034, 0.043, Vector3(side * 0.042, 0.175, -0.107), "gasket", axis, Vector3.ONE, 14))
+				parts.append(_cyl(0.032, 0.032, 0.012, Vector3(side * 0.042, 0.182, -0.13), "rim_steel", axis, Vector3.ONE, 14))
+				parts.append(_cyl(0.025, 0.025, 0.006, Vector3(side * 0.042, 0.184, -0.136), "lens", axis, Vector3.ONE, 14))
 		"helmet":
 			parts = [_sph(0.14, Vector3(0, 0.174, 0.008), "helmet", Vector3(1.0, 0.73, 1.06), true, 20),
 				_cyl(0.136, 0.155, 0.05, Vector3(0, 0.159, 0.015), "helmet", Vector3(0.19, 0, 0), Vector3(1.0, 1.0, 1.04), 20, false),
@@ -2283,12 +2486,12 @@ static func gear_mesh(piece: String, female: bool = false) -> Array:
 ## per material key, and adds no material. The armband's textured mark stays its own surface. With the look off
 ## (`--zombie-look=off`) it is gear_mesh's mesh.
 static func zombie_gear_mesh(piece: String, female: bool = false) -> Array:
-	var spec: Array = gear_mesh(piece, female)
 	if legacy_bodies or not ZombieWardrobe.enabled():
-		return spec
+		return gear_mesh(piece, female)
 	var key: String = "zgear:%s:%s" % [piece, "f" if female else "m"]
 	if _meshes.has(key):
 		return _meshes[key]
+	var spec: Array = gear_mesh(piece, female, true)
 	var src: ArrayMesh = spec[1]
 	var rest: Transform3D = ZombieRig.rest_global(str(spec[0]))
 	var acc: _SurfaceAcc = _SurfaceAcc.new()

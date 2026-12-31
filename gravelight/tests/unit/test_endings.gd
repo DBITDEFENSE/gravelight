@@ -75,13 +75,18 @@ func test_profile_keeps_the_endings_seen() -> void:
 	ProfileSave.profile = prof
 
 
+func test_mondlicht_titles_and_closing_line() -> void:
+	assert_eq(data["titles"]["cancel"], "FUNKSTILLE")
+	assert_eq(data["titles"]["renewal"], "SIGNAL RECEIVED")
+	assert_eq(GameOverScreen.closing_line(&"map04d_mondlicht"), "Funkstelle 7. No reply.")
+	assert_eq(GameOverScreen.closing_line(&"map00_crossroads"), "The account is closed.")
+
+
 func test_every_ending_line_is_written() -> void:
-	for id: String in ["OPR_M4D_SURE_01", "OPR_M4D_LAST_01", "OPR_M4D_RENEW_01", "WIV_M4D_END_01", "WIV_M4D_RENEW_01", "DUT_M4D_CANCEL_01", "PEG_M4D_CANCEL_01",
-			"DEA_M4D_CANCEL_01", "WRN_M4D_CANCEL_01", "WRN_M4D_END_01", "DUT_M4D_LASTWORD_01", "JAK_M4D_KEY_01", "DUT_M4D_RENEW_01", "PEG_M4D_RENEW_01",
-			"DUT_TERMS_READ_1", "WRN_TERMS_READ_3", "OPR_M4D_TERMS_2", "WIV_M4D_ESCALATE_01"]:
+	for id: String in ["OPR_M4D_LAST_01", "DUT_M4D_PILCH_02", "WRN_M4D_END_01", "DUT_M4D_LASTWORD_01", "JAK_M4D_KEY_01",
+			"DUT_M4D_RENEW_01", "PEG_M4D_RENEW_01", "DEA_M4D_RENEW_01", "WRN_M4D_RENEW_01"]:
 		assert_true(GLVO.lines.has(id), id + " is in lines.json")
-	assert_true((GLVO.rules.get("story_speakers", []) as Array).has("WIV"), "WIV is a story speaker")
-	assert_eq(GLVO.line_map_of("WIV_M4D_END_01", GLVO.lines["WIV_M4D_END_01"], GLVO.rules), "map04d", "an Act IV line")
+		assert_eq(GLVO.line_map_of(id, GLVO.lines[id], GLVO.rules), "map04d", "an Act IV line")
 	var squad: Array = []
 	for id2: Variant in GLVO.lines.keys():
 		var rec: Dictionary = GLVO.lines[id2]

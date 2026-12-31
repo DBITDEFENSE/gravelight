@@ -393,34 +393,34 @@
     },
     {
       "id": "INT_M4_CREWTAGS",
-      "title": "The Kranich's crew, on the racks",
+      "title": "The Kranich’s missing crew",
       "type": "DOC",
       "map": "4d",
-      "text": "Three rack tags from the fulfillment store, matched to the three harness tags from the Kranich's blisters.\n\nRIEDL, A. · Bordmechaniker · provided 2.V.45 · re-deployed RR-7 by fold, 9.V.45 · rack 2, bay 4.\nHAAS, W. · Bordschütze · provided 2.V.45 · re-deployed RR-7, 9.V.45 · rack 2, bay 5.\nPOHL, K. · Bordschütze · provided 2.V.45 · re-deployed RR-7, 9.V.45 · rack 2, bay 6.\n\n\"Provided\" is the crew list's word. The works' fitters wrote \"CREW: PROVIDED\" and did not ask by whom. The answer is on the tags, in the Provider's stamp: they were inventory before they were crew. Someone has scratched three strokes and a hook into every one of the three.",
+      "text": "Three tin tags in the supply depot. The serials match the tags left in the harnesses aboard the Kranich. The issue dates are a week earlier than the entries in the night log.\n\nMONDLICHT   /   PRESSURE SUITS   /   2.V.45\nRack 2, bay 4    RIEDL, A.    Flight engineer\nRack 2, bay 5    HAAS, W.    Gunner\nRack 2, bay 6    POHL, K.    Wireless operator\n\nA note in a thin schoolboy hand. “We were told we’d wake up over the Atlantic. I could see it when I opened my eyes. All of it at once.”",
       "placement": "fixed"
     },
     {
       "id": "INT_M4_RELAY",
-      "title": "The relay's model plate: RR-7 · MONDLICHT",
+      "title": "Station plan • Mondlicht",
       "type": "DOC",
       "map": "4d",
-      "text": "REGIONAL RETENTION RELAY RR-7 · \"MONDLICHT\"\nField units 3 and 4, 1938–39. Crater floor, near side, one kilometre from the anomaly.\n\nPURPOSE. To hold the regional Plan in force where the customer is unable to attend: the relay repeats the retention signal at the Earth without interruption. EXCEPTIONAL RETENTION.\n\nINVENTORY. Reception dome (landing pad, airlock). Concourse (model, forge unit 001, cabinets 2–3). Fulfillment store (racks, fold pad, conveyor). Retention hall (columns I–III, the sign). The Account (console, the first retained, one executive unit, attending remotely).\n\nNOTE, in a later hand: the forge has never been lit. The cabinets have never been filled. The model's little Earth is painted the wrong colour. Nobody has been here since the field units left, and the relay has not noticed.",
+      "text": "A brass plate on the model in the barracks. The floor plan bears the crane and cog of Werk Thalbach. Someone has traced a route through the dust with a finger.\n\nFUNKSTELLE 7   /   GERMAN ARMY SIGNALS   /   NEAR SIDE\n\nA   WACHE   /   Guard post\nB   UNTERKUNFT   /   Barracks\nC   ANTENNENHOF   /   Antenna yard. Check suit pressure.\nD   NACHSCHUB   /   Supply depot\nE   SENDEHALLE   /   Transmitter hall. Three sets in parallel.\nF   BEFEHLSSTAND   /   Command bunker. Emergency radio.\n\nA scrap of paper under the model’s little Earth reads “They know the call sign. They have no way of knowing who is at the key.”",
       "placement": "fixed"
     },
     {
       "id": "INT_M4_PILCH",
-      "title": "The first retained: a tag, and a theft report from 1938",
+      "title": "Jan Pilch’s missing persons file",
       "type": "DOC",
       "map": "4d",
-      "text": "TAG, stamped: PILCH, J. · KB · 11.XI.38.\n\nAttached, a carbon of a report from the Kaltenbrunn mortuary shed, 12 November 1938: \"One body removed overnight from shed 2. Pilch, Jan, 41, of the valley, killed in the salt on the 11th by a fall of roof. The shed was locked. The lock is undamaged. The night watchman reports a violet light at the shed window at about 03:00 and a sound he describes as 'a shop bell'. The family have been told he ran off. Recommend no further action.\"\n\nUnder the carbon, in the field units' hand: \"Retained. Impulse: clean. Repeating at the Earth from 14.XI.38. Signal reach at first light: the valley. By spring: the district.\"\n\nHe has been under this glass for seven years. His hand still moves.",
+      "text": "A miner’s tag and a carbon copy of a report from the Kaltenbrunn mortuary shed. The two sheets beneath it have the red stamp of Abteilung III.\n\nPILCH, JAN   /   KALTENBRUNN   /   11.XI.38\n\n12 November 1938. One body removed overnight from shed 2. Pilch, Jan, 41, of the valley, killed in the salt on the 11th by a fall of roof. The shed was locked. The lock is undamaged. The family have been told he ran off.\n\n14 November. First trial of the repeater. The fingers close once every five seconds. All three receiving stations report the same movement among the dead in the valley.\n\n11 May 1945. The signal reaches London. His hand still closes.",
       "placement": "fixed"
     },
     {
       "id": "INT_M4_SMILE",
-      "title": "A photograph of the crack, annotated \"customer-generated\"",
+      "title": "The Last Patrol",
       "type": "PHOTO",
       "map": "4d",
-      "text": "A print, 9 by 12, taken from the crater rim toward the anomaly, dated April 1945 in the field units' hand. A smile-shaped crack in the regolith, a kilometre long, the violet light inside it over-exposed to white.\n\nOn the back: \"The anomaly predates the relay. The relay was sited for it. It answers the signal; it did not originate it. Classification: customer-generated. No action.\"\n\nA second note, pencil, a different hand, recent: \"It blinked back at the men on the range in Nevada. It blinks at the Account Manager too. She does not like it. Nobody here is the customer. — D.M.\"",
+      "text": "A photograph pinned to a rock on the crater rim. Two men in pressure suits are waving at the camera. Behind them the aerials of Funkstelle 7 stand out against the Earth.\n\nOn the back, in German. “West of the mast, 10 May. Emil and Franz. I took this with ten seconds of air left. Save a bunk for each of us.”\n\nThe guard has added the last entry from his watch book.\n\n23.40   Three lamps over the ridge.\n23.42   Lost all three. No reply on the patrol frequency.\n04.10   Found the camera at the outer hatch. No tracks coming back.",
       "placement": "fixed"
     },
     {
@@ -457,10 +457,10 @@
     },
     {
       "id": "INT_M4_KUENDIGUNG",
-      "title": "Notice of Cancellation",
+      "title": "Operation Funkstille • Final transmission",
       "type": "DOC",
       "map": "4d",
-      "text": "A single sheet from the relay's console, printed on the Provider's own form, the one nobody printed. Across the top, in a hand that is not a machine's: KÜNDIGUNG. Below it, four signatures, and a fifth line left blank for whoever reads this next.\n\nThe Provider's note, stamped under the signatures: \"Not a cancellation. The account is on extended leave.\" Someone has crossed out \"extended leave\" and written: cancelled."
+      "text": "A narrow strip from the field printer in the command bunker. A second hand has pencilled in the replies from Earth.\n\nFUNKSTELLE 7   /   MONDLICHT   /   12 MAY 1945\n05.11   AN ALLE STELLEN. FUNKSTILLE. ENDE.\n           All stations, stand down. Maintain radio silence. Out.\n\n05.12   KALTENBRUNN. Bell has stopped.\n05.12   TOTENHAFEN. Quay clear.\n05.12   LONDON. The dead have fallen still.\n\nThe last line is in Dutch’s hand. “Someone go up to the inn and tell the Pilch family where we found Jan.”"
     },
     {
       "id": "INT_MARKE_ORDER",
@@ -487,10 +487,10 @@
     },
     {
       "id": "INT_MARKE_TERMS",
-      "title": "Terms of the Mark (the Provider's form)",
+      "title": "Night orders • Funkstelle 7",
       "type": "DOC",
       "map": "4d",
-      "text": "A single printed sheet on the reception desk under the bell, on the Provider's own form: a violet rule, the slogan in the corner. The one thing on the Moon that reads like a contract. Nobody has signed it.\n\nTERMS OF THE MARK. Regional edition, Sol-3.\n1. THE MARK. A retention token of substrate, chip-sized, placed at the customer's right hand or brow. The mark is the account. The account is the customer.\n2. TERM. The Plan runs for the customer's life and continues thereafter without interruption, renewal or notice. Death is not a cancellation event.\n3. SERVICE. For the duration of the term the customer's last engagement is sustained by the regional carrier (Earth) and the Regional Retention Relay (RR-7). Where the carrier is interrupted, service pauses; the Provider does not warrant the customer's condition during a pause.\n4. CONSIDERATION. Pay, rations and loyalty points are tallied against the mark by the Provider's regional engine. Points do not expire. Customers do not expire.\n5. TRANSFER. The mark may not be removed, sold or assigned. Removal does not end the Plan.\n6. CANCELLATION. See 2.\n7. RETENTION. Exceptional.\n\nAt the foot, a field for the customer's name, left blank. Beside it, in a later hand: Nobody read it. That was the product.",
+      "text": "A carbon copy of the night orders, folded under the guard’s blotter. The guard has put a box around the third entry. Translated from German.\n\nMONDLICHT   /   11 MAY 1945   /   NIGHT WATCH\n\n1. Admit relief parties through the barracks. Count the men on the way out and back. Leave the outer door shut if the numbers differ.\n2. Keep transmitters I, II and III on the air. Each carries the same order. A single working set is enough to keep the dead marching.\n3. If all three sets go off the air, the lock on the command bunker releases. Post a sentry at the radio. Only the watch officer may send the order FUNKSTILLE.\n\nIn pencil, with a line through it. “The watch officer is still on his feet. His pulse stopped yesterday.”",
       "placement": "fixed"
     },
     {
@@ -543,34 +543,34 @@
     },
     {
       "id": "INT_M4D_DELIVERY_LOG",
-      "title": "Field units 3 and 4: the delivery log, RR-7",
+      "title": "Night watch log • Funkstelle 7",
       "type": "DOC",
       "map": "4d",
-      "text": "DELIVERY LOG · FIELD UNITS 3 & 4 · RR-7 \"MONDLICHT\"\n\n1938-11. Relay hull, sections A to F. Signed for: unit 3.\n1939-02. Forge unit 001 (uncrated, not lit). Signed for: unit 4.\n1939-04. Racks, three. Hangers, twenty-seven. Signed for: unit 3.\n1939-06. Retention columns I-III. Sign, NOBODY CANCELS, letters 13. Signed for: unit 4.\n1939-08. Executive unit (remote attendance). Signed for: nobody. Signed for itself.\n1945-05. Inventory, Kranich, three (RIEDL, HAAS, POHL). Racked, bay 4-6. Signed for: unit 3.\n\nThe last column, every entry: DELIVERED BEFORE YOU ASKED.\nUnits 3 and 4 still walk the rim. They do not come in. Their lamps are on a timer.",
+      "text": "A black oilcloth book left open on the landing pad. The last watch has kept the log in pencil.\n\n9 MAY   Three men from the Kranich brought in under guard. Drew suits from rack two.\n10 MAY   Patrol overdue. The corporal has gone out to flash the recognition signal.\n11 MAY   Received orders to surrender from three different stations on Earth. The captain tore the paper out of the set. The order to advance is still going out on all three transmitters.\n12 MAY   Landing lights on. No flight expected.\n\nThe pencil has gone through the paper under the last entry.",
       "placement": "fixed"
     },
     {
       "id": "INT_M4D_HAAS_TAG",
-      "title": "A tag on a hanger: rack 2, bay 5",
+      "title": "Haas’s suit tag • Rack 2, bay 5",
       "type": "DOC",
       "map": "4d",
-      "text": "HAAS, K.\nBORDSCHUETZE\nPROVIDED 2.V.45\nRR-7 · RACK 2 · BAY 5\n\nOn the back, scratched with a fingernail through the stencil, in a hand that kept slipping: K. HAAS. LANDSBERG. MUTTER: ELSE. NOT INVENTORY.",
+      "text": "A tin tag on a hanger beside Pohl’s empty bay. The back bears several lines scratched through the black paint.\n\nHAAS, W.\nBORDSCHÜTZE   /   2.V.45\nFUNKSTELLE 7   /   RACK 2   /   BAY 5\n\n“Landsberg. My mother’s name is Else. If you get back to the airfield, ask them to put my name back on the crew list.”",
       "placement": "fixed"
     },
     {
       "id": "INT_M4D_RELAY_CARD",
-      "title": "The relay's maintenance card, feed 2",
+      "title": "Antenna yard • Watchkeeper’s card",
       "type": "DOC",
       "map": "4d",
-      "text": "RR-7 · FEED 2 · MAINTENANCE CARD\n\nHEATERS: economy mode. The relay will run its suits' heaters from the mast when a customer requests comfort (breaker, concourse north). Comfort is billed.\nYARD: the plates launch authorised personnel only. All personnel are authorised.\nDEBRIS: the crater floor receives scheduled maintenance from above. Shelter is provided in the modules. The yard is not a module.\nVENT 1 (the Account): opens to the shaft. Returned items are not refunded.\nTERMINATOR: the relay's night lasts fourteen of the Earth's days. Plan accordingly. We have.",
+      "text": "A grease-stained card wired to the junction box at the foot of the dish. Three short lines on the back are still legible.\n\nHEATERS   /   Breaker at the north end of the barracks. Switch on before the shadow reaches the mast.\nAIR   /   Two posts in the yard. Check the gauge before you cross.\nDEBRIS   /   Take cover inside at the first warning.\n\nUnderneath, in blue pencil. “The ground goes dark in minutes. The night lasts a fortnight.”",
       "placement": "fixed"
     },
     {
       "id": "INT_M4D_FLIGHT_CARD",
-      "title": "The LANTERN's flight card",
+      "title": "LANTERN • Flight card",
       "type": "DOC",
       "map": "4d",
-      "text": "LANTERN · CAPSULE 2 · FLIGHT CARD (kept by the hatch, pencil, Rourke's hand crossed out and the rest in another)\n\nT+0 burn. T+9 min, the coast. T+3 days 2 h, the far side's shadow; the relay's pad lights came on before we asked.\nCREW: Rourke (pilot; the line crossed through). PAYLOAD: \"personnel, four, plus one\" — the plus one is not written by me.\nRETURN: no return leg is printed on this card. There is a box for it. Somebody has drawn a small smile in the box.",
+      "text": "A pencil log clipped by the capsule hatch. Rourke’s name is crossed out. Another hand has filled in the last two lines.\n\nLANTERN   /   CAPSULE 2\nT + 9 MIN   Coasting. Last contact with the range.\nT + 3 DAYS   Pad lights below. Six buildings under the rim. Picking up German on the short wave.\n\n“They’re still sending the order to advance. Does anyone up here know the war in Europe is over?”",
       "placement": "fixed"
     },
     {

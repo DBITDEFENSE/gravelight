@@ -1,5 +1,5 @@
 {
-  "_doc": "Map 4 'Fernflug' Act IV: Mondlicht, the relay station (UPDATE 07, docs/MAP4_FERNFLUG.md §6, DECISIONS T-112/T-113). map_key: the story-prop / intel key. act: the act block (RoundManager: rounds are ACT IV · n from match round start_round = 30, named here so the act numbers right whatever is built before it; gravity_scale / slide_distance_mult / vacuum are the map-wide physics GameState.apply_act_physics reads; the boss is summoned when its zone opens, not on a round; the renewal fallback renews the plan at act round renewal_fallback_act_round if the Account was never opened). zones: vacuum = no air (the AIR gauge); roam = open ground. earth: the sky object. solar_flare: the special round. columns: the three retention columns and the sign. renewal: the bad ending's clock. endings: the runners' timings. No exfil: this act ends the campaign (cancel_ending / renewal_ending).",
+  "_doc": "Mondlicht, May 1945. The German lunar garrison broadcasts the signal that keeps the dead moving. Old map, zone, quest and ending keys are retained for saves and network state.",
   "map_key": "4d",
   "act": {
     "index": 4,
@@ -17,12 +17,6 @@
       "air_post_radius": 2.0,
       "bot_leave_air": 8.0
     },
-    "boss": {
-      "id": "account_manager",
-      "on_zone": "F_CORE",
-      "arena_zone": "F_CORE",
-      "returns_after_rounds": 0
-    },
     "events": {
       "lowg_vo_round": 1,
       "spread_from_round": 3,
@@ -31,30 +25,30 @@
   },
   "zones": {
     "A_RECEPTION": {
-      "name": "Reception",
+      "name": "Guard Post",
       "level": 0,
       "spawn": true
     },
     "B_CONCOURSE": {
-      "name": "Concourse",
+      "name": "Barracks",
       "level": 0
     },
     "C_YARD": {
-      "name": "The Yard",
+      "name": "Antenna Yard",
       "level": 0,
       "vacuum": true,
       "roam": true
     },
     "D_FULFILLMENT": {
-      "name": "Fulfillment",
+      "name": "Supply Depot",
       "level": 0
     },
     "E_HALL": {
-      "name": "Retention Hall",
+      "name": "Transmitter Hall",
       "level": 0
     },
     "F_CORE": {
-      "name": "The Account",
+      "name": "Command Bunker",
       "level": 0,
       "requires_flag": "account_open"
     }
@@ -123,14 +117,12 @@
     "ganger",
     "suited",
     "jumpjockey",
-    "backorder",
-    "account_manager",
-    "shield_cell"
+    "backorder"
   ],
-  "roster_doc": "jumpjockey and backorder are Act III's types (the Groom Lake build defines them in enemies.json; this act lists them by id: enemies.json `maps` admits them here, max_active 4 / 3). suited and shield_cell are this act's.",
+  "roster_doc": "The suited garrison patrols the vacuum. The bunker is defended by waves of soldiers from the hall.",
   "glasshide_from_act_round": 99,
   "spawn_table": {
-    "_doc": "windows = the domes' service hatches (closets outside the hull); ground = emerge points (the regolith, the conveyor, the nave's floor); catwalk = the leap points (Catwalk_C_YARD_n, and the hall's Catwalk_E_HALL_n since UPDATE 10 / T-158): the Moon's leapers (MoonLowG) rise there and come down at you from above. The Account has no spawns: the horde comes through its one door and the Manager brings the crew through the pad.",
+    "_doc": "Service hatches, ground spawns and low-gravity leap points. Radio defence waves enter the bunker through the hall.",
     "A_RECEPTION": {
       "windows": 2,
       "ground": 1
@@ -177,7 +169,7 @@
     "spread_cap": 0.6,
     "spread_points": 40,
     "fade_seconds": 60.0,
-    "_doc_reverse": "UPDATE 10 §3 (T-158): the Earthrise beats. The violet spread grows with the act's rounds and REVERSES as the Kuendigung's cancel steps complete: each completed step of reverse_steps (in reverse_quest) takes 1/n of the spread away (EarthSky.reversed_spread); all of them (s18_cancel is CANCEL) turn the night side dark_blue. vo_dim: by the number of steps done, the Operator and Wren notice (two lines each); vo_spread: by act round, a line as the violet grows.",
+    "_doc_reverse": "Each completed sabotage step weakens the signal on Earth. The last order takes the network off air.",
     "reverse_quest": "map04_kuendigung",
     "reverse_steps": [
       "s15_columns",
@@ -194,7 +186,7 @@
         "WRN_M4D_EARTH_DIM_02"
       ],
       "3": [
-        "OPR_M4D_EARTH_DIM_02"
+        "OPR_M4D_FUNK_DIM"
       ]
     },
     "vo_spread": {
@@ -273,11 +265,11 @@
     },
     "banner": "SOLAR FLARE",
     "retained_banner": "DUST STORM",
-    "vo_start": "OPR_M4D_FLARE_01",
+    "vo_start": "OPR_M4D_FUNK_FLARE",
     "vo_end": "OPR_M4D_FLARE_END_01"
   },
   "columns": {
-    "_doc": "The three retention columns in the hall (RetentionColumn): read the terms plate (hold read_seconds; a Lodestone lift on the cap sets cap_lifted_N and the hold is lifted_read_seconds), the cap lifts, the lattice goes dark, a letter falls off NOBODY CANCELS, the Backorders wake. All three dark: flag account_open (the Account door). panels: which fine-print panel each plate quotes (the TERMS_READ_N category reads it aloud).",
+    "_doc": "Intercept the call signs at the east air post. Pull each transmitter fuse in any order. A Lodestone hit on the cap exposes the fuse for a faster pull.",
     "ids": [
       "column_1",
       "column_2",
@@ -301,47 +293,38 @@
       ]
     ],
     "panels": [
-      "panel.skyhook_sekt",
-      "panel.magpie_mead",
-      "panel.fine_print_fernet"
+      "ADLER",
+      "FALKE",
+      "WOLF"
     ],
     "read_seconds": 4.0,
     "lifted_read_seconds": 1.0,
     "sign": {
-      "text": "NOBODY CANCELS",
+      "text": "SENDER  3/3",
       "position": [
         28.0,
         6.4,
         -15.6
       ],
-      "letters_per_column": [
-        1,
-        2,
-        3
-      ],
       "stages": [
-        "NOBODY CANCELS",
-        "NOBODY C NCELS",
-        "NOBOD  C NC LS",
-        "N B D  C N  LS"
+        "SENDER  3/3",
+        "SENDER  2/3",
+        "SENDER  1/3",
+        "FUNKSTILLE"
       ]
     },
-    "vo_opr": [
-      "OPR_M4D_COLUMN_01",
-      "OPR_M4D_COLUMN_02",
-      "OPR_M4D_COLUMN_03"
-    ]
+    "burst": 3
   },
   "renewal": {
-    "_doc": "The bad ending's clock (renewal_ending.gd): starts at the Manager's RENEWAL phase, real seconds; warn_at are the Operator's warnings (seconds left); the plan also renews on its own at the act's renewal_fallback_act_round if the Account was never opened. The key turning (the cancel ending) stops it.",
+    "_doc": "Time to the next transmission. Opening the command bunker or reaching the last act round starts the countdown. The stand-down order stops it.",
     "seconds": 360.0,
     "warn_at": [
       180.0,
       60.0
     ],
     "vo_warn": [
-      "OPR_M4D_RENEW_WARN_01",
-      "OPR_M4D_RENEW_WARN_02"
+      "OPR_M4D_FUNK_WARN_1",
+      "OPR_M4D_FUNK_WARN_2"
     ]
   },
   "arrival": {
@@ -358,11 +341,11 @@
       6
     ],
     "vo_arrive": [
-      "OPR_M4D_ARRIVE_01",
-      "OPR_M4D_ARRIVE_02"
+      "OPR_M4D_FUNK_BASE",
+      "OPR_M4D_FUNK_POST"
     ],
     "vo_lowg": "OPR_M4D_LOWG_01",
-    "vo_vacuum": "OPR_M4D_VACUUM_01",
+    "vo_vacuum": "PEG_M4D_VACUUM_01",
     "vo_crucible": "OPR_M4D_CRUCIBLE_01"
   },
   "endings": {
@@ -431,17 +414,14 @@
       ]
     },
     "vo_cross": [
-      "OPR_M4D_TERM_01",
       "OPR_M4D_TERM_02",
-      "OPR_M4D_TERM_03",
       "OPR_M4D_TERM_04",
-      "OPR_M4D_TERM_05",
       "OPR_M4D_TERM_06"
     ],
-    "vo_glare": "OPR_M4D_GLARE_01"
+    "vo_glare": "OPR_M4D_FUNK_SUN"
   },
   "heaters": {
-    "_doc": "UPDATE 10 §3 (T-158, the Bar's row 9): the relay heaters' breaker (HeaterSwitch) on the concourse's north wall by the yard airlock: a free hold; the domes' lights come up in dome_order every dome_gap s, the mast surges, the airlocks cycle, the perks wake, burst Gangers at burst_points after burst_after s, the Operator (vo). Sets flag heaters_on.",
+    "_doc": "UPDATE 10 §3 (T-158, the Bar's row 9): the relay heaters' breaker (HeaterSwitch) on the north barracks wall by the yard airlock: a free hold; the domes' lights come up in dome_order every dome_gap s, the mast surges, the airlocks cycle, the perks wake, burst Gangers at burst_points after burst_after s, the Operator (vo). Sets flag heaters_on.",
     "at": [
       -7.5,
       0.0,
@@ -481,7 +461,7 @@
         4
       ]
     ],
-    "vo": "OPR_M4D_HEATERS_01"
+    "vo": "OPR_M4D_FUNK_HEAT"
   },
   "low_g": {
     "_doc": "UPDATE 10 §3 (T-158, contract C6 `low_g`): JumpPad plates (pads: name, at, to = the landing spot, flight_s = the arc's time in the air under the act's gravity, zone); the yard's crater (crater: centre, rim radius, rim height, the gaps' bearings in degrees and width) is crossed by pad YardPad_S -> its north rim and back by YardPad_N; the leapers: Gangers that rise at a Catwalk_* point leap at a chasing target leap_min_m..leap_max_m away in a high slow arc (air_seconds under the zombies' Moon gravity, cooldown); shot in the air they fall and die; a landing staggers players within land_radius. The fling into space: a Lodestone fling in a vacuum zone whose speed (m/s) is at least fling_speed sends the zombie up and out (a kill credited to the flinger plus orbit_scrip, a fading scream, a streak): the HUD counts SENT TO ORBIT.",
@@ -597,14 +577,11 @@
     "fling_speed": 15.0,
     "orbit_scrip": 120,
     "vo_pad": "OPR_M4D_PAD_01",
-    "vo_orbit": "OPR_M4D_ORBIT_01",
-    "vo_orbit_more": [
-      "OPR_M4D_ORBIT_02",
-      "OPR_M4D_ORBIT_03"
-    ]
+    "vo_orbit": "OPR_M4D_FUNK_ORBIT",
+    "vo_orbit_more": []
   },
   "meteor_shower": {
-    "_doc": "UPDATE 10 §3 (T-158, contract C6 `meteor_shower`; the Bar's row 14 with the shaft grate): a round event on match rounds first_round, first_round + every, ... (never on a special round). The relay warns warn_seconds ahead (klaxon, the Operator's 'scheduled maintenance', a banner), then for seconds the yard (yard_box [x0, z0, x1, z1]) takes impacts_per_s small impacts: each a falling streak (fall_s) and a strike radius_m wide (zombies die, players take player_damage at the centre, falling off to the edge), a crater mark that fades after mark_seconds, dust. Every aim_every-th impact lands within aim_m of a player standing in the yard, telegraphed by a ring tele_s ahead. Shelter in the modules: nothing lands under a roof. Host-owned: the host picks every point and mirrors it.",
+    "_doc": "UPDATE 10 §3 (T-158, contract C6 `meteor_shower`; the Bar's row 14 with the shaft grate): a round event on match rounds first_round, first_round + every, ... (never on a special round). The relay warns warn_seconds ahead (klaxon, the Operator's meteor alert, a banner), then for seconds the yard (yard_box [x0, z0, x1, z1]) takes impacts_per_s small impacts: each a falling streak (fall_s) and a strike radius_m wide (zombies die, players take player_damage at the centre, falling off to the edge), a crater mark that fades after mark_seconds, dust. Every aim_every-th impact lands within aim_m of a player standing in the yard, telegraphed by a ring tele_s ahead. Shelter in the modules: nothing lands under a roof. Host-owned: the host picks every point and mirrors it.",
     "first_round": 33,
     "every": 6,
     "warn_seconds": 10.0,
@@ -618,14 +595,14 @@
     "tele_s": 1.2,
     "fall_s": 0.9,
     "mark_seconds": 30.0,
-    "banner": "SCHEDULED MAINTENANCE",
-    "vo_warn": "OPR_M4D_METEOR_WARN_01",
-    "vo_start": "OPR_M4D_METEOR_01",
-    "vo_end": "OPR_M4D_METEOR_END_01",
+    "banner": "INCOMING METEORS   /   TAKE COVER",
+    "vo_warn": "OPR_M4D_FUNK_FALL",
+    "vo_start": "OPR_M4D_FUNK_SHELTER",
+    "vo_end": "OPR_M4D_FUNK_CLEAR",
     "capsule": {"after_s": 4.0, "tele_s": 2.4, "land_box": [-16.0, 68.0, 16.0, 92.0], "ammo_out": 3, "beacon_s": 60.0, "banner": "A SUPPLY CAPSULE CAME DOWN IN THE YARD", "_doc": "T-274: after each shower ends (after_s) a supply capsule comes down on the yard's open ground in land_box [x0, z0, x1, z1] (the ring and the streak tele_s ahead; the dead under it die, nobody living is hurt): the capsule lies in its crater with a beacon blinking beacon_s, ammo_out tins (AmmoDrop) round it. It follows the shower's own schedule; dev console: meteors capsule"}
   },
   "shaft_grate": {
-    "_doc": "UPDATE 10 §3 (T-158, the Bar's row 14): the Account's floor vent over the dish's vacuum shaft, just inside the Account's one door (where the horde comes in). A lever (cost, like the other traps) opens the grate for open_seconds: zombies on it (radius_m) are drawn down the shaft (a kill with a long fall and the vent's roar), and a zombie the Lodestone flings onto the open grate drops too; players on it are thrown clear (push_mps) and take player_damage. cooldown s.",
+    "_doc": "UPDATE 10 §3 (T-158, the Bar's row 14): the command bunker's floor vent over the dish's vacuum shaft, just inside the bunker door (where the horde comes in). A lever (cost, like the other traps) opens the grate for open_seconds: zombies on it (radius_m) are drawn down the shaft (a kill with a long fall and the vent's roar), and a zombie the Lodestone flings onto the open grate drops too; players on it are thrown clear (push_mps) and take player_damage. cooldown s.",
     "grate": [
       28.0,
       0.0,
@@ -643,7 +620,7 @@
     "cooldown": 60.0,
     "player_damage": 25.0,
     "push_mps": 7.0,
-    "vo": "OPR_M4D_SHAFT_01"
+    "vo": "OPR_M4D_FUNK_VENT"
   },
   "_takedown_spots_doc": "UPDATE 27 (T-361): world spots for takedowns, {kind: table | hazard, at: [x, y, z], r}: a body within takedowns.json pick.world_reach_m + r of one opens that kind's world move. Listed by tools_src/probe_takedown_spots.gd from the scene's node names (`from`); data only, no scene, navmesh or collision change. Windows (barricades), the hazard traps, walls and the shove ledges are found at run time.",
   "takedown_spots": [

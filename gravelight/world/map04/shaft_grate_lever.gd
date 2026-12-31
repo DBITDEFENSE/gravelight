@@ -81,7 +81,7 @@ func pull() -> void:
 	Net.mirror(self, &"_net_cool", [cool_left])
 	if not _said:
 		_said = true
-		GLVO.play(StringName(str(cfg.get("vo", "OPR_M4D_SHAFT_01"))))
+		GLVO.play(StringName(str(cfg.get("vo", "OPR_M4D_FUNK_VENT"))))
 	print("[m4d] the vent opens (%d)" % uses)
 
 

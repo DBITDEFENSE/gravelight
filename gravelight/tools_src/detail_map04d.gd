@@ -4,11 +4,11 @@ extends RefCounted
 ##
 ## - mat(key): the act's materials, cached so merge_static_meshes batches them. Textured keys are surface_pbr
 ##   ShaderMaterials on the Poly Haven sets filed under assets/third_party/polyhaven/ (world-triplanar, so the
-##   batches need no UVs); flat keys are Darkmatter's palette (violet #c07dff, amber cracks, chrome, graphite).
+##   batches need no UVs); painted steel and amber pilot lights share a small palette.
 ## - blk/obx/cyl/ball/cone: Props-style primitives with those materials.
 ## - lathe()/paraboloid(): ArrayMesh silhouettes (the capsule, the dish) without Blender.
-## - sign(): a label in Darkmatter's corporate type (IBM Plex Sans, light weight, wide tracking) on a real panel.
-## - strip(): a chrome luminaire with its glowing tube; patch(): a feathered regolith detail (moon_patch.gdshader).
+## - sign(): a punched enamel plate, heavy lettering and a yellow route tab.
+## - strip(): a row of shaded work lights; patch(): a feathered regolith detail (moon_patch.gdshader).
 ## - tag_lights(): `zone` meta on every light by position (contract C4 counts shadowed lights per zone).
 
 const PBR_SHADER: String = "res://assets/materials/shaders/surface_pbr.gdshader"
@@ -16,50 +16,52 @@ const PATCH_SHADER: String = "res://gravelight/world/map04/moon_patch.gdshader"
 const TEX: String = "res://assets/third_party/polyhaven/%s/textures/%s_%s.png"
 const FONT_PATH: String = "res://assets/third_party/google_fonts/ibm-plex-sans/IBMPlexSans-Variable.ttf"
 
-const VIOLET: Color = Color(0.753, 0.49, 1.0)     # #c07dff, Darkmatter's brand violet
+const IVORY: Color = Color(1.0, 0.93, 0.75)
+const WARM: Color = Color(1.0, 0.78, 0.52)
 const AMBER: Color = Color(1.0, 0.62, 0.22)
 const COLD: Color = Color(0.82, 0.9, 1.0)
 
 ## key -> [set folder, file id, tile metres, tint, [rough_min, rough_max], metallic_mul, grime, normal_strength, albedo]
 ## albedo "" uses the set's own; "white" swaps in a neutral albedo (the set's relief and wear, the tint's colour).
 const PBR: Dictionary = {
-	"floor_a": ["marble-tiles", "marble_tiles", 3.2, [0.98, 0.98, 1.04], [0.12, 0.5], 0.0, 0.08, 0.8, ""],
-	"floor_b": ["terrazzo-tiles", "terrazzo_tiles", 1.4, [0.62, 0.48, 0.98], [0.1, 0.45], 0.0, 0.1, 0.7, ""],
+	"floor_a": ["concrete-floor-worn-001", "concrete_floor_worn_001", 3.6, [1.0, 0.99, 0.94], [0.35, 0.88], 0.0, 0.26, 0.9, ""],
+	"floor_b": ["wood-floor-worn", "wood_floor_worn", 2.8, [0.88, 0.87, 0.79], [0.38, 0.9], 0.0, 0.26, 0.9, ""],
 	"floor_d": ["concrete-floor-painted", "concrete_floor_painted", 2.6, [0.9, 0.97, 1.12], [0.3, 0.85], 0.0, 0.25, 1.0, ""],
-	"floor_e": ["granite-tile", "granite_tile", 2.3, [0.78, 0.7, 0.98], [0.06, 0.4], 0.0, 0.05, 0.8, ""],
-	"floor_f": ["marble-tiles", "marble_tiles", 1.2, [0.34, 0.27, 0.46], [0.05, 0.3], 0.0, 0.05, 0.7, ""],
+	"floor_e": ["concrete-floor-worn-001", "concrete_floor_worn_001", 4.0, [0.78, 0.83, 0.82], [0.35, 0.86], 0.0, 0.3, 1.0, ""],
+	"floor_f": ["concrete-floor-painted", "concrete_floor_painted", 3.8, [0.71, 0.76, 0.67], [0.25, 0.72], 0.0, 0.28, 1.0, ""],
+	"bunker": ["concrete-wall-004", "concrete_wall_004", 3.3, [1.0, 0.98, 0.9], [0.4, 0.9], 0.0, 0.32, 1.0, ""],
+	"billet": ["grey-plaster", "grey_plaster", 2.7, [0.9, 0.96, 0.82], [0.42, 0.89], 0.0, 0.29, 0.8, ""],
+	"hall_wall": ["dirty-concrete", "dirty_concrete", 4.5, [0.9, 0.92, 0.87], [0.46, 0.93], 0.0, 0.24, 1.15, ""],
+	"field_steel": ["green-metal-rust", "green_metal_rust", 2.5, [0.86, 0.88, 0.88], [0.38, 0.74], 0.42, 0.17, 0.7, ""],
 	"regolith": ["moon-dusted-01", "moon_dusted_01", 2.4, [0.46, 0.46, 0.48], [0.82, 1.0], 0.0, 0.0, 1.2, ""],
 	"regolith_far": ["moon-dusted-01", "moon_dusted_01", 7.0, [0.32, 0.32, 0.34], [0.85, 1.0], 0.0, 0.0, 1.0, ""],
 	"rim_rock": ["moon-dusted-01", "moon_dusted_01", 3.2, [0.3, 0.3, 0.32], [0.85, 1.0], 0.0, 0.0, 1.6, ""],
-	"wall_d": ["box-profile-metal-sheet", "box_profile_metal_sheet", 2.0, [0.66, 0.68, 0.72], [0.3, 0.7], 0.6, 0.1, 1.0, "white"],
-	"hull": ["box-profile-metal-sheet", "box_profile_metal_sheet", 3.0, [0.74, 0.74, 0.76], [0.4, 0.8], 0.3, 0.3, 0.6, "white"],
+	"wall_d": ["box-profile-metal-sheet", "box_profile_metal_sheet", 2.0, [0.55, 0.58, 0.51], [0.3, 0.7], 0.6, 0.1, 1.0, "white"],
+	"hull": ["box-profile-metal-sheet", "box_profile_metal_sheet", 3.0, [0.45, 0.48, 0.41], [0.4, 0.8], 0.3, 0.3, 0.6, "white"],
 }
 
 ## key -> [albedo, roughness, metallic, emission colour (or null), emission energy, alpha (1 = opaque)]
 const FLAT: Dictionary = {
-	"dm_white": [Color(0.86, 0.86, 0.88), 0.22, 0.0, null, 0.0, 1.0],
-	"dm_offwhite": [Color(0.7, 0.7, 0.73), 0.3, 0.0, null, 0.0, 1.0],
-	"dm_violet": [Color(0.38, 0.22, 0.6), 0.35, 0.0, null, 0.0, 1.0],
-	"dm_violet_hall": [Color(0.24, 0.12, 0.4), 0.3, 0.0, null, 0.0, 1.0],
-	"dm_violet_deep": [Color(0.09, 0.04, 0.16), 0.3, 0.0, null, 0.0, 1.0],
-	"dm_graphite": [Color(0.06, 0.06, 0.07), 0.38, 0.2, null, 0.0, 1.0],
-	"dm_f_wall": [Color(0.2, 0.14, 0.27), 0.32, 0.1, null, 0.0, 1.0],
-	"dm_chrome": [Color(0.82, 0.82, 0.85), 0.22, 0.45, null, 0.0, 1.0],
-	"dm_chrome_dark": [Color(0.45, 0.44, 0.48), 0.28, 0.4, null, 0.0, 1.0],
-	"dm_steel_dark": [Color(0.3, 0.3, 0.32), 0.45, 0.3, null, 0.0, 1.0],
-	"dm_black_glass": [Color(0.015, 0.012, 0.025), 0.05, 0.5, null, 0.0, 1.0],
-	"dm_glow_violet": [Color(0.3, 0.16, 0.42), 0.4, 0.0, Color(0.753, 0.49, 1.0), 3.2, 1.0],
-	"dm_glow_violet_soft": [Color(0.2, 0.1, 0.3), 0.4, 0.0, Color(0.6, 0.36, 0.95), 1.4, 1.0],
-	"dm_glow_white": [Color(0.8, 0.85, 0.9), 0.4, 0.0, Color(0.82, 0.9, 1.0), 3.0, 1.0],
+	"cream": [Color(0.76, 0.73, 0.62), 0.64, 0.0, null, 0.0, 1.0],
+	"olive": [Color(0.22, 0.25, 0.18), 0.56, 0.1, null, 0.0, 1.0],
+	"signal_red": [Color(0.56, 0.1, 0.055), 0.65, 0.0, null, 0.0, 1.0],
+	"ochre": [Color(0.86, 0.57, 0.19), 0.58, 0.0, null, 0.0, 1.0],
+	"girder": [Color(0.13, 0.15, 0.14), 0.52, 0.24, null, 0.0, 1.0],
+	"dm_graphite": [Color(0.09, 0.1, 0.09), 0.48, 0.2, null, 0.0, 1.0],
+	"dm_chrome": [Color(0.52, 0.51, 0.46), 0.38, 0.45, null, 0.0, 1.0],
+	"dm_chrome_dark": [Color(0.35, 0.36, 0.33), 0.42, 0.4, null, 0.0, 1.0],
+	"dm_steel_dark": [Color(0.25, 0.28, 0.27), 0.45, 0.3, null, 0.0, 1.0],
+	"dm_black_glass": [Color(0.015, 0.019, 0.018), 0.13, 0.5, null, 0.0, 1.0],
+	"pilot": [Color(0.48, 0.25, 0.07), 0.4, 0.0, Color(1.0, 0.59, 0.16), 1.55, 1.0],
+	"dm_glow_white": [Color(0.89, 0.88, 0.85), 0.4, 0.0, Color(1.0, 0.88, 0.68), 2.8, 1.0],
 	"dm_glow_amber": [Color(0.4, 0.22, 0.06), 0.4, 0.0, Color(1.0, 0.62, 0.22), 3.0, 1.0],
 	"dm_glow_red": [Color(0.3, 0.04, 0.03), 0.4, 0.0, Color(1.0, 0.16, 0.1), 3.0, 1.0],
-	"dm_glow_screen": [Color(0.05, 0.03, 0.08), 0.2, 0.0, Color(0.55, 0.35, 0.9), 1.2, 1.0],
+	"dm_glow_screen": [Color(0.07, 0.09, 0.06), 0.2, 0.0, Color(0.5, 0.75, 0.5), 1.2, 1.0],
 	"dm_glass": [Color(0.75, 0.8, 0.9), 0.02, 0.0, null, 0.0, 0.12],
-	"dm_glass_violet": [Color(0.55, 0.35, 0.85), 0.04, 0.0, null, 0.0, 0.2],
+	"wire_glass": [Color(0.6, 0.67, 0.6), 0.04, 0.0, null, 0.0, 0.2],
 	"dm_frosted": [Color(0.78, 0.8, 0.88), 0.5, 0.0, null, 0.0, 0.45],
 	"suit": [Color(0.6, 0.6, 0.58), 0.85, 0.0, null, 0.0, 1.0],
 	"suit_dark": [Color(0.2, 0.2, 0.22), 0.7, 0.2, null, 0.0, 1.0],
-	"suit_violet": [Color(0.26, 0.13, 0.42), 0.6, 0.0, null, 0.0, 1.0],
 	"visor": [Color(0.06, 0.04, 0.1), 0.08, 0.9, null, 0.0, 1.0],
 	"tag": [Color(0.86, 0.83, 0.74), 0.9, 0.0, null, 0.0, 1.0],
 	"capsule": [Color(0.42, 0.41, 0.4), 0.5, 0.35, null, 0.0, 1.0],
@@ -71,7 +73,6 @@ const FLAT: Dictionary = {
 	"skin_pale": [Color(0.42, 0.38, 0.4), 0.8, 0.0, null, 0.0, 1.0],
 	"rubber": [Color(0.05, 0.05, 0.05), 0.9, 0.0, null, 0.0, 1.0],
 	"parcel": [Color(0.5, 0.42, 0.32), 0.85, 0.0, null, 0.0, 1.0],
-	"parcel_violet": [Color(0.2, 0.1, 0.32), 0.6, 0.0, null, 0.0, 1.0],
 }
 
 static var _cache: Dictionary = {}
@@ -420,9 +421,9 @@ static func paraboloid(radius: float, depth: float, segs: int = 28, rings: int =
 	return st.commit()
 
 
-# ================================================================== signage in Darkmatter's type
+# ================================================================== signage
 
-## Darkmatter's corporate face: IBM Plex Sans (the bundled OFL family), light, tracked wide.
+## The base's block lettering on tin panels.
 static func font() -> FontVariation:
 	if _font == null:
 		_font = FontVariation.new()
@@ -430,8 +431,8 @@ static func font() -> FontVariation:
 		if base != null:
 			_font.base_font = base
 		var ts: TextServer = TextServerManager.get_primary_interface()
-		_font.variation_opentype = {ts.name_to_tag("wght"): 330}
-		_font.spacing_glyph = 3
+		_font.variation_opentype = {ts.name_to_tag("wght"): 680}
+		_font.spacing_glyph = 1
 	return _font
 
 
@@ -457,40 +458,34 @@ static func text(parent: Node3D, s: String, pos: Vector3, yaw: float, size_px: i
 	return l
 
 
-## A real sign: a graphite panel with a chrome edge, a violet light line under the text and the lit text, facing
-## `yaw` (the reader stands in front, along the panel's +Z after the yaw). w/h in metres.
+## Riveted enamel. The painted yellow tab marks a direction board.
 static func sign(parent: Node3D, s: String, center: Vector3, yaw: float, w: float, h: float, size_px: int,
-		color: Color = VIOLET, mark: bool = true) -> Node3D:
+		color: Color = IVORY, mark: bool = true) -> Node3D:
 	var g: Node3D = Props.group(parent, "Sign", center, yaw)
-	blk(g, Vector3(-w * 0.5, -h * 0.5, -0.04), Vector3(w * 0.5, h * 0.5, 0.0), "dm_graphite")
-	blk(g, Vector3(-w * 0.5 - 0.02, h * 0.5, -0.05), Vector3(w * 0.5 + 0.02, h * 0.5 + 0.03, 0.01), "dm_chrome")
-	blk(g, Vector3(-w * 0.5 - 0.02, -h * 0.5 - 0.03, -0.05), Vector3(w * 0.5 + 0.02, -h * 0.5, 0.01), "dm_chrome")
-	blk(g, Vector3(-w * 0.42, -h * 0.34, 0.0), Vector3(w * 0.42, -h * 0.3, 0.012), "dm_glow_violet", false)
-	var tx: float = 0.0
+	obx(g, Vector3(0, 0, -0.03), Vector3(w + 0.06, h + 0.06, 0.04), "dm_chrome")
+	obx(g, Vector3.ZERO, Vector3(w, h, 0.03), "dm_graphite")
+	for side: float in [-1.0, 1.0]:
+		for y: float in [-0.38, 0.38]:
+			obx(g, Vector3(side * (w * 0.5 - 0.06), y * h, 0.021), Vector3(0.035, 0.035, 0.014), "dm_chrome")
+	var tab: float = h * 0.18 if mark else 0.0
 	if mark:
-		logo(g, Vector3(-w * 0.5 + h * 0.42, 0.04 * h, 0.01), h * 0.36)
-		tx = h * 0.3
-	text(g, s, Vector3(tx, 0.04 * h, 0.014), 0.0, size_px, color, 1.6)
+		obx(g, Vector3(-w * 0.5 + 0.12 + tab * 0.5, 0, 0.017), Vector3(tab, h, 0.006), "ochre")
+	var l: Label3D = text(g, s, Vector3(tab * 0.5, 0, 0.024), 0.0, size_px, color, 1.0)
+	var wide: float = l.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+	l.pixel_size = minf(0.005, (w - tab - 0.36) / maxf(wide, 1.0))
 	return g
 
 
-## Darkmatter's mark: a violet crystal lozenge split by an amber crack (Lacuna's glass, FINEPRINT_LORE §1.1).
-static func logo(parent: Node3D, c: Vector3, s: float) -> void:
-	obx(parent, c, Vector3(s * 0.62, s * 0.62, 0.02), "dm_glow_violet", Vector3(0, 0, 45))
-	obx(parent, c + Vector3(-s * 0.05, s * 0.08, 0.012), Vector3(s * 0.05, s * 0.5, 0.01), "dm_glow_amber", Vector3(0, 0, 18))
-	obx(parent, c + Vector3(s * 0.06, -s * 0.16, 0.012), Vector3(s * 0.04, s * 0.32, 0.01), "dm_glow_amber", Vector3(0, 0, -24))
-
-
-# ================================================================== fixtures
-
-## A ceiling luminaire along X (`along_x`) or Z: a chrome housing and its glowing tube underneath.
+## Recessed run of hooded lamps with dark bands at the joints.
 static func strip(parent: Node3D, c: Vector3, length: float, along_x: bool, glow: String = "dm_glow_white") -> void:
-	var hx: float = length * 0.5 if along_x else 0.09
-	var hz: float = 0.09 if along_x else length * 0.5
-	blk(parent, c + Vector3(-hx, 0.0, -hz), c + Vector3(hx, 0.07, hz), "dm_chrome")
-	var tx: float = hx - 0.04 if along_x else 0.035
-	var tz: float = 0.035 if along_x else hz - 0.04
-	blk(parent, c + Vector3(-tx, -0.035, -tz), c + Vector3(tx, 0.0, tz), glow, false)
+	var g: Node3D = Props.group(parent, "LampRail", c, 0.0 if along_x else 90.0)
+	obx(g, Vector3(0, 0.03, 0), Vector3(length, 0.1, 0.33), "girder")
+	var count: int = maxi(2, roundi(length / 2.4))
+	for i: int in count:
+		var x: float = length * ((i + 0.5) / count - 0.5)
+		obx(g, Vector3(x, -0.044, 0), Vector3(0.94, 0.06, 0.21), glow)
+		for end: float in [-0.37, 0.37]:
+			obx(g, Vector3(x + end, -0.055, 0), Vector3(0.024, 0.08, 0.25), "dm_steel_dark")
 
 
 ## A feathered patch of regolith detail on the floor (centre on the ground, size x by z metres, yaw degrees):
@@ -688,6 +683,11 @@ static func trim(parent: Node3D, segs: Array, normal: Vector3, ceil_y: float, sk
 		var c1: float = hi.x if along_x else hi.z
 		if lo.y <= 0.01 and hi.y > 0.5:
 			_run(parent, along_x, face, out, c0, c1, 0.0, 0.16, 0.025, skirting)
+		# Washable painted dado below shoulder level, cut to each wall and window opening.
+		if lo.y < 1.42 and hi.y > 0.16:
+			_run(parent, along_x, face, out, c0, c1, maxf(lo.y, 0.16), minf(hi.y, 1.42), 0.021, "field_steel")
+			if hi.y >= 1.42:
+				_run(parent, along_x, face, out, c0, c1, 1.38, 1.42, 0.024, "cream")
 		if hi.y >= ceil_y - 0.01:
 			_run(parent, along_x, face, out, c0, c1, ceil_y - 0.22, ceil_y, 0.09, cornice)
 			if cove != "":

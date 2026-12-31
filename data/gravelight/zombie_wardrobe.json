@@ -129,7 +129,7 @@
       "labstaff": {"labcoat_white": 4, "labcoat_stained": 3, "labcoat_blue": 2, "labcoat_green": 1}
     },
     "map04d_mondlicht": {
-      "_doc": "The Moon: pressure suits. The map's grade is black and white by rule (violet the only colour), so these differ in value, not hue: pale, tan and dark suits.",
+      "_doc": "Funkstelle 7. Service crews wear light pressure suits. Guards have darker outer layers and field greatcoats.",
       "technician": {"pressure_suit_pale": 4, "pressure_suit_tan": 2.5, "pressure_suit_dark": 2},
       "labstaff": {"labcoat_white": 3, "pressure_suit_pale": 2, "pressure_suit_dark": 1.5},
       "soldier": {"pressure_suit_dark": 3, "field_greatcoat": 2, "pressure_suit_tan": 2}

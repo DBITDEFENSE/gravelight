@@ -1358,7 +1358,9 @@ func _opr(category: String, chance: float = -1.0) -> bool:
 
 func _on_match_started(_map_id: StringName) -> void:
 	reset_match()
-	_opr("MATCH_START", 1.0)
+	# MondlichtController sends the wireless briefing to the squad on arrival.
+	if _map_id != &"map04d_mondlicht":
+		_opr("MATCH_START", 1.0)
 	if GLBus.round_started.is_connected(_spawn_lines_after_opening):
 		GLBus.round_started.disconnect(_spawn_lines_after_opening)   # (a match quit before its round 1)
 	# Map 0's round 1 opening (T-076): the patrons talk while the player looks round, so the squad's spawn lines

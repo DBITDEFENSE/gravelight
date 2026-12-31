@@ -59,8 +59,8 @@ func _run() -> void:
 		if i == 0:
 			p.global_position = train.platforms[side]+Vector3.UP*0.08
 			p.velocity = Vector3.ZERO
-		p.rotation.y = PI if side == 0 else 0.0
-		p.set_look_pitch(-0.16)
+			p.rotation.y = PI if side == 0 else 0.0
+			p.set_look_pitch(-0.16)
 		if bot != null:
 			bot.global_position = p.global_position+Vector3(-1.4,0.07,0)
 			bot.velocity = Vector3.ZERO
@@ -69,6 +69,8 @@ func _run() -> void:
 			await _shot("platform%d" % side, train.platforms[side]+Vector3(-6,2.5,-8) if side == 0 else train.platforms[side]+Vector3(4,2.4,6), t.global_position+Vector3(2,4,0))
 		_check(p._probe_interactable()==t, "ticket reachable from %s, actual target %s" % [p.global_position,p._probe_interactable()])
 		_check(t.get_prompt(p).contains(train.cfg.names[1-side]),"destination in prompt")
+		var recall := train.terminals[1-side].get_prompt(p)
+		_check(recall.contains("Free call") and recall.contains(train.cfg.names[side]), "opposite gate names destination and free recall")
 		p.use_interactable(train.terminals[1-side])
 		_check(train.state==&"idle","reject distant fare")
 		var balance := Economy.get_scrip(p.player_id)
@@ -108,6 +110,10 @@ func _run() -> void:
 		if bot != null:
 			# T-567: the bot gets off by its own door and is free to walk on, so the check is the deck, not the player's side
 			_check(bot.carry==null and absf(bot.global_position.y-deck.y)<0.3 and Vector2(bot.global_position.x-deck.x,bot.global_position.z-deck.z).length()<9.0,"bot on platform at %s, carried by %s" % [bot.global_position,bot.carry])
+		var gate := train.terminals[1-side]
+		_check(p._probe_interactable() == gate, "return gate in sight after stepping off")
+		var ready := gate.get_prompt(p)
+		_check(ready.contains(train.cfg.names[side]) and ready.contains("Board in"), "countdown names the next departure: " + ready)
 		if i==0:
 			await _wait(float(train.link.cooldown))
 	_check(GameState.is_zone_open(&"GROUNDS") and map.get_node("Gameplay/Door_Front").is_open, "arrival opens return route")

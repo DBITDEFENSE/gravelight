@@ -21,7 +21,7 @@ const ROWS: Array = [
 		"Board the Kranich at Werk Thalbach (act round 15).", "map04_kuendigung"],
 	["map04c_groomlake", "FERNFLUG  ·  ACT III", "Groom Lake", "May 1945  ·  Nevada", "res://gravelight/maps/map04_fernflug/map04c.tscn",
 		"Rip out the Kranich's autopilot (act round 20).", "map04_kuendigung"],
-	["map04d_mondlicht", "FERNFLUG  ·  ACT IV", "Mondlicht", "May 1945  ·  the Moon", "res://gravelight/maps/map04_fernflug/map04d.tscn",
+	["map04d_mondlicht", "FERNFLUG  ·  ACT IV", "Mondlicht", "May 1945  ·  Funkstelle 7, the Moon", "res://gravelight/maps/map04_fernflug/map04d.tscn",
 		"Ride the rocket from Groom Lake (act round 30).", "map04_kuendigung"],
 ]
 const CARD_W: float = 400.0

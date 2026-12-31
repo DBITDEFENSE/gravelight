@@ -630,7 +630,9 @@ func _build_lore() -> void:
 	var plate: Label3D = Label3D.new()
 	plate.name = "MakersPlate"
 	var human: String = str(lo.get("human", ""))
-	if human.to_lower().begins_with("no human"):
+	if MachineLore.here() == &"map04d_mondlicht":
+		plate.text = "FUNKSTELLE 7  ·  MONDLICHT\nSANITÄTSDIENST  ·  FELDAUSGABE"
+	elif human.to_lower().begins_with("no human"):
 		# Overclock: the only Plan with no human behind the formula. The plate says so, in Vendelin's words.
 		plate.text = "HELVETIA AUTOMATEN AG · BASEL\nPrototyp · Rezeptur: ein Freund"
 	else:
@@ -642,6 +644,20 @@ func _build_lore() -> void:
 	plate.rotation.y = PI   # Label3D faces +Z; the front is -Z
 	SurfaceText.apply(plate, SurfaceText.PRINT)   # T-247: engraved brass, lit by the room, no outline
 	add_child(plate)
+	# The lunar garrison uses its own service records in place of the commercial panels.
+	if MachineLore.here() != &"map04d_mondlicht":
+		_build_stencil(lo, front_z)
+		_build_panel()
+	# the maker's plate as something you can read (T-075): a thin box just in front of the machine's own, at its foot
+	var plaque: LorePlaque = LorePlaque.new()
+	plaque.name = "MakersPlatePlaque"
+	plaque.lore_key = "perk." + String(perk_id)
+	plaque.interact_size = Vector3(minf(0.8, fp.x), 0.34, 0.12)
+	plaque.interact_offset = Vector3(0, 0.17, -(fp.z * 0.5 + 0.33))
+	add_child(plaque)
+
+
+func _build_stencil(lo: Dictionary, front_z: float) -> void:
 	_stencil = Label3D.new()
 	_stencil.name = "PlanStencil"
 	_stencil.text = "%s · %s" % [lo.get("plan_id", ""), str(lo.get("plan_name", "")).split(" (")[0]]
@@ -659,15 +675,6 @@ func _build_lore() -> void:
 		_stencil.modulate.a = 0.55
 	else:
 		GLBus.weapon_fired.connect(_on_weapon_fired)
-	_build_panel()
-	# the maker's plate as something you can read (T-075): a thin box just in front of the machine's own, at its foot
-	var plaque: LorePlaque = LorePlaque.new()
-	plaque.name = "MakersPlatePlaque"
-	plaque.lore_key = "perk." + String(perk_id)
-	plaque.interact_size = Vector3(minf(0.8, fp.x), 0.34, 0.12)
-	plaque.interact_offset = Vector3(0, 0.17, -(fp.z * 0.5 + 0.33))
-	add_child(plaque)
-
 
 
 ## The fine-print panel: on the machine's back (side 0), or, where the machine stands with its back on a wall
@@ -677,7 +684,7 @@ func _build_panel() -> void:
 	if old != null:
 		remove_child(old)
 		old.queue_free()
-	if FinePrintReader.lore(perk_id).is_empty():
+	if MachineLore.here() == &"map04d_mondlicht" or FinePrintReader.lore(perk_id).is_empty():
 		return
 	var fp: Vector3 = _footprint
 	var panel: FinePrintPanel = FinePrintPanel.new()

@@ -1,5 +1,5 @@
 extends Node
-## Headless smoke test for Map 4's main egg "Kündigung" across the four acts (UPDATE 07, docs/MAP4_FERNFLUG.md
+## Headless smoke test for Map 4's main egg "Operation Funkstille" across the four acts (UPDATE 07, docs/MAP4_FERNFLUG.md
 ## §9; T-114, T-115), played the way a squad would, by console where a human would hold a key:
 ##   1. Werk Thalbach in campaign mode: the egg and Jette's side egg load; s1 (power) is the only open step
 ##   2. the Hauptschalter: s1 done, s2 (files) and s4 (tunnel) open; the three files spell the seeded extension
@@ -19,8 +19,8 @@ extends Node
 ##      the core to the hatch and Peg's choice (keep: peg_resigned completes s11b, an `any` step); the Lodestone's
 ##      parts and the workbench (s12); Fasbender's numbers (s12b); the Test Pilot caught once by a stagger in the air
 ##      (slammed_once) and killed (s13); the silo console's key and burn (s14, rocket_ready); the lift; the launch
-##  10. Mondlicht: the yard's airlock (s15a, a `zone` step); the three columns read (s15, an `all` step) and the
-##      Account (s16); the Manager escalates (s17); the smile at the rim (the side egg); `cancel now` (s18): the
+##  10. Mondlicht: intercept the call signs (s15a), cut the three transmitters (s15), open the
+##      command bunker (s16), radio defence (s17), patrol log (side egg), stand-down order (s18): the
 ##      quest completes with its profile rewards (card, mutator, title, dossier page, Archive) and the ending runs
 ## Usage: godot --headless --audio-driver Dummy --path . res://gravelight/tools_src/smoke_map04_egg.tscn
 
@@ -532,49 +532,49 @@ func _run() -> void:
 		if (d as BuyDoor).door_id == &"door_concourse" or (d as BuyDoor).door_id == &"door_yard":
 			(d as BuyDoor).open(0)
 	await _frames(3)
-	_check(GameState.is_zone_open(&"C_YARD") and _status(&"s15a_yard") == "complete", "the airlock opened: the zone step completes s15a")
+	var receiver := _g("FieldReceiver") as QuestInteract
+	await _tp(human, Vector3(20.9, 0.2, 84), -90.0)
+	_check(GameState.is_zone_open(&"C_YARD") and receiver != null and receiver.can_interact(human), "the receiver at the east air post is live")
+	human.use_interactable(receiver)
+	await _frames(3)
+	_check(_status(&"s15a_yard") == "complete" and GameState.has_flag(&"callsigns_known"), "call signs intercepted")
 	for d: Node in get_tree().get_nodes_in_group(&"doors"):
-		(d as BuyDoor).open(0)
+		if (d as BuyDoor).door_id != &"door_account":
+			(d as BuyDoor).open(0)
 	await _frames(3)
 	var cols: Array[Node] = get_tree().get_nodes_in_group(&"retention_columns")
 	cols.sort_custom(func(a: Node, b: Node) -> bool: return int(a.get("index")) < int(b.get("index")))
-	_check(cols.size() == 3 and _status(&"s15_columns") == "active", "three columns, the read step open")
-	(cols[0] as RetentionColumn).read_terms(1)
-	(cols[1] as RetentionColumn).read_terms(1)
+	_check(cols.size() == 3 and _status(&"s15_columns") == "active", "three transmitters ready for sabotage")
+	(cols[0] as RetentionColumn).interact(human)
+	(cols[1] as RetentionColumn).interact(human)
 	await _secs(1.0)
 	_check(_status(&"s15_columns") == "active", "two dark: the `all` step waits for the third")
-	(cols[2] as RetentionColumn).read_terms(1)
+	(cols[2] as RetentionColumn).interact(human)
 	await _secs(1.5)
-	_check(_status(&"s15_columns") == "complete" and GameState.has_flag(&"account_open") and _status(&"s16_account") == "complete", "three dark: s15 and the Account (s16) done")
-	# the Manager escalates
-	var ctl: Node = get_tree().get_first_node_in_group(&"mondlicht_controller")
-	GameState.open_zone(&"F_CORE")
+	_check(_status(&"s15_columns") == "complete" and GameState.has_flag(&"account_open") and _status(&"s16_account") == "active", "the bunker is unlocked but still shut")
+	(_g("Door_Account") as BuyDoor).open(1)
 	dir.recompute_nav_mask()
-	var am_up: bool = await _until(func() -> bool: return ctl != null and ctl.get("boss") != null, 12.0)
-	var am: Node = ctl.get("boss") if ctl != null else null
-	_check(am_up and am != null, "the Account Manager attends the open Account")
-	if am != null:
-		await _tp(human, Vector3(28, 0.2, -26), 180.0)
-		await _secs(1.0)
-		am.set("presenting", 0.0)
-		am.call("take_damage", float(am.get("max_hp")) * 2.0, &"torso", &"console", 1, &"world")
-		await _frames(3)
-	_check(GameState.has_flag(&"manager_escalated") and _status(&"s17_manager") == "complete", "she escalates: s17 done, the cancel step opens")
-	# the smile at the rim (the side egg)
+	await _frames(3)
+	_check(_status(&"s16_account") == "complete" and not GameState.has_flag(&"manager_present"), "the bunker opens without a boss")
+	# The missing patrol log
 	var marker: QuestInteract = _g("SmileMarker") as QuestInteract
 	await _tp(human, Vector3(0.0, 0.2, 102.5), 0.0)
 	_check(marker != null and QuestManager.has_quest(&"map04d_smile") and marker.can_interact(human), "the rim marker is live in the vacuum")
 	if marker != null:
 		marker.interact(human)
 		await _frames(3)
-	_check(QuestManager.is_complete(&"map04d_smile") and (ProfileSave.profile.get("charms", []) as Array).has("mondstein"), "the smile seen: the Mondstein charm")
-	# cancel now
-	var out: String = GLConsole.run("cancel now")
-	print("[m4egg] console: " + out)
+	_check(QuestManager.is_complete(&"map04d_smile") and (ProfileSave.profile.get("charms", []) as Array).has("mondstein"), "patrol log retrieved: the Mondstein charm")
+	await _tp(human, Vector3(28, 0.2, -28), 0.0)
+	var radio := _g("AccountConsole") as AccountConsole
+	_check(radio.can_interact(human), "radio is ready to tune")
+	human.use_interactable(radio)
+	var defended := await _until(func() -> bool: return _status(&"s17_manager") == "complete", 45.0)
+	_check(defended and radio.can_interact(human), "held the radio and unlocked the order")
+	human.use_interactable(radio)
 	await _frames(4)
-	_check(GameState.has_flag(&"cancelled") and _status(&"s18_cancel") == "complete" and QuestManager.is_complete(QID), "the key turned: s18 done, KÜNDIGUNG complete")
+	_check(GameState.has_flag(&"cancelled") and _status(&"s18_cancel") == "complete" and QuestManager.is_complete(QID), "the key turned: s18 done, Operation Funkstille complete")
 	var prof: Dictionary = ProfileSave.profile
-	_check((prof.get("calling_cards", []) as Array).has("kuendigung") and (prof.get("mutators", []) as Array).has("low_gravity_all") and (prof.get("titles", []) as Array).has("Cancelled"), "profile: the card, the mutator, the title")
+	_check((prof.get("calling_cards", []) as Array).has("kuendigung") and (prof.get("mutators", []) as Array).has("low_gravity_all") and (prof.get("titles", []) as Array).has("Radio Silence"), "profile: the card, the mutator, the title")
 	_check(int((prof.get("dossiers", {}) as Dictionary).get("wren", 0)) >= 10 and (prof.get("intel", []) as Array).has("INT_M4_KUENDIGUNG") and (prof.get("egg_rewards", {}) as Dictionary).has("map04_kuendigung"), "profile: dossier page 10, the Archive entry, the egg reward")
 	var over: bool = await _until(func() -> bool: return GameState.phase == GameState.Phase.GAME_OVER, 120.0)
 	_check(over and (ProfileSave.profile.get("endings_seen", []) as Array).has("kuendigung"), "the cancel ending ran to the credits (endings_seen kuendigung)")

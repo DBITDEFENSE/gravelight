@@ -1,10 +1,10 @@
 {
- "_doc": "Map 4 Act IV's endings (UPDATE 07, docs/MAP4_FERNFLUG.md §11.5–§11.6, §12.11, T-113): the epilogue cards (period style, one per character present plus the fixed ones; the cities per the bomb run's flags bomb_<city>_hit / _saved / _dud; Peg's by peg_delivered), the stock-shot dioramas the cancel ending films (gravelight/world/endings/ending_diorama.gd builds each from its id), the titles and the saga credits. Writer rule LORE.md 2.4: no 'subscription', no company name; the Woman in Violet is never named.",
+ "_doc": "Operation Funkstille at Mondlicht. The old ending keys and profile ids keep existing saves and rewards intact. The city cards follow the bomb run flags, Peg’s card follows peg_delivered, and the remaining character cards follow the squad.",
  "titles": {
-  "cancel": "KÜNDIGUNG",
-  "cancel_sub": "Notice of Cancellation",
-  "renewal": "AUTO-RENEWAL",
-  "renewal_sub": "the match continues."
+  "cancel": "FUNKSTILLE",
+  "cancel_sub": "Funkstelle 7  ·  12 May 1945  ·  05.12",
+  "renewal": "SIGNAL RECEIVED",
+  "renewal_sub": "Earth has the order. Hold the bunker."
  },
  "cities": {
   "boston": "Boston",
@@ -75,14 +75,14 @@
   "peg_delivered": "She delivered. The program was closed in June by men who had read the manifest. She was not asked to the hearing.",
   "deacon": "He went home to Ruthie and did not send the letter. He read it to her instead, once, and then they burned it together.",
   "wren": "She found one hundred and forty of the two hundred names, alive, in a camp near Erfurt. The notebook has sixty-three marks and one more. She never explains the last one.",
-  "jakub": "He walked home. Marta's reply, dated June 1945, says only: \"You are late for supper. Come in.\"",
-  "dee": "She held the range for eleven more days. The relief column found her in the cage with the radio on. She said: \"About time. Nothing goes to waste; that includes you.\"",
+  "jakub": "He walked home. Marta’s reply, dated June 1945, reads “You are late for supper. Come in.”",
+  "dee": "She held the range for eleven more days. The relief column found her in the cage with the radio on. “About time,” she said.",
   "hale": "Mr. Hale retired to a house with a good view and no telephone. He has never explained what he was listening for.",
   "fasbender": "He was allowed to keep the telescope. He points it at the Moon on clear nights, and says it is only to check.",
   "wittkamp": "He unlocked his office on the fourteenth. The model aeroplane is in a museum. The caption does not say what it was for.",
-  "moon": "The smile is still there. The light is not.",
-  "bolt": "They went home by the usual route. Sprocket wrote a memo. Forty billion people read it this time.",
-  "vendelin": "Field Merchandiser Unit V-1 is listed as \"extended leave.\" He runs a small repair shop in Basel. The sign says: TERMS ON THE BACK. PLEASE READ THEM.",
+  "moon": "The last entry in the German watch book is a single word, in English. “Quiet.”",
+  "bolt": "Sprocket kept the field set. Every Sunday, the two of them tune in to hear the weather over London.",
+  "vendelin": "He opened a repair shop in Basel. A girl brought him a broken wireless. He tuned it to the dance band and let her carry it home.",
   "moscow53": [
    "Moscow, 1953. A vault under a building with no name on it. Laboratory No. 4.",
    "A lead case on a steel table. An old man's hand resting on it. The hand is forty-nine years old and looks older. It opened this case once before, on an altar step, to prove there was nothing in it.",
@@ -131,8 +131,8 @@
   "THE VOICE IN THE WALLS",
   "The Operator",
   "",
-  "AND, ATTENDING REMOTELY",
-  "a woman in violet, who is not named here",
+  "THE LAST WATCH",
+  "Funkstelle 7  ·  Mondlicht",
   "",
   "Written, built and played in the Bolt & Sprocket workshop",
   "Nachtglas is a lie. The light is not.",
@@ -141,8 +141,8 @@
   "",
   "THE END",
   "",
-  "NOBODY CANCELS",
-  "",
-  "...except you."
+  "AN ALLE STELLEN",
+  "FUNKSTILLE",
+  "ENDE"
  ]
 }

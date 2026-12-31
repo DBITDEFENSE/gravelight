@@ -345,14 +345,39 @@ class Service extends Train:
 		return float(leg.call) if leg.has("call") else clampf(absf(way(dock, goal)) / float(cfg.ring.call_mps), 5.0, 120.0)
 
 	func prompt(t: Train.Terminal, p: Player) -> String:
-		if state == &"idle" and t.side == dock:
-			var to := next_stop(dock)
+		var key := Interactable.prompt_key(&"interact")
+		var left := ceili(maxf(0.0, seconds() - elapsed))
+		if state == &"cooldown":
+			var action := "Board" if t.side == dock else "Call"
+			return "%s   /   %s in %d s" % [cfg.names[next_stop(t.side)], action, left]
+		if state == &"idle":
+			var to := next_stop(t.side)
+			if t.side != dock:
+				return "Hold [%s] to call the Express for %s   /   Free call" % [key, cfg.names[to]]
 			if north != null:
 				return "Hold [%s] to board the %s Express   /   then %s   /   %s Scrip per squad" % [
-					Interactable.prompt_key(&"interact"), cfg.names[to], cfg.names[int(cfg.rounds[dock][2])], t.price_str(p, int(cfg.cost))]
+					key, cfg.names[to], cfg.names[int(cfg.rounds[dock][2])], t.price_str(p, int(cfg.cost))]
 			return "Hold [%s] to board the %s Express   /   %s Scrip per squad" % [
-				Interactable.prompt_key(&"interact"), cfg.names[to], t.price_str(p, int(cfg.cost))]
-		return super.prompt(t, p).replace("mine train", "express").replace("Mine train", "Express")
+				key, cfg.names[to], t.price_str(p, int(cfg.cost))]
+		# A through train at Kaltenbrunn goes on to the quay while a new
+		# ticket from this same gate goes straight back to the Inn.
+		if state in [&"boarding", &"dwell"] and t.side == dock:
+			if p.player_id not in riders and aboard() < SEATS:
+				return "Hold [%s] to board for %s   /   Paid   /   %d s" % [key, cfg.names[next_stop(dock)], left]
+			return super.prompt(t, p)
+		return "Express   /   " + board_text(t.side)
+
+	func _step_off(dt: float) -> void:
+		# The marked exits face along the coach. Turn just the local rider
+		# toward the ticket gate when the walk across the sill finishes.
+		var p := map.player
+		var arriving := is_instance_valid(p) and p.carry == self and _step_out.has(p.player_id)
+		super._step_off(dt)
+		if arriving and p.carry == null and not p.downed:
+			var facing := terminals[dock].global_basis.z
+			p.rotation.y = atan2(-facing.x, -facing.z)
+			p.set_look_pitch(-0.16)
+			p.reset_physics_interpolation()
 
 	func _reached(paid: bool) -> void:
 		u_at += way(_u_dock, dock)

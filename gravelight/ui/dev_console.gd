@@ -279,9 +279,9 @@ func _cmd_renewal(a: PackedStringArray) -> String:
 	var sub: String = a[0] if a.size() > 0 else "now"
 	if sub == "clock":
 		ctl.call("begin_renewal_clock")
-		return "The renewal clock runs: %.0f s." % float(ctl.get("renewal_left"))
+		return "Time to transmission: %.0f s." % float(ctl.get("renewal_left"))
 	ctl.call("start_renewal")
-	return "Your plan has been renewed."
+	return "The reserve transmitter reached Earth."
 
 
 func _cmd_cancel(a: PackedStringArray) -> String:
@@ -291,13 +291,13 @@ func _cmd_cancel(a: PackedStringArray) -> String:
 	if a.size() > 0 and a[0] != "now":
 		return "usage: cancel now"
 	var p: Player = _player()
-	GameState.set_flag(&"manager_escalated")
+	QuestManager.debug_skipto(&"map04_kuendigung", &"s18_cancel")
 	var console: Node = get_tree().get_first_node_in_group(&"account_console")
 	if console != null and console.has_method("turn_key"):
 		console.call("turn_key", p.player_id if p != null else 1)
 	else:
 		ctl.call("start_cancel", p.player_id if p != null else 1)
-	return "The key turns. Nobody cancels... except you."
+	return "Stand-down order transmitted."
 
 
 func _cmd_campaign(a: PackedStringArray) -> String:

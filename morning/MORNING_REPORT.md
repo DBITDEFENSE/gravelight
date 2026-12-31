@@ -1,3 +1,11 @@
+# Mondlicht, headwear and the return train | 31 December (T-630)
+
+- **Operation Funkstille** takes place in a German signals base in May 1945. Start at the receiver at the east air post.
+- **At the bunker** defend the radio for 35 seconds, then send the stand-down. The optional Ring of Nine is still there.
+- **At Kaltenbrunn** hold Interact to step off, then buy a Crossroads Inn ticket at the gate in front of you.
+- **Zombie headwear** now has weathered steel, straps, leather-trimmed caps and a sealed pressure helmet.
+- **Still open** are recordings for 14 Operator subtitles and Godot cleanup errors when capture runs close.
+
 # Three banks and eight new guns (T-627, T-628) | 30 December
 - **From you.** "The bank needs to be put in a better spot in all the areas. Need more guns added to the game as well", then "dont put the bank in everyroom, undo that ... the bank in toten and kalten can be there, they will hold different amounts"
 - **The banks.** One Front has three. The main one is the stone hall on the town square, next to the town hall. Kaltenbrunn has one in the yard and Totenhafen one on the quay. The taproom and the airfield have none.

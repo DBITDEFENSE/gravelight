@@ -1,15 +1,7 @@
 class_name RenewalEnding
 extends Node
-## "AUTO-RENEWAL", the bad ending (UPDATE 07 Map 4 Act IV, docs/MAP4_FERNFLUG.md §11.6, §6.8, T-113): the renewal
-## clock ran out (or the act's fallback round came) before the key turned. ~40 s, scaled by Campaign.cutscene_speed,
-## mostly in the player's own view (the match goes on around them, so the HUD stays and the hands stay theirs): the
-## letterbox slides in with a kick on "Your plan has been renewed", the Manager's line, then (T-184) one insert: the
-## camera leaves for the yard and looks up as the Earth's night side goes violet edge to edge (8 s; input waits, hold
-## [interact] to cut back early), the grade going violet with it; back in their eyes for the squad's lines by
-## presence, and the AUTO-RENEWAL card in the title-card treatment. Then the RETAINED state: GameState.retained (the
-## HUD's violet tint, perks never lost on a down, no Second Wind, the dead one step tougher, the air posts dead,
-## every round a Dust Storm), the Manager folds, the main egg is closed, the Archive files the ending as RENEWED, and
-## the match goes on until the squad falls. Non-canon.
+## The reserve transmitter beats the squad to the air. After the short insert over the yard,
+## play continues under the harder survival rules. The original profile ID is kept for existing saves.
 
 const INSERT_S: float = 8.0
 
@@ -40,7 +32,7 @@ func _ready() -> void:
 	_dir.overlay.skip_enabled = false   # the player's hands are their own outside the insert ([interact] buys)
 	_dir.skip_requested.connect(_end_insert)
 	_at(0.2, _beat_timer)
-	_at(5.0, _beat_manager)
+	_at(5.0, _beat_intercept)
 	_at(12.0, _beat_earth)
 	_at(12.0 + INSERT_S, _end_insert)
 	_at(24.0, _beat_squad)
@@ -65,17 +57,18 @@ func _shake(s: float) -> void:
 
 
 func _beat_timer() -> void:
-	_vo("OPR_M4D_RENEW_01")
+	AudioDirector.play_2d("radio_tune", -3.0, 0.0)
 	_shake(0.6)
 	AudioDirector.play_2d("grenade_explode", -10.0, 0.0)
 	AudioDirector.play_stinger("stinger_special", -6.0)
 	var hud: Node = get_tree().get_first_node_in_group(&"hud")
 	if hud != null:
-		hud.call("show_banner", "0:00", 2.5)
+		hud.call("show_banner", "RESERVE TRANSMITTER   /   ON AIR", 3.5)
 
 
-func _beat_manager() -> void:
-	_vo("WIV_M4D_RENEW_01")
+func _beat_intercept() -> void:
+	AudioDirector.play_2d("radio_static", -6.0, 0.0)
+	_dir.overlay.caption("MONDLICHT   /   TO ALL STATIONS\nResume the advance. Repeat. Resume the advance.", 6.0)
 
 
 ## The insert: the yard, looking up as the night side goes violet. Input waits for its 8 s (god mode is on).
@@ -133,7 +126,7 @@ func _beat_squad() -> void:
 ## The card, in the arrival cards' treatment, violet.
 func _beat_card() -> void:
 	var titles: Dictionary = (GLData.load_json("res://data/gravelight/cards_m4.json") if FileAccess.file_exists("res://data/gravelight/cards_m4.json") else {}).get("titles", {})
-	_dir.overlay.title_card(str(titles.get("renewal", "AUTO-RENEWAL")), str(titles.get("renewal_sub", "the match continues.")), "", 6.5)
+	_dir.overlay.title_card(str(titles.get("renewal", "SIGNAL RECEIVED")), str(titles.get("renewal_sub", "Hold the bunker.")), "", 6.5)
 	AudioDirector.play_stinger("stinger_round_end_special", -6.0)
 
 
@@ -154,14 +147,14 @@ func _finish() -> void:
 		GameState.set_flag(&"egg_closed")
 		var hud: Node = get_tree().get_first_node_in_group(&"hud")
 		if hud != null:
-			hud.call("show_banner", "RETAINED\nYour tonics stay. Nothing is required of you.", 5.0)
+			hud.call("show_banner", "LAST STAND\nAir posts offline. No Second Wind. Other tonics stay.", 5.0)
 	GLBus.flag_changed.emit(&"renewal_ending_done", true)
 	# UPDATE 10 (T-158): the act's card falls as a curtain between the renewal and the Retained match
-	LoadingScreen.curtain(get_tree().current_scene, "map04d_mondlicht", "ending_renewed", 3.0, "RETAINED")
+	LoadingScreen.curtain(get_tree().current_scene, "map04d_mondlicht", "ending_renewed", 3.0, "LAST STAND")
 	queue_free()
 
 
-## The rules: no Second Wind, the posts dead, a storm every round, the Manager folded, the console dark.
+## The rules: no Second Wind, the posts dead, a storm every round, the radio locked.
 static func apply_retained(tree: SceneTree) -> void:
 	GameState.retained = true
 	for pid: int in GameState.player_ids:
@@ -172,11 +165,6 @@ static func apply_retained(tree: SceneTree) -> void:
 	var cb: Callable = Callable(RenewalEnding, &"_storm_next")
 	if not GLBus.round_ended.is_connected(cb):
 		GLBus.round_ended.connect(cb)
-	var ctl: Node = tree.get_first_node_in_group(&"mondlicht_controller")
-	if ctl != null:
-		var boss: Node = ctl.get("boss")
-		if boss != null and is_instance_valid(boss) and boss.has_method("escalate") and not bool(boss.get("escalated")):
-			boss.call("escalate")
 	var console: Node = tree.get_first_node_in_group(&"account_console")
 	if console != null:
 		console.set("state", AccountConsole.C.DONE)
