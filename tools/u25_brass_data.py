@@ -51,6 +51,8 @@ WEAPONS = {
     "sawed_off": "12ga_green", "type100": "9mm", "fg42": "792", "mosin_nagant": "762x54r", "bren": "303",
     "sten": "9mm", "ptrs41": "145", "springfield": "3006", "panzerschreck": "none", "flamethrower": "none",
     "ashlight": "none", "totenglocke": "none", "elmsfeuer": "none", "lodestone": "none", "undertow": "none",
+    # T-628
+    "schnellfeuer": "762x25", "auto5": "12ga_red", "drilling": "12ga_green", "owen": "9mm", "grease_gun": "45", "svt40": "762x54r", "dp28": "762x54r", "bazooka": "none",
 }
 
 BRASS = {

@@ -304,8 +304,8 @@
   "wall_buys": {
     "x": 55.98,
     "z0": 2.3,
-    "pitch": 2.4,
-    "per_row": 13,
+    "pitch": 1.9,
+    "per_row": 16,
     "end_column": [
       "lamplighter",
       "bellwether"

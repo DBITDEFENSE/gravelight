@@ -1909,6 +1909,134 @@
       "attenuation": "weapon",
       "vol_jitter_db": 0.8
     },
+    "fire_schnellfeuer": {
+      "files": [
+        "res://gravelight/audio/sfx/weapons/fire_schnellfeuer_01.wav",
+        "res://gravelight/audio/sfx/weapons/fire_schnellfeuer_02.wav",
+        "res://gravelight/audio/sfx/weapons/fire_schnellfeuer_03.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": 1.0,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "max_voices": 6,
+      "attenuation": "weapon",
+      "vol_jitter_db": 0.8
+    },
+    "fire_auto5": {
+      "files": [
+        "res://gravelight/audio/sfx/weapons/fire_auto5_01.wav",
+        "res://gravelight/audio/sfx/weapons/fire_auto5_02.wav",
+        "res://gravelight/audio/sfx/weapons/fire_auto5_03.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -1.0,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "max_voices": 6,
+      "attenuation": "weapon",
+      "vol_jitter_db": 0.8
+    },
+    "fire_drilling": {
+      "files": [
+        "res://gravelight/audio/sfx/weapons/fire_drilling_01.wav",
+        "res://gravelight/audio/sfx/weapons/fire_drilling_02.wav",
+        "res://gravelight/audio/sfx/weapons/fire_drilling_03.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -1.0,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "max_voices": 6,
+      "attenuation": "weapon",
+      "vol_jitter_db": 0.8
+    },
+    "fire_owen": {
+      "files": [
+        "res://gravelight/audio/sfx/weapons/fire_owen_01.wav",
+        "res://gravelight/audio/sfx/weapons/fire_owen_02.wav",
+        "res://gravelight/audio/sfx/weapons/fire_owen_03.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": 2.0,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "max_voices": 6,
+      "attenuation": "weapon",
+      "vol_jitter_db": 0.8
+    },
+    "fire_grease_gun": {
+      "files": [
+        "res://gravelight/audio/sfx/weapons/fire_grease_gun_01.wav",
+        "res://gravelight/audio/sfx/weapons/fire_grease_gun_02.wav",
+        "res://gravelight/audio/sfx/weapons/fire_grease_gun_03.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": 1.5,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "max_voices": 6,
+      "attenuation": "weapon",
+      "vol_jitter_db": 0.8
+    },
+    "fire_svt40": {
+      "files": [
+        "res://gravelight/audio/sfx/weapons/fire_svt40_01.wav",
+        "res://gravelight/audio/sfx/weapons/fire_svt40_02.wav",
+        "res://gravelight/audio/sfx/weapons/fire_svt40_03.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": -1.0,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "max_voices": 6,
+      "attenuation": "weapon",
+      "vol_jitter_db": 0.8
+    },
+    "fire_dp28": {
+      "files": [
+        "res://gravelight/audio/sfx/weapons/fire_dp28_01.wav",
+        "res://gravelight/audio/sfx/weapons/fire_dp28_02.wav",
+        "res://gravelight/audio/sfx/weapons/fire_dp28_03.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": 1.0,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "max_voices": 6,
+      "attenuation": "weapon",
+      "vol_jitter_db": 0.8
+    },
+    "fire_bazooka": {
+      "files": [
+        "res://gravelight/audio/sfx/weapons/fire_bazooka_01.wav",
+        "res://gravelight/audio/sfx/weapons/fire_bazooka_02.wav",
+        "res://gravelight/audio/sfx/weapons/fire_bazooka_03.wav"
+      ],
+      "bus": "SFX",
+      "volume_db": 0.0,
+      "pitch": [
+        0.97,
+        1.03
+      ],
+      "max_voices": 3,
+      "attenuation": "loud",
+      "vol_jitter_db": 0.8
+    },
     "fire_type100": {
       "files": [
         "res://gravelight/audio/sfx/weapons/fire_type100_01.wav",

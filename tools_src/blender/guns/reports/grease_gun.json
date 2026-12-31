@@ -1,0 +1,162 @@
+{
+ "id": "grease_gun",
+ "tris": 13136,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 11088,
+   "bbox_min": [
+    -0.0275,
+    -0.105,
+    -0.41
+   ],
+   "bbox_max": [
+    0.0275,
+    0.0735,
+    0.2925
+   ],
+   "materials": [
+    "grease_gun_atlas"
+   ]
+  },
+  {
+   "name": "Bolt",
+   "tris": 1024,
+   "bbox_min": [
+    0.022,
+    0.0125,
+    -0.0745
+   ],
+   "bbox_max": [
+    0.0524,
+    0.048,
+    -0.0196
+   ],
+   "materials": [
+    "grease_gun_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 708,
+   "bbox_min": [
+    -0.014,
+    -0.2023,
+    -0.142
+   ],
+   "bbox_max": [
+    0.014,
+    -0.0014,
+    -0.102
+   ],
+   "materials": [
+    "grease_gun_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 316,
+   "bbox_min": [
+    -0.0014,
+    -0.0209,
+    -0.0491
+   ],
+   "bbox_max": [
+    0.0014,
+    0.0099,
+    -0.0332
+   ],
+   "materials": [
+    "grease_gun_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.0275,
+  -0.2023,
+  -0.41
+ ],
+ "bbox_max": [
+  0.0524,
+  0.0735,
+  0.2925
+ ],
+ "size": [
+  0.0799,
+  0.2758,
+  0.7025
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "fit": {
+  "grip_native": [
+   0,
+   0,
+   0
+  ],
+  "muzzle": [
+   0,
+   0.03,
+   -0.41
+  ],
+  "sight_rear": [
+   0,
+   0.068,
+   0.048
+  ],
+  "sight_front": [
+   0,
+   0.068,
+   -0.166
+  ],
+  "sights_on": "root",
+  "left_hand": [
+   0,
+   -0.056,
+   -0.122
+  ],
+  "lh_axis": "y",
+  "lh_radius": 0.019,
+  "grip_r": [
+   0,
+   -0.042,
+   0.033
+  ],
+  "grip_lean": 15,
+  "grip_r_radius": 0.017,
+  "pivots": {
+   "Mag": [
+    0,
+    -0.018,
+    -0.122
+   ],
+   "Bolt": [
+    0.026,
+    0.028999999999999998,
+    -0.058
+   ],
+   "Trigger": [
+    0,
+    0.005999999999999998,
+    -0.044
+   ]
+  },
+  "port": [
+   0.02,
+   0.048,
+   -0.096
+  ],
+  "bore": 0.006,
+  "no_bore": true,
+  "length": 0.7025
+ },
+ "glb_bytes": 480216,
+ "textures": [
+  "grease_gun_albedo.png",
+  "grease_gun_normal.png",
+  "grease_gun_orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 54.9,
+ "world_tris": 5396
+}

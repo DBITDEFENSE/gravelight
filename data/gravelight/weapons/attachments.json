@@ -2579,6 +2579,28 @@
     }
    }
   },
+  "owen": {
+   "options": {
+    "mag": {"drum": null}
+   }
+  },
+  "schnellfeuer": {
+   "options": {
+    "mag": {"drum": null}
+   }
+  },
+  "dp28": {
+   "options": {
+    "mag": {"extended": null, "drum": null}
+   }
+  },
+  "drilling": {
+   "options": {
+    "mag": {"extended": null},
+    "barrel": {"compensator": null}
+   }
+  },
+  "bazooka": {},
   "sten": {
    "options": {
     "mag": {

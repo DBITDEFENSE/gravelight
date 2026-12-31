@@ -459,7 +459,7 @@ func ground_hit(at: Vector3, amount: float, by_player: int, radius: float, weapo
 	if radius>0:
 		if not near_plate(at,radius) or not _open_hit(at+Vector3.UP*float(cfg.sweep_gap),_eye()):
 			return
-		source = "launcher" if weapon==&"panzerschreck" else "explosive"
+		source = "launcher" if weapon in [&"panzerschreck",&"bazooka"] else "explosive"
 	var rear := to_local(at).z>=_shape.size.z*float(cfg.rear_depth)*0.5
 	_damage(amount*float(cfg.damage[source])*(float(cfg.rear_mult) if rear else 1.0),by_player)
 

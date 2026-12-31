@@ -869,6 +869,404 @@
    "alt": [],
    "notes": "A full-length side-by-side (1.13 m). The game's Sawed-Off is this gun with the barrels cut and the stock shortened: Barrels is a separate part, so phase 2 can clip it (the mesh's barrel geometry is a straight extrusion) or scale the long axis."
   },
+  "schnellfeuer": {
+   "source": "ours",
+   "asset": "ours/weapons/schnellfeuer",
+   "glb": "res://assets/ours/weapons/schnellfeuer/model.glb",
+   "parts": {
+    "body": "Body",
+    "hammer": "Hammer",
+    "mag": "Mag",
+    "slide": "Slide",
+    "trigger": "Trigger"
+   },
+   "native": {
+    "forward": "-Z",
+    "up": "+Y",
+    "origin": "the right-hand grip (authored in the game frame)",
+    "length_m": 0.3128,
+    "real_length_m": 0.3128,
+    "scale": 1.0,
+    "size": [
+     0.0301,
+     0.1759,
+     0.3128
+    ],
+    "bbox_min": [
+     -0.0151,
+     -0.107,
+     -0.2445
+    ],
+    "bbox_max": [
+     0.015,
+     0.0689,
+     0.0683
+    ],
+    "tris": 23516,
+    "materials": [
+     "schnellfeuer_atlas"
+    ],
+    "textures": 3
+   },
+   "alt": [],
+   "nodes": {
+    "Body": 19812,
+    "Hammer": 628,
+    "Mag": 1140,
+    "Slide": 1620,
+    "Trigger": 316
+   },
+   "notes": "T-628, modelled in-house. C96 Schnellfeuer: broom-handle grip in grooved walnut, the bolt with its two ears (Slide), the twenty-round magazine ahead of the trigger (Mag), ring hammer, tangent sight, selector.",
+   "script": "tools_src/blender/guns/arsenal.py",
+   "world_glb": "res://assets/ours/weapons/schnellfeuer/world.glb",
+   "world_tris": 5396
+  },
+  "auto5": {
+   "source": "ours",
+   "asset": "ours/weapons/auto5",
+   "glb": "res://assets/ours/weapons/auto5/model.glb",
+   "parts": {
+    "body": "Body",
+    "bolt": "Bolt",
+    "trigger": "Trigger"
+   },
+   "native": {
+    "forward": "-Z",
+    "up": "+Y",
+    "origin": "the right-hand grip (authored in the game frame)",
+    "length_m": 0.983,
+    "real_length_m": 0.983,
+    "scale": 1.0,
+    "size": [
+     0.0653,
+     0.169,
+     0.983
+    ],
+    "bbox_min": [
+     -0.0223,
+     -0.1109,
+     -0.65
+    ],
+    "bbox_max": [
+     0.043,
+     0.0581,
+     0.333
+    ],
+    "tris": 17480,
+    "materials": [
+     "auto5_atlas"
+    ],
+    "textures": 3
+   },
+   "alt": [],
+   "nodes": {
+    "Body": 16564,
+    "Bolt": 600,
+    "Trigger": 316
+   },
+   "notes": "T-628, modelled in-house. Auto-5: square-backed receiver with its bolt behind the port (Bolt), barrel over the magazine tube, ring and cap, loading port underneath, half-pistol-grip stock.",
+   "script": "tools_src/blender/guns/arsenal.py",
+   "world_glb": "res://assets/ours/weapons/auto5/world.glb",
+   "world_tris": 5397
+  },
+  "drilling": {
+   "source": "ours",
+   "asset": "ours/weapons/drilling",
+   "glb": "res://assets/ours/weapons/drilling/model.glb",
+   "parts": {
+    "barrels": "Barrels",
+    "body": "Body",
+    "trigger": "Trigger"
+   },
+   "native": {
+    "forward": "-Z",
+    "up": "+Y",
+    "origin": "the right-hand grip (authored in the game frame)",
+    "length_m": 0.937,
+    "real_length_m": 0.937,
+    "scale": 1.0,
+    "size": [
+     0.049,
+     0.1762,
+     0.937
+    ],
+    "bbox_min": [
+     -0.025,
+     -0.1129,
+     -0.6
+    ],
+    "bbox_max": [
+     0.024,
+     0.0633,
+     0.337
+    ],
+    "tris": 22064,
+    "materials": [
+     "drilling_atlas"
+    ],
+    "textures": 3
+   },
+   "alt": [],
+   "nodes": {
+    "Barrels": 8760,
+    "Body": 12988,
+    "Trigger": 316
+   },
+   "notes": "T-628, modelled in-house. M30 Drilling: two 12-bore barrels over a rifle barrel, forend and rib in one group that breaks open (Barrels), bright engraved action, two triggers, cheek piece.",
+   "script": "tools_src/blender/guns/arsenal.py",
+   "world_glb": "res://assets/ours/weapons/drilling/world.glb",
+   "world_tris": 5397
+  },
+  "owen": {
+   "source": "ours",
+   "asset": "ours/weapons/owen",
+   "glb": "res://assets/ours/weapons/owen/model.glb",
+   "parts": {
+    "body": "Body",
+    "bolt": "Bolt",
+    "mag": "Mag",
+    "trigger": "Trigger"
+   },
+   "native": {
+    "forward": "-Z",
+    "up": "+Y",
+    "origin": "the right-hand grip (authored in the game frame)",
+    "length_m": 0.7792,
+    "real_length_m": 0.7792,
+    "scale": 1.0,
+    "size": [
+     0.0661,
+     0.3615,
+     0.7792
+    ],
+    "bbox_min": [
+     -0.0219,
+     -0.103,
+     -0.445
+    ],
+    "bbox_max": [
+     0.0442,
+     0.2585,
+     0.3342
+    ],
+    "tris": 17736,
+    "materials": [
+     "owen_atlas"
+    ],
+    "textures": 3
+   },
+   "alt": [],
+   "nodes": {
+    "Body": 16136,
+    "Bolt": 384,
+    "Mag": 900,
+    "Trigger": 316
+   },
+   "notes": "T-628, modelled in-house. Owen Gun: the magazine on top (Mag), sights out to the right, finned barrel and slotted compensator, two wooden grips, skeleton butt, brushed field camouflage.",
+   "script": "tools_src/blender/guns/arsenal.py",
+   "world_glb": "res://assets/ours/weapons/owen/world.glb",
+   "world_tris": 5398
+  },
+  "grease_gun": {
+   "source": "ours",
+   "asset": "ours/weapons/grease_gun",
+   "glb": "res://assets/ours/weapons/grease_gun/model.glb",
+   "parts": {
+    "body": "Body",
+    "bolt": "Bolt",
+    "mag": "Mag",
+    "trigger": "Trigger"
+   },
+   "native": {
+    "forward": "-Z",
+    "up": "+Y",
+    "origin": "the right-hand grip (authored in the game frame)",
+    "length_m": 0.7025,
+    "real_length_m": 0.7025,
+    "scale": 1.0,
+    "size": [
+     0.0799,
+     0.2758,
+     0.7025
+    ],
+    "bbox_min": [
+     -0.0275,
+     -0.2023,
+     -0.41
+    ],
+    "bbox_max": [
+     0.0524,
+     0.0735,
+     0.2925
+    ],
+    "tris": 13136,
+    "materials": [
+     "grease_gun_atlas"
+    ],
+    "textures": 3
+   },
+   "alt": [],
+   "nodes": {
+    "Body": 11088,
+    "Bolt": 1024,
+    "Mag": 708,
+    "Trigger": 316
+   },
+   "notes": "T-628, modelled in-house. M3: two pressed halves welded down the middle, the hinged cover over the port, the crank (Bolt), thirty rounds straight (Mag), wire stock.",
+   "script": "tools_src/blender/guns/arsenal.py",
+   "world_glb": "res://assets/ours/weapons/grease_gun/world.glb",
+   "world_tris": 5396
+  },
+  "svt40": {
+   "source": "ours",
+   "asset": "ours/weapons/svt40",
+   "glb": "res://assets/ours/weapons/svt40/model.glb",
+   "parts": {
+    "body": "Body",
+    "bolt": "Bolt",
+    "mag": "Mag",
+    "trigger": "Trigger"
+   },
+   "native": {
+    "forward": "-Z",
+    "up": "+Y",
+    "origin": "the right-hand grip (authored in the game frame)",
+    "length_m": 1.1721,
+    "real_length_m": 1.1721,
+    "scale": 1.0,
+    "size": [
+     0.067,
+     0.1927,
+     1.1721
+    ],
+    "bbox_min": [
+     -0.0226,
+     -0.1102,
+     -0.801
+    ],
+    "bbox_max": [
+     0.0444,
+     0.0825,
+     0.3711
+    ],
+    "tris": 21026,
+    "materials": [
+     "svt40_atlas"
+    ],
+    "textures": 3
+   },
+   "alt": [],
+   "nodes": {
+    "Body": 18950,
+    "Bolt": 552,
+    "Mag": 1208,
+    "Trigger": 316
+   },
+   "notes": "T-628, modelled in-house. SVT-40: birch stock with three slots, pressed-steel handguard with round holes, gas block, hooded post, two-port brake, ten-round magazine (Mag), hooked bolt handle (Bolt).",
+   "script": "tools_src/blender/guns/arsenal.py",
+   "world_glb": "res://assets/ours/weapons/svt40/world.glb",
+   "world_tris": 5388
+  },
+  "dp28": {
+   "source": "ours",
+   "asset": "ours/weapons/dp28",
+   "glb": "res://assets/ours/weapons/dp28/model.glb",
+   "parts": {
+    "body": "Body",
+    "bolt": "Bolt",
+    "mag": "Mag",
+    "trigger": "Trigger"
+   },
+   "native": {
+    "forward": "-Z",
+    "up": "+Y",
+    "origin": "the right-hand grip (authored in the game frame)",
+    "length_m": 1.174,
+    "real_length_m": 1.174,
+    "scale": 1.0,
+    "size": [
+     0.267,
+     0.2239,
+     1.174
+    ],
+    "bbox_min": [
+     -0.1335,
+     -0.1125,
+     -0.809
+    ],
+    "bbox_max": [
+     0.1335,
+     0.1114,
+     0.365
+    ],
+    "tris": 22350,
+    "materials": [
+     "dp28_atlas"
+    ],
+    "textures": 3
+   },
+   "alt": [],
+   "nodes": {
+    "Body": 15894,
+    "Bolt": 424,
+    "Mag": 5716,
+    "Trigger": 316
+   },
+   "notes": "T-628, modelled in-house. DP-28: the forty-seven-round pan on top (Mag), slotted jacket, gas tube, folded bipod, cone at the muzzle, tall sights over the pan, birch butt.",
+   "script": "tools_src/blender/guns/arsenal.py",
+   "world_glb": "res://assets/ours/weapons/dp28/world.glb",
+   "world_tris": 5397
+  },
+  "bazooka": {
+   "source": "ours",
+   "asset": "ours/weapons/bazooka",
+   "glb": "res://assets/ours/weapons/bazooka/model.glb",
+   "parts": {
+    "body": "Body",
+    "rocket": "Rocket",
+    "sights": "Sights",
+    "trigger": "Trigger"
+   },
+   "native": {
+    "forward": "-Z",
+    "up": "+Y",
+    "origin": "the right-hand grip (authored in the game frame)",
+    "length_m": 1.3623,
+    "real_length_m": 1.3623,
+    "scale": 1.0,
+    "size": [
+     0.1416,
+     0.2285,
+     1.3623
+    ],
+    "bbox_min": [
+     -0.0712,
+     -0.0818,
+     -0.7763
+    ],
+    "bbox_max": [
+     0.0704,
+     0.1467,
+     0.586
+    ],
+    "tris": 36268,
+    "materials": [
+     "bazooka_atlas"
+    ],
+    "textures": 3
+   },
+   "alt": [],
+   "nodes": {
+    "Body": 33196,
+    "Rocket": 1584,
+    "Sights": 1172,
+    "Trigger": 316
+   },
+   "notes": "T-628, modelled in-house. M1 rocket launcher: steel tube with a wire screen at the muzzle, wire-bound rear half, contact box and leads, two grips, wooden shoulder stock, sights on the left (Sights), the rocket (Rocket).",
+   "script": "tools_src/blender/guns/arsenal.py",
+   "world_glb": "res://assets/ours/weapons/bazooka/world.glb",
+   "world_tris": 5301
+  },
   "type100": {
    "source": "ours",
    "asset": "ours/weapons/type100",
@@ -4349,6 +4747,13 @@
     "9x19mm"
    ],
    "casing_for": {
+    "schnellfeuer": "9x19mm",
+    "auto5": "12_Gauge",
+    "drilling": "12_Gauge",
+    "owen": "9x19mm",
+    "grease_gun": "45_ACP",
+    "svt40": "7_62x54mmR",
+    "dp28": "7_62x54mmR",
     "m1911": "45_ACP",
     "thompson": "45_ACP",
     "walther_p38": "9x19mm",

@@ -129,7 +129,7 @@ func test_the_chalk_on_map_0_is_data() -> void:
 		assert_eq(String(wb.name), str(row["name"]), "named from the row: the same node path on every peer")
 		assert_almost_eq(wb.position, ClimbLink._v3(row["pos"]), Vector3(0.001, 0.001, 0.001))
 		assert_eq(wb.price(), 3000)
-	assert_eq(WallBuy.spawn_all(root, &"map02_totenhafen").size(), 0, "a map whose 'wall_buys' is the old id list builds nothing")
+	assert_eq(WallBuy.spawn_all(root, &"map04d_mondlicht").size(), 0, "a map whose 'wall_buys' is the old id list builds nothing")
 
 
 func test_buying_it_and_the_step_down_rule() -> void:

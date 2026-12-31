@@ -16,7 +16,7 @@ var _poll: float = 0.0
 static func is_report(key: String, entry: Dictionary) -> bool:
 	if bool(entry.get("loop", false)):
 		return false
-	if key in ["gun_launcher", "fire_panzerschreck"]:
+	if key in ["gun_launcher", "fire_panzerschreck", "fire_bazooka"]:
 		return true
 	return str(entry.get("attenuation", "")) == "weapon" and (key.begins_with("fire_") or key.begins_with("gun_"))
 

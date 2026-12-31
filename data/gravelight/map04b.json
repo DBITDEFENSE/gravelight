@@ -1,5 +1,8 @@
 {
   "_doc": "Map 4 'Fernflug' Act II: der Kranich, in flight (UPDATE 07, docs/MAP4_FERNFLUG.md §4, DECISIONS T-108/T-109). map_key: the story-prop / intel key. act: the act block (RoundManager: rounds are ACT-RELATIVE here, act round n = match round - act_start + 1, so 'ACT II · 1' is match round 15 in a campaign run and match round 1 when the act is played on its own; every round in this block and in `flight` is an act round). special_kind: the special round this act runs; boss: the Bordwart, reserved on act round 4 (match 18); events: the London window at act round 3 (match 17) and the bomb run at act round 5 (match 19) (the round clock's versions; the main egg's steps can fire them earlier); autopilot_fallback_round: at act round 6 the cockpit door's key requirement is cleared and the key laid on the engineer's station if the Bordwart was never fought. power: the auxiliary bus in the centre body (the wing's own power is the impellers; the squad can only light the deck, the Crucible and the cockpit door). flight: the set-pieces (gravelight/world/map04/flight_controller.gd): turbulence, strafing, breaches, climbers, Druckabfall, the bomb run. exfil: the autopilot cradle on the flight deck (Act II → Act III): needs the autopilot key, a first 'unlock' stage, then the 6 s 'rip it out' hold which is the vote; lit on act round 6 (`act_round`; `round` 20 is the nominal match round for the validators) or by the egg's step (flag autopilot_now).",
+  "wall_buy_spawns": [
+    {"name": "WallBuy_BombBay", "weapon": "drilling", "pos": [6.2, 1.5, 0.16], "yaw": 180.0, "_doc": "T-628: the bomb bay's forward bulkhead: the crew's own survival gun."}
+  ],
   "map_key": "4b",
   "act": {
     "index": 2,

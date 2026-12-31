@@ -1132,6 +1132,549 @@
    },
    "_doc": "T-105 the Lodestone (tools_src/blender/wonder/lodestone.py): a lantern-sized lens hung in its gyro cradle under the end of the yoke's bar; the sight line runs along the bar's top (the rear notch to the bead on the bar's tip), so the lens hangs under the ADS picture (test_sight_clearance); reload = the lens's quarter turn in the cradle (Lodestone.reload_hand); Corona = Escape Velocity's violet ring."
   },
+  "schnellfeuer": {
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "muzzle": [
+    0,
+    0.0465,
+    -0.2445
+   ],
+   "sight_rear": [
+    0,
+    0.0668,
+    0.0165
+   ],
+   "sight_front": [
+    0,
+    0.0668,
+    -0.2335
+   ],
+   "sights_on": "root",
+   "left_hand": [
+    -0.006,
+    -0.05,
+    0.044
+   ],
+   "lh_axis": "y",
+   "lh_radius": 0.03,
+   "grip_r": [
+    0,
+    -0.038,
+    0.0325
+   ],
+   "grip_lean": 15,
+   "grip_r_radius": 0.0155,
+   "pivots": {
+    "Mag": [
+     0,
+     -0.002,
+     -0.0815
+    ],
+    "Slide": [
+     0,
+     0.049,
+     0.0
+    ],
+    "Trigger": [
+     0,
+     0.012,
+     -0.0275
+    ],
+    "Hammer": [
+     0,
+     0.028,
+     0.047
+    ]
+   },
+   "port": [
+    0.004,
+    0.06,
+    -0.052
+   ],
+   "bore": 0.0041,
+   "no_bore": true,
+   "mag_dir": [
+    0,
+    -1,
+    0
+   ],
+   "length": 0.3128,
+   "shader": {
+    "wear": 0.2,
+    "grime": 0.24,
+    "scratches": 0.2
+   }
+  },
+  "auto5": {
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "muzzle": [
+    0,
+    0.0345,
+    -0.65
+   ],
+   "sight_rear": [
+    0,
+    0.056,
+    -0.056
+   ],
+   "sight_front": [
+    0,
+    0.056,
+    -0.638
+   ],
+   "sights_on": "root",
+   "left_hand": [
+    0,
+    0.004,
+    -0.345
+   ],
+   "lh_axis": "z",
+   "lh_radius": 0.0225,
+   "grip_r": [
+    0,
+    -0.01,
+    0.033
+   ],
+   "grip_lean": 34,
+   "grip_r_radius": 0.0175,
+   "pivots": {
+    "Bolt": [
+     0.012,
+     0.0325,
+     -0.101
+    ],
+    "Trigger": [
+     0,
+     -0.012,
+     -0.042
+    ]
+   },
+   "port": [
+    0.019,
+    0.034,
+    -0.13
+   ],
+   "bore": 0.0091,
+   "no_bore": true,
+   "empty": {
+    "Mag": [
+     0,
+     -0.022,
+     -0.126
+    ]
+   },
+   "length": 0.983,
+   "shader": {
+    "wear": 0.2,
+    "grime": 0.24,
+    "scratches": 0.2
+   }
+  },
+  "drilling": {
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "muzzle": [
+    0,
+    0.033,
+    -0.6
+   ],
+   "sight_rear": [
+    0,
+    0.0612,
+    -0.148
+   ],
+   "sight_front": [
+    0,
+    0.0612,
+    -0.593
+   ],
+   "sights_on": "Barrels",
+   "left_hand": [
+    0,
+    0.009,
+    -0.215
+   ],
+   "lh_axis": "z",
+   "lh_radius": 0.024,
+   "grip_r": [
+    0,
+    -0.011,
+    0.04
+   ],
+   "grip_lean": 36,
+   "grip_r_radius": 0.0175,
+   "pivots": {
+    "Barrels": [
+     0,
+     0.004,
+     -0.105
+    ],
+    "Trigger": [
+     0,
+     -0.013,
+     -0.052
+    ]
+   },
+   "bore": 0.0091,
+   "no_bore": true,
+   "length": 0.937,
+   "shader": {
+    "wear": 0.2,
+    "grime": 0.24,
+    "scratches": 0.2
+   }
+  },
+  "owen": {
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "muzzle": [
+    0,
+    0.03,
+    -0.445
+   ],
+   "sight_rear": [
+    0.0245,
+    0.0665,
+    0.07
+   ],
+   "sight_front": [
+    0.0245,
+    0.0665,
+    -0.192
+   ],
+   "sights_on": "root",
+   "left_hand": [
+    0,
+    -0.032,
+    -0.1955
+   ],
+   "lh_axis": "y",
+   "lh_radius": 0.0165,
+   "grip_r": [
+    0,
+    -0.04,
+    0.0255
+   ],
+   "grip_lean": 17,
+   "grip_r_radius": 0.0165,
+   "pivots": {
+    "Mag": [
+     0,
+     0.07,
+     -0.133
+    ],
+    "Bolt": [
+     0.025,
+     0.03,
+     0.06
+    ],
+    "Trigger": [
+     0,
+     -0.0010000000000000009,
+     -0.04
+    ]
+   },
+   "port": [
+    0.0,
+    0.009999999999999998,
+    -0.145
+   ],
+   "bore": 0.0046,
+   "no_bore": true,
+   "mag_dir": [
+    0,
+    1,
+    0
+   ],
+   "length": 0.7792,
+   "shader": {
+    "wear": 0.2,
+    "grime": 0.24,
+    "scratches": 0.2
+   }
+  },
+  "grease_gun": {
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "muzzle": [
+    0,
+    0.03,
+    -0.41
+   ],
+   "sight_rear": [
+    0,
+    0.068,
+    0.048
+   ],
+   "sight_front": [
+    0,
+    0.068,
+    -0.166
+   ],
+   "sights_on": "root",
+   "left_hand": [
+    0,
+    -0.056,
+    -0.122
+   ],
+   "lh_axis": "y",
+   "lh_radius": 0.019,
+   "grip_r": [
+    0,
+    -0.042,
+    0.033
+   ],
+   "grip_lean": 15,
+   "grip_r_radius": 0.017,
+   "pivots": {
+    "Mag": [
+     0,
+     -0.018,
+     -0.122
+    ],
+    "Bolt": [
+     0.026,
+     0.028999999999999998,
+     -0.058
+    ],
+    "Trigger": [
+     0,
+     0.005999999999999998,
+     -0.044
+    ]
+   },
+   "port": [
+    0.02,
+    0.048,
+    -0.096
+   ],
+   "bore": 0.006,
+   "no_bore": true,
+   "length": 0.7025,
+   "shader": {
+    "wear": 0.2,
+    "grime": 0.24,
+    "scratches": 0.2
+   }
+  },
+  "svt40": {
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "muzzle": [
+    0,
+    0.037,
+    -0.801
+   ],
+   "sight_rear": [
+    0,
+    0.0735,
+    -0.165
+   ],
+   "sight_front": [
+    0,
+    0.0735,
+    -0.696
+   ],
+   "sights_on": "root",
+   "left_hand": [
+    0,
+    0.008,
+    -0.3
+   ],
+   "lh_axis": "z",
+   "lh_radius": 0.0225,
+   "grip_r": [
+    0,
+    -0.01,
+    0.038
+   ],
+   "grip_lean": 36,
+   "grip_r_radius": 0.0178,
+   "pivots": {
+    "Mag": [
+     0,
+     0.0,
+     -0.12
+    ],
+    "Bolt": [
+     0.015,
+     0.043,
+     -0.072
+    ],
+    "Trigger": [
+     0,
+     -0.013,
+     -0.036
+    ]
+   },
+   "port": [
+    0.014,
+    0.054,
+    -0.1
+   ],
+   "bore": 0.0052,
+   "no_bore": true,
+   "length": 1.1721,
+   "shader": {
+    "wear": 0.2,
+    "grime": 0.24,
+    "scratches": 0.2
+   }
+  },
+  "dp28": {
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "muzzle": [
+    0,
+    0.03,
+    -0.809
+   ],
+   "sight_rear": [
+    0,
+    0.1085,
+    -0.022
+   ],
+   "sight_front": [
+    0,
+    0.1085,
+    -0.653
+   ],
+   "sights_on": "root",
+   "left_hand": [
+    0,
+    0.0009999999999999974,
+    -0.37
+   ],
+   "lh_axis": "z",
+   "lh_radius": 0.025,
+   "grip_r": [
+    0,
+    -0.002,
+    0.03
+   ],
+   "grip_lean": 32,
+   "grip_r_radius": 0.018,
+   "pivots": {
+    "Mag": [
+     0,
+     0.058,
+     -0.17
+    ],
+    "Bolt": [
+     0.028,
+     0.018,
+     -0.1
+    ],
+    "Trigger": [
+     0,
+     -0.001,
+     -0.044
+    ]
+   },
+   "port": [
+    0.0,
+    -0.008,
+    -0.19
+   ],
+   "bore": 0.0052,
+   "no_bore": true,
+   "mag_dir": [
+    0,
+    1,
+    0.1
+   ],
+   "length": 1.174,
+   "shader": {
+    "wear": 0.2,
+    "grime": 0.24,
+    "scratches": 0.2
+   }
+  },
+  "bazooka": {
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "muzzle": [
+    0,
+    0.072,
+    -0.76
+   ],
+   "sight_rear": [
+    -0.056,
+    0.127,
+    -0.09
+   ],
+   "sight_front": [
+    -0.056,
+    0.127,
+    -0.56
+   ],
+   "sights_on": "Sights",
+   "left_hand": [
+    0,
+    -0.021500000000000005,
+    -0.361
+   ],
+   "lh_axis": "y",
+   "lh_radius": 0.0165,
+   "grip_r": [
+    0,
+    -0.01750000000000001,
+    0.025
+   ],
+   "grip_lean": 11,
+   "grip_r_radius": 0.0165,
+   "pivots": {
+    "Rocket": [
+     0,
+     0.072,
+     0.4
+    ],
+    "Trigger": [
+     0,
+     0.02849999999999999,
+     -0.026
+    ],
+    "Sights": [
+     -0.056,
+     0.097,
+     -0.09
+    ]
+   },
+   "no_bore": true,
+   "bore": 0.0299,
+   "length": 1.3623,
+   "shader": {
+    "wear": 0.2,
+    "grime": 0.24,
+    "scratches": 0.2
+   }
+  },
   "type100": {
    "grip_native": [
     0,

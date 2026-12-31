@@ -814,6 +814,34 @@
           0.3
         ]
       },
+      "owen": {
+        "right": [
+          0.2,
+          0.8
+        ],
+        "up": [
+          -1.4,
+          -0.6
+        ],
+        "back": [
+          -0.2,
+          0.3
+        ]
+      },
+      "dp28": {
+        "right": [
+          0.2,
+          0.8
+        ],
+        "up": [
+          -1.4,
+          -0.6
+        ],
+        "back": [
+          -0.2,
+          0.3
+        ]
+      },
       "bren": {
         "right": [
           0.2,
@@ -1362,6 +1390,14 @@
       "elmsfeuer": "none",
       "lodestone": "none",
       "undertow": "none",
+      "schnellfeuer": "762x25",
+      "auto5": "12ga_red",
+      "drilling": "12ga_green",
+      "owen": "9mm",
+      "grease_gun": "45",
+      "svt40": "762x54r",
+      "dp28": "762x54r",
+      "bazooka": "none",
       "frost_fan": "12ga_green",
       "moon_sickle": "none",
       "suncatcher": "none"
@@ -1373,6 +1409,7 @@
     },
     "reload_eject": {
       "sawed_off": 2,
+      "drilling": 3,
       "webley": 6,
       "default": 2
     },

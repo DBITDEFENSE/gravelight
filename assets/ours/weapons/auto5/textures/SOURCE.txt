@@ -1,0 +1,3 @@
+License: Ours (original in-house work)
+auto5 | original Blender meshes and procedural material bakes of a historical Auto-5 long-recoil shotgun.
+Generated with tools_src/blender/guns/arsenal.py and wonder/wonder_lib.py. No third party meshes or images.

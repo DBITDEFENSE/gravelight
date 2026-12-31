@@ -1,0 +1,167 @@
+{
+ "id": "dp28",
+ "tris": 22350,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 15894,
+   "bbox_min": [
+    -0.048,
+    -0.1125,
+    -0.809
+   ],
+   "bbox_max": [
+    0.048,
+    0.1114,
+    0.365
+   ],
+   "materials": [
+    "dp28_atlas"
+   ]
+  },
+  {
+   "name": "Bolt",
+   "tris": 424,
+   "bbox_min": [
+    0.0165,
+    0.0098,
+    -0.1081
+   ],
+   "bbox_max": [
+    0.0524,
+    0.0262,
+    -0.0919
+   ],
+   "materials": [
+    "dp28_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 5716,
+   "bbox_min": [
+    -0.1335,
+    0.058,
+    -0.3035
+   ],
+   "bbox_max": [
+    0.1335,
+    0.1016,
+    -0.0365
+   ],
+   "materials": [
+    "dp28_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 316,
+   "bbox_min": [
+    -0.0014,
+    -0.0279,
+    -0.0491
+   ],
+   "bbox_max": [
+    0.0014,
+    0.0029,
+    -0.0332
+   ],
+   "materials": [
+    "dp28_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.1335,
+  -0.1125,
+  -0.809
+ ],
+ "bbox_max": [
+  0.1335,
+  0.1114,
+  0.365
+ ],
+ "size": [
+  0.267,
+  0.2239,
+  1.174
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "fit": {
+  "grip_native": [
+   0,
+   0,
+   0
+  ],
+  "muzzle": [
+   0,
+   0.03,
+   -0.809
+  ],
+  "sight_rear": [
+   0,
+   0.1085,
+   -0.022
+  ],
+  "sight_front": [
+   0,
+   0.1085,
+   -0.653
+  ],
+  "sights_on": "root",
+  "left_hand": [
+   0,
+   0.0009999999999999974,
+   -0.37
+  ],
+  "lh_axis": "z",
+  "lh_radius": 0.025,
+  "grip_r": [
+   0,
+   -0.002,
+   0.03
+  ],
+  "grip_lean": 32,
+  "grip_r_radius": 0.018,
+  "pivots": {
+   "Mag": [
+    0,
+    0.058,
+    -0.17
+   ],
+   "Bolt": [
+    0.028,
+    0.018,
+    -0.1
+   ],
+   "Trigger": [
+    0,
+    -0.001,
+    -0.044
+   ]
+  },
+  "port": [
+   0.0,
+   -0.008,
+   -0.19
+  ],
+  "bore": 0.0052,
+  "no_bore": true,
+  "mag_dir": [
+   0,
+   1,
+   0.1
+  ],
+  "length": 1.174
+ },
+ "glb_bytes": 796476,
+ "textures": [
+  "dp28_albedo.png",
+  "dp28_normal.png",
+  "dp28_orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 51.0,
+ "world_tris": 5397
+}

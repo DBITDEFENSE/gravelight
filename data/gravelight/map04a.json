@@ -1,5 +1,8 @@
 {
   "_doc": "Map 4 'Fernflug' Act I: Werk Thalbach (UPDATE 07, docs/MAP4_FERNFLUG.md §3, DECISIONS T-102/T-104). map_key: the story-prop / intel key (MapRoot._spawn_intel). act: the act block (RoundManager.act_round(): rounds relative to the act's start; the HUD shows 'ACT I · n'; halle_open_round: the Great Hangar door is buyable from this act round even if the three Fernflug files were never read (flag halle_unlocked); special_kind: the special round this act runs on the Bellringer scheduler; boss: the act's boss, reserved on its act round like the Cousins Round). power: the Hauptschalter in the Kraftzentrale (PowerSwitch config_table map04a). zones/doors/wall_buys/perks/roster/spawn_table: the graph the generator builds (gravelight/tests/unit/test_map04a_data.gd checks it against map04a.tscn). fliegeralarm: the special round's impact circles per zone (world positions), telegraph and shockwave numbers. exfil: the ramp beacon (Act I → Act II), lit at act round 15 or by the main egg's boarding step.",
+  "wall_buy_spawns": [
+    {"name": "WallBuy_CellarWall", "weapon": "drilling", "pos": [10.2, 1.5, 10.16], "yaw": 180.0, "_doc": "T-628: the air-raid cellar's south wall: somebody's shooting gun."}
+  ],
   "map_key": "4a",
   "act": {
     "index": 1,

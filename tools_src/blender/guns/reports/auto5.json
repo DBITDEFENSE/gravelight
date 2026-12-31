@@ -1,0 +1,147 @@
+{
+ "id": "auto5",
+ "tris": 17480,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 16564,
+   "bbox_min": [
+    -0.0223,
+    -0.1109,
+    -0.65
+   ],
+   "bbox_max": [
+    0.0223,
+    0.0581,
+    0.333
+   ],
+   "materials": [
+    "auto5_atlas"
+   ]
+  },
+  {
+   "name": "Bolt",
+   "tris": 600,
+   "bbox_min": [
+    0.0031,
+    0.0223,
+    -0.1608
+   ],
+   "bbox_max": [
+    0.043,
+    0.0428,
+    -0.0948
+   ],
+   "materials": [
+    "auto5_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 316,
+   "bbox_min": [
+    -0.0014,
+    -0.0373,
+    -0.047
+   ],
+   "bbox_max": [
+    0.0014,
+    -0.0078,
+    -0.0316
+   ],
+   "materials": [
+    "auto5_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.0223,
+  -0.1109,
+  -0.65
+ ],
+ "bbox_max": [
+  0.043,
+  0.0581,
+  0.333
+ ],
+ "size": [
+  0.0653,
+  0.169,
+  0.983
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "fit": {
+  "grip_native": [
+   0,
+   0,
+   0
+  ],
+  "muzzle": [
+   0,
+   0.0345,
+   -0.65
+  ],
+  "sight_rear": [
+   0,
+   0.056,
+   -0.056
+  ],
+  "sight_front": [
+   0,
+   0.056,
+   -0.638
+  ],
+  "sights_on": "root",
+  "left_hand": [
+   0,
+   0.004,
+   -0.345
+  ],
+  "lh_axis": "z",
+  "lh_radius": 0.0225,
+  "grip_r": [
+   0,
+   -0.01,
+   0.033
+  ],
+  "grip_lean": 34,
+  "grip_r_radius": 0.0175,
+  "pivots": {
+   "Bolt": [
+    0.012,
+    0.0325,
+    -0.101
+   ],
+   "Trigger": [
+    0,
+    -0.012,
+    -0.042
+   ]
+  },
+  "port": [
+   0.019,
+   0.034,
+   -0.13
+  ],
+  "bore": 0.0091,
+  "no_bore": true,
+  "empty": {
+   "Mag": [
+    0,
+    -0.022,
+    -0.126
+   ]
+  },
+  "length": 0.983
+ },
+ "glb_bytes": 605840,
+ "textures": [
+  "auto5_albedo.png",
+  "auto5_normal.png",
+  "auto5_orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 38.1,
+ "world_tris": 5397
+}

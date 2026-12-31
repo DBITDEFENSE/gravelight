@@ -1,0 +1,135 @@
+{
+ "id": "drilling",
+ "tris": 22064,
+ "nodes": [
+  {
+   "name": "Barrels",
+   "tris": 8760,
+   "bbox_min": [
+    -0.024,
+    -0.0095,
+    -0.6
+   ],
+   "bbox_max": [
+    0.024,
+    0.0633,
+    -0.0451
+   ],
+   "materials": [
+    "drilling_atlas"
+   ]
+  },
+  {
+   "name": "Body",
+   "tris": 12988,
+   "bbox_min": [
+    -0.025,
+    -0.1129,
+    -0.3996
+   ],
+   "bbox_max": [
+    0.0222,
+    0.0535,
+    0.337
+   ],
+   "materials": [
+    "drilling_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 316,
+   "bbox_min": [
+    -0.0014,
+    -0.0367,
+    -0.0569
+   ],
+   "bbox_max": [
+    0.0014,
+    -0.0085,
+    -0.042
+   ],
+   "materials": [
+    "drilling_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.025,
+  -0.1129,
+  -0.6
+ ],
+ "bbox_max": [
+  0.024,
+  0.0633,
+  0.337
+ ],
+ "size": [
+  0.049,
+  0.1762,
+  0.937
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "fit": {
+  "grip_native": [
+   0,
+   0,
+   0
+  ],
+  "muzzle": [
+   0,
+   0.033,
+   -0.6
+  ],
+  "sight_rear": [
+   0,
+   0.0612,
+   -0.148
+  ],
+  "sight_front": [
+   0,
+   0.0612,
+   -0.593
+  ],
+  "sights_on": "Barrels",
+  "left_hand": [
+   0,
+   0.009,
+   -0.215
+  ],
+  "lh_axis": "z",
+  "lh_radius": 0.024,
+  "grip_r": [
+   0,
+   -0.011,
+   0.04
+  ],
+  "grip_lean": 36,
+  "grip_r_radius": 0.0175,
+  "pivots": {
+   "Barrels": [
+    0,
+    0.004,
+    -0.105
+   ],
+   "Trigger": [
+    0,
+    -0.013,
+    -0.052
+   ]
+  },
+  "bore": 0.0091,
+  "no_bore": true,
+  "length": 0.937
+ },
+ "glb_bytes": 769224,
+ "textures": [
+  "drilling_albedo.png",
+  "drilling_normal.png",
+  "drilling_orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 30.2,
+ "world_tris": 5397
+}

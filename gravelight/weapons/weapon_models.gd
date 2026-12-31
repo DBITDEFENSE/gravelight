@@ -157,7 +157,7 @@ static func merge_static(n: Node3D) -> void:
 static func known_ids() -> PackedStringArray:
 	return PackedStringArray(["m1911", "walther_p38", "luger_p08", "webley", "kar98k", "m1_garand", "gewehr43", "m1_carbine", "mp40", "thompson", "stg44",
 		"trench_gun", "bar", "ppsh41", "mg42", "m1919", "sawed_off", "type100", "ptrs41", "springfield", "panzerschreck",
-		"fg42", "mosin_nagant", "bren", "sten", "lamplighter", "bellwether", "flamethrower", "ashlight", "totenglocke", "elmsfeuer", "lodestone", "undertow", "gramophone", "trench_knife", "bowie", "etool", "frag"])
+		"fg42", "mosin_nagant", "bren", "sten", "schnellfeuer", "auto5", "drilling", "owen", "grease_gun", "svt40", "dp28", "bazooka", "lamplighter", "bellwether", "flamethrower", "ashlight", "totenglocke", "elmsfeuer", "lodestone", "undertow", "gramophone", "trench_knife", "bowie", "etool", "frag"])
 
 
 ## The tunnel variants reuse their donor silhouettes in the procedural fallback too.
@@ -1746,6 +1746,188 @@ func _w_sten() -> void:
 	root.set_meta("mag_dir", Vector3(-1, 0, 0))
 	root.set_meta("port", Vector3(0.02, 0.04, -0.06))
 	root.set_meta("bore", 0.0045)
+
+
+# ---- T-628: eight more guns. The viewmodels are our own meshes (tools_src/blender/guns/arsenal.py; models.json); these
+# twins give each its reload kind, its hands and its metas, and are the greybox fallback.
+
+func _w_schnellfeuer() -> void:
+	prof(P([[0.036, 0.036], [-0.108, 0.036], [-0.108, -0.012], [-0.06, -0.012], [-0.05, 0.012], [0.0, 0.01], [0.04, 0.016]]), 0.021, "blued")
+	prof(P([[0.034, 0.037], [-0.112, 0.037], [-0.112, 0.057], [0.03, 0.057]]), 0.019, "blued")
+	tube(0.0076, 0.01, 0.13, Vector3(0, 0.0465, -0.178), "blued")
+	var sl: Node3D = group("Slide")
+	box(Vector3(0.028, 0.01, 0.01), Vector3(0, 0.05, 0.042), "steel", Vector3.ZERO, sl)
+	prof(P([[0.004, 0.006], [0.036, 0.006], [0.064, -0.09], [0.028, -0.092]]), 0.028, "wood")
+	var mag: Node3D = group("Mag", Vector3(0, -0.002, -0.0815))
+	box(Vector3(0.014, 0.066, 0.038), Vector3(0, -0.03, 0), "blued", Vector3.ZERO, mag)
+	rear_notch(0.0165, 0.0575, 0.0105, "blued", 0.012)
+	front_blade(-0.2335, 0.054, 0.0668)
+	trigger_group(-0.03, 0.024)
+	marker("Muzzle", Vector3(0, 0.0465, -0.2445))
+	rhand(Vector3(0, -0.038, 0.0325), 15.0, 0.0155)
+	lhand(Vector3(-0.006, -0.05, 0.044), "y", 0.03)
+	meta("pistol", 0.31)
+	root.set_meta("port", Vector3(0.004, 0.06, -0.052))
+	root.set_meta("bore", 0.0041)
+
+
+func _w_auto5() -> void:
+	prof(P([[-0.23, 0.05], [-0.04, 0.05], [-0.03, 0.026], [0.012, 0.015], [0.012, -0.012], [-0.23, -0.016]]), 0.034, "blued")
+	prof(P([[0.0, 0.015], [0.16, 0.009], [0.32, -0.005], [0.32, -0.104], [0.15, -0.049], [0.06, -0.038], [0.0, -0.014]]), 0.038, "wood")
+	tube(0.0108, 0.013, 0.42, Vector3(0, 0.0345, -0.44), "blued")
+	tube(0.0128, 0.0128, 0.33, Vector3(0, 0.0055, -0.4), "blued")
+	prof(P([[-0.24, 0.03], [-0.45, 0.024], [-0.45, -0.01], [-0.24, -0.018]]), 0.042, "wood")
+	var bolt: Node3D = group("Bolt", Vector3(0.012, 0.0325, -0.101))
+	box(Vector3(0.03, 0.008, 0.01), Vector3(0.012, 0, 0), "steel", Vector3.ZERO, bolt)
+	marker("Mag", Vector3(0, -0.022, -0.126))
+	rear_notch(-0.056, 0.0498, 0.0075, "blued", 0.0128)
+	front_bead(Vector3(0, 0.054, -0.638), 0.0026)
+	trigger_group(-0.04, 0.012)
+	marker("Muzzle", Vector3(0, 0.0345, -0.65))
+	rhand(Vector3(0, -0.01, 0.033), 34.0, 0.0175)
+	lhand(Vector3(0, 0.004, -0.345), "z", 0.0225)
+	meta("shell", 0.98)
+	root.set_meta("port", Vector3(0.019, 0.034, -0.13))
+	root.set_meta("bore", 0.0091)
+
+
+func _w_drilling() -> void:
+	prof(P([[-0.114, 0.012], [-0.046, 0.012], [-0.046, 0.05], [-0.02, 0.05], [0.024, 0.018], [0.012, -0.013], [-0.1, -0.012]]), 0.042, "steel")
+	prof(P([[0.01, 0.02], [0.15, 0.011], [0.33, -0.003], [0.33, -0.106], [0.15, -0.048], [0.078, -0.045], [0.02, -0.014]]), 0.036, "wood")
+	var br: Node3D = group("Barrels", Vector3(0, 0.004, -0.105))
+	for x: float in [-0.0109, 0.0109]:
+		tube(0.0107, 0.0128, 0.55, Vector3(x, 0.0322, -0.22), "blued", "z", br)
+	tube(0.0078, 0.01, 0.55, Vector3(0, 0.0138, -0.218), "blued", "z", br)
+	prof(P([[-0.013, 0.026], [-0.2, 0.022], [-0.2, 0.0], [-0.013, -0.009]]), 0.046, "wood", 0.0, br)
+	rear_notch(-0.043, 0.0465, 0.0062, "blued", 0.0122, 0.0036, br)
+	front_bead(Vector3(0, 0.0495, -0.488), 0.0024, "steel", br)
+	trigger_group(-0.04, 0.012)
+	marker("Muzzle", Vector3(0, 0.033, -0.6))
+	rhand(Vector3(0, -0.011, 0.04), 36.0, 0.0175)
+	lhand(Vector3(0, 0.009, -0.215), "z", 0.024)
+	meta("break", 0.94)
+
+
+func _w_owen() -> void:
+	tube(0.0188, 0.0188, 0.3, Vector3(0, 0.03, -0.05), "olive")
+	tube(0.0084, 0.0112, 0.24, Vector3(0, 0.03, -0.325), "blued")
+	prof(P([[-0.09, 0.02], [0.078, 0.02], [0.078, 0.0], [-0.08, -0.004]]), 0.026, "olive")
+	grip(0.012, 0.0, 0.09, "wood", 17.0, 0.034, 0.029)
+	prof(P([[-0.209, 0.018], [-0.177, 0.018], [-0.182, -0.075], [-0.216, -0.075]]), 0.029, "wood")
+	_rod(Vector3(0, 0.018, 0.07), Vector3(0, 0.009, 0.326), 0.006, "olive")
+	_rod(Vector3(0, 0.002, 0.07), Vector3(0, -0.09, 0.326), 0.006, "olive")
+	box(Vector3(0.036, 0.128, 0.006), Vector3(0, -0.039, 0.328), "olive")
+	var bolt: Node3D = group("Bolt", Vector3(0.025, 0.03, 0.06))
+	box(Vector3(0.022, 0.009, 0.009), Vector3.ZERO, "steel", Vector3.ZERO, bolt)
+	var mag: Node3D = group("Mag", Vector3(0, 0.07, -0.133))
+	box(Vector3(0.0215, 0.198, 0.035), Vector3(0, 0.085, 0), "blued", Vector3.ZERO, mag)
+	box(Vector3(0.015, 0.026, 0.0022), Vector3(0.0245, 0.052, 0.07), "blued")
+	sight_mark("SightPoint", Vector3(0.0245, 0.0665, 0.07))
+	box(Vector3(0.0024, 0.018, 0.004), Vector3(0.0245, 0.0575, -0.192), "blued")
+	sight_mark("FrontSight", Vector3(0.0245, 0.0665, -0.192))
+	trigger_group(-0.03, 0.0, "olive")
+	marker("Muzzle", Vector3(0, 0.03, -0.445))
+	lhand(Vector3(0, -0.032, -0.1955), "y", 0.0165)
+	meta("mag", 0.78)
+	root.set_meta("mag_dir", Vector3(0, 1, 0))
+	root.set_meta("port", Vector3(0.0, 0.01, -0.145))
+	root.set_meta("bore", 0.0046)
+
+
+func _w_grease_gun() -> void:
+	tube(0.024, 0.024, 0.255, Vector3(0, 0.03, -0.046), "park")
+	tube(0.0184, 0.0206, 0.038, Vector3(0, 0.03, -0.194), "park")
+	tube(0.0083, 0.009, 0.2, Vector3(0, 0.03, -0.31), "park")
+	grip(0.02, 0.012, 0.106, "park", 15.0, 0.044, 0.029)
+	box(Vector3(0.0356, 0.04, 0.06), Vector3(0, -0.002, -0.122), "park")
+	for s: float in [-1.0, 1.0]:
+		_rod(Vector3(s * 0.0205, 0.015, 0.02), Vector3(s * 0.0205, 0.013, 0.265), 0.004, "steel")
+		_rod(Vector3(s * 0.0205, 0.013, 0.265), Vector3(s * 0.019, -0.09, 0.288), 0.004, "steel")
+	_rod(Vector3(-0.019, -0.095, 0.288), Vector3(0.019, -0.095, 0.288), 0.004, "steel")
+	var bolt: Node3D = group("Bolt", Vector3(0.026, 0.029, -0.058))
+	tube(0.0165, 0.0165, 0.007, Vector3.ZERO, "park", "x", bolt)
+	box(Vector3(0.012, 0.008, 0.036), Vector3(0.012, 0.008, 0.016), "steel", Vector3.ZERO, bolt)
+	var mag: Node3D = group("Mag", Vector3(0, -0.018, -0.122))
+	box(Vector3(0.0255, 0.18, 0.037), Vector3(0, -0.09, 0), "blued", Vector3.ZERO, mag)
+	rear_aperture(0.048, 0.068, 0.054, "park", 0.0022, 0.0075, false)
+	front_blade(-0.166, 0.0525, 0.068, "park")
+	trigger_group(-0.04, 0.014, "park")
+	marker("Muzzle", Vector3(0, 0.03, -0.41))
+	lhand(Vector3(0, -0.056, -0.122), "y", 0.019)
+	meta("mag", 0.7)
+	root.set_meta("port", Vector3(0.02, 0.048, -0.096))
+	root.set_meta("bore", 0.006)
+
+
+func _w_svt40() -> void:
+	prof(P([[-0.46, 0.03], [-0.02, 0.0285], [0.036, 0.0145], [0.12, 0.015], [0.362, 0.0], [0.362, -0.109], [0.12, -0.047], [0.06, -0.044], [0.0, -0.018], [-0.46, 0.002]]), 0.04, "wood")
+	box(Vector3(0.028, 0.034, 0.21), Vector3(0, 0.039, -0.09), "blued")
+	prof(P([[-0.214, 0.059], [-0.456, 0.057], [-0.456, 0.028], [-0.214, 0.028]]), 0.036, "wood")
+	tube(0.0182, 0.0182, 0.162, Vector3(0, 0.036, -0.54), "perforated")
+	tube(0.0088, 0.01, 0.2, Vector3(0, 0.037, -0.65), "blued")
+	tube(0.0128, 0.0128, 0.077, Vector3(0, 0.037, -0.762), "blued")
+	box(Vector3(0.024, 0.036, 0.03), Vector3(0, 0.043, -0.642), "blued")
+	rear_notch(-0.165, 0.06, 0.0147, "blued", 0.0126)
+	front_post(-0.696, 0.055, 0.0735, "blued", true, 0.009, 0.0022)
+	var bolt: Node3D = group("Bolt", Vector3(0.015, 0.043, -0.072))
+	box(Vector3(0.03, 0.008, 0.01), Vector3(0.012, 0, 0), "steel", Vector3.ZERO, bolt)
+	var mag: Node3D = group("Mag", Vector3(0, 0.0, -0.12))
+	prof(P([[-0.04, 0.01], [0.037, 0.01], [0.04, -0.068], [-0.036, -0.078]]), 0.024, "blued", 0.0, mag)
+	trigger_group(-0.034, 0.008)
+	marker("Muzzle", Vector3(0, 0.037, -0.801))
+	rhand(Vector3(0, -0.01, 0.038), 36.0, 0.0178)
+	lhand(Vector3(0, 0.008, -0.3), "z", 0.0225)
+	meta("mag", 1.17)
+	root.set_meta("port", Vector3(0.014, 0.054, -0.1))
+	root.set_meta("bore", 0.0052)
+
+
+func _w_dp28() -> void:
+	prof(P([[-0.3, 0.054], [-0.03, 0.054], [-0.006, 0.038], [-0.006, 0.0], [-0.07, -0.006], [-0.3, -0.004]]), 0.039, "blued")
+	prof(P([[-0.01, 0.038], [0.06, 0.019], [0.2, 0.033], [0.356, 0.022], [0.356, -0.112], [0.2, -0.065], [0.06, -0.045], [0.0, -0.01]]), 0.042, "wood")
+	tube(0.023, 0.023, 0.29, Vector3(0, 0.03, -0.445), "perforated")
+	tube(0.0112, 0.0112, 0.13, Vector3(0, 0.03, -0.65), "blued")
+	tube(0.0225, 0.013, 0.09, Vector3(0, 0.03, -0.764), "blued")
+	tube(0.0092, 0.0092, 0.29, Vector3(0, 0.001, -0.438), "blued")
+	for s: float in [-1.0, 1.0]:
+		tube(0.0052, 0.0052, 0.28, Vector3(s * 0.025, -0.02, -0.43), "blued")
+	box(Vector3(0.014, 0.042, 0.03), Vector3(0, 0.073, -0.036), "blued")
+	rear_notch(-0.022, 0.0945, 0.0152, "blued", 0.0128)
+	box(Vector3(0.01, 0.048, 0.026), Vector3(0, 0.063, -0.653), "blued")
+	front_blade(-0.653, 0.087, 0.1085)
+	var bolt: Node3D = group("Bolt", Vector3(0.028, 0.018, -0.1))
+	box(Vector3(0.026, 0.012, 0.012), Vector3(0.006, 0, 0), "steel", Vector3.ZERO, bolt)
+	var mag: Node3D = group("Mag", Vector3(0, 0.058, -0.17))
+	tube(0.1335, 0.1335, 0.028, Vector3(0, 0.014, 0), "blued", "y", mag, 28)
+	trigger_group(-0.044, 0.03)
+	marker("Muzzle", Vector3(0, 0.03, -0.809))
+	rhand(Vector3(0, -0.002, 0.03), 32.0, 0.018)
+	lhand(Vector3(0, 0.001, -0.37), "z", 0.025)
+	meta("mag", 1.17)
+	root.set_meta("mag_dir", Vector3(0, 1, 0.1))
+	root.set_meta("port", Vector3(0.0, -0.008, -0.19))
+	root.set_meta("bore", 0.0052)
+
+
+func _w_bazooka() -> void:
+	tube(0.0335, 0.0335, 1.34, Vector3(0, 0.072, -0.09), "olive", "z", null, 24)
+	ring(0.066, 0.07, Vector3(0, 0.072, -0.774), "olive")
+	ring(0.033, 0.042, Vector3(0, 0.072, 0.574), "olive")
+	box(Vector3(0.03, 0.024, 0.09), Vector3(0, 0.1165, 0.23), "olive")
+	prof(P([[0.115, 0.038], [0.365, 0.038], [0.345, -0.035], [0.285, -0.076], [0.215, -0.03], [0.125, 0.018]]), 0.034, "wood")
+	grip(0.012, 0.026, 0.1, "wood", 10.0, 0.034, 0.03)
+	prof(P([[-0.387, 0.026], [-0.353, 0.026], [-0.334, -0.075], [-0.37, -0.075]]), 0.03, "wood")
+	trigger_group(-0.02, 0.03, "olive")
+	var sg: Node3D = group("Sights", Vector3(-0.056, 0, 0))
+	rear_notch(-0.09, 0.105, 0.0232, "olive", 0.019, 0.005, sg)
+	front_blade(-0.56, 0.106, 0.127, "olive", 0.002, 0.004, sg)
+	var rocket: Node3D = group("Rocket", Vector3(0, 0.072, 0.4))
+	tube(0.0276, 0.0276, 0.1, Vector3(0, 0, -0.06), "fieldgray", "z", rocket)
+	tube(0.0, 0.0276, 0.085, Vector3(0, 0, -0.15), "fieldgray", "z", rocket)
+	rocket.hide()
+	marker("Muzzle", Vector3(0, 0.072, -0.76))
+	lhand(Vector3(0, -0.0215, -0.361), "y", 0.0165)
+	meta("rocket", 1.36)
 
 
 func _w_mg42() -> void:

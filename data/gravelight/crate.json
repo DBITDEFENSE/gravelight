@@ -151,6 +151,46 @@
    "weight": 3
   },
   {
+   "id": "dp28",
+   "tier": "A",
+   "weight": 8
+  },
+  {
+   "id": "bazooka",
+   "tier": "A",
+   "weight": 6
+  },
+  {
+   "id": "owen",
+   "tier": "B",
+   "weight": 7
+  },
+  {
+   "id": "auto5",
+   "tier": "B",
+   "weight": 6
+  },
+  {
+   "id": "drilling",
+   "tier": "B",
+   "weight": 6
+  },
+  {
+   "id": "grease_gun",
+   "tier": "B",
+   "weight": 5
+  },
+  {
+   "id": "schnellfeuer",
+   "tier": "B",
+   "weight": 5
+  },
+  {
+   "id": "svt40",
+   "tier": "C",
+   "weight": 4
+  },
+  {
    "id": "moon_sickle",
    "tier": "A",
    "weight": 4,

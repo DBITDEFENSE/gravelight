@@ -1,5 +1,9 @@
 {
   "_doc": "Map 2 (Totenhafen) settings not in the generic tables (MAPS.md Map 2, DECISIONS T-036). power: the Pumpenschalter in the pump room (PowerSwitch config_table map02). tide: the Pen Hall water (gravelight/maps/map02_totenhafen/tide_controller.gd): high tide on every round divisible by every_rounds from min_round, rising over rise_seconds at that round's start and falling over fall_seconds at the next round's start, between low_y and high_y; anyone inside a flood box and below the surface + 0.4 wades (players: the enemies.json status player_status, refreshed every tick; zombies: the frost slow zombie_slow); the named spawns switch while flooded; the Operator reads the forecast the round before (vo_warn), then vo_rising / vo_falling. zones/doors/roster: the zone graph the generator builds (tests/unit/test_map02_data.gd checks it against map02.tscn, enemies.json and weapons.json). ballast: the carry mechanic's data, deferred (the coffins are dressing in this pass). UPDATE 07: the exfil block leads on to Map 4 (Werk Thalbach) at round 40 from the pen hall apron.",
+  "wall_buy_spawns": [
+    {"name": "WallBuy_HutOwen", "weapon": "owen", "pos": [18.16, 1.5, 16.0], "yaw": -90.0, "_doc": "T-628: the Hafenmeister's hut, on the wall that faces the quay one starts on."},
+    {"name": "WallBuy_WorkshopWall", "weapon": "dp28", "pos": [31.84, 1.5, 20.0], "yaw": 90.0, "_doc": "T-628: the workshop's great wall, across the quay from the hut."}
+  ],
   "power": {
     "vo_delay": 1.5,
     "light_sweep_start": 2.0,

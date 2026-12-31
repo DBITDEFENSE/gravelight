@@ -1,5 +1,9 @@
 {
   "_doc": "Map 4 'Fernflug' Act III: Groom Lake, Nevada (UPDATE 07, docs/MAP4_FERNFLUG.md §5, DECISIONS T-110/T-111). map_key: the story-prop / intel key. act: the act block (rounds are ACT-RELATIVE: act round n = match round - act_start + 1, 'ACT III · 1' is match round 21 in a campaign run and round 1 on its own). special_kind dust_storm: the GroomController runs the special rounds (the fog closes in, Burrowers double). boss: the Test Pilot, reserved on act round 6 (match 26), arena the lab's long hall (he waits a round while the lab is shut). events.rocket_fallback_round: on act round 9 the key, the burn and the rocket are given if the squad never earned them. power: the generator in the motor pool's shed. groom: the act's systems (gravelight/world/map04/groom_controller.gd): the enemies' kits and rounds, the dust storm, the wreck's fire, the kill plane. exfil: the gantry lift in the silo (Act III → Act IV): lit on act round 9 (`act_round`; `round` 29 is the nominal match round) or by the flag rocket_ready (the console: the key turned, the burn entered); the lift needs rocket_ready too.",
+  "wall_buy_spawns": [
+    {"name": "WallBuy_HangarTube", "weapon": "bazooka", "pos": [6.2, 1.5, -35.84], "yaw": 180.0, "_doc": "T-628: the hangar's north wall, right of the finance window."},
+    {"name": "WallBuy_HangarM3", "weapon": "grease_gun", "pos": [-5.6, 1.5, -35.84], "yaw": 180.0, "_doc": "T-628: the hangar's north wall, left of it."}
+  ],
   "map_key": "4c",
   "act": {
     "index": 3,

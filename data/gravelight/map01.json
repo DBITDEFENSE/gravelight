@@ -1,5 +1,8 @@
 {
   "_doc": "Map 1 world machinery tuning (MAPS.md: power-on event, pylon holdouts, lift). exfil: the campaign beacon at the yard gate (T-033), see map00.json for the fields.",
+  "wall_buy_spawns": [
+    {"name": "WallBuy_ShelterRifle", "weapon": "svt40", "pos": [15.84, 1.28, 29.15], "yaw": 90.0, "_doc": "T-628: the open shelter one starts in, on its east wall."}
+  ],
   "requiem": {
     "_doc": "T-181 the Four Bells made easier (QuestBell): each small bell's shot box is bell_hit_box_m wide (a near miss rings it; the 0.64 m box let bursts and the specimen tank's frame eat the rounds), an explosion within bell_splash_m rings it, and from bells_glow_after (the music box opened) the four live bells glow faintly and chime their note every bells_chime_s, so they can be found by eye and ear; a bell already rung in this run never resets the sequence (map01_requiem s6 repeat_ok). The Chapel bell stays lit longer (bell_lit_solo / bell_lit_coop below; relight cooldown 60 and summon delay 20 are the defaults) and s4 counts the Foreman near the altar too (its near / near_m).",
     "bell_hit_box_m": 1.1,

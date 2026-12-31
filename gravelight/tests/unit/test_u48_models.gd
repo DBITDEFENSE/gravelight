@@ -8,7 +8,7 @@ func test_all_render_pairs_and_rig_anchors() -> void:
 	GLSettings.values.greybox_guns = false
 	var db: Dictionary = GLData.table("weapons").weapons
 	var built: Array = GLData.load_json("res://data/gravelight/weapons/models.json").get("greybox", [])   # (T-624: the Moon's three are made in code)
-	assert_eq(db.size() - built.size(),33)
+	assert_eq(db.size() - built.size(),41)   # (T-628: eight more)
 	for id: String in db:
 		if built.has(id):
 			var made := WeaponModels.build(StringName(id))

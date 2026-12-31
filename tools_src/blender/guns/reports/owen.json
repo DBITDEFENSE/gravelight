@@ -1,0 +1,167 @@
+{
+ "id": "owen",
+ "tris": 17736,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 16136,
+   "bbox_min": [
+    -0.0219,
+    -0.103,
+    -0.445
+   ],
+   "bbox_max": [
+    0.0327,
+    0.0947,
+    0.3342
+   ],
+   "materials": [
+    "owen_atlas"
+   ]
+  },
+  {
+   "name": "Bolt",
+   "tris": 384,
+   "bbox_min": [
+    0.0155,
+    0.024,
+    0.053
+   ],
+   "bbox_max": [
+    0.0442,
+    0.038,
+    0.067
+   ],
+   "materials": [
+    "owen_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 900,
+   "bbox_min": [
+    -0.0122,
+    0.0495,
+    -0.1522
+   ],
+   "bbox_max": [
+    0.0122,
+    0.2585,
+    -0.1137
+   ],
+   "materials": [
+    "owen_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 316,
+   "bbox_min": [
+    -0.0014,
+    -0.0365,
+    -0.0468
+   ],
+   "bbox_max": [
+    0.0014,
+    0.0034,
+    -0.0259
+   ],
+   "materials": [
+    "owen_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.0219,
+  -0.103,
+  -0.445
+ ],
+ "bbox_max": [
+  0.0442,
+  0.2585,
+  0.3342
+ ],
+ "size": [
+  0.0661,
+  0.3615,
+  0.7792
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "fit": {
+  "grip_native": [
+   0,
+   0,
+   0
+  ],
+  "muzzle": [
+   0,
+   0.03,
+   -0.445
+  ],
+  "sight_rear": [
+   0.0245,
+   0.0665,
+   0.07
+  ],
+  "sight_front": [
+   0.0245,
+   0.0665,
+   -0.192
+  ],
+  "sights_on": "root",
+  "left_hand": [
+   0,
+   -0.032,
+   -0.1955
+  ],
+  "lh_axis": "y",
+  "lh_radius": 0.0165,
+  "grip_r": [
+   0,
+   -0.04,
+   0.0255
+  ],
+  "grip_lean": 17,
+  "grip_r_radius": 0.0165,
+  "pivots": {
+   "Mag": [
+    0,
+    0.07,
+    -0.133
+   ],
+   "Bolt": [
+    0.025,
+    0.03,
+    0.06
+   ],
+   "Trigger": [
+    0,
+    -0.0010000000000000009,
+    -0.04
+   ]
+  },
+  "port": [
+   0.0,
+   0.009999999999999998,
+   -0.145
+  ],
+  "bore": 0.0046,
+  "no_bore": true,
+  "mag_dir": [
+   0,
+   1,
+   0
+  ],
+  "length": 0.7792
+ },
+ "glb_bytes": 625272,
+ "textures": [
+  "owen_albedo.png",
+  "owen_normal.png",
+  "owen_orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 52.4,
+ "world_tris": 5398
+}

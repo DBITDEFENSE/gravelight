@@ -1,0 +1,189 @@
+{
+ "id": "schnellfeuer",
+ "tris": 23516,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 19812,
+   "bbox_min": [
+    -0.0151,
+    -0.107,
+    -0.2445
+   ],
+   "bbox_max": [
+    0.015,
+    0.0689,
+    0.0636
+   ],
+   "materials": [
+    "schnellfeuer_atlas"
+   ]
+  },
+  {
+   "name": "Hammer",
+   "tris": 628,
+   "bbox_min": [
+    -0.0025,
+    0.0268,
+    0.0451
+   ],
+   "bbox_max": [
+    0.0025,
+    0.0549,
+    0.0683
+   ],
+   "materials": [
+    "schnellfeuer_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 1140,
+   "bbox_min": [
+    -0.0081,
+    -0.0737,
+    -0.1023
+   ],
+   "bbox_max": [
+    0.0081,
+    0.0132,
+    -0.0608
+   ],
+   "materials": [
+    "schnellfeuer_atlas"
+   ]
+  },
+  {
+   "name": "Slide",
+   "tris": 1620,
+   "bbox_min": [
+    -0.0149,
+    0.0436,
+    -0.078
+   ],
+   "bbox_max": [
+    0.0149,
+    0.0563,
+    0.0485
+   ],
+   "materials": [
+    "schnellfeuer_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 316,
+   "bbox_min": [
+    -0.0014,
+    -0.013,
+    -0.0324
+   ],
+   "bbox_max": [
+    0.0014,
+    0.0144,
+    -0.0177
+   ],
+   "materials": [
+    "schnellfeuer_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.0151,
+  -0.107,
+  -0.2445
+ ],
+ "bbox_max": [
+  0.015,
+  0.0689,
+  0.0683
+ ],
+ "size": [
+  0.0301,
+  0.1759,
+  0.3128
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "fit": {
+  "grip_native": [
+   0,
+   0,
+   0
+  ],
+  "muzzle": [
+   0,
+   0.0465,
+   -0.2445
+  ],
+  "sight_rear": [
+   0,
+   0.0668,
+   0.0165
+  ],
+  "sight_front": [
+   0,
+   0.0668,
+   -0.2335
+  ],
+  "sights_on": "root",
+  "left_hand": [
+   -0.006,
+   -0.05,
+   0.044
+  ],
+  "lh_axis": "y",
+  "lh_radius": 0.03,
+  "grip_r": [
+   0,
+   -0.038,
+   0.0325
+  ],
+  "grip_lean": 15,
+  "grip_r_radius": 0.0155,
+  "pivots": {
+   "Mag": [
+    0,
+    -0.002,
+    -0.0815
+   ],
+   "Slide": [
+    0,
+    0.049,
+    0.0
+   ],
+   "Trigger": [
+    0,
+    0.012,
+    -0.0275
+   ],
+   "Hammer": [
+    0,
+    0.028,
+    0.047
+   ]
+  },
+  "port": [
+   0.004,
+   0.06,
+   -0.052
+  ],
+  "bore": 0.0041,
+  "no_bore": true,
+  "mag_dir": [
+   0,
+   -1,
+   0
+  ],
+  "length": 0.3128
+ },
+ "glb_bytes": 832808,
+ "textures": [
+  "schnellfeuer_albedo.png",
+  "schnellfeuer_normal.png",
+  "schnellfeuer_orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 60.0,
+ "world_tris": 5396
+}

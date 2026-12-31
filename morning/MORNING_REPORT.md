@@ -1,3 +1,12 @@
+# Three banks and eight new guns (T-627, T-628) | 30 December
+- **From you.** "The bank needs to be put in a better spot in all the areas. Need more guns added to the game as well", then "dont put the bank in everyroom, undo that ... the bank in toten and kalten can be there, they will hold different amounts"
+- **The banks.** One Front has three. The main one is the stone hall on the town square, next to the town hall. Kaltenbrunn has one in the yard and Totenhafen one on the quay. The taproom and the airfield have none.
+- **Separate money.** Kaltenbrunn and Totenhafen each hold their own balance. What you put in there only comes out there. Each starts with 5,000, and your savings so far are in the main account.
+- **The other maps** (Thalbach, the Kranich, Groom Lake, the Moon) have their old counters back, on the main account.
+- **Eight guns.** C96 Schnellfeuer, Auto-5, M30 Drilling, Owen Gun, M3 Grease Gun, SVT-40, DP-28 and M1 Bazooka, each with its own model, sound and Crucible form.
+- **Where to get them.** All eight come out of the mystery box. Each is also on a wall somewhere: the Schnellfeuer hangs in the taproom for 900, and the gunsmith in town sells three.
+- **The bazooka** hurts tanks and shoots down the rockets, like the Panzerschreck.
+
 # The Moon Gate, new guns, new bosses, an Easter egg (T-621 to T-626) | 30 December
 - **From you.** "Now create an Easter egg, custom bosses, new moon weapons, rework and add locations to the moon map. Create a tele-porter between one front and the moon. Make the rocket train available at round 25. Put the tele-porter in underground area in one front"
 - **The Moon Gate.** Under the Inn, by the underground line. Wake it once for 3,000, stand in the ring, pull the lever. You can go back and forth, and both maps stay as you left them.

@@ -1,0 +1,157 @@
+{
+ "id": "bazooka",
+ "tris": 36268,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 33196,
+   "bbox_min": [
+    -0.0704,
+    -0.0818,
+    -0.7763
+   ],
+   "bbox_max": [
+    0.0704,
+    0.1424,
+    0.586
+   ],
+   "materials": [
+    "bazooka_atlas"
+   ]
+  },
+  {
+   "name": "Rocket",
+   "tris": 1584,
+   "bbox_min": [
+    -0.0281,
+    0.0439,
+    0.205
+   ],
+   "bbox_max": [
+    0.0281,
+    0.1001,
+    0.51
+   ],
+   "materials": [
+    "bazooka_atlas"
+   ]
+  },
+  {
+   "name": "Sights",
+   "tris": 1172,
+   "bbox_min": [
+    -0.0712,
+    0.0845,
+    -0.567
+   ],
+   "bbox_max": [
+    -0.0293,
+    0.1467,
+    -0.083
+   ],
+   "materials": [
+    "bazooka_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 316,
+   "bbox_min": [
+    -0.0014,
+    -0.0007,
+    -0.0313
+   ],
+   "bbox_max": [
+    0.0014,
+    0.0328,
+    -0.0144
+   ],
+   "materials": [
+    "bazooka_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.0712,
+  -0.0818,
+  -0.7763
+ ],
+ "bbox_max": [
+  0.0704,
+  0.1467,
+  0.586
+ ],
+ "size": [
+  0.1416,
+  0.2285,
+  1.3623
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "fit": {
+  "grip_native": [
+   0,
+   0,
+   0
+  ],
+  "muzzle": [
+   0,
+   0.072,
+   -0.76
+  ],
+  "sight_rear": [
+   -0.056,
+   0.127,
+   -0.09
+  ],
+  "sight_front": [
+   -0.056,
+   0.127,
+   -0.56
+  ],
+  "sights_on": "Sights",
+  "left_hand": [
+   0,
+   -0.021500000000000005,
+   -0.361
+  ],
+  "lh_axis": "y",
+  "lh_radius": 0.0165,
+  "grip_r": [
+   0,
+   -0.01750000000000001,
+   0.025
+  ],
+  "grip_lean": 11,
+  "grip_r_radius": 0.0165,
+  "pivots": {
+   "Rocket": [
+    0,
+    0.072,
+    0.4
+   ],
+   "Trigger": [
+    0,
+    0.02849999999999999,
+    -0.026
+   ],
+   "Sights": [
+    -0.056,
+    0.097,
+    -0.09
+   ]
+  },
+  "no_bore": true,
+  "bore": 0.0299,
+  "length": 1.3623
+ },
+ "glb_bytes": 1315808,
+ "textures": [
+  "bazooka_albedo.png",
+  "bazooka_normal.png",
+  "bazooka_orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 33.0,
+ "world_tris": 5301
+}

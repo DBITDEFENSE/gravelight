@@ -158,6 +158,7 @@ static func _travel(valley: Node3D, id: StringName, bits: Dictionary) -> void:
 	for zip: ZipLine in ZipLine.spawn_all(valley, id):
 		zip.end_pos += at
 		zip.to_pos += at
+	WallBuy.spawn_all(valley, id)   # (T-628)
 	for horse: Horse in Horse.spawn_all(valley, id):
 		horse.home_pos += at
 		horse.rail_pos += at

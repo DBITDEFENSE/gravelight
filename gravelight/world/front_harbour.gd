@@ -150,6 +150,7 @@ static func _travel(harbour: Node3D, id: StringName, bits: Dictionary) -> void:
 	for zip: ZipLine in ZipLine.spawn_all(harbour, id):
 		zip.end_pos += at
 		zip.to_pos += at
+	WallBuy.spawn_all(harbour, id)   # (T-628)
 
 
 ## The crate's spots follow the other districts', the zones join the drop recovery, and the tonic machines keep the

@@ -1,8 +1,14 @@
 # NEEDS DEVIN
 
+## Banks and guns (T-627, T-628) | 30 December
+
+- [ ] **Say if the three banks stand right**, and say "push and merge" when you want them and the guns in the game. They are on your PC only.
+- [ ] **Say if a bank should start with more or less than 5,000.** One number per bank in `data/gravelight/bank.json`.
+- [ ] **Shoot the eight new guns** (all are in the gym) and say which are too strong or too weak.
+
 ## The Moon Gate, guns, bosses, the egg (T-621 to T-626) | 30 December
 
-- [ ] **Say "push and merge" when you want it in the game.** It is on the branch `moon-teleporter` on your PC only.
+- [x] **Say "push and merge" when you want it in the game.** Done on 30 December.
 - [ ] **Go to the Moon and back once** and say if 3,000 is the right price. That is one number in `data/gravelight/moon_gate.json`.
 - [ ] **Fight the First Man and the Weaver** and say if they are too hard or too soft. The numbers are in `data/gravelight/bosses/moon.json`.
 - [ ] **Try the Easter egg without looking it up** and say where you got stuck.

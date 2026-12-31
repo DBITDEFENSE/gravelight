@@ -2,6 +2,23 @@
   "_comment": "The launcher reads this file from the branch of the channel the player is on (origin/<branch>:launcher/feed.json), so news goes live with a push, no launcher rebuild. Images: 'art/<file>' = bundled with the launcher (launcher/assets/art); 'repo:<path>' = a file in the game repo (shown once installed); 'repo:launcher/assets/news/<file>' = both (a launcher built after the picture shows it at once, an older one after UPDATE). 'images' adds a gallery to the article ({src, caption} or a plain path). Items with 'channels' only show on those channels. 'hero': true puts it in the big carousel. 'upcoming' is the Upcoming tab: proposals, no dates. How to add things: launcher/README.md.",
   "news": [
     {
+      "id": "eight-guns",
+      "type": "update",
+      "hero": true,
+      "channels": ["stable"],
+      "date": "2026-12-30",
+      "tag": "UPDATE",
+      "title": "Eight new guns",
+      "headline": "Eight new guns",
+      "backdrop": "repo:launcher/assets/news/merge_T-627.jpg",
+      "summary": "Eight more guns to find, and a bank on the town square.",
+      "body": "New in the mystery box and on the walls: the C96 Schnellfeuer, Auto-5, M30 Drilling, Owen Gun, M3 Grease Gun, SVT-40, DP-28 and M1 Bazooka. The first one hangs in the taproom, and the gunsmith in town sells three.\n\nOne Front has three banks now. The big one is on the town square. Kaltenbrunn and Totenhafen have their own, and each keeps its own money, so remember where you left it.\n\nThere is also a way to the Moon and back. Look for the Moon Gate under Crossroads Inn.",
+      "image": "repo:launcher/assets/news/merge_T-627.jpg",
+      "images": [
+        {"src": "repo:launcher/assets/news/merge_T-628.jpg", "caption": "The gunsmith's wall in town"}
+      ]
+    },
+    {
       "id": "hold-the-square",
       "type": "video",
       "hero": true,

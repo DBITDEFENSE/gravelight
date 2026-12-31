@@ -1,0 +1,162 @@
+{
+ "id": "svt40",
+ "tris": 21026,
+ "nodes": [
+  {
+   "name": "Body",
+   "tris": 18950,
+   "bbox_min": [
+    -0.0226,
+    -0.1102,
+    -0.801
+   ],
+   "bbox_max": [
+    0.0226,
+    0.0825,
+    0.3711
+   ],
+   "materials": [
+    "svt40_atlas"
+   ]
+  },
+  {
+   "name": "Bolt",
+   "tris": 552,
+   "bbox_min": [
+    -0.0075,
+    0.0375,
+    -0.139
+   ],
+   "bbox_max": [
+    0.0444,
+    0.0531,
+    -0.0605
+   ],
+   "materials": [
+    "svt40_atlas"
+   ]
+  },
+  {
+   "name": "Mag",
+   "tris": 1208,
+   "bbox_min": [
+    -0.0136,
+    -0.0809,
+    -0.1609
+   ],
+   "bbox_max": [
+    0.0136,
+    0.019,
+    -0.078
+   ],
+   "materials": [
+    "svt40_atlas"
+   ]
+  },
+  {
+   "name": "Trigger",
+   "tris": 316,
+   "bbox_min": [
+    -0.0014,
+    -0.0388,
+    -0.041
+   ],
+   "bbox_max": [
+    0.0014,
+    -0.0093,
+    -0.0256
+   ],
+   "materials": [
+    "svt40_atlas"
+   ]
+  }
+ ],
+ "bbox_min": [
+  -0.0226,
+  -0.1102,
+  -0.801
+ ],
+ "bbox_max": [
+  0.0444,
+  0.0825,
+  0.3711
+ ],
+ "size": [
+  0.067,
+  0.1927,
+  1.1721
+ ],
+ "blender": "5.1.2",
+ "frame": "game frame: -Z forward, +Y up, origin at the right-hand grip, metres",
+ "fit": {
+  "grip_native": [
+   0,
+   0,
+   0
+  ],
+  "muzzle": [
+   0,
+   0.037,
+   -0.801
+  ],
+  "sight_rear": [
+   0,
+   0.0735,
+   -0.165
+  ],
+  "sight_front": [
+   0,
+   0.0735,
+   -0.696
+  ],
+  "sights_on": "root",
+  "left_hand": [
+   0,
+   0.008,
+   -0.3
+  ],
+  "lh_axis": "z",
+  "lh_radius": 0.0225,
+  "grip_r": [
+   0,
+   -0.01,
+   0.038
+  ],
+  "grip_lean": 36,
+  "grip_r_radius": 0.0178,
+  "pivots": {
+   "Mag": [
+    0,
+    0.0,
+    -0.12
+   ],
+   "Bolt": [
+    0.015,
+    0.043,
+    -0.072
+   ],
+   "Trigger": [
+    0,
+    -0.013,
+    -0.036
+   ]
+  },
+  "port": [
+   0.014,
+   0.054,
+   -0.1
+  ],
+  "bore": 0.0052,
+  "no_bore": true,
+  "length": 1.1721
+ },
+ "glb_bytes": 732000,
+ "textures": [
+  "svt40_albedo.png",
+  "svt40_normal.png",
+  "svt40_orm.png"
+ ],
+ "texture_size": 2048,
+ "build_seconds": 38.9,
+ "world_tris": 5388
+}
