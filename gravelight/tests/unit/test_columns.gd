@@ -1,7 +1,5 @@
 extends GutTest
-## The retention columns and the sign (UPDATE 07 Map 4 Act IV, docs/MAP4_FERNFLUG.md §6.6, T-113): a read darkens a
-## column and sets its flag, a Lodestone shot at the cap shortens the read, three dark columns open the Account,
-## the sign loses letters per stage, and the controller's pure rules hold.
+## Operation Funkstille transmitters, bunker interlock and command radio.
 
 var _flags: Dictionary
 
@@ -18,24 +16,20 @@ func after_each() -> void:
 
 
 func test_sign_stages() -> void:
-	var stages: Array = ["NOBODY CANCELS", "NOBODY C NCELS", "NOBOD  C NC LS", "N B D  C N  LS"]
-	assert_eq(CancelSign.stage_text(stages, 0), "NOBODY CANCELS")
-	assert_eq(CancelSign.stage_text(stages, 1), "NOBODY C NCELS")
-	assert_eq(CancelSign.stage_text(stages, 3), "N B D  C N  LS")
-	assert_eq(CancelSign.stage_text(stages, 9), "N B D  C N  LS", "clamped")
+	var stages: Array = GLData.load_json("res://data/gravelight/map04d.json").columns.sign.stages
+	assert_eq(CancelSign.stage_text(stages, 0), "SENDER  3/3")
+	assert_eq(CancelSign.stage_text(stages, 1), "SENDER  2/3")
+	assert_eq(CancelSign.stage_text(stages, 2), "SENDER  1/3")
+	assert_eq(CancelSign.stage_text(stages, 3), "FUNKSTILLE")
+	assert_eq(CancelSign.stage_text(stages, 9), "FUNKSTILLE", "clamped")
 	assert_eq(CancelSign.stage_text([], 2), "")
-	var sign: CancelSign = CancelSign.new()
+	var sign := CancelSign.new()
 	sign.stages = stages
 	add_child_autofree(sign)
-	sign.global_position = Vector3(0, 6, 0)
-	assert_eq(sign.lit_letters(), 13)
-	sign.set_stage(1)
-	await wait_seconds(1.3)
-	assert_eq(sign.lit_letters(), 12, "one letter fell")
 	sign.set_stage(3)
-	await wait_seconds(1.3)
-	assert_eq(sign.lit_letters(), 7, "seven left")
+	assert_eq(sign._display.text, "FUNKSTILLE")
 	sign.lights_out()
+	assert_eq(sign._lamp.light_energy, 0.0)
 
 
 func test_controller_rules() -> void:
@@ -57,35 +51,48 @@ func test_ray_near_the_cap() -> void:
 	assert_false(RetentionColumn.ray_near(Vector3.ZERO, Vector3.FORWARD, Vector3(0, 0, -30), 1.4), "too far")
 
 
-func test_a_read_darkens_the_column_and_flags_it() -> void:
+func test_intercept_unlocks_fuses_and_lodestone_speeds_up_sabotage() -> void:
 	GLVO.reset_match()
 	var col: RetentionColumn = RetentionColumn.new()
 	col.index = 2
 	col.column_id = &"column_2"
-	col.panel_key = "panel.magpie_mead"
+	col.panel_key = "FALKE"
 	add_child_autofree(col)
 	col.global_position = Vector3(50, 0, 50)
 	await wait_physics_frames(1)
 	assert_false(col.dark)
-	assert_almost_eq(col.hold_time(null), 4.0, 0.001, "a 4 s read")
+	assert_false(col.can_interact(null))
+	GameState.set_flag(&"callsigns_known")
+	assert_true(col.can_interact(null))
+	assert_almost_eq(col.hold_time(null), 4.0, 0.001, "a 4 s pull")
 	col.lift_cap()
 	assert_true(col.cap_lifted and GameState.has_flag(&"cap_lifted_2"))
 	assert_almost_eq(col.hold_time(null), 1.0, 0.001, "the cap lifted: 1 s")
-	col.read_terms(0)
+	col.interact(null)
 	assert_true(col.dark)
 	assert_true(GameState.has_flag(&"column_2_dark"))
-	assert_false(col.can_interact(null), "read once")
-	col.read_terms(0)
-	assert_true(col.dark, "a second read is nothing")
+	assert_false(col.can_interact(null), "cannot pull twice")
+	col.interact(null)
+	assert_true(col.dark, "stays off")
 
 
 func test_console_state_machine_and_vote() -> void:
 	assert_eq(AccountConsole.state_for(false, false, false, false), AccountConsole.C.DARK)
-	assert_eq(AccountConsole.state_for(true, false, false, false), AccountConsole.C.SHIELDED)
-	assert_eq(AccountConsole.state_for(true, true, false, false), AccountConsole.C.COVER)
-	assert_eq(AccountConsole.state_for(true, true, true, false), AccountConsole.C.VOTE)
+	assert_eq(AccountConsole.state_for(true, false, false, false), AccountConsole.C.READY)
+	assert_eq(AccountConsole.state_for(true, true, false, false), AccountConsole.C.TUNING)
+	assert_eq(AccountConsole.state_for(true, false, true, false), AccountConsole.C.VOTE)
 	assert_eq(AccountConsole.state_for(true, true, true, true), AccountConsole.C.DONE)
 	assert_true(AccountConsole.vote_complete([1], [1]), "solo: one vote")
 	assert_false(AccountConsole.vote_complete([1], [1, 2]), "co-op: everyone")
 	assert_true(AccountConsole.vote_complete([2, 1], [1, 2]))
 	assert_false(AccountConsole.vote_complete([], []), "nobody alive: no vote")
+
+
+func test_replicated_flags_update_the_equipment() -> void:
+	var col := RetentionColumn.new()
+	add_child_autofree(col)
+	GameState.set_flag(&"cap_lifted_1")
+	GameState.set_flag(&"column_1_dark")
+	assert_true(col.cap_lifted and col.dark)
+	assert_false(col._fuse.visible)
+	assert_eq(col._number.text, "AUS")

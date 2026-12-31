@@ -1,17 +1,8 @@
 class_name CancelEnding
 extends Node
-## "KÜNDIGUNG", the canon ending (UPDATE 07 Map 4 Act IV, docs/MAP4_FERNFLUG.md §11.5, T-113; shot like film since
-## T-184 on the shared CinemaDirector): the key has turned (`key_pid` at the key). The squad is played by stand-ins, the
-## HUD goes, the letterbox comes in, scaled by Campaign.cutscene_speed: the insert on the key and the two-shot of whoever
-## turned it (Jakub's hand beside theirs), the relay cut (a low wide under the sign as the columns go dark, the hum
-## stops mid-note, the sign's last letters go out; Dutch's line), the Manager's puzzlement from below her station, the
-## Earth from the yard (from the squad's backs up to the violet freezing), the stock shots (dioramas built far below
-## the relay: the inn, the chapel, the pens, the canteen, London, a shot per burned city; each a dip through black, a
-## slow push, the colour drained), the Operator's last line over black, the epilogue cards typed onto the black
-## (data/gravelight/cards_m4.json, per the flags and who is present), Wren's count and the last word (the squad low from
-## the front, the Earth over them), the saga credits as the camera tilts up to the Earth (the game's theme under them),
-## then the run ends (profile: endings_seen "kuendigung", the XP, the end screen). Nobody human dies. Hold [interact]
-## to skip (always; ProfileSave "seen_kuendigung" is still recorded).
+## Operation Funkstille. The last operator sends a false stand-down order from the bunker.
+## The Earth answers in a series of newsreel shots. The cards reflect the squad and the bomb run.
+## Preserve the original ending and motion-capture IDs for saves, recorded takes and the gallery.
 
 var key_pid: int = 1
 var cfg: Dictionary = {}
@@ -115,7 +106,7 @@ func _ready() -> void:
 	_build_layer()
 	_at(0.5, _beat_key)
 	_at(10.0, _beat_relay)
-	_at(22.0, _beat_manager)
+	_at(22.0, _beat_reply)
 	_at(30.0, _beat_earth)
 	_at(40.0, _beat_dioramas)
 	_at(80.0, _beat_operator)
@@ -219,34 +210,29 @@ func _jakub_present() -> bool:
 
 # ---------------------------------------------------------------- beats
 
-## Shot 3: the hand on the key, the character's cancel line; Jakub's hand beside it. The insert on the console, then
-## the two-shot of whoever turned it (and Jakub at their side) from across the desk.
+## The operator works the key. Jakub stands beside them if he made the trip.
 func _beat_key() -> void:
 	var c: StringName = GameState.character_of(key_pid)
-	var code: String = speaker_code(c)
 	var at: Vector3 = _console_pos()
-	_shot({"from": _a(at + Vector3(-1.1, 1.3, 1.25)), "to": _a(at + Vector3(-0.85, 1.22, 0.95)), "look": _a(at + Vector3(0.2, 1.05, 0.1)),
+	_shot({"from": _a(at + Vector3(-0.85, 1.55, 1.25)), "to": _a(at + Vector3(-0.48, 1.43, 0.95)), "look": _a(at + Vector3(0.3, 1.21, 0.37)),
 		"fov": 40, "fov_to": 34, "handheld": 0.3, "blur": 0.7, "grade": "space", "mocap": "key", "mocap_only": [String(c), "jakub"],
 		"squad": {"place": _a(at + Vector3(0.0, 0.0, 1.15)), "face": _a(at + Vector3(0, 1.2, 0)), "spread": 0.75},
 		"light": {"pos": _a(at + Vector3(0.0, 1.6, 0.6)), "color": [1.0, 0.85, 0.65], "energy": 0.9, "range": 3.0}}, 4.5)
 	get_tree().create_timer(4.5 * _k).timeout.connect(func() -> void:
 		_shot({"from": _a(at + Vector3(1.7, 1.55, -1.6)), "to": _a(at + Vector3(1.45, 1.5, -1.35)), "look": _a(at + Vector3(-0.2, 1.45, 1.1)),
 			"target": "@squad", "fov": 44, "fov_to": 40, "handheld": 0.25, "blur": 0.5, "mocap": "key", "mocap_only": [String(c), "jakub"]}, 5.5))
-	if code == "BLT":
-		_vo("BLT_M4D_CANCEL_01")
-		get_tree().create_timer(3.0 * _k).timeout.connect(func() -> void: _vo("SPR_M4D_CANCEL_01"))
-	elif code != "":
-		_vo("%s_M4D_CANCEL_01" % code)
+	_caption_show("FUNKSTELLE 7   /   05.11   /   AN ALLE STELLEN", 4.0)
 	if _jakub_present():
-		get_tree().create_timer(4.0 * _k).timeout.connect(func() -> void: _vo("JAK_M4D_KEY_01"))
-	_caption_show("The key turns.", 4.0)
-	get_tree().create_timer(2.2 * _k).timeout.connect(func() -> void:
-		AudioDirector.play_3d("door_open", at + Vector3.UP, 0.0, 0.0)
+		_at(1.0, func() -> void: _vo("JAK_M4D_KEY_01"))
+	_at(4.5, func() -> void:
+		_caption_show("All stations, stand down. Maintain radio silence. Out.", 5.0))
+	_at(2.2, func() -> void:
+		AudioDirector.play_3d("radio_tune", at + Vector3.UP, 0.0, 0.0)
 		if _cam != null:
 			(_cam as CinemaCamera).impulse(0.25))
 
 
-## Shot 4: the relay. The columns go dark, the hum stops mid-note, the sign's last letters go out, the miner's hand stops.
+## The powered-down transmitters. A direct debug skip can arrive before the fuses have been pulled.
 ## A low wide of the hall under the sign, pushing in slowly as it goes dark.
 func _beat_relay() -> void:
 	var cols: Array[Node] = get_tree().get_nodes_in_group(&"retention_columns")
@@ -256,7 +242,7 @@ func _beat_relay() -> void:
 		var cn: Node = col
 		get_tree().create_timer((0.6 + 1.2 * float(i)) * _k).timeout.connect(func() -> void:
 			if is_instance_valid(cn) and not bool(cn.get("dark")):
-				cn.call("read_terms", 0)
+				cn.call("disable_transmitter")
 			if _cam != null:
 				(_cam as CinemaCamera).impulse(0.12))
 		i += 1
@@ -275,19 +261,18 @@ func _beat_relay() -> void:
 	var hp: Vector3 = hall.global_position if hall != null else _console_pos() + Vector3(0, 6, -10)
 	_shot({"from": _a(hp + Vector3(1.5, -2.6, 25.0)), "to": _a(hp + Vector3(0.6, -2.3, 19.0)), "look": _a(hp + Vector3(0, -1.6, 0)),
 		"look_to": _a(hp + Vector3(0, -2.2, 0)), "fov": 54, "fov_to": 46, "handheld": 0.16, "grade": "violet", "cut": "dip", "blend": 0.6}, 12.0)
-	_caption_show("The columns go dark, one, two, three. The hum stops mid-note. Under the floor glass, the first retained miner's hand stops moving.", 10.0)
+	_caption_show("ADLER   /   FALKE   /   WOLF\nAll three stations fall silent.", 6.0)
 	if _present_characters().has("dutch"):
 		get_tree().create_timer(7.0 * _k).timeout.connect(func() -> void: _vo("DUT_M4D_PILCH_02"))
 
 
-## Shot 5: the Manager, folded; her puzzlement. Low, from below her station, the console's lights going to standby.
-func _beat_manager() -> void:
-	var st: Node3D = get_tree().current_scene.find_child("ManagerStation", true, false) as Node3D
-	var sp: Vector3 = st.global_position if st != null else _console_pos() + Vector3(0, 0, -4)
-	_shot({"from": _a(sp + Vector3(-2.6, 0.7, 4.2)), "to": _a(sp + Vector3(-2.1, 0.75, 3.5)), "look": _a(sp + Vector3(0, 2.0, 0)),
+## A weak signal returns over the command set just before the cut to Earth.
+func _beat_reply() -> void:
+	var at: Vector3 = _console_pos()
+	_shot({"from": _a(at + Vector3(1.6, 1.75, 2.5)), "to": _a(at + Vector3(0.55, 1.52, 1.55)), "look": _a(at + Vector3(0, 1.3, 0.24)),
 		"fov": 42, "fov_to": 38, "handheld": 0.12, "grade": "space", "cut": "dip", "blend": 0.5}, 8.0)
-	_vo("WIV_M4D_END_01")
-	_caption_show("The unit's lights go to standby.", 6.0)
+	AudioDirector.play_2d("radio_static", -6.0, 0.0)
+	_caption_show("KALTENBRUNN   /   05.12\nThe bell has stopped. Over.", 6.0)
 
 
 ## Shot 6: the Earth from the yard: the violet freezes, then fades city by city. From the squad's backs up to the sky.
@@ -303,7 +288,7 @@ func _beat_earth() -> void:
 	var sk: Node = get_tree().get_first_node_in_group(&"earth_sky")
 	if sk != null and sk.has_method("cut"):
 		sk.call("cut")
-	_caption_show("The violet on the night side freezes. Then it fades, city by city.", 9.0)
+	_caption_show("LONDON   /   05.12\nThe dead have fallen still.", 7.0)
 
 
 ## Shots 7a–7f: the stock shots, built far below the relay, 6–8 s each: a dip through black into each, a slow push in,
@@ -381,9 +366,9 @@ func _beat_last() -> void:
 	var present: Array = _present_characters()
 	if present.has("wren"):
 		_vo("WRN_M4D_END_01")
+		_caption_show("Sixty-three. ...and one.", 5.0)
 	if present.has("dutch"):
 		get_tree().create_timer((5.0 if present.has("wren") else 1.0) * _k).timeout.connect(func() -> void: _vo("DUT_M4D_LASTWORD_01"))
-	_caption_show("Sixty-three. ...and one.", 6.0)
 
 
 ## Shot 11: the saga credits over the Earth from the yard: the camera tilts up off the squad to the Earth and holds.
@@ -438,7 +423,7 @@ func _finish() -> void:
 			return
 		_show_end_screen()
 		# UPDATE 10 (T-158): the act's card falls as the curtain over the end screen, then lifts
-		LoadingScreen.curtain(scene, "map04d_mondlicht", "ending_kuendigung", 4.0 * _k, "KÜNDIGUNG"))
+		LoadingScreen.curtain(scene, "map04d_mondlicht", "ending_kuendigung", 4.0 * _k, "FUNKSTILLE"))
 
 
 func _show_end_screen() -> void:
@@ -460,7 +445,7 @@ func _show_end_screen() -> void:
 	MenuKit.apply_theme(box)
 	screen.add_child(box)
 	var title: Label = Label.new()
-	title.text = str(titles.get("cancel", "KÜNDIGUNG"))
+	title.text = str(titles.get("cancel", "FUNKSTILLE"))
 	title.add_theme_font_override("font", MenuKit.stamp_font())
 	title.add_theme_font_size_override("font_size", MenuKit.size("display"))
 	MenuKit.outline(title, "menu")
@@ -468,10 +453,10 @@ func _show_end_screen() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var sub: Label = Label.new()
-	sub.text = "%s\nThe relay is cut. On Earth, the dead stop walking.\nRound %d. Nobody cancels... except you." % [str(titles.get("cancel_sub", "")), RoundManager.current_round]
+	sub.text = "%s\nStand-down order received. The dead are still.\nRound %d" % [str(titles.get("cancel_sub", "")), RoundManager.current_round]
 	sub.add_theme_font_override("font", MenuKit.body_font())
 	sub.add_theme_font_size_override("font_size", MenuKit.size("body_large"))
-	sub.add_theme_color_override("font_color", Color(0.62, 0.45, 0.85))
+	sub.add_theme_color_override("font_color", Color(0.80, 0.72, 0.54))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(sub)
 	var to_menu: Button = MenuKit.button("To the menu", func() -> void:

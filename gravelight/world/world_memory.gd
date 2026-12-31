@@ -64,7 +64,9 @@ static func keep(map: MapRoot) -> Dictionary:
 		d["act_done"] = maxi(0, RoundManager.act_round() - (0 if RoundManager.state == RoundManager.State.BREAK else 1))
 	for c: Node in tree.get_nodes_in_group(&"mondlicht_controller"):
 		var mc: MondlichtController = c as MondlichtController
-		d["manager_gone"] = mc.boss_spawned and (not is_instance_valid(mc.boss) or not mc.boss.is_active())
+		# Keep the exact time remaining. The replicated HUD flag is rounded up.
+		if map.is_ancestor_of(mc) and mc.renewal_left >= 0.0:
+			d["flags"]["signal_seconds"] = mc.renewal_left
 	var desk: Node = map.get_node_or_null("LaunchDesk")
 	if desk != null:
 		d["impacts"] = desk.get("history")
@@ -117,9 +119,13 @@ static func restore(map: MapRoot) -> void:
 	var d: Dictionary = worlds.get(String(map.map_id), {})
 	var tree: SceneTree = map.get_tree()
 	restoring = true
-	for c: Node in tree.get_nodes_in_group(&"mondlicht_controller"):
-		if bool(d.get("manager_gone", false)):
-			(c as MondlichtController).boss_spawned = true
+	# Restore before opening the bunker. The fallback round can also start the
+	# countdown while the bunker is still closed.
+	var remaining := float((d["flags"] as Dictionary).get("signal_seconds", -1.0))
+	if remaining >= 0.0 and Net.is_authority():
+		for c: Node in tree.get_nodes_in_group(&"mondlicht_controller"):
+			if map.is_ancestor_of(c):
+				(c as MondlichtController).begin_renewal_clock(remaining)
 	for z: Variant in d["zones"]:
 		GameState.open_zone(StringName(str(z)))
 	for p: Variant in d["doors"]:

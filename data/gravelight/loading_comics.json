@@ -282,29 +282,22 @@
         {
           "art": "01.jpg",
           "text": [
-            "Mondlicht: the relay station on the Moon.",
-            "Low gravity. No air outside. Overhead the Earth is going dark, one city at a time."
+            "May 1945. The war in Europe is over. The German garrison at Funkstelle 7 keeps sending the same order.",
+            "On the night side of Earth, the dead are still obeying it."
           ]
         },
         {
           "art": "02.jpg",
           "text": [
-            "The relay sends the first retained man's last thought back at the Earth, over and over.",
-            "The terms stand on three columns. Somebody has to read them."
-          ]
-        },
-        {
-          "art": "03.jpg",
-          "text": [
-            "The Account Manager guards it. It says “we” when it means “you”.",
-            "The way to win is to cancel. Miss the renewal and the plan renews. So do they."
+            "The receiver at the east air post picked up three call signs. Each belongs to a transmitter in the hall.",
+            "Pull their fuses. Hold the command bunker long enough to send an order of your own."
           ]
         },
         {
           "art": "04.jpg",
           "text": [
-            "Out on the crater rim stands a marker. Walk to it, though it takes most of a suit's air and a hop.",
-            "Then look at the crack."
+            "The last patrol went north to investigate a light on the crater rim. The men never came back.",
+            "Their field log might still be out there."
           ],
           "secret": true
         }

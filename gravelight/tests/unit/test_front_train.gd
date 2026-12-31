@@ -154,6 +154,25 @@ func test_every_round_calls_at_each_stop_and_the_old_crossing_is_still_one_ride(
 	assert_eq(line.next_stop(2), 3, "and the quay's is the halt")
 
 
+func test_kaltenbrunn_gate_distinguishes_through_train_from_return_ticket() -> void:
+	var train := _service()
+	var gate: Train.Terminal = autofree(Train.Terminal.new())
+	gate.side = 1
+	gate.train = train
+	var p: Player = autofree(Player.new())
+	train.home = 0
+	train.dock = 1
+	train.state = &"dwell"
+	assert_string_contains(gate.get_prompt(p), "Totenhafen")
+	train.state = &"cooldown"
+	assert_string_contains(gate.get_prompt(p), "Crossroads Inn")
+	train.state = &"idle"
+	assert_string_contains(gate.get_prompt(p), "Crossroads Inn")
+	train.dock = 0
+	assert_string_contains(gate.get_prompt(p), "Crossroads Inn")
+	assert_string_contains(gate.get_prompt(p), "Free call")
+
+
 func test_the_ring_is_one_track_and_a_locomotive_can_take_its_curves() -> void:
 	var line := _service()
 	var main := line.path.get_baked_length()

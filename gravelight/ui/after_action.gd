@@ -22,7 +22,6 @@ signal leave_requested
 const PATH: String = "res://data/gravelight/after_action.json"
 ## Section 6's panel (T-303), used when it exists; before it lands the screen has the old buttons.
 const PLAY_AGAIN_PANEL: String = "res://gravelight/ui/play_again_panel.gd"
-const CLOSING_LINE: String = "The account is closed."
 const INK: Color = Color(0.2, 0.13, 0.09)
 const GOLD: Color = Color(0.95, 0.86, 0.55)
 const PURPLE: Color = Color(0.62, 0.45, 0.85)
@@ -395,7 +394,7 @@ func show_stats(stats: Dictionary, map_name: String, seconds: float) -> void:
 	_build_moments(box, MatchMoments.last_record)   # UPDATE 32 (T-402): absent when the match saved no still
 	typed = Label.new()
 	typed.name = "Closing"
-	typed.text = CLOSING_LINE
+	typed.text = GameOverScreen.closing_line(GameState.map_id)
 	typed.visible_characters = 0
 	typed.add_theme_font_override("font", font)
 	typed.add_theme_font_size_override("font_size", 28)
@@ -413,11 +412,11 @@ func show_stats(stats: Dictionary, map_name: String, seconds: float) -> void:
 	tw.tween_callback(func() -> void:
 		if focus != null and is_instance_valid(focus) and not (focus is Button and (focus as Button).disabled):
 			focus.grab_focus())
-	for i: int in CLOSING_LINE.length():
+	for i: int in typed.text.length():
 		tw.tween_interval(0.04 if not _reduce else 0.0)
 		tw.tween_callback(func() -> void:
 			typed.visible_characters = i + 1
-			if CLOSING_LINE[i] != " " and not _reduce:
+			if typed.text[i] != " " and not _reduce:
 				AudioDirector.play_2d("ui_tick", -4.0, 0.08))
 	if _reduce:
 		_fill_t = 1.0

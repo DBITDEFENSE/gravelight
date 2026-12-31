@@ -69,6 +69,18 @@ func test_the_base_stands_on_flat_ground() -> void:
 		assert_lt(MoonGround.height(p.x, p.y), 0.0, "under the floors, out of sight")
 
 
+func test_the_signal_posts_and_log_stand_on_the_rebuilt_terrain() -> void:
+	for x: float in [-20.0, -10.0, 10.0, 20.0]:
+		for z: float in [181.5, 185.0, 189.0]:
+			assert_almost_eq(MoonGround.height(x, z), 2.4, 0.01, "the observation post foundations")
+	for x: float in [-41.0, -15.0, 0.0, 15.0, 41.0]:
+		for z: float in [190.25, 191.5, 192.75]:
+			assert_almost_eq(MoonGround.height(x, z), 6.0, 0.01, "the searchlight track")
+	for p: Vector2 in [Vector2(0, 104), Vector2(22.5, 84)]:
+		assert_almost_eq(MoonGround.height(p.x, p.y), 0.0, 0.01, "the patrol log and field radio")
+		assert_false(MoonGround.free_ground(p.x, p.y, 0.5), "no rock can cover the interactable")
+
+
 func test_the_rebuilt_ground_answers_only_where_it_stands() -> void:
 	assert_eq(MoonGround.at(Vector3(34, 0, 131), 7.5), 7.5, "no Moon built: whoever asks keeps his own height")
 	assert_eq(MoonGround.lie(Vector3(1, 2, 3)), Vector3(1, 2, 3))

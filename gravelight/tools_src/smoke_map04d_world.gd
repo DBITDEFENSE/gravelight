@@ -1,11 +1,11 @@
 extends "res://gravelight/tools_src/smoke_m4d_u10_base.gd"
 ## UPDATE 10 §3 Act IV (T-158): Mondlicht's living world and its people, headless. In order: MapRoot attached a
 ## MapAmbience from map04d_ambience.json and its U10 block made the MondlichtLiving node (no Map 0 kinds running);
-## a shot into the regolith lifts a slow puff; the field units walk the far rim (three constructs, lamps on, never in
+## a shot into the regolith lifts a slow puff; the tracked searchlights patrol the far rim (three vehicles, lamps on, never in
 ## the yard); the mast and the dish lamp pulse; in the yard the SFX bus is muffled through the suit and clear again
 ## indoors; the four new story props stand where the table puts them; Obergefreiter Pohl stands in the racks with a
 ## Talk card, asks his favour, the tag is carried to the console's slot and read in (his line, the Scrip, the flag);
-## Jakub's line at the console when he is with the squad; the smile gets its minimap note on first sight.
+## Jakub's line at the console when he is with the squad; the patrol marker appears on the minimap and yields the log.
 ## Usage: godot --headless --audio-driver Dummy --path . res://gravelight/tools_src/smoke_map04d_world.tscn
 
 
@@ -32,7 +32,7 @@ func _body() -> void:
 	await _frames(3)
 	_check(int(lv.counts.get("dust", 0)) == d0 + 1, "indoors no regolith dust")
 	# the field units on the far rim
-	_check(lv.units.size() == 3, "three Darkmatter field units")
+	_check(lv.units.size() == 3, "three sentries on patrol")
 	var p0: Vector3 = lv.units[0].global_position
 	await _secs(2.0)
 	var moved: float = lv.units[0].global_position.distance_to(p0)
@@ -40,11 +40,11 @@ func _body() -> void:
 	for u: Node3D in lv.units:
 		if u.global_position.z < 112.0:
 			outside = false
-	_check(moved > 1.0 and outside, "they walk the far rim slowly and never come in (moved %.1f m)" % moved)
+	_check(moved > 1.0 and outside, "they patrol the far rim slowly and never come in (moved %.1f m)" % moved)
 	var lamps: int = 0
 	for u2: Node3D in lv.units:
 		lamps += u2.find_children("*", "SpotLight3D", true, false).size()
-	_check(lamps == 3, "each carries its lamp")
+	_check(lamps == 3, "each vehicle carries a searchlight")
 	var mast: RelayMast = _first(&"relay_mast") as RelayMast
 	_check(mast != null and is_equal_approx(mast.period, 3.2), "the relay mast pulses (period from the file)")
 	# silence in vacuum: the suit's muffle on the SFX bus in the yard, gone indoors
@@ -93,7 +93,7 @@ func _body() -> void:
 			var jk: bool = await _until(func() -> bool: return _said("JAK_M4D_CONSOLE_01"), 3.0)
 			_check(jk, "Jakub at the console (when he is with the squad)")
 			jak.queue_free()
-	# the smile: a note on first sight
+	# The Last Patrol: a note on first sight, then the patrol log on the rim.
 	var ctl: Node = _first(&"mondlicht_controller")
 	await _tp(Vector3(0, 0, 96))
 	var cam: Camera3D = get_viewport().get_camera_3d()
@@ -102,9 +102,15 @@ func _body() -> void:
 	var seen: bool = await _until(func() -> bool: return bool(ctl.get("smile_seen")), 3.0)
 	if not seen and ctl != null:
 		ctl.call("mark_smile")
-	_check(bool(ctl.get("smile_seen")), "the smile gets its minimap note on first sight (by the camera: %s)" % str(seen))
-	for spk: String in ["dut", "peg", "dea", "wrn"]:
-		_check(FileAccess.file_exists("res://gravelight/audio/vo/%s/%s_M4D_SMILE_01.ogg" % [spk, spk.to_upper()]), "the smile's line is recorded (%s)" % spk.to_upper())
+	_check(bool(ctl.get("smile_seen")), "the patrol gets its minimap note on first sight (by the camera: %s)" % str(seen))
+	var marker := _g("SmileMarker") as QuestInteract
+	_check(marker != null and marker.get_prompt(_p).contains("patrol log"), "the rim marker identifies the missing patrol log")
+	if marker != null:
+		await _tp(marker.global_position + Vector3(0, 0, -1.5), 180.0)
+		marker.interact(_p)
+		await _frames(3)
+		_check(QuestManager.is_complete(&"map04d_smile"), "the patrol log completes The Last Patrol")
+		_check((ProfileSave.profile.get("intel", []) as Array).has("INT_M4_SMILE"), "the patrol log is in the Archive")
 	# T-274: the supply capsule on the meteor shower's tail (map04d.json meteor_shower.capsule)
 	var ms: MeteorShower = _first(&"meteor_shower") as MeteorShower
 	_check(ms != null and ms.cfg.has("capsule"), "the shower brings a supply capsule (its row)")

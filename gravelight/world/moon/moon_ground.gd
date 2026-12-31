@@ -26,6 +26,7 @@ const CRATERS: Array = [
 
 ## Level places: x, z, half width, half depth, how far they run out into the plain, height.
 const LEVEL: Array = [
+	[0.0, 104.0, 1.8, 1.8, 2.8, 0.0],   # the missing patrol log and its stand
 	[2.0, 60.0, 44.0, 3.5, 7.0, 0.0], [0.0, 60.0, 7.0, 6.0, 6.0, 0.0], [28.0, 60.0, 6.0, 6.0, 6.0, 0.0], [-24.0, 84.0, 3.0, 3.0, 3.0, 0.0], [24.0, 84.0, 3.0, 3.0, 3.0, 0.0],
 	[35.0, 101.0, 5.0, 5.0, 4.0, 0.0], [-45.0, 162.0, 36.0, 11.0, 6.0, 0.6], [73.0, 124.0, 10.5, 10.5, 5.0, 0.4], [-60.0, 113.0, 17.0, 11.0, 6.0, 0.3],
 	[-34.0, 139.0, 7.0, 7.0, 4.0, 0.5], [64.0, 146.0, 6.0, 6.0, 5.0, 1.4], [5.5, 64.5, 2.0, 2.0, 3.0, 0.0], [-6.0, 101.5, 3.4, 2.8, 3.0, 0.0],
@@ -166,6 +167,13 @@ static func height(x: float, z: float) -> float:
 	if o > 0.0:
 		h += minf(o, 13.0) * 0.62 + _roll.get_noise_2d(x * 2.0, z * 2.0 + 300.0) * minf(o, 10.0) * 0.55
 		h -= clampf(o - 13.0, 0.0, 40.0) * 0.2
+		# Beyond the north boundary two observation posts stand below the searchlight patrol.
+		# The cuts end on rows of the near terrain mesh, clear of the playable ground.
+		if z > PLAY.end.y and z < 197.0 and absf(x) < 48.0:
+			var posts := 1.0 - smoothstep(21.5, 27.0, absf(x))
+			var track := 1.0 - smoothstep(42.0, 48.0, absf(x))
+			h = lerpf(h, 2.4, posts * smoothstep(180.0, 181.25, z) * (1.0 - smoothstep(189.0, 190.25, z)))
+			h = lerpf(h, 6.0, track * smoothstep(189.0, 190.25, z) * (1.0 - smoothstep(193.0, 197.0, z)))
 	# the mountains
 	var mx: float = (x - 6.0) * (1.0 if x > -60.0 else lerpf(1.0, 0.8, smoothstep(-60.0, -160.0, x)))   # (they stand further off in the west)
 	var mz: float = z - 70.0

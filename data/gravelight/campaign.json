@@ -1103,7 +1103,7 @@
     },
     "exfil_m4c_m4d": {
       "title": "MONDLICHT.",
-      "subtitle": "",
+      "subtitle": "Funkstelle 7  ·  May 1945",
       "seconds": 40.0,
       "title_at": 35.0,
       "title_hold": 5.0,
@@ -1208,8 +1208,18 @@
               0.35
             ]
           ],
-          "vo": "OPR_EXFIL_GO_M4C_01",
-          "vo_at": 1.5
+          "sfx": [
+            [
+              1.25,
+              "radio_tune",
+              -5.0
+            ]
+          ],
+          "caption": {
+            "text": "RANGE TO CAPSULE   /   German traffic on the lunar bearing. Call sign Mondlicht.",
+            "at": 1.5,
+            "hold": 6.0
+          }
         },
         {
           "t": 23.5,

@@ -26,10 +26,10 @@ func _ready() -> void:
 
 
 func build_greybox() -> void:
-	# a graphite cabinet on the wall, a chrome lever, a violet status lamp; its front faces -Z
+	# a graphite cabinet on the wall, a chrome lever, an amber lamp; its front faces -Z
 	add_box(self, Vector3(1.1, 1.5, 0.22), Vector3(0, 1.35, 0.11), greybox_mat(Color(0.16, 0.16, 0.19)))
 	add_box(self, Vector3(1.16, 0.08, 0.26), Vector3(0, 2.14, 0.13), greybox_mat(Color(0.7, 0.7, 0.75)))
-	add_box(self, Vector3(0.7, 0.35, 0.02), Vector3(0, 1.75, -0.005), greybox_mat(Color(0.75, 0.45, 1.0), 1.4))
+	add_box(self, Vector3(0.7, 0.35, 0.02), Vector3(0, 1.75, -0.005), greybox_mat(Color(1.0, 0.63, 0.25), 1.4))
 	_lever = Node3D.new()
 	_lever.position = Vector3(0, 1.15, -0.05)
 	add_child(_lever)
@@ -42,7 +42,7 @@ func build_greybox() -> void:
 	_lamp.omni_range = 3.0
 	_lamp.shadow_enabled = false
 	add_child(_lamp)
-	var lb: Label3D = add_label(self, "RELAY HEATERS\nECONOMY MODE", Vector3(0, 2.45, -0.02), 22, Color(0.9, 0.85, 1.0, 0.95))
+	var lb: Label3D = add_label(self, "HEIZUNG  •  AUS\nHEATERS OFF", Vector3(0, 2.45, -0.02), 22, Color(0.9, 0.85, 1.0, 0.95))
 	lb.name = "HeaterLabel"
 	lb.rotation_degrees.y = 180.0
 
@@ -77,7 +77,7 @@ func throw_switch() -> void:
 	var t: float = float(cfg.get("burst_after", 3.5))
 	get_tree().create_timer(t).timeout.connect(_burst)
 	get_tree().create_timer(t + 0.6).timeout.connect(func() -> void:
-		GLVO.play(StringName(str(cfg.get("vo", "OPR_M4D_HEATERS_01"))))
+		GLVO.play(StringName(str(cfg.get("vo", "OPR_M4D_FUNK_HEAT"))))
 		GLVO.squad_say("M4D_HEATERS", 0.8))
 	print("[m4d] the relay heaters run")
 
@@ -91,7 +91,7 @@ func _set_thrown() -> void:
 		_lamp.light_energy = 1.4
 	var lb: Label3D = get_node_or_null(^"HeaterLabel") as Label3D
 	if lb != null:
-		lb.text = "RELAY HEATERS\nRUNNING"
+		lb.text = "HEIZUNG  •  EIN\nHEATERS ON"
 
 
 ## Every peer: the domes come up one by one, the mast flares, the airlocks cycle, the perks wake.

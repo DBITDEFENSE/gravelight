@@ -4,6 +4,8 @@ extends "res://gravelight/tools_src/smoke_front_online.gd"
 ## the delayed host-side P2 body after the train has stopped.
 const Train := preload("res://gravelight/world/front_train.gd")
 var surface := false
+# On the express, both riders buy a return trip from the marked landings.
+var origin := 0
 var saw_attack := false
 var peer_credit := 0
 var rescues := 0
@@ -60,9 +62,9 @@ func _host_tick(_dt: float) -> void:
 			GameState.set_flag(&"train_qa")
 			_goto("rendezvous")
 		"rendezvous":
-			if other.global_position.distance_to(train.platforms[0]) < 2.5:
+			if train.state == &"idle" and train.reach(train.terminals[origin], other) <= 3.25:
 				var credit := Economy.get_scrip(1)
-				map.player.use_interactable(train.terminals[0])
+				map.player.use_interactable(train.terminals[origin])
 				if train.state != &"boarding" or Economy.get_scrip(1) != credit - int(train.link.cost):
 					_fail("host fare")
 					_finish()
@@ -86,7 +88,13 @@ func _host_tick(_dt: float) -> void:
 		"report":
 			if _step_t < 1.0:
 				return
-			if not _client_result.is_empty():
+			if surface and origin == 0:
+				if _step_t < float(train.cfg.step_max_s) + 0.5:
+					return
+				_verify(map, train)
+				origin = 1
+				_goto("rendezvous")
+			elif not _client_result.is_empty():
 				_verify(map, train)
 				_host_report()
 	if _step_t > 45.0:
@@ -132,16 +140,19 @@ func _verify(map: MapRoot, train: Train) -> void:
 		if absf(float(_guest_late[1]) / n) > GUEST_SEAT_M:
 			_fail("a rider from the other machine was drawn %.2f m behind its seat on average" % (float(_guest_late[1]) / n))
 	var exits: Dictionary = GameState.flags[train.flag_key].x
-	if train.dock != 1 or map.player.carry != null or exits.size() != 2 or BoundsGuard.rescues_total != rescues:
+	var destination := 1 - origin
+	if train.dock != destination or map.player.carry != null or exits.size() != 2 or BoundsGuard.rescues_total != rescues:
 		_fail("invalid landing state " + str(exits))
 		return
+	if surface and map.player._probe_interactable() != train.terminals[destination]:
+		_fail("return gate out of sight on arrival")
 	for pid in [1, 2]:
 		var p: Player = map.players[pid]
 		_log("P%d at %s, expected %s" % [pid, p.global_position, exits[pid]])
 		# T-567: on a raised platform a rider is set down by its own car's door, at one of that platform's marked places
-		var on_platform := p.global_position.distance_to(train.platforms[1]) <= 3.0
+		var on_platform := p.global_position.distance_to(train.platforms[destination]) <= 3.0
 		if not train.stages.is_empty():
-			on_platform = train.exit_spots[1].any(func(spot: Vector3) -> bool: return spot.distance_to(exits[pid]) < 0.3)
+			on_platform = train.exit_spots[destination].any(func(spot: Vector3) -> bool: return spot.distance_to(exits[pid]) < 0.3)
 		if p.global_position.distance_to(exits[pid]) > 0.6 or not on_platform:
 			_fail("wrong platform or dismount for P%d" % pid)
 	if exits[1].distance_to(exits[2]) < 0.9:
@@ -159,13 +170,13 @@ func _client_tick(_dt: float) -> void:
 				_stage(map, train)
 				_goto("boarding")
 		"boarding":
-			if train.state == &"boarding" and train.terminals[0].can_interact(map.player):
-				map.player.use_interactable(train.terminals[0])
+			if train.state == &"boarding" and train.terminals[origin].can_interact(map.player):
+				map.player.use_interactable(train.terminals[origin])
 				_goto("ride")
 		"ride":
 			if train.state == &"ride":
 				saw_attack = saw_attack or map.director.living_count() > 0
-				observed = observed or (map.player.carry == train and map.player.carry_fire and map.player.global_position.distance_to(train.platforms[0]) > 50.0)
+				observed = observed or (map.player.carry == train and map.player.carry_fire and map.player.global_position.distance_to(train.platforms[origin]) > 50.0)
 			if train.state == &"dwell" and map.player.player_id in train.riders and _step_t - _asked > 0.5:
 				_asked = _step_t   # a request to the host, not a call on this peer's copy
 				map.player.use_interactable(train.terminals[train.dock])
@@ -176,7 +187,13 @@ func _client_tick(_dt: float) -> void:
 		"report":
 			if _step_t >= 2.0:
 				_verify(map, train)
-				_client_finish()
+				if surface and origin == 0:
+					origin = 1
+					observed = false
+					_asked = -9.0
+					_goto("boarding")
+				else:
+					_client_finish()
 	if _step_t > 45.0:
 		_fail("client timed out in " + _step)
 		_client_finish()

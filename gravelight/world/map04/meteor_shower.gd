@@ -66,7 +66,7 @@ func begin() -> void:
 		return
 	_warn()
 	Net.mirror(self, &"_warn", [])
-	GLVO.play(StringName(str(cfg.get("vo_warn", "OPR_M4D_METEOR_WARN_01"))))
+	GLVO.play(StringName(str(cfg.get("vo_warn", "OPR_M4D_FUNK_FALL"))))
 	get_tree().create_timer(float(cfg.get("warn_seconds", 10.0))).timeout.connect(_start)
 
 
@@ -75,7 +75,7 @@ func _warn() -> void:
 	AudioDirector.play_2d("m4d_meteor_warn", -2.0, 0.0)
 	var map: MapRoot = get_tree().current_scene as MapRoot
 	if map != null and map.hud != null:
-		map.hud.show_banner(str(cfg.get("banner", "SCHEDULED MAINTENANCE")), 3.5)
+		map.hud.show_banner(str(cfg.get("banner", "INCOMING METEORS   /   TAKE COVER")), 3.5)
 
 
 func _start() -> void:
@@ -85,14 +85,14 @@ func _start() -> void:
 	left = float(cfg.get("seconds", 40.0))
 	_next = 0.5
 	GameState.set_flag(&"meteor_shower")
-	GLVO.play(StringName(str(cfg.get("vo_start", "OPR_M4D_METEOR_01"))))
+	GLVO.play(StringName(str(cfg.get("vo_start", "OPR_M4D_FUNK_SHELTER"))))
 	print("[m4d] meteor shower %d starts (%.0f s)" % [showers, left])
 
 
 func _end() -> void:
 	active = false
 	GameState.set_flag(&"meteor_shower", false)
-	GLVO.play(StringName(str(cfg.get("vo_end", "OPR_M4D_METEOR_END_01"))))
+	GLVO.play(StringName(str(cfg.get("vo_end", "OPR_M4D_FUNK_CLEAR"))))
 	print("[m4d] meteor shower ends: %d impacts, %d kills" % [impacts, kills])
 	if Net.is_authority() and cfg.has("capsule"):   # T-274: the shower's tail brings a supply capsule down
 		get_tree().create_timer(float((cfg["capsule"] as Dictionary).get("after_s", 4.0))).timeout.connect(capsule_incoming)

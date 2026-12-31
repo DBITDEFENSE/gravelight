@@ -51,10 +51,15 @@ func test_act_totals_sum_the_acts() -> void:
 	assert_eq(int(empty["round_reached"]), 0)
 
 
-func test_boss_ids_are_the_four_act_bosses() -> void:
+func test_boss_ids_count_only_the_three_campaign_bosses() -> void:
+	assert_eq(Soak.BOSS_IDS.size(), 3)
+	assert_false(Soak.BOSS_IDS.has(&"account_manager"))
+	var moon := RoundManager.act_block_of(&"map04d")
+	assert_false(moon.has("boss"), "the radio defence replaces the Moon boss")
+	assert_gt(int(moon["events"]["renewal_fallback_act_round"]), 0)
 	for id: StringName in Soak.BOSS_IDS:
 		assert_true(ResourceLoader.exists("res://gravelight/enemies/map04/%s.gd" % id), "%s is a Map 4 boss script" % id)
-	for m: String in ["map04a", "map04b", "map04c", "map04d"]:
+	for m: String in ["map04a", "map04b", "map04c"]:
 		var act: Dictionary = RoundManager.act_block_of(StringName(m))
 		var bid: String = str((act.get("boss", {}) as Dictionary).get("id", ""))
 		assert_true(Soak.BOSS_IDS.has(StringName(bid)), "%s's boss %s is counted" % [m, bid])

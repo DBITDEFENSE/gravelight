@@ -1,12 +1,12 @@
 {
   "id": "map04d_smile",
-  "display_name": "The Smile",
+  "display_name": "The Last Patrol",
   "map": "map04d_mondlicht",
   "maps": [
     "map04d_mondlicht"
   ],
   "version": 1,
-  "_doc": "Map 4 Act IV side egg (UPDATE 07, docs/MAP4_FERNFLUG.md §9.2 'the smile', T-115): walk to the crater rim's marker in the vacuum (it takes most of a suit's air and a hop) and look at the crack. One interact; the squad's line, the Archive photograph, the Mondstein charm.",
+  "_doc": "Recover the missing patrol log at the crater rim. The old quest and archive keys keep existing unlocks.",
   "steps": [
     {
       "id": "s1_rim",
@@ -25,13 +25,10 @@
           }
         },
         "player_only": "final",
-        "what": "the crater rim, in the vacuum",
+        "what": "the missing patrol log on the crater rim",
         "ping": "STORY"
       },
       "on_complete": [
-        {
-          "vo_actor": "M4D_SMILE"
-        },
         {
           "archive": "INT_M4_SMILE"
         },
@@ -42,7 +39,7 @@
           ]
         },
         {
-          "banner": "MONDSTEIN · the smile, from the rim"
+          "banner": "THE LAST PATROL   /   Log recovered · Mondstein unlocked"
         }
       ],
       "debug_skip": "quest skip map04d_smile s1_rim"

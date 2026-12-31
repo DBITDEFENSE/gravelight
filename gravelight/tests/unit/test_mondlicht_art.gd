@@ -21,6 +21,41 @@ func after_all() -> void:
 		_root.free()
 
 
+func test_funkstelle_wayfinding_and_intercept() -> void:
+	var boards: PackedStringArray = []
+	for node: Node in _root.get_node("Dressing").find_children("*", "Label3D", true, false):
+		boards.append((node as Label3D).text)
+	var signs: String = "\n".join(boards)
+	for landmark: String in ["FUNKSTELLE", "WACHE", "UNTERKUNFT", "FUNKPOSTEN", "NACHSCHUB", "SENDEHALLE", "BEFEHLSSTAND"]:
+		assert_true(signs.contains(landmark), "Missing garrison landmark %s" % landmark)
+	for slogan: String in ["VALUED CUSTOMERS", "RETENTION", "NOBODY CANCELS", "TERMS OF USE"]:
+		assert_false(signs.contains(slogan), "Removed signage %s" % slogan)
+	var gameplay: Node = _root.get_node("Gameplay")
+	var receiver: QuestInteract = gameplay.get_node("FieldReceiver") as QuestInteract
+	var logbook: QuestInteract = gameplay.get_node("SmileMarker") as QuestInteract
+	var post: AirPost = gameplay.get_node("AirPost_2") as AirPost
+	assert_eq(receiver.target, &"field_receiver")
+	assert_true(receiver.position.distance_to(post.position) <= post.radius, "Radio at the east air post")
+	assert_eq(logbook.target, &"smile_marker", "Patrol log retains the original reward ID")
+	for prop: QuestInteract in [receiver, logbook]:
+		assert_true(prop.has_node("Visual"), "Batched prop suppresses the default lever")
+	var transmitters: Dictionary = GLData.load_json("res://data/gravelight/map04d.json")["columns"]
+	for i: int in 3:
+		var tower: RetentionColumn = gameplay.get_node("Column_%d" % (i + 1)) as RetentionColumn
+		assert_eq(tower.panel_key, transmitters["panels"][i], "Tower call sign matches the intercept")
+	assert_eq(gameplay.get_node("CancelSign").get("stages"), transmitters["sign"]["stages"])
+
+
+func test_moon_loading_comic_introduces_the_radio_mission() -> void:
+	var pages := LoadingComic.pages_for("map04d_mondlicht")
+	var captions: PackedStringArray = []
+	for page: Dictionary in pages:
+		captions.append_array(PackedStringArray(page["text"]))
+	var story := " ".join(captions)
+	assert_true(story.contains("Funkstelle 7") and story.contains("east air post"))
+	assert_false(story.contains("Account Manager") or story.contains("renewal"))
+
+
 func test_airlock_cycle_phases() -> void:
 	assert_eq(AirlockCycle.phase_at(0.1, 3.6), &"warn", "red and the beacon first")
 	assert_eq(AirlockCycle.phase_at(1.5, 3.6), &"vent", "then the hiss and the vapour")

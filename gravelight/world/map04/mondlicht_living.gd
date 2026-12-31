@@ -10,7 +10,7 @@ extends Node3D
 ##   relay_mast      the mast's beacon (RelayMast) pulses at `period`; the dish's red warning lamp blinks in time
 ##   vacuum_muffle   tunes AudioDirector's suit muffle (cutoff_hz, db) used while in a vacuum zone
 ##   earth_violet    the Earth's violet points breathe slowly (a twinkle across the black)
-##   field_units     Darkmatter's field units: `count` constructs with lamps walking the far rim slowly along
+##   field_units     tracked searchlights patrolling separate sectors of the far rim along
 ##                   `path`, never coming in (the Bar's row 19 on the Moon: the living war's equivalent)
 ##   meteors         now and then a distant meteor streaks across the black (not the shower: far, silent)
 ## Pure rules static for the tests.
@@ -27,6 +27,8 @@ var _earthshine: OmniLight3D = null
 var _earthshine_base: float = 0.0
 var _meteor_t: float = 20.0
 var _unit_t: float = 0.0
+var _patrol: Array = []
+var _lamps: Array[Node3D] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -172,53 +174,46 @@ func _unit_path() -> Array:
 func _build_units() -> void:
 	var fc: Dictionary = cfg["field_units"]
 	var lamp_c: Array = fc.get("lamp_color", [1.0, 0.82, 0.55])
-	var body_m: StandardMaterial3D = StandardMaterial3D.new()
-	body_m.albedo_color = Color(0.13, 0.12, 0.15)
-	body_m.metallic = 0.5
-	body_m.roughness = 0.5
-	var glow_m: StandardMaterial3D = StandardMaterial3D.new()
-	glow_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow_m.albedo_color = Color(float(lamp_c[0]), float(lamp_c[1]), float(lamp_c[2]))
-	glow_m.disable_fog = true
-	var violet_m: StandardMaterial3D = StandardMaterial3D.new()
-	violet_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	violet_m.albedo_color = Color(0.72, 0.42, 1.0)
+	_patrol = _unit_path()
+	var paint := Interactable.greybox_mat(Color(0.24, 0.26, 0.21))
+	paint.metallic = 0.5
+	var tread := Interactable.greybox_mat(Color(0.11, 0.105, 0.09))
+	var lens := Interactable.greybox_mat(Color(float(lamp_c[0]), float(lamp_c[1]), float(lamp_c[2])), 2.5)
 	for i: int in int(fc.get("count", 3)):
-		var u: Node3D = Node3D.new()
+		var u := Node3D.new()
 		u.name = "FieldUnit_%d" % (i + 1)
 		add_child(u)
-		# a construct, not a person: a squat graphite carriage on four jointed legs, a sensor dome, a lamp on a boom
-		_box(u, Vector3(1.6, 0.9, 1.1), Vector3(0, 1.9, 0), body_m)
-		_box(u, Vector3(1.2, 0.08, 0.8), Vector3(0, 2.38, 0), violet_m)
-		var dome: MeshInstance3D = MeshInstance3D.new()
-		var sm: SphereMesh = SphereMesh.new()
-		sm.radius = 0.38
-		sm.height = 0.5
-		sm.is_hemisphere = true
-		dome.mesh = sm
-		dome.material_override = body_m
-		dome.position = Vector3(0, 2.4, 0.2)
-		u.add_child(dome)
-		for lx: float in [-0.65, 0.65]:
-			for lz: float in [-0.4, 0.4]:
-				var leg: Node3D = Node3D.new()
-				leg.name = "Leg"
-				leg.position = Vector3(lx, 1.6, lz)
-				u.add_child(leg)
-				_box(leg, Vector3(0.12, 0.9, 0.12), Vector3(lx * 0.4, -0.35, 0), body_m)
-				_box(leg, Vector3(0.1, 0.9, 0.1), Vector3(lx * 0.55, -1.15, 0), body_m)
-		_box(u, Vector3(0.08, 0.08, 1.0), Vector3(0, 2.2, 0.9), body_m)
-		_box(u, Vector3(0.3, 0.2, 0.18), Vector3(0, 2.2, 1.45), glow_m)
-		var lamp: SpotLight3D = SpotLight3D.new()
-		lamp.light_color = Color(float(lamp_c[0]), float(lamp_c[1]), float(lamp_c[2]))
+		# Tracked garrison searchlight. The hull shuttles along X, the lamp
+		# scans the yard independently, always facing back across the rim.
+		_box(u, Vector3(3.25, 0.72, 1.68), Vector3(0, 1.13, 0), paint)
+		for side in [-1, 1]:
+			_box(u, Vector3(3.45, 0.78, 0.45), Vector3(0, 0.42, side * 0.84), tread)
+			_box(u, Vector3(3.78, 0.12, 0.62), Vector3(0, 0.87, side * 0.84), paint)
+		for j in 5:
+			var wheel := Props.cyl(u, Vector3((j - 2) * 0.67, 0.42, -1.08), 0.29, 0.15, "steel", Vector3(90, 0, 0))
+			u_noshadow(wheel)
+		_box(u, Vector3(0.06, 2.2, 0.06), Vector3(-1.38, 2.51, 0.63), tread)
+		_box(u, Vector3(1.23, 0.2, 1.22), Vector3(0.26, 1.58, 0), tread)
+		for side in [-1, 1]:
+			_box(u, Vector3(0.12, 0.84, 0.23), Vector3(0.26 + side * 0.59, 2.06, 0), paint)
+		var head := Node3D.new()
+		head.position = Vector3(0.26, 2.44, 0)
+		u.add_child(head)
+		_lamps.append(head)
+		var drum := Props.cyl(head, Vector3.ZERO, 0.58, 0.98, "steel", Vector3(90, 0, 0))
+		var glass := Props.cyl(head, Vector3(0, 0, -0.5), 0.49, 0.04, "steel", Vector3(90, 0, 0))
+		glass.material_override = lens
+		u_noshadow(drum)
+		u_noshadow(glass)
+		var lamp := SpotLight3D.new()
+		lamp.light_color = lens.albedo_color
 		lamp.light_energy = float(fc.get("lamp_energy", 3.0))
 		lamp.spot_range = 26.0
-		lamp.spot_angle = 22.0
+		lamp.spot_angle = 16.0
 		lamp.shadow_enabled = false
-		lamp.position = Vector3(0, 2.2, 1.55)
-		lamp.rotation_degrees = Vector3(-28, 0, 0)
+		lamp.position.z = -0.58
 		lamp.set_meta("zone", &"C_YARD")
-		u.add_child(lamp)
+		head.add_child(lamp)
 		units.append(u)
 	_place_units(0.0)
 
@@ -240,26 +235,20 @@ func u_noshadow(mi: GeometryInstance3D) -> void:
 
 func _place_units(dt: float) -> void:
 	var fc: Dictionary = cfg.get("field_units", {})
-	var path: Array = _unit_path()
-	if path.size() < 2:
+	if _patrol.size() < 2:
 		return
 	_unit_t += dt
-	var speed: float = float(fc.get("speed", 1.1))
-	var gap: float = float(fc.get("spacing_m", 9.0))
+	var speed := float(fc.get("speed", 1.1))
+	var gap := float(fc.get("spacing_m", 9.0))
 	for i: int in units.size():
-		var d: float = _unit_t * speed + float(i) * gap
-		var p: Vector3 = patrol_point(path, d)
-		var ahead: Vector3 = patrol_point(path, d + 0.5)
-		var u: Node3D = units[i]
-		u.global_position = Vector3(p.x, MoonGround.at(p, p.y), p.z)   # (T-618: over the rim's real ground)
-		var fl: Vector3 = Vector3(ahead.x - p.x, 0, ahead.z - p.z)
-		if fl.length_squared() > 0.0001:
-			u.rotation.y = atan2(fl.x, fl.z)
-		var k: int = 0
-		for leg: Node in u.get_children():
-			if leg.name.begins_with("Leg"):
-				(leg as Node3D).rotation.x = sin(_unit_t * 2.2 + float(k) * PI * 0.5 + float(i)) * 0.35
-				k += 1
+		# Each path segment has its own mobile post, so returning tracks
+		# never pass through another vehicle or either observation bunker.
+		var j := i % (_patrol.size() - 1)
+		var a: Vector3 = _patrol[j]
+		var b: Vector3 = _patrol[j + 1]
+		var margin := a.direction_to(b) * 2.4
+		units[i].global_position = patrol_point([a + margin, b - margin], _unit_t * speed + i * gap)
+		_lamps[i].rotation = Vector3(-0.31, 0.76 * sin(_unit_t * 0.52 + i * 2.1), 0)
 
 
 # ---------------------------------------------------------------- per frame

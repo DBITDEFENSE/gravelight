@@ -1,7 +1,7 @@
 class_name GameOverScreen
 extends CanvasLayer
 ## Shown when the last survivor goes down: the round reached, the time, and the ledger (T-144: one line per player:
-## kills, headshots, Marke kills, Scrip earned, downs, revives) with "The account is closed." typed under it.
+## kills, headshots, Marke kills, Scrip earned, downs, revives) and a final typed line below it.
 
 signal restart_requested
 signal menu_requested
@@ -25,6 +25,10 @@ var typed: Label = null
 var ledger_rows: int = 0
 ## T-303: the Play Again vote (online only; null in solo).
 var play_again: PlayAgainPanel = null
+
+
+static func closing_line(map_id: StringName) -> String:
+	return "Funkstelle 7. No reply." if map_id == &"map04d_mondlicht" else CLOSING_LINE
 
 
 ## T-144: the ledger rows (one per player: kills, headshots, Marke kills, Scrip earned, downs, revives) from the
@@ -124,7 +128,7 @@ func show_stats(stats: Dictionary, map_name: String, seconds: float) -> void:
 			grid.add_child(l)
 	typed = Label.new()
 	typed.name = "Closing"
-	typed.text = CLOSING_LINE
+	typed.text = closing_line(GameState.map_id)
 	typed.visible_characters = 0
 	typed.add_theme_font_override("font", font)
 	typed.add_theme_font_size_override("font_size", 30)
@@ -173,11 +177,11 @@ func show_stats(stats: Dictionary, map_name: String, seconds: float) -> void:
 
 ## The closing line typed out, a key at a time, at the end of `tw`.
 func _type_closing(tw: Tween) -> void:
-	for i2: int in CLOSING_LINE.length():
+	for i2: int in typed.text.length():
 		tw.tween_interval(0.055)
 		tw.tween_callback(func() -> void:
 			typed.visible_characters = i2 + 1
-			if CLOSING_LINE[i2] != " ":
+			if typed.text[i2] != " ":
 				AudioDirector.play_2d("ui_tick", -4.0, 0.08))
 
 

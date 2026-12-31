@@ -88,7 +88,7 @@
     },
     {
       "id": "egg_map04_kuendigung",
-      "name": "Kündigung",
+      "name": "Operation Funkstille",
       "desc": "Complete the easter egg.",
       "map": "map04a_thalbach",
       "event": "quest",
@@ -128,7 +128,7 @@
     },
     {
       "id": "egg_map04d_smile",
-      "name": "The Smile",
+      "name": "The Last Patrol",
       "desc": "Complete the easter egg.",
       "map": "map04d_mondlicht",
       "event": "quest",

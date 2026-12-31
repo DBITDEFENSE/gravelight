@@ -1,23 +1,7 @@
 extends Node
-## Headless smoke for the four Fernflug act bosses (UPDATE 10 §9, THE_BAR row 13; DECISIONS T-171). Solo, god mode,
-## no bots, one case per act. Each act is entered the way the launcher's "skip to Act N" does (Campaign.begin_at at
-## the act's first match round with the arrival kit), every door is bought and the boss's arena zone opened, then the
-## boss's reserved round is forced the way smoke_paul does (RoundManager.debug_set_round to the ActController's
-## boss_round_match: Act I match round 13, Act II 18, Act III 26; the act controller summons him on that round's
-## start). Act IV's Account Manager has no round: she attends when F_CORE opens (MondlichtController), so that case
-## opens the zone. Every case checks the arrival (summoned on the round the data names, standing, scaled HP), the
-## title card (a BossHud in the map with the data's title in cards_shown), one attack or move inside the window, and
-## a scripted kill's payout (HomageBoss.debug_kill: the data's flag and kill_scrip_per_player each; the Account
-## Manager escalates instead: manager_escalated, escalate_scrip_per_player and her Resupply). The horde is culled
-## while waiting so the boss has the stage. One "[actboss] RESULT: PASS|FAIL" line (tools/run_smokes.sh reads it).
-## T-234 (docs/boss_rework/w4_fernflug.md): each case also forces the boss's late phase by health and checks the
-## rework's beat: the Kranführer's phase 2 queues the hangar's work lights to die (and drops one when the hangar has
-## any lit) and never finds a squad of one "alone"; the Bordwart's Overspeed darkens the room through the kit and
-## lights the core white; the Test Pilot's Stall (on the lakebed) darkens the lights round him, cracks the floor and
-## raises Burrowers, and the lights come back when he rises; the Account Manager's COLLECTIONS puts the Account's lamps
-## out and prices the whole squad once nobody has stood in her light for dark_after s (the account is cut). Every
-## boss's dread block names a surface and no Fernflug boss has footfalls (only the Pilot's landings stomp).
-##
+## Fernflug. The first three acts summon a boss on a reserved round. Check
+## the boss title, attacks, late phase, scaled HP and payout in each arena.
+## In Act IV opening the command bunker must leave the squad to the radio.
 ## godot --headless --audio-driver Dummy --path . res://gravelight/tools_src/smoke_act_bosses.tscn
 
 const TIMEOUT: float = 900.0
@@ -31,9 +15,6 @@ const CASES: Array[Dictionary] = [
 	{"label": "Act III: THE TEST PILOT on act round 6", "map": &"map04c_groomlake", "scene": "res://gravelight/maps/map04_fernflug/map04c.tscn",
 		"start": 21, "id": "testpilot", "round": 26, "arena": &"F_LAB", "flags": [],
 		"stand": Vector3(-32.0, -5.8, 128.0), "counters": ["leaps_done", "landings", "drags_done"], "act_window": 30.0},
-	{"label": "Act IV: THE ACCOUNT MANAGER when F_CORE opens", "map": &"map04d_mondlicht", "scene": "res://gravelight/maps/map04_fernflug/map04d.tscn",
-		"start": 30, "id": "account_manager", "round": -1, "arena": &"F_CORE", "flags": [],
-		"stand": Vector3(28.0, 0.2, -24.0), "counters": ["arms_done", "prices_done", "crews_done", "presents_done"], "act_window": 45.0},
 ]
 
 var _map: Node3D
@@ -65,7 +46,27 @@ func _process(delta: float) -> void:
 func _run() -> void:
 	for c: Dictionary in CASES:
 		await _case(c)
+	await _command_bunker()
 	_finish()
+
+
+func _command_bunker() -> void:
+	_note("---- Act IV: command bunker")
+	await _load({"map": &"map04d_mondlicht", "start": 30, "scene": "res://gravelight/maps/map04_fernflug/map04d.tscn"})
+	_check(_player() != null and not RoundManager.act.has("boss"), "Mondlicht loaded without an act boss")
+	var spawned: Array[StringName] = []
+	var watch := func(id: StringName) -> void: spawned.append(id)
+	GLBus.boss_spawned.connect(watch)
+	GameState.set_flag(&"account_open")
+	await _open_doors(true)
+	_place(Vector3(28.0, 0.2, -24.0))
+	await _frames(10)
+	GLBus.boss_spawned.disconnect(watch)
+	_check(GameState.is_zone_open(&"F_CORE"), "the command bunker opened")
+	_check(_map.get_node_or_null("Gameplay/AccountConsole") != null, "the bunker has a command radio")
+	_check(spawned.is_empty() and not GameState.has_flag(&"manager_present"), "no boss spawned on entry (%s)" % str(spawned))
+	var hud: BossHud = _hud()
+	_check(hud == null or hud.cards_shown.is_empty(), "no boss title card in the bunker")
 
 
 # ================================================================== one act
@@ -85,31 +86,24 @@ func _case(c: Dictionary) -> void:
 	for f: Variant in c["flags"]:
 		GameState.set_flag(f as StringName)
 	var arena: StringName = c["arena"] as StringName
-	if str(c["id"]) != "account_manager":
-		await _open_doors(true)
-		if not GameState.is_zone_open(arena):
-			GameState.open_zone(arena)
+	await _open_doors(true)
+	if not GameState.is_zone_open(arena):
+		GameState.open_zone(arena)
 	await _frames(3)
 	_place(c["stand"] as Vector3)
 	_cull()
-	var ctl: Node = _controller(c)
-	_check(ctl != null, "the act's controller is in the scene")
-	if ctl == null:
+	var ac := get_tree().get_first_node_in_group(&"act_controllers") as ActController
+	_check(ac != null, "the act's controller is in the scene")
+	if ac == null:
 		return
 	var expect_round: int = int(c["round"])
-	if str(c["id"]) == "account_manager":
-		GameState.open_zone(arena)
-		var attends: bool = await _until(func() -> bool: return bool(ctl.get("boss_spawned")), 10.0)
-		_check(attends, "the Account Manager attends when F_CORE opens")
-	else:
-		var ac: ActController = ctl as ActController
-		ac._reserve_boss()
-		var r: int = ac.boss_round_match
-		_check(r == expect_round and RoundManager.is_reserved(r), "%s's round is reserved: match round %d, act round %d (wanted %d)" % [title, r, r - RoundManager.act_start + 1, expect_round])
-		RoundManager.debug_set_round(r)
-		var began: bool = await _until(func() -> bool: return RoundManager.current_round == r and ac.boss_spawned, 25.0)
-		_check(began, "round %d starts and the act controller summons him (round %d, spawned %s)" % [r, RoundManager.current_round, str(ac.boss_spawned)])
-	var boss: HomageBoss = ctl.get("boss") as HomageBoss
+	ac._reserve_boss()
+	var r: int = ac.boss_round_match
+	_check(r == expect_round and RoundManager.is_reserved(r), "%s's round is reserved: match round %d, act round %d (wanted %d)" % [title, r, r - RoundManager.act_start + 1, expect_round])
+	RoundManager.debug_set_round(r)
+	var began: bool = await _until(func() -> bool: return RoundManager.current_round == r and ac.boss_spawned, 25.0)
+	_check(began, "round %d starts and the act controller summons him (round %d, spawned %s)" % [r, RoundManager.current_round, str(ac.boss_spawned)])
+	var boss: HomageBoss = ac.boss
 	_check(boss != null and is_instance_valid(boss) and boss.is_active(), "%s arrived and stands (hp %d)" % [title, int(boss.max_hp) if boss != null else 0])
 	if boss == null or not is_instance_valid(boss):
 		return
@@ -129,7 +123,7 @@ func _case(c: Dictionary) -> void:
 	_check(["iron", "flesh", "glass"].has(str(dread.get("surface", ""))), "%s's dread block names a surface (%s)" % [title, str(dread.get("surface", ""))])
 	_check(str(dread.get("step_sound", "")) == "" and float(dread.get("step_shake", 0.0)) <= 0.0, "no footfalls through the base (only the Pilot's landings stomp)")
 	if is_instance_valid(boss) and boss.is_active():
-		await _beat(str(c["id"]), boss, p)
+		await _beat(str(c["id"]), boss)
 	# the scripted kill and its payout
 	var scrip0: int = Economy.get_scrip(p.player_id)
 	_drops.clear()
@@ -137,23 +131,17 @@ func _case(c: Dictionary) -> void:
 		boss.debug_kill(p.player_id)
 	await _secs(1.5)
 	var flag: StringName = StringName(str(bcfg.get("flag", "")))
-	if str(c["id"]) == "account_manager":
-		var pay: int = int(bcfg.get("escalate_scrip_per_player", 0))
-		_check(is_instance_valid(boss) and bool(boss.get("escalated")) and not boss.is_active(), "she escalates instead of dying (the console unlocks)")
-		_check(GameState.has_flag(flag), "the flag %s is set" % flag)
-		_check(Economy.get_scrip(p.player_id) >= scrip0 + pay, "the escalation pays %d Scrip (%d -> %d)" % [pay, scrip0, Economy.get_scrip(p.player_id)])
-	else:
-		var pay2: int = int(bcfg.get("kill_scrip_per_player", 0))
-		_check(not is_instance_valid(boss) or not boss.is_active(), "the kill takes him down")
-		_check(GameState.has_flag(flag), "he drops his flag %s" % flag)
-		_check(Economy.get_scrip(p.player_id) >= scrip0 + pay2, "the kill pays %d Scrip each (%d -> %d)" % [pay2, scrip0, Economy.get_scrip(p.player_id)])
+	var pay: int = int(bcfg.get("kill_scrip_per_player", 0))
+	_check(not is_instance_valid(boss) or not boss.is_active(), "the kill takes him down")
+	_check(GameState.has_flag(flag), "he drops his flag %s" % flag)
+	_check(Economy.get_scrip(p.player_id) >= scrip0 + pay, "the kill pays %d Scrip each (%d -> %d)" % [pay, scrip0, Economy.get_scrip(p.player_id)])
 	for d: Variant in bcfg.get("drops", []):
 		_check(_drops.has(str(d)), "his %s drop" % str(d))
 
 
 # ================================================================== the rework's beats (T-234)
 
-func _beat(id: String, boss: HomageBoss, p: Player) -> void:
+func _beat(id: String, boss: HomageBoss) -> void:
 	match id:
 		"kranfuehrer":
 			var kf: Kranfuehrer = boss as Kranfuehrer
@@ -191,17 +179,6 @@ func _beat(id: String, boss: HomageBoss, p: Player) -> void:
 				_check(tp.burrowers_raised > 0, "the Burrowers come up during the Stall (%d raised)" % tp.burrowers_raised)
 				var rose: bool = await _until(func() -> bool: return not tp.stalled, 10.0)
 				_check(rose and not tp.stall_dark and tp.fx.dimmed_count() == 0, "he rises and the lights come back (dimmed %d)" % tp.fx.dimmed_count())
-		"account_manager":
-			var am: AccountManager = boss as AccountManager
-			Economy.grant(p.player_id, 2000)
-			var scrip_before: int = Economy.get_scrip(p.player_id)
-			am.hp = am.max_hp * 0.3
-			var coll: bool = await _until(func() -> bool: return am.phase == 3, 6.0)
-			_check(coll and am.collections_dark, "COLLECTIONS puts the Account's lamps out (phase %d)" % am.phase)
-			_check(not am.player_in_light(p), "the player at 10 m stands outside her light")
-			var priced: bool = await _until(func() -> bool: return am.prices_all_done > 0, 20.0)
-			_check(priced, "nobody in her light for %.0f s: the whole squad is priced at once (%d; dark %.1f s)" % [float((am.wcfg.get("price", {}) as Dictionary).get("dark_after", 6.0)), am.prices_all_done, am.dark_t])
-			_check(Economy.get_scrip(p.player_id) < scrip_before, "the squad pricing cut the account (%d -> %d)" % [scrip_before, Economy.get_scrip(p.player_id)])
 
 
 # ================================================================== helpers
@@ -224,12 +201,6 @@ func _load(c: Dictionary) -> void:
 	GameState.god_mode = true
 	if _player() != null:
 		_player().set_process_unhandled_input(false)
-
-
-func _controller(c: Dictionary) -> Node:
-	if str(c["id"]) == "account_manager":
-		return get_tree().get_first_node_in_group(&"mondlicht_controller")
-	return get_tree().get_first_node_in_group(&"act_controllers")
 
 
 func _hud() -> BossHud:

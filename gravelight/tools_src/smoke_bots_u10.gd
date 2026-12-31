@@ -6,8 +6,8 @@ extends Node
 ##   2. Act II, the wing walk (a risky optional task, Full Partner): a bot climbs out, clips in before walking the
 ##      catwalk, takes the wingtip locker's discount token and climbs back in; a decompression's warning sends a bot
 ##      near the breach to a rail (RailGrip holders) and it lets go when the event is over.
-##   3. Act IV, the meteor shower: from the warning on, the bots in the yard go under the concourse roof; Pohl's
-##      favour (Full Partner, the Account open): a bot takes his tag and reads it in at the console's slot.
+##   3. Act IV, the meteor shower: from the warning on, the bots in the yard go under the barracks roof; Pohl's
+##      favour and the wireless defence: deliver his tag, then hold the bunker while the command radio tunes.
 ## The bots worker's searchlight-order case (Totenhafen) is added by the lead's half of T-163.
 ## Each phase loads its act the launcher's way (Campaign.begin_at with the arrival kit), god mode, rounds stopped.
 ## Usage: godot --headless --audio-driver Dummy --path . res://gravelight/tools_src/smoke_bots_u10.tscn
@@ -344,13 +344,13 @@ func _meteors() -> void:
 			if BotSetPieces.in_box2(box, b2.player.global_position, 0.5):
 				return false
 		return true, 20.0)
-	_check(out, "from the warning on, every bot goes under the concourse roof")
+	_check(out, "from the warning on, every bot goes under the barracks roof")
 	var sheltered: int = 0
 	for b3: BotBrain in _brains():
 		sheltered += b3.setpieces.shelters
 	_check(sheltered >= 3, "each took the shelter move (%d)" % sheltered)
 	await _until(func() -> bool: return not bool(ms.get("active")) and not bool(ms.get("warning")), 60.0)
-	# Pohl's favour: Full Partner, the Account open (the columns' flag), nothing about
+	# Pohl's favour: Full Partner, the command bunker open.
 	GLSettings.values["bot_ee_help"] = "full"
 	GameState.set_flag(&"account_open")
 	GameState.open_zone(&"F_CORE")
@@ -359,7 +359,7 @@ func _meteors() -> void:
 	await _tp(Vector3(28, 0, 36))
 	await _bots_to(Vector3(26, 0, 38))
 	var slot: Node = get_tree().get_first_node_in_group(&"tag_slot")
-	_check(slot != null, "the Account console's tag slot")
+	_check(slot != null, "the command radio's tag slot")
 	if slot == null:
 		return
 	var read: bool = await _until(func() -> bool: return bool(slot.get("done")), 120.0)
@@ -368,6 +368,20 @@ func _meteors() -> void:
 		if b4.setpieces.favours > 0:
 			by = String(b4.player.character_id)
 	_check(read and GameState.has_flag(&"pohl_tag_read") and by != "", "a bot read Pohl's tag into the record (%s)" % by)
+	# The garrison attacks from the hall. The squad should stay inside the command bunker.
+	var qid := &"map04_kuendigung"
+	var sid := &"s17_manager"
+	QuestManager.debug_skipto(qid, sid)
+	await _tp(Vector3(28, 0, -28))
+	var radio := get_tree().get_first_node_in_group(&"account_console") as AccountConsole
+	_check(radio != null and radio.can_interact(_p), "the player can tune the command radio")
+	if radio != null:
+		radio.interact(_p)
+		var task: Dictionary = QuestManager.step_def(qid, sid)["bot_task"]
+		for b: BotBrain in _brains():
+			var plan := b.ee.preview(qid, sid, task, false)
+			_check(plan.get("do") == "hold" and ZoneVolume.zone_at(get_tree(), plan["pos"]) == &"F_CORE",
+				"%s defends the command bunker" % b.player.character_id)
 
 
 # ---------------------------------------------------------------- 4. Totenhafen: the searchlight by mark order

@@ -131,7 +131,7 @@
         36.7
       ],
       "yaw": 180,
-      "where": "Concourse, the plate on the relay's model case, facing the door from Reception"
+      "where": "Barracks, on the model case facing the guard post"
     },
     {
       "id": "INT_M4_CREWTAGS",
@@ -143,7 +143,7 @@
         41.3
       ],
       "yaw": 90,
-      "where": "Fulfillment, the end of the middle rack, west aisle"
+      "where": "Supply depot, the end of the middle rack, west aisle"
     },
     {
       "id": "INT_M4_SMILE",
@@ -155,7 +155,7 @@
         102.6
       ],
       "yaw": 180,
-      "where": "The yard's north rim, pinned to the boulder under the smile (vacuum: 25 s of air)"
+      "where": "Antenna yard, the patrol’s photograph on the north rim boulder in vacuum"
     },
     {
       "id": "INT_M4_PILCH",
@@ -167,7 +167,7 @@
         -39.8
       ],
       "yaw": 90,
-      "where": "The Account, on the rim of the floor glass over the first retained"
+      "where": "Command bunker, on the rim of the glass over Jan Pilch"
     },
     {
       "id": "INT_M4_MANIFEST",
@@ -239,7 +239,7 @@
         14.6
       ],
       "yaw": 0,
-      "where": "Reception, the desk top (1.0) under the bell, facing the capsule (T-137)"
+      "where": "Guard post, on the desk facing the capsule"
     },
     {
       "id": "INT_M1_FENSKE_LEDGER",
@@ -324,7 +324,7 @@
         2.6
       ],
       "yaw": 90,
-      "where": "Reception, on the landing pad's rim by the amber lamps (the pad the field units left lit)"
+      "where": "Guard post, on the landing pad’s rim by the amber lamps"
     },
     {
       "id": "INT_M4D_HAAS_TAG",
@@ -336,7 +336,7 @@
         41.3
       ],
       "yaw": 0,
-      "where": "Fulfillment, rack 2, bay 5's hanger face in the middle aisle (Haas), beside Pohl's empty bay"
+      "where": "Supply depot, rack 2, bay 5, beside Pohl’s empty bay"
     },
     {
       "id": "INT_M4D_RELAY_CARD",
@@ -348,7 +348,7 @@
         99.36
       ],
       "yaw": 0,
-      "where": "The yard, the junction box on the dish foundation (2.2 m up: a low-gravity hop; vacuum)"
+      "where": "Antenna yard, the junction box on the dish foundation, a short hop above the dust"
     },
     {
       "id": "INT_M4D_FLIGHT_CARD",
@@ -360,7 +360,7 @@
         6.2
       ],
       "yaw": -90,
-      "where": "Reception, on the floor by the LANTERN's open hatch steps"
+      "where": "Guard post, beside the open hatch of the LANTERN capsule"
     },
     {
       "id": "INT_M4B_BORDBUCH",
@@ -696,7 +696,7 @@
         34.0
       ],
       "yaw": 0,
-      "where": "Fulfillment, the top of the artifacts rack (NavBlock_Rack at 28, 34), where the field units shelved one object"
+      "where": "Supply depot, on the evidence rack at 28, 34"
     },
     {
       "id": "ARC_LZ_LAB_LAST_RESORT",
@@ -708,7 +708,7 @@
         -30.0
       ],
       "yaw": 90,
-      "where": "The Account, the console top (28, 1.1, -30), by the Terms of the Mark"
+      "where": "Command bunker, by the radio at 28, 1.1, -30"
     }
   ]
 }

@@ -1,7 +1,7 @@
 extends "res://gravelight/tools_src/smoke_m4d_u10_base.gd"
-## UPDATE 10 Â§3 Act IV (T-158): the terminator and the heaters, headless. In order: the Terminator is configured
-## and starts in full day; the line moves with the act round; at 70 % the yard, the concourse and reception are night
-## (flags, the director's spawn boost, the Sun turned, the shadow wall on the line), the store is still day; the
+## UPDATE 10 §3 Act IV (T-158): the terminator and the heaters, headless. In order: the Terminator is configured
+## and starts in full day; the line moves with the act round; at 70 % the yard, the barracks and guard post are night
+## (flags, the director's spawn boost, the Sun turned, the shadow wall on the line), the depot is still day; the
 ## Operator speaks once per zone crossed; the suit heater's strain drains the gauge faster on the night side; the
 ## visor kills the glare; the heater switch's spectacle (the flag, the domes' lights up one by one, the mast surge,
 ## the perks woken, a burst of the dead, the Operator) and the halved strain after it; at 100 % every zone is night.
@@ -29,8 +29,8 @@ func _body() -> void:
 		if bool(t.night_zones.get(zn, false)) != Terminator.is_night(Vector3(float(c[0]), 0, float(c[2])), t.center(), t.normal(), t.s):
 			agree = false
 	_check(agree, "every zone's night matches the line (%s)" % str(t.night_zones))
-	_check(bool(t.night_zones.get("C_YARD", false)) and bool(t.night_zones.get("B_CONCOURSE", false)), "at 70 %: the yard and the concourse are night")
-	_check(not bool(t.night_zones.get("E_HALL", false)) and not bool(t.night_zones.get("F_CORE", false)), "at 70 %: the hall and the Account are still in day")
+	_check(bool(t.night_zones.get("C_YARD", false)) and bool(t.night_zones.get("B_CONCOURSE", false)), "at 70 %: the yard and the barracks are night")
+	_check(not bool(t.night_zones.get("E_HALL", false)) and not bool(t.night_zones.get("F_CORE", false)), "at 70 %: the hall and the bunker are still in day")
 	_check(GameState.has_flag(&"night_c_yard") and GameState.has_flag(&"night_b_concourse"), "the night flags are set (night_c_yard, night_b_concourse)")
 	_check(is_equal_approx(float(_dir._boost.get(&"C_YARD", 1.0)), float(t.cfg["shadow_spawn_mult"])), "the yard's spawns get the shadow boost (x%.2f)" % float(_dir._boost.get(&"C_YARD", 1.0)))
 	_check(sun0.angle_to(t.sun_dir()) > deg_to_rad(5.0), "the Sun has swung and sunk (%.1f deg)" % rad_to_deg(sun0.angle_to(t.sun_dir())))
@@ -68,22 +68,22 @@ func _body() -> void:
 	hud.set_visor(false)
 	# the heaters: the act's power-on
 	var hs: HeaterSwitch = _first(&"heater_switch") as HeaterSwitch
-	_check(hs != null and hs.can_interact(_p), "the heater switch on the concourse wall, usable")
+	_check(hs != null and hs.can_interact(_p), "the heater switch on the barracks wall, usable")
 	var zs0: int = _dir.active_zombies().size()
 	hs.interact(_p)
 	_check(GameState.has_flag(&"heaters_on") and t.heaters_on, "the heaters run (flag heaters_on)")
 	await _secs(1.0)
-	_check(float(t._econ.get("A_RECEPTION", 0.0)) > float(t._econ.get("F_CORE", 1.0)), "the domes come up one by one (reception ahead of the Account)")
+	_check(float(t._econ.get("A_RECEPTION", 0.0)) > float(t._econ.get("F_CORE", 1.0)), "the domes come up one by one (guard post ahead of the bunker)")
 	await _secs(5.0)
 	_check(float(t._econ.get("F_CORE", 0.0)) > 0.95, "every dome at full light")
 	var mast: RelayMast = _first(&"relay_mast") as RelayMast
 	_check(mast != null and mast.heated, "the relay mast pulses violet (heated)")
 	_check(_dir.active_zombies().size() >= zs0 + 2, "a burst of the dead (%d -> %d)" % [zs0, _dir.active_zombies().size()])
 	var vo_wait: float = 0.0
-	while not _said("OPR_M4D_HEATERS_01") and vo_wait < 12.0:   # it may queue behind a crossing line
+	while not _said("OPR_M4D_FUNK_HEAT") and vo_wait < 12.0:   # it may queue behind a crossing line
 		await _secs(0.5)
 		vo_wait += 0.5
-	_check(_said("OPR_M4D_HEATERS_01"), "the Operator on the heaters (%.1f s after the checks)" % vo_wait)
+	_check(_said("OPR_M4D_FUNK_HEAT"), "the Operator on the heaters (%.1f s after the checks)" % vo_wait)
 	_p.air = _p.air_max
 	a0 = _p.air
 	await _secs(2.0)

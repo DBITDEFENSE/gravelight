@@ -323,7 +323,7 @@
     },
     {
       "id": "card_wt_notice",
-      "name": "Notice Given",
+      "name": "Funkstille",
       "unlock": {
         "egg": "map04_kuendigung"
       },
@@ -483,7 +483,7 @@
     },
     {
       "id": "card_md_smile",
-      "name": "The Smile",
+      "name": "The Last Patrol",
       "unlock": {
         "egg": "map04d_smile"
       },
@@ -2254,7 +2254,7 @@
     },
     {
       "id": "title_notice_given",
-      "name": "Notice Given",
+      "name": "Funkstille",
       "unlock": {
         "egg": "map04_kuendigung"
       }
@@ -2734,7 +2734,7 @@
     },
     {
       "id": "egg_map04_kuendigung",
-      "name": "Notice Given",
+      "name": "Funkstille",
       "unlock": {
         "egg": "map04_kuendigung"
       },
@@ -2750,7 +2750,7 @@
     },
     {
       "id": "egg_map04d_smile",
-      "name": "The Smile",
+      "name": "The Last Patrol",
       "unlock": {
         "egg": "map04d_smile"
       },
@@ -3555,11 +3555,11 @@
     "map01_song": "the Miners' Song",
     "map01_wren_tag": "Wren's tag",
     "map02_letzte_fahrt": "Letzte Fahrt",
-    "map04_kuendigung": "the Fernflug Easter egg (Notice Given)",
+    "map04_kuendigung": "the Fernflug Easter egg (Funkstille)",
     "map04a_jette": "Jette's errand",
     "map04b_crew_tags": "the Kranich crew tags",
     "map04c_cage": "the Cage at Groom Lake",
-    "map04d_smile": "the Smile on Mondlicht"
+    "map04d_smile": "The Last Patrol on Mondlicht"
   },
   "defaults": {
     "calling_card": "card_ledger_stamp",

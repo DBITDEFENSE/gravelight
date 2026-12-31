@@ -677,79 +677,99 @@
       "current": [
         {
           "when": {
-            "flag": "manager_escalated"
+            "flag": "renewed"
           },
-          "text": "The console is unlocked: lift the cover and CANCEL",
-          "nodes": [
-            "AccountConsole"
-          ]
+          "text": "The reserve transmitter is on air. Hold out against the garrison."
         },
         {
-          "when": {
-            "flag": "manager_present"
-          },
-          "text": "The Account Manager attends. Make her escalate.",
-          "nodes": [
-            "AccountConsole"
-          ]
-        },
-        {
-          "done": {
-            "zone_open": "B_CONCOURSE"
-          },
-          "text": "Leave the landing dome: the concourse",
+          "text": "Open the barracks",
           "nodes": [
             "Door_Concourse"
-          ]
+          ],
+          "done": {
+            "zone_open": "B_CONCOURSE"
+          }
         },
         {
-          "done": {
-            "any": [
-              {
-                "zone_open": "C_YARD"
-              },
-              {
-                "zone_open": "D_FULFILLMENT"
-              }
-            ]
-          },
-          "text": "Open the yard airlock or the store (the yard has no air: watch the gauge)",
+          "text": "Open the antenna yard airlock",
           "nodes": [
-            "Door_Yard",
-            "Door_FulfillmentB"
-          ]
+            "Door_Yard"
+          ],
+          "done": {
+            "zone_open": "C_YARD"
+          }
         },
         {
+          "text": "Intercept the call signs at the east air post",
+          "nodes": [
+            "FieldReceiver"
+          ],
           "done": {
-            "zone_open": "E_HALL"
-          },
-          "text": "Reach the retention hall",
+            "flag": "callsigns_known"
+          }
+        },
+        {
+          "text": "Enter the supply depot",
+          "nodes": [
+            "Door_FulfillmentY",
+            "Door_FulfillmentB"
+          ],
+          "done": {
+            "zone_open": "D_FULFILLMENT"
+          }
+        },
+        {
+          "text": "Reach the transmitter hall",
           "nodes": [
             "Door_Hall"
-          ]
+          ],
+          "done": {
+            "zone_open": "E_HALL"
+          }
         },
         {
-          "done": {
-            "flag": "account_open"
-          },
-          "text": "Read the terms on the three columns",
+          "text": "Pull the fuses on Adler, Falke and Wolf",
           "nodes": [
             "Column_1",
             "Column_2",
             "Column_3"
-          ]
+          ],
+          "done": {
+            "flag": "account_open"
+          }
         },
         {
-          "done": {
-            "zone_open": "F_CORE"
-          },
-          "text": "Open the Account",
+          "text": "Open the command bunker",
           "nodes": [
             "Door_Account"
+          ],
+          "done": {
+            "zone_open": "F_CORE"
+          }
+        },
+        {
+          "when": {
+            "flag": "holdout"
+          },
+          "text": "Hold the command bunker until the radio locks",
+          "nodes": [
+            "AccountConsole"
           ]
         },
         {
-          "text": "Cancel."
+          "text": "Tune the command radio",
+          "nodes": [
+            "AccountConsole"
+          ],
+          "done": {
+            "flag": "radio_tuned"
+          }
+        },
+        {
+          "text": "Send the stand-down order",
+          "nodes": [
+            "AccountConsole"
+          ]
         }
       ],
       "easter_egg": [
@@ -762,7 +782,7 @@
           "done": {
             "flag": "cap_lifted_1"
           },
-          "text": "The Lodestone lifts a column's cap: a shorter read",
+          "text": "Hit a transmitter cap with the Lodestone to expose its fuse",
           "nodes": [
             "Column_1"
           ]
@@ -882,7 +902,9 @@
           "guide": "Pick up the three notes: Note I (3.120) under the beer stein on the taproom mantel; Note II (5.785) in the technician's trunk in Upstairs Room 2 (Door 1, 750); Note III (7.440) nailed to the hayloft beam in the stable (Door 2, 1,000). ({n}/3)",
           "where": "Taproom mantel · Upstairs Room 2 · Stable hayloft",
           "alternate": {
-            "when": { "flag": "inn_destroyed" },
+            "when": {
+              "flag": "inn_destroyed"
+            },
             "text": {
               "story": "The blast tore the bar and the guest rooms apart. The field set survived. Two of the innkeeper’s numbered scraps turned up near the old stairs. The third was kept outside the inn.",
               "hint": "Look near the old stairs for the radio and the scraps that survived the blast. The stable is still standing. ({n}/3)",
@@ -904,7 +926,9 @@
           "guide": "At the field radio behind the taproom bar, hold USE and turn the dial: lock 3.120, then 5.785, then 7.440. A wrong frequency bursts static (and draws zombies) and starts the order again. ({n}/{target} locked)",
           "where": "Taproom, behind the bar",
           "alternate": {
-            "when": { "flag": "inn_destroyed" },
+            "when": {
+              "flag": "inn_destroyed"
+            },
             "text": {
               "story": "The field set still crackles among the ruins. Tune each frequency from lowest to highest. A wrong lock will draw the dead and reset the sequence.",
               "hint": "The radio survived the blast. Follow the static to the old stairs and tune the frequencies in order. ({n}/{target})",
@@ -1088,7 +1112,7 @@
       }
     },
     "map04_kuendigung": {
-      "title": "Kündigung",
+      "title": "Operation Funkstille",
       "steps": {
         "s1_power": {
           "done": "The works' power is on.",
@@ -1250,48 +1274,49 @@
           ]
         },
         "s15a_yard": {
-          "done": "The yard's airlock is open.",
-          "hint": "The relay's columns are past the yard. The yard has no air.",
-          "guide": "Open the concourse's airlock to the yard (watch the AIR gauge; the posts refill it).",
-          "where": "Concourse",
+          "done": "The field receiver picked up three German call signs.",
+          "hint": "The east air post is still receiving orders.",
+          "guide": "Go through the barracks airlock. Use the receiver by the east air post in the yard. Refill your air before heading back.",
+          "where": "Antenna Yard",
           "nodes": [
-            "Door_Yard"
+            "Door_Yard",
+            "FieldReceiver"
           ]
         },
         "s15_columns": {
-          "done": "Every column is dark. The sign has lost its letters.",
-          "hint": "The terms were always on the backs of the machines. The columns quote them.",
-          "guide": "Hold [interact] on each column's terms plate and read (the Lodestone's lift on the cap makes it quick). All three, any order.",
-          "where": "Retention Hall",
+          "done": "All three transmitters are off air.",
+          "hint": "Match the call signs to the brass plates in the hall.",
+          "guide": "Enter the depot and open the hall. Hold [interact] to pull each fuse in any order. A Lodestone hit on the cap makes the job faster.",
+          "where": "Transmitter Hall",
           "nodes": [
-            "Column1",
-            "Column2",
-            "Column3"
+            "Column_1",
+            "Column_2",
+            "Column_3"
           ]
         },
         "s16_account": {
-          "done": "The Account is open.",
-          "hint": "Three dark columns open the last door.",
-          "guide": "With the columns dark, the Account's door opens. Go in.",
-          "where": "Retention Hall → the Account",
+          "done": "The command bunker is open.",
+          "hint": "Silencing the transmitters releases the door interlock.",
+          "guide": "Open the blast door beneath the Funkstille sign.",
+          "where": "Transmitter Hall",
           "nodes": [
             "Door_Account"
           ]
         },
         "s17_manager": {
-          "done": "She has escalated. The console is unlocked.",
-          "hint": "She never dies. She can only be made to step away.",
-          "guide": "Fight the Account Manager through her three contracts until she escalates. Fling her shield-cells into the shaft with the Lodestone.",
-          "where": "The Account",
+          "done": "The radio is tuned to the command frequency.",
+          "hint": "The enemy can still send the order from the reserve set.",
+          "guide": "Hold [interact] at the radio and defend the bunker for 35 seconds. If everyone leaves, tune the radio again.",
+          "where": "Command Bunker",
           "nodes": [
             "AccountConsole"
           ]
         },
         "s18_cancel": {
-          "done": "Cancelled.",
-          "hint": "Nobody cancels. That is a claim, not a rule.",
-          "guide": "Lift the console's cover, vote, and turn the key.",
-          "where": "The Account",
+          "done": "Stand-down order sent.",
+          "hint": "Use their call signs against them.",
+          "guide": "Each standing player must hold [interact] at the command radio to send the false order. Bots cover the door.",
+          "where": "Command Bunker",
           "nodes": [
             "AccountConsole"
           ]
@@ -1403,13 +1428,13 @@
       }
     },
     "map04d_smile": {
-      "title": "The Smile",
+      "title": "The Last Patrol",
       "steps": {
         "s1_rim": {
-          "done": "You saw it from the rim.",
-          "hint": "The crack on the Moon is a short walk through nothing.",
-          "guide": "Cross the yard to the crater rim's marker with a full suit of air (a hop helps) and hold [interact].",
-          "where": "Yard (vacuum)",
+          "done": "The missing patrol log is in the Archive.",
+          "hint": "The last entry in the guard log mentions a patrol on the rim.",
+          "guide": "Refill your air, cross the yard to the crater rim and recover the log at the patrol marker.",
+          "where": "Antenna Yard",
           "nodes": [
             "SmileMarker"
           ]

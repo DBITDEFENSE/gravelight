@@ -30,7 +30,7 @@
     "The intel you find is kept in the Archive between matches. Read it: it is all true.",
     "Challenges rotate. Finish one in a match and its reward is yours for good.",
     "On a new map, walk it once before the round starts: windows, doors, the way out.",
-    "The account is never closed by them. You close it.",
+    "Listen for the field receiver by the east air post.",
     "Under One Front there is a gate to the Moon. Bring power, Scrip and your whole squad.",
     "Vacuum drinks your air. Stand by an air post, or get indoors, before the gauge turns red.",
     "Nine stones stand west of the relay on the Moon. Somebody wrote down what they are for.",
@@ -72,22 +72,22 @@
       "She lifted off from Werk Thalbach at 02:10 with the bay doors still open. Somebody had to close them from the inside."
     ],
     "map04c_groomlake": [
-      "Groom Lake, May 1945. A dry lake, a rocket, and a contract nobody read to the end.",
+      "Groom Lake, May 1945. A dry lake, a rocket, and a German signal from the Moon.",
       "The desert is quiet. The relay above it is not.",
       "She came down on the salt at dawn and slid two kilometres. The port engine room did not come with her."
     ],
     "map04d_mondlicht": [
-      "The Moon, May 1945. Regional Retention Relay RR-7: the carrier that keeps the marked dead walking.",
+      "The Moon, May 1945. Funkstelle 7, a German signals bunker, keeps the marked dead walking.",
       "Every Marke on Earth answers to this place. Cut the line, and they all lie down.",
       "LANTERN, capsule two: three days in the dark, and the relay's pad lights came on before anyone asked."
     ],
     "ending_kuendigung": [
       "The line is cut. On the Earth the violet goes out over the cities one by one, and the dead lie down where they stand.",
-      "Somewhere a record says Pohl, and Pilch, and every name read in. Nobody renews."
+      "The guard ledger lists Pohl and Pilch by name."
     ],
     "ending_renewed": [
-      "The plan renewed itself. Nothing is required of you. Nothing is ever required of you again.",
-      "On the Earth the night side is violet from coast to coast. The relay thanks you for your continued engagement."
+      "The reserve transmitter reached Earth. The dead are still on the march.",
+      "On the Earth the night side is violet from coast to coast. The command set repeats the same order every six minutes."
     ]
   }
 }

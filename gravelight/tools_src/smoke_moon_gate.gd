@@ -5,7 +5,7 @@ extends Node
 ##   2. the squad is on the Moon's plate with its kit, in the same round; the gate rests until that round is over
 ##   3. back: One Front is as it was left (doors, zones, power, flags, the crate, Bruno, a quest's step), the round goes on
 ##   4. up again: the Moon's own doors are open too, and its act goes on counting
-## Usage: godot --headless --fixed-fps 60 --audio-driver Dummy --path . res://gravelight/tools_src/smoke_moon_gate.tscn
+## Usage: godot --headless --audio-driver Dummy --path . res://gravelight/tools_src/smoke_moon_gate.tscn
 const TIMEOUT: float = 540.0
 
 var _fails: PackedStringArray = []
@@ -203,6 +203,10 @@ func _run() -> void:
 	if opened != null:
 		opened.call("open", 1)
 	GameState.set_flag(&"column_1_dark", true)
+	GameState.open_zone(&"F_CORE")
+	var radio := get_tree().get_first_node_in_group(&"mondlicht_controller") as MondlichtController
+	_check(radio.renewal_left > 180.0, "opening the bunker starts the signal clock")
+	radio.renewal_left = 117.5
 	var moon_doors: Array = _doors()
 	# the round ends: the gate is ready
 	var over: bool = await _until(func() -> bool:
@@ -259,6 +263,9 @@ func _run() -> void:
 	map = _map()
 	_check(_doors() == moon_doors and moon_doors.size() > 0, "the Moon's doors are as they were (%s)" % str(_doors()))
 	_check(GameState.has_flag(&"column_1_dark"), "and its first column is still dark")
+	radio = get_tree().get_first_node_in_group(&"mondlicht_controller") as MondlichtController
+	_check(radio.renewal_left > 0.0 and radio.renewal_left < 117.5 and radio.renewal_warned.has(0),
+		"the radio resumes without resetting the timer or repeating its first warning (%.1f s left)" % radio.renewal_left)
 	RoundManager.break_left = 0.5
 	await _until(func() -> bool: return RoundManager.state == RoundManager.State.ROUND, 20.0)
 	_check(RoundManager.current_round == 14 and RoundManager.act_round() == 2, "round 14, the act's second (%d, %d)" % [RoundManager.current_round, RoundManager.act_round()])

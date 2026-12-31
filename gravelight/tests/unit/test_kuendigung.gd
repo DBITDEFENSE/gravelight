@@ -1,5 +1,5 @@
 extends GutTest
-## Map 4's main egg "Kündigung" (UPDATE 07, docs/MAP4_FERNFLUG.md §9; T-114): the quest files validate and every
+## Map 4's main egg "Operation Funkstille" (UPDATE 07, docs/MAP4_FERNFLUG.md §9; T-114): the quest files validate and every
 ## bot task is well-formed; the hangar's PA extension is a seeded six-digit code the files spell out; a skip to a
 ## later act marks the earlier acts' steps done; the campaign carry (carry_snapshot / apply_carry) brings the real
 ## progress and the same code onto the Kranich; the ramp waits on the hangar key and the door code
@@ -377,7 +377,10 @@ func test_act_three_steps_complete_on_either_choice_and_the_act_four_group_on_al
 		assert_eq(QuestManager.status(q4, StringName(sid)), "complete", sid + " is done on a skip to Act IV")
 	assert_eq(QuestManager.status(q4, &"s15a_yard"), "active")
 	GameState.open_zone(&"C_YARD")
-	assert_eq(QuestManager.status(q4, &"s15a_yard"), "complete", "opening the yard completes the zone step")
+	assert_eq(QuestManager.status(q4, &"s15a_yard"), "active", "the airlock alone is not the intercept")
+	assert_true(QuestManager.interact(&"field_receiver", 1))
+	assert_true(GameState.has_flag(&"callsigns_known"))
+	assert_false(QuestManager.interact(&"field_receiver", 1), "only intercept once")
 	assert_eq(QuestManager.status(q4, &"s15_columns"), "active")
 	for f: StringName in [&"column_2_dark", &"column_1_dark"]:
 		GameState.set_flag(f)
@@ -387,7 +390,20 @@ func test_act_three_steps_complete_on_either_choice_and_the_act_four_group_on_al
 	QuestManager.on_flag(&"column_3_dark")
 	assert_eq(QuestManager.status(q4, &"s15_columns"), "complete")
 	assert_eq(QuestManager.status(q4, &"s16_account"), "active")
+	GameState.open_zone(&"F_CORE")
+	assert_true(QuestManager.interact_ready(&"command_radio"))
+	assert_true(QuestManager.interact(&"command_radio", 1))
+	assert_false(QuestManager.interact_ready(&"command_radio"))
+	assert_true(GameState.has_flag(&"holdout"))
+	QuestManager._process(9.0)
+	assert_false(GameState.has_flag(&"holdout"), "empty bunker aborts the defence")
+	assert_true(QuestManager.interact_ready(&"command_radio"), "can retry")
+	assert_true(QuestManager.interact(&"command_radio", 1))
+	QuestManager.cancel_holdout(q4, &"s17_manager")
+	assert_false(GameState.has_flag(&"holdout"), "failure ending stops waves")
+	assert_false(GameState.has_flag(&"radio_tuned"))
 	GameState.open_zones.erase(&"C_YARD")
+	GameState.open_zones.erase(&"F_CORE")
 
 
 func test_the_cancel_rewards_the_profile() -> void:
@@ -400,11 +416,11 @@ func test_the_cancel_rewards_the_profile() -> void:
 	var xp0: int = int(ProfileSave.profile.get("xp", 0))
 	GameState.set_flag(&"cancelled")
 	QuestManager.on_flag(&"cancelled")
-	assert_true(QuestManager.is_complete(qid), "KÜNDIGUNG completes on the key")
+	assert_true(QuestManager.is_complete(qid), "Operation Funkstille completes on the key")
 	var prof: Dictionary = ProfileSave.profile
 	assert_true((prof.get("calling_cards", []) as Array).has("kuendigung"), "the calling card")
 	assert_true((prof.get("mutators", []) as Array).has("low_gravity_all"), "the mutator")
-	assert_true((prof.get("titles", []) as Array).has("Cancelled"), "the title")
+	assert_true((prof.get("titles", []) as Array).has("Radio Silence"), "the title")
 	assert_true((prof.get("intel", []) as Array).has("INT_M4_KUENDIGUNG"), "the Archive entry")
 	assert_gte(ProfileSave.dossier_level(&"deacon"), 10, "dossier page 10 for the character present")
 	assert_true(int(prof.get("xp", 0)) >= xp0, "xp did not go down")
@@ -476,7 +492,7 @@ func test_carry_from_the_kranich_to_groom_lake_and_the_moon() -> void:
 
 func test_act_three_and_four_quest_objects_stand_by_the_navmesh() -> void:
 	_assert_reachable(SCENE_C, ["DeeRadio", "ImpellerCore", "HangarCradle", "RocketCradle", "RadarRadio", "SiloConsole", "Workbench", "CageItem_casing", "CageItem_bomber_coil", "CageItem_honey"])
-	_assert_reachable(SCENE_D, ["SmileMarker", "AccountConsole", "Column_1", "Column_2", "Column_3"])
+	_assert_reachable(SCENE_D, ["FieldReceiver", "SmileMarker", "AccountConsole", "Column_1", "Column_2", "Column_3"])
 
 
 # ---------------------------------------------------------------- the objects on the generated scenes

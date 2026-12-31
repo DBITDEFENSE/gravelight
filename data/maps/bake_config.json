@@ -314,7 +314,7 @@
       "floors": [
         {
           "id": "relay",
-          "name": "Mondlicht (the relay)",
+          "name": "Mondlicht (Funkstelle 7)",
           "y_min": -9.0,
           "y_max": 60.0,
           "base_y": 0.0,

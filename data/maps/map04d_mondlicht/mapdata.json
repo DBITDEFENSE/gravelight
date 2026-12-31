@@ -16,11 +16,11 @@
     1240
   ],
   "baked_at": "2026-12-30T20:26:10",
-  "poi_signature": "a588d957a3bcb90451cc32a45cb70ef6",
+  "poi_signature": "34015e6001978d9d6c4df1f69b3a50c9",
   "floors": [
     {
       "id": "relay",
-      "name": "Mondlicht (the relay)",
+      "name": "Mondlicht (Funkstelle 7)",
       "y_min": -9.0,
       "y_max": 60.0,
       "base_y": 0.0,
@@ -33,7 +33,7 @@
   "zones": [
     {
       "id": "A_RECEPTION",
-      "name": "Reception",
+      "name": "Guard Post",
       "y_min": -1.5,
       "y_max": 8.0,
       "polys": [
@@ -109,7 +109,7 @@
     },
     {
       "id": "B_CONCOURSE",
-      "name": "Concourse",
+      "name": "Barracks",
       "y_min": -1.5,
       "y_max": 6.0,
       "polys": [
@@ -185,7 +185,7 @@
     },
     {
       "id": "C_YARD",
-      "name": "The Yard",
+      "name": "Antenna Yard",
       "y_min": -1.5,
       "y_max": 14.0,
       "polys": [
@@ -217,7 +217,7 @@
     },
     {
       "id": "D_FULFILLMENT",
-      "name": "Fulfillment",
+      "name": "Supply Depot",
       "y_min": -1.5,
       "y_max": 6.0,
       "polys": [
@@ -293,7 +293,7 @@
     },
     {
       "id": "E_HALL",
-      "name": "Retention Hall",
+      "name": "Transmitter Hall",
       "y_min": -1.5,
       "y_max": 10.0,
       "polys": [
@@ -369,7 +369,7 @@
     },
     {
       "id": "F_CORE",
-      "name": "The Account",
+      "name": "Command Bunker",
       "y_min": -1.5,
       "y_max": 8.0,
       "polys": [
@@ -466,7 +466,7 @@
         35.2
       ],
       "floor": 0,
-      "label": "DARKMATTER · ACCOUNTS",
+      "label": "FELDKASSE · PAY OFFICE",
       "price": 0,
       "node_path": "BankBranch/Counter",
       "key": "BankBranch"
@@ -480,7 +480,7 @@
         56.0
       ],
       "floor": 0,
-      "label": "Requisition Crate (Concourse)",
+      "label": "Requisition Crate (Barracks)",
       "price": 950,
       "node_path": "Gameplay/Crate_Concourse",
       "key": "Gameplay/Crate_Concourse",
@@ -498,7 +498,7 @@
         18.0
       ],
       "floor": 0,
-      "label": "Requisition Crate (Reception)",
+      "label": "Requisition Crate (Guard Post)",
       "price": 950,
       "node_path": "Gameplay/Crate_Reception",
       "key": "Gameplay/Crate_Reception",
@@ -533,7 +533,7 @@
         -16.0
       ],
       "floor": 0,
-      "label": "the Account",
+      "label": "the command bunker",
       "price": 2000,
       "node_path": "Gameplay/Door_Account",
       "key": "Gameplay/Door_Account",
@@ -552,7 +552,7 @@
         24.0
       ],
       "floor": 0,
-      "label": "the concourse",
+      "label": "the barracks",
       "price": 750,
       "node_path": "Gameplay/Door_Concourse",
       "key": "Gameplay/Door_Concourse",
@@ -571,7 +571,7 @@
         42.0
       ],
       "floor": 0,
-      "label": "the store",
+      "label": "the supply depot",
       "price": 1250,
       "node_path": "Gameplay/Door_FulfillmentB",
       "key": "Gameplay/Door_FulfillmentB",
@@ -590,7 +590,7 @@
         60.0
       ],
       "floor": 0,
-      "label": "the store's airlock",
+      "label": "the supply depot airlock",
       "price": 1250,
       "node_path": "Gameplay/Door_FulfillmentY",
       "key": "Gameplay/Door_FulfillmentY",
@@ -609,7 +609,7 @@
         24.0
       ],
       "floor": 0,
-      "label": "the retention hall",
+      "label": "the transmitter hall",
       "price": 1500,
       "node_path": "Gameplay/Door_Hall",
       "key": "Gameplay/Door_Hall",
@@ -628,7 +628,7 @@
         60.0
       ],
       "floor": 0,
-      "label": "the yard airlock",
+      "label": "the antenna yard airlock",
       "price": 1000,
       "node_path": "Gameplay/Door_Yard",
       "key": "Gameplay/Door_Yard",

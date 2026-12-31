@@ -1,6 +1,6 @@
 class_name RelayMast
 extends Node3D
-## The relay mast's beacon over the dish foundation (UPDATE 10 §3 Act IV, T-158; presentation): a violet lamp that
+## The relay mast's beacon over the dish foundation (UPDATE 10 §3 Act IV, T-158; presentation): a red beacon that
 ## pulses slowly all match (the ambience's `relay_mast` reads it), harder and faster once the heaters run, and
 ## `surge()` flares it for the heater switch's spectacle. Cut (the relay is cut by CANCEL): it goes dark.
 
@@ -25,7 +25,7 @@ func _ready() -> void:
 	add_to_group(&"relay_mast")
 	_mat = StandardMaterial3D.new()
 	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat.albedo_color = Color(0.78, 0.45, 1.0)
+	_mat.albedo_color = Color(1.0, 0.17, 0.08)
 	_mat.disable_fog = true
 	var orb: MeshInstance3D = MeshInstance3D.new()
 	var sm: SphereMesh = SphereMesh.new()
@@ -38,7 +38,7 @@ func _ready() -> void:
 	orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(orb)
 	_light = OmniLight3D.new()
-	_light.light_color = Color(0.72, 0.42, 1.0)
+	_light.light_color = Color(1.0, 0.22, 0.1)
 	_light.omni_range = 16.0
 	_light.shadow_enabled = false
 	_light.set_meta("zone", &"C_YARD")
@@ -61,4 +61,4 @@ func _process(delta: float) -> void:
 	var p: float = 0.0 if cut else pulse_at(_t, period * (0.55 if heated else 1.0))
 	var k: float = (0.35 + 0.65 * p) * (1.0 if heated else 0.55) + _surge * 2.5
 	_light.light_energy = energy * k
-	_mat.albedo_color = Color(0.78, 0.45, 1.0).lerp(Color(1, 0.9, 1), clampf(_surge, 0.0, 1.0)) * (0.25 + 0.75 * clampf(k, 0.0, 1.0))
+	_mat.albedo_color = Color(1.0, 0.17, 0.08).lerp(Color(1, 0.9, 1), clampf(_surge, 0.0, 1.0)) * (0.25 + 0.75 * clampf(k, 0.0, 1.0))

@@ -166,17 +166,20 @@ func test_the_look_adds_no_surface_material_or_mesh() -> void:
 
 
 func test_gear_is_one_surface_on_the_kit_material() -> void:
-	for piece: String in ["scarf", "cap", "lamp_cap", "oilskin", "hood", "helmet", "goggles", "sailor_cap"]:
+	for piece: String in ["scarf", "cap", "lamp_cap", "oilskin", "hood", "helmet", "goggles", "sailor_cap", "ssh40", "lunar_helmet"]:
+		var source: ArrayMesh = ZombieBody.gear_mesh(piece, false, true)[1]
 		var legacy: ArrayMesh = ZombieBody.gear_mesh(piece)[1]
+		if piece in ["helmet", "ssh40", "cap", "lamp_cap", "goggles", "sailor_cap"]:
+			assert_ne(source, legacy, "living " + piece + " keeps its original silhouette")
 		var g: Array = ZombieBody.zombie_gear_mesh(piece)
 		var m: ArrayMesh = g[1]
 		assert_eq(str(g[0]), str(ZombieBody.gear_mesh(piece)[0]), piece + ": the same bone")
-		assert_eq(m.get_surface_count(), 1, piece + ": one surface (was %d)" % legacy.get_surface_count())
+		assert_eq(m.get_surface_count(), 1, piece + ": one surface (was %d)" % source.get_surface_count())
 		assert_lte(m.get_surface_count(), legacy.get_surface_count(), piece + ": never more draw calls than before")
 		assert_same(m.surface_get_material(0), ZombieBody.kit_material(true), piece + ": no material of its own")
 		var tris: int = 0
-		for si: int in legacy.get_surface_count():
-			var a: Array = legacy.surface_get_arrays(si)
+		for si: int in source.get_surface_count():
+			var a: Array = source.surface_get_arrays(si)
 			tris += ((a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if a[Mesh.ARRAY_INDEX] != null else (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
 		assert_eq((m.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3, tris, piece + ": the same triangles")
 	# the armband keeps its textured mark as a second surface

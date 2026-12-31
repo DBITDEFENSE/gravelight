@@ -4487,12 +4487,18 @@ func _apply_variant(variant: String, fit: bool = true) -> void:
 		if roll < 0.0:
 			pieces.append(piece1)
 			break
+	# Roll the normal wardrobe first so a pressure suit never changes the seeded
+	# outfit. The pressure helmet takes the head slot and shares the kit shader.
+	if enemy_id == &"suited":
+		pieces.append("lunar_helmet")
 	for piece: String in pieces:
 		# These close-fitting costume pieces are painted into the new portraits.
 		# Keep the rolls so the rest of the seeded wardrobe stays identical.
 		if _body.mesh.has_meta("cast_id") and piece in ["apron", "oilskin", "collar", "wimple", "hood", "lamp_cap", "diver_helmet"]:
 			continue
 		var spec: Array = ZombieBody.zombie_gear_mesh(piece, _female)   # T-269: one surface on the kit material
+		if enemy_id == &"suited" and spec[0] == "Head" and piece != "lunar_helmet":
+			continue
 		var at: BoneAttachment3D = bone_attachment(str(spec[0]))
 		if at == null:
 			continue
@@ -4772,11 +4778,6 @@ func _build_kind_parts() -> void:
 	var suit: Node3D = Node3D.new()
 	suit.name = "Suit"
 	bone_attachment("Head").add_child(suit)
-	var sm: MeshInstance3D = MeshInstance3D.new()
-	sm.mesh = ZombieBody.build_mesh("_", [
-		ZombieBody._cyl(0.17, 0.19, 0.3, Vector3(0, 0.06, 0), "lens", Vector3.ZERO, Vector3.ONE, 12),
-		ZombieBody._cyl(0.2, 0.2, 0.04, Vector3(0, -0.1, 0), "metal", Vector3.ZERO, Vector3.ONE, 12)])
-	suit.add_child(sm)
 	_kind_nodes["suit"] = suit
 	var pack: Node3D = Node3D.new()
 	bone_attachment("Chest").add_child(pack)
@@ -4791,8 +4792,9 @@ func _build_kind_parts() -> void:
 	suit.add_child(crack)
 	var cm: MeshInstance3D = MeshInstance3D.new()
 	cm.mesh = ZombieBody.build_mesh("_", [
-		ZombieBody._box(Vector3(0.012, 0.16, 0.012), Vector3(0.03, 0.08, -0.19), "crystal", Vector3(0, 0, 0.4)),
-		ZombieBody._box(Vector3(0.012, 0.1, 0.012), Vector3(-0.04, 0.05, -0.19), "crystal", Vector3(0, 0, -0.7))])
+		ZombieBody._box(Vector3(0.007, 0.175, 0.006), Vector3(0.022, 0.104, -0.186), "crystal", Vector3(0, 0, 0.4)),
+		ZombieBody._box(Vector3(0.005, 0.101, 0.006), Vector3(-0.024, 0.077, -0.186), "crystal", Vector3(0, 0, -0.97)),
+		ZombieBody._box(Vector3(0.004, 0.072, 0.006), Vector3(0.048, 0.132, -0.186), "crystal", Vector3(0, 0, -0.84))])
 	crack.add_child(cm)
 	_kind_nodes["visor_crack"] = crack
 

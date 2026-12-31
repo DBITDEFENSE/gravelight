@@ -1,8 +1,8 @@
 extends "res://gravelight/tools_src/smoke_m4d_u10_base.gd"
 ## UPDATE 10 §3 Act IV (T-158): the Earthrise beats, headless. The violet spread grows with the act's rounds; then
-## the Kündigung's cancel steps (s15_columns, s16_account, s17_manager, s18_cancel) are walked to in order and each
+## the Funkstille steps (s15_columns, s16_account, s17_manager, s18_cancel) are walked to in order and each
 ## one takes a quarter of the spread away (the city points shrink with it); the Operator and Wren notice; the last
-## (CANCEL) turns the night side dark blue.
+## (stand-down order) turns the night side dark blue.
 ## Usage: godot --headless --audio-driver Dummy --path . res://gravelight/tools_src/smoke_earthrise.tscn
 
 const Q: StringName = &"map04_kuendigung"
@@ -33,10 +33,10 @@ func _walk_to(sid: StringName) -> bool:
 
 func _body() -> void:
 	var sky: EarthSky = _first(&"earth_sky") as EarthSky
-	_check(sky != null and (sky.cfg.get("reverse_steps", []) as Array).size() == 4, "the Earth reads four cancel steps (map04d.json earth.reverse_steps)")
+	_check(sky != null and (sky.cfg.get("reverse_steps", []) as Array).size() == 4, "the Earth reads four sabotage steps (map04d.json earth.reverse_steps)")
 	if sky == null:
 		return
-	_check(QuestManager.has_quest(Q), "the Kündigung is loaded on the Moon")
+	_check(QuestManager.has_quest(Q), "Operation Funkstille is loaded on the Moon")
 	GLBus.round_started.emit(38, false)   # act round 9 (not a meteor round)
 	await _frames(5)
 	var full: float = sky.base_spread
@@ -50,6 +50,6 @@ func _body() -> void:
 		if i == 0:
 			var both: bool = await _until(func() -> bool: return _said("OPR_M4D_EARTH_DIM_01") and _said("WRN_M4D_EARTH_DIM_01"), 30.0)
 			_check(both, "the Operator and Wren notice the first reversal (%s)" % str(_vo.slice(-4)))
-	_check(sky.dark_blue, "CANCEL: the night side goes dark blue")
-	var second: bool = await _until(func() -> bool: return _said("WRN_M4D_EARTH_DIM_02") and _said("OPR_M4D_EARTH_DIM_02"), 40.0)
+	_check(sky.dark_blue, "the stand-down order turns the night side dark blue")
+	var second: bool = await _until(func() -> bool: return _said("WRN_M4D_EARTH_DIM_02") and _said("OPR_M4D_FUNK_DIM"), 40.0)
 	_check(second, "their second lines as it dims (%s)" % str(_vo.slice(-6)))
