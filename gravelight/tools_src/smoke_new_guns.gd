@@ -82,6 +82,8 @@ func _gun(id: StringName) -> void:
 	h._rebuild_gun()
 	h._swap_t = 0.0
 	h._fire_cd = 0.0
+	_p.rotation.y = PI   # (the kick of the guns before it is not in its aim: at the snow, some twenty metres out)
+	_p.set_look_pitch(-0.08)
 	await _frames(4)
 	var full: int = w.mag
 	var before: int = _shots
