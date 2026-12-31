@@ -125,8 +125,9 @@ func _ready() -> void:
 		_names.append(str(weps["weapons"].get(id, weps["tactical"].get(id, {})).get("name", id)))
 		_ids.append(id)
 	if warms():   # T-599: read while the rest of the map is built; warm_guns builds them at the end of the load
-		WeaponGLB.request(_ids, true)
-		WeaponGLB.request(_ids)
+		if DisplayServer.get_name() != "headless":   # (T-628: the headless run's stand-in renderer takes no meshes off the main thread: with eight more guns to read it went down one start in two)
+			WeaponGLB.request(_ids, true)
+			WeaponGLB.request(_ids)
 	_blocker = StaticBody3D.new()
 	_blocker.collision_layer = 1 << 8
 	var cs: CollisionShape3D = CollisionShape3D.new()
