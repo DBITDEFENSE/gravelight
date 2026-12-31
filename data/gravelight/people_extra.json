@@ -385,7 +385,7 @@
       "poi": "Jessen (the Marinekasse)",
       "bio": "The Marinekasse's paymaster's mate, fifty-four, a reservist clerk from Flensburg who kept the port's pay window for two years and was ordered to keep it open until relieved. Nobody relieved him. He keeps the window open behind its grille on the crane office, enters every deposit in the Navy's own hand, and will not close the week's book until the harbour master's missing page is back in it; the sums are the one thing in Totenhafen that can still be made to agree.",
       "bodies": [
-        {"person": "teller_jessen", "at": [47.1, 0.0, 59.0], "yaw": 180.0, "pose": "stand", "body": false}
+        {"person": "teller_jessen", "at": [22.95, 0.0, 10.9], "yaw": 180.0, "pose": "stand", "body": false}
       ],
       "favour": {
         "kind": "fetch",

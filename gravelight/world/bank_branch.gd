@@ -12,11 +12,18 @@ extends Node3D
 ## The furniture is richer (the panelled front, the framed window, the banker's lamp, the dressed shed at the
 ## Crossroads), and Ledger Lager's machine stands by every branch (ledger_spot, perk_spot).
 
+## T-627 (the owner, 30 December: "The bank needs to be put in a better spot in all the areas", then "dont put the bank
+## in everyroom ... the bank in toten and kalten can be there, they will hold different amounts"): One Front's bank is
+## the hall on the town's square; Kaltenbrunn and Totenhafen have a kiosk of their own with a lit board (_build_kiosk)
+## where one starts, on their own maps and on the joined one (bank.json "more"), each with an account of its own
+## (`account`, BankAccount). ground() cuts their footprints out of the walk mesh at load.
+
 const COUNTER_H: float = 1.05     # the counter's top over the floor
 const COUNTER_D: float = 0.5      # its depth
 
 var cfgb: Dictionary = {}         # this branch's bank.json row
 var tcfg: Dictionary = {}         # this branch's teller row (bank.json tellers; T-141)
+var account: String = ""          # whose money it keeps (bank.json accounts; "" the main account)
 var construct: bool = false       # Darkmatter's Accounts window: a speaking tube, no person (T-141)
 var map: MapRoot
 var teller: PatronBody
@@ -28,6 +35,128 @@ var _scared_t: float = 0.0
 var _check_t: float = 0.0
 var _greeted: bool = false
 var lines_said: int = 0
+
+
+## T-627: what a kiosk is made of: its boards, its posts and rails, its roof, the colour its board's letters are lit in.
+const KIOSKS: Dictionary = {
+	"green": ["paint_green", "frame_walnut", "zinc", Color(1.0, 0.86, 0.52)],
+	"navy": ["enamel_blue", "frame_walnut", "zinc", Color(1.0, 0.9, 0.62)],
+}
+
+
+## T-627: every branch of `m`: the map's own (bank.json branches), then the rows of "more" that are for it. A row
+## is another map's one ("like") set down in its district (the joined map's Kaltenbrunn and Totenhafen).
+static func rows(m: MapRoot) -> Array:
+	var out: Array = []
+	var own: Dictionary = branch_for(String(m.map_id))
+	if own.is_empty():
+		return out
+	out.append(own)
+	for r: Dictionary in BankAccount.cfg().get("more", []):
+		if not String(m.map_id).begins_with(str(r["map"])) or (bool(r.get("front", false)) and not m.one_front):
+			continue
+		if m.has_node(str(r["district"])):
+			out.append(branch_for(str(r["like"])).merged(r, true))
+	return out
+
+
+## Where a branch's own frame is in the world (its counter's middle on the floor, +z = the customers).
+static func frame_of(m: MapRoot, row: Dictionary) -> Transform3D:
+	var a: Array = row.get("at", [0, 0, 0])
+	var xf: Transform3D = Transform3D(Basis(Vector3.UP, deg_to_rad(float(row.get("yaw", 0.0)))), Vector3(float(a[0]), float(a[1]), float(a[2])))
+	return (m.get_node(str(row["district"])) as Node3D).global_transform * xf if row.has("district") else xf
+
+
+## T-627: MapRoot, before TransitSite.finish: what stood where a branch stands now is taken away ("clear", boxes in the
+## branch's own frame), and its footprint ("foot", x0 z0 x1 z1 in that frame, the tonic beside it included) is cut from
+## the walk mesh.
+static func ground(m: MapRoot) -> void:
+	for row: Dictionary in rows(m):
+		var xf: Transform3D = frame_of(m, row)
+		var home: Node3D = m.get_node(str(row["district"])) as Node3D if row.has("district") else m
+		for c: Array in row.get("clear", []):
+			_clear_away(home, xf * AABB(Vector3(float(c[0]), float(c[1]), float(c[2])), Vector3(float(c[3]) - float(c[0]), float(c[4]) - float(c[1]), float(c[5]) - float(c[2]))))
+		if row.has("nav_block") and row.has("kiosk"):
+			_crates(home, row["nav_block"])
+		if not row.has("foot"):
+			continue
+		var body: StaticBody3D = StaticBody3D.new()
+		body.name = "BankGround"
+		body.collision_layer = 0
+		body.collision_mask = 0
+		m.add_child(body)
+		body.global_transform = xf
+		for f: Array in row["foot"]:
+			var cs: CollisionShape3D = CollisionShape3D.new()
+			var box: BoxShape3D = BoxShape3D.new()
+			box.size = Vector3(float(f[2]) - float(f[0]), 1.2, float(f[3]) - float(f[1]))
+			cs.shape = box
+			cs.position = Vector3((float(f[0]) + float(f[2])) * 0.5, 0.62, (float(f[1]) + float(f[3])) * 0.5)
+			body.add_child(cs)
+			cs.add_to_group(&"transit_footprints")
+			cs.set_meta("aprons", Vector2.ZERO)
+
+
+## Where a branch stood before T-627: shipping crates now, for the baked walk mesh still goes round that place.
+static func _crates(home: Node3D, box: Array) -> void:
+	var lo: Vector3 = Vector3(float(box[0][0]), float(box[0][1]), float(box[0][2]))
+	var hi: Vector3 = Vector3(float(box[1][0]), float(box[1][1]), float(box[1][2]))
+	var g: Node3D = Node3D.new()
+	g.name = "BankMoved"
+	home.add_child(g)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 627
+	var size: Vector3 = hi - lo
+	var nx: int = maxi(1, int(round(size.x / 1.15)))
+	var nz: int = maxi(1, int(round(size.z / 1.15)))
+	for i: int in nx:
+		for j: int in nz:
+			var c: Vector3 = lo + Vector3((float(i) + 0.5) * size.x / float(nx), 0, (float(j) + 0.5) * size.z / float(nz))
+			var at: float = lo.y
+			for k: int in 1 + int(rng.randf() < 0.45):
+				var s: Vector3 = Vector3(size.x / float(nx) * rng.randf_range(0.72, 0.86), rng.randf_range(0.6, 0.85), size.z / float(nz) * rng.randf_range(0.72, 0.86)) * (0.84 if k > 0 else 1.0)
+				var yaw: Vector3 = Vector3(0, rng.randf_range(-5.0, 5.0), 0)
+				Props.obox(g, c + Vector3(0, at + s.y * 0.5, 0) - Vector3(0, lo.y, 0), s, "planks", yaw)
+				for sy: float in [-1.0, 1.0]:
+					Props.obox(g, c + Vector3(0, at - lo.y + s.y * (0.5 + sy * 0.4), 0), Vector3(s.x + 0.03, 0.07, s.z + 0.03), "beam", yaw)
+				at += s.y
+	var body: StaticBody3D = StaticBody3D.new()
+	body.name = "Solid"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.set_meta("surface", "wood")
+	g.add_child(body)
+	var cs2: CollisionShape3D = CollisionShape3D.new()
+	var bs: BoxShape3D = BoxShape3D.new()
+	bs.size = size * Vector3(0.9, 1.0, 0.9)
+	cs2.shape = bs
+	cs2.position = (lo + hi) * 0.5
+	body.add_child(cs2)
+	Props.settle(g)
+	Props.bake(g)
+
+
+## Every merged mesh and every box collider of `home` inside `hole` (world). Match-local, like StartYards.open_up.
+static func _clear_away(home: Node, hole: AABB) -> void:
+	for key: String in ["StaticBatches", "Dressing", "DressBatches"]:
+		var h: Node = home.get_node_or_null(key)
+		if h == null:
+			continue
+		EvacFront.cut(h, hole)
+		for c: Node in h.find_children("*", "Node3D", true, false):
+			if not c is MeshInstance3D:
+				EvacFront.cut(c, hole)
+	for key: String in ["Geometry", "Navigation/Geometry", "Dressing"]:
+		var g: Node = home.get_node_or_null(key)
+		if g == null:
+			continue
+		for n: Node in g.find_children("*", "CollisionShape3D", true, false):
+			var cs: CollisionShape3D = n as CollisionShape3D
+			if cs.disabled or not cs.shape is BoxShape3D:
+				continue
+			var size: Vector3 = (cs.shape as BoxShape3D).size
+			if hole.encloses(cs.global_transform * AABB(-size * 0.5, size)):
+				cs.disabled = true
 
 
 static func branch_for(map_id: String) -> Dictionary:
@@ -77,22 +206,62 @@ static func attach(m: MapRoot) -> void:
 	led.name = "BankLedger"
 	m.add_child(led)
 	led.setup(m)
-	var row: Dictionary = branch_for(String(m.map_id))
-	if row.is_empty():
-		return
-	var b: BankBranch = BankBranch.new()
-	b.name = "BankBranch"
-	b.cfgb = row
-	b.map = m
-	m.add_child(b)
+	var moved: bool = false
+	for row: Dictionary in rows(m):
+		moved = moved or row.has("cabinet")
+		var b: BankBranch = BankBranch.new()
+		b.name = "BankBranch"
+		b.cfgb = row
+		b.map = m
+		(m.get_node(str(row["district"])) if row.has("district") else m).add_child(b)
+		if row.has("cabinet"):
+			_cabinet(m, row)
+		if bool(row.get("mark", false)):
+			b._mark.call_deferred()
+	if moved:   # (the map and the compass find a tonic where it stands now)
+		(func() -> void:
+			var ms: MapState = MapState.current()
+			if ms != null:
+				ms.refresh_live_pois(["perk"])).call_deferred()
+
+
+## T-627 (T-586: "I want the ledger perk to always be by the bank"): the savers' tonic beside a branch the deal knows
+## nothing of ("cabinet": at x z, yaw, flush, in the branch's frame): the district's own machine moved there, or a new one.
+static func _cabinet(m: MapRoot, row: Dictionary) -> void:
+	var id: String = str(BankAccount.cfg().get("ledger_perk", "ledger_lager"))
+	var home: Node = m.get_node(str(row["district"])) if row.has("district") else m
+	var hall: Node = home.get_node_or_null("Gameplay")
+	var pm: PerkMachine = hall.get_node_or_null("Perk_" + id) as PerkMachine if hall != null else null
+	if pm == null:
+		pm = PerkMachine.new()
+		pm.name = "Perk_" + id
+		pm.perk_id = StringName(id)
+		pm.add_to_group(&"front_valley_perks")   # (a twin: the deal leaves it alone)
+		(hall if hall != null else home).add_child(pm)
+	if hall != null:
+		for n: Node in hall.get_children():
+			if n is PerkSpot and (n as PerkSpot).machine == pm:
+				(n as PerkSpot).set_machine(null)
+	var c: Dictionary = row["cabinet"]
+	pm.global_transform = frame_of(m, row) * Transform3D(Basis(Vector3.UP, deg_to_rad(float(c.get("yaw", 180.0)))), Vector3(float(c["at"][0]), 0.0, float(c["at"][1])))
+	pm.set_panel_side(int(c.get("flush", 1)))
+	pm.reset_physics_interpolation()
+
+
+## A branch no chart knows has its place on the map and the compass.
+func _mark() -> void:
+	var ms: MapState = MapState.current()
+	if ms != null and ms.data != null:
+		ms.add_marker({"pos": global_position + Vector3.UP * 2.6, "label": "Bank", "kind": "note", "color": Color("ebc579"), "owner": 0, "target": "any"})
 
 
 func _ready() -> void:
 	add_to_group(&"bank_branch")
+	account = str(cfgb.get("account", ""))
 	_rng.seed = 7151
-	var a: Array = cfgb.get("at", [0, 0, 0])
-	global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(cfgb.get("yaw", 0.0)))), Vector3(float(a[0]), float(a[1]), float(a[2])))
-	tcfg = BankAccount.teller_for(String(map.map_id) if map != null else "")
+	if map != null:
+		global_transform = frame_of(map, cfgb)
+	tcfg = BankAccount.teller_for(str(cfgb["teller_of"]) if cfgb.has("teller_of") else (String(map.map_id) if map != null else ""))
 	construct = bool(cfgb.get("construct", false)) or bool(tcfg.get("construct", false))
 	_build_furniture()
 	if construct:
@@ -232,7 +401,7 @@ func _build_pieces() -> void:
 		var sa: Array = cfgb["sign"]
 		var sp2: Vector3 = Vector3(float(sa[0]), float(sa[1]), float(sa[2]))
 		var sw: float = float(cfgb.get("sign_width", 2.9))
-		_box(sp2 + Vector3(0, 0, -0.02), Vector3(sw, 0.34, 0.03), "nachtglas" if construct else "paint_green")
+		_box(sp2 + Vector3(0, 0, -0.02), Vector3(sw, 0.34, 0.03), "black_paint" if construct else "paint_green")
 		var l: Label3D = Label3D.new()
 		l.text = str(cfgb.get("title", "BANK"))
 		l.font_size = 30
@@ -244,6 +413,8 @@ func _build_pieces() -> void:
 		l.position = sp2 + Vector3(0, 0, 0.005)
 	if str(cfgb.get("dress", "")) == "shed":
 		_build_shed()
+	if cfgb.has("kiosk"):
+		_build_kiosk(str(cfgb["kiosk"]))
 
 
 ## T-586: the Crossroads' Darlehenskasse is a house of its own (gen_map00 build_bank_shed: its four walls), so it is
@@ -302,6 +473,8 @@ func _build_shed() -> void:
 		var kp: Vector3 = Vector3(1.72 - 0.17 + 0.17 * float(ky % 3), 1.64 - 0.13 * float(int(ky / 3)), zb + 0.036)
 		_box(kp, Vector3(0.012, 0.07, 0.006), "brass")
 		_cyl(kp + Vector3(0, 0.045, 0), 0.014, 0.006, "brass", Vector3(90, 0, 0))
+	if not bool(room.get("porch", true)):   # (T-627: the town's hall has its own front)
+		return
 	# outside: a lantern on its bracket over the door, the house's brass disc on a bracket at the corner
 	_box(Vector3(0, 2.24, out + 0.15), Vector3(0.03, 0.03, 0.3), "iron")
 	_box(Vector3(0, 2.07, out + 0.28), Vector3(0.15, 0.2, 0.15), "lantern_glass")
@@ -322,6 +495,122 @@ func _build_shed() -> void:
 		_box(Vector3(sx, 2.19, out + cz), Vector3(0.006, 0.12, 0.006), "iron")
 	_cyl(Vector3(sx, 1.93, out + 0.43), 0.2, 0.03, "brass", Vector3(0, 0, 90))
 	_cyl(Vector3(sx, 1.93, out + 0.43), 0.14, 0.038, "brass_plate", Vector3(0, 0, 90))
+
+
+## T-627: the branch's own four walls and roof, the same on every map in that map's colours: boarded sides on a plinth,
+## posts at the corners, a roof that leans out over whoever stands at the window, and along its front a board with BANK
+## on it in lamps, read from across a yard. A brass coin hangs out at the side for whoever comes along the wall.
+func _build_kiosk(style: String) -> void:
+	var k: Array = KIOSKS.get(style, KIOSKS["green"])
+	var wall: String = k[0]
+	var trim: String = k[1]
+	var top: String = k[2]
+	var lit: Color = k[3]
+	var white: bool = wall == "enamel_white"
+	var hw: float = float(cfgb.get("width", 3.0)) * 0.5
+	var zb: float = -1.62
+	var zf: float = 0.3
+	var h: float = float(cfgb.get("h", 2.5))
+	# --- walls: one solid each, boards and rails outside, a lining inside
+	_solid_box(Vector3(0, h * 0.5, zb), Vector3(hw * 2.0 + 0.2, h, 0.1))
+	_box(Vector3(0, h * 0.5, zb), Vector3(hw * 2.0 + 0.16, h, 0.08), wall)
+	_box(Vector3(0, h * 0.5, zb + 0.048), Vector3(hw * 2.0, h - 0.02, 0.012), "steel" if white else "wainscot_matte")
+	for sx: float in [-1.0, 1.0]:
+		var x: float = sx * (hw + 0.05)
+		_solid_box(Vector3(x, h * 0.5, (zb + zf) * 0.5), Vector3(0.1, h, zf - zb))
+		_box(Vector3(x, h * 0.5, (zb + zf) * 0.5), Vector3(0.08, h, zf - zb - 0.06), wall)
+		_box(Vector3(x, 0.09, (zb + zf) * 0.5), Vector3(0.13, 0.18, zf - zb + 0.02), "steel" if white else "stone")
+		for y: float in [1.06, h - 0.1]:
+			_box(Vector3(x + sx * 0.046, y, (zb + zf) * 0.5), Vector3(0.02, 0.08, zf - zb - 0.1), trim)
+		for i: int in 5:   # the joints between its boards
+			_box(Vector3(x + sx * 0.0405, h * 0.5, lerpf(zb + 0.2, zf - 0.2, float(i) / 4.0)), Vector3(0.006, h - 0.26, 0.014), "char")
+		for z: float in [zb, zf]:
+			_box(Vector3(x, h * 0.5 + 0.05, z), Vector3(0.14, h + 0.1, 0.12), trim)
+	_box(Vector3(0, 0.09, zb), Vector3(hw * 2.0 + 0.24, 0.18, 0.12), "steel" if white else "stone")
+	# --- the roof, higher in front; its rafters; the snow on it
+	var lean: float = 5.0
+	_solid_box(Vector3(0, h + 0.18, -0.3), Vector3(hw * 2.0 + 0.6, 0.16, 3.0))
+	_obox(Vector3(0, h + 0.2, -0.3), Vector3(hw * 2.0 + 0.62, 0.07, 3.02), top, Vector3(-lean, 0, 0))
+	for i2: int in 5:
+		_obox(Vector3(lerpf(-hw - 0.1, hw + 0.1, float(i2) / 4.0), h + 0.13, -0.3), Vector3(0.07, 0.08, 2.9), trim, Vector3(-lean, 0, 0))
+	if bool(cfgb.get("snow", false)):
+		_obox(Vector3(0, h + 0.27, -0.42), Vector3(hw * 2.0 + 0.5, 0.08, 2.6), "snow", Vector3(-lean, 0, 0))
+	# --- the board: a box with a frame, the word in lamps, a row of bulbs under it
+	var by: float = h + 0.42
+	var bw: float = minf(hw * 2.0 + 0.3, 3.4)
+	_box(Vector3(0, by, 1.16), Vector3(bw, 0.62, 0.1), trim)
+	_box(Vector3(0, by, 1.2), Vector3(bw - 0.12, 0.5, 0.05), "black_paint")
+	for sy: float in [-1.0, 1.0]:
+		_box(Vector3(0, by + sy * 0.29, 1.21), Vector3(bw + 0.004, 0.04, 0.08), "brass")
+	for sx2: float in [-1.0, 1.0]:
+		_box(Vector3(sx2 * (bw * 0.5 - 0.02), by, 1.21), Vector3(0.04, 0.6, 0.078), "brass")
+		_obox(Vector3(sx2 * (bw * 0.5 - 0.2), by + 0.1, 0.72), Vector3(0.04, 0.04, 0.9), "iron", Vector3(24, 0, 0))
+	for i3: int in 11:
+		_cyl(Vector3(lerpf(-bw * 0.5 + 0.12, bw * 0.5 - 0.12, float(i3) / 10.0), by - 0.335, 1.2), 0.026, 0.05, "bulb_warm")
+	for front: bool in [true, false]:   # read from the front, and from behind over the roof
+		var word: Label3D = Label3D.new()
+		word.name = "BankWord" if front else "BankWordBack"
+		word.text = "BANK"
+		word.font = MenuKit.type_font()
+		word.font_size = 120
+		word.pixel_size = 0.0036
+		word.outline_size = 0
+		word.modulate = Color(lit.r * 1.5, lit.g * 1.5, lit.b * 1.5)
+		word.visibility_range_end = 70.0
+		word.position = Vector3(0, by - 0.005, 1.232 if front else 1.104)
+		word.rotation.y = 0.0 if front else PI
+		add_child(word)
+	# --- a boarded wing at the back for the tonic that stands beside it
+	var tonic: Dictionary = cfgb.get("cabinet", cfgb.get("ledger", {}))
+	if tonic.has("at") and absf(float(tonic["at"][0])) < hw + 1.5 and absf(float(tonic["at"][1])) < 1.3:
+		var ws: float = signf(float(tonic["at"][0]))
+		var wx: float = ws * (hw + 0.1 + 0.68)
+		var wz: float = float(tonic["at"][1]) - 0.62
+		_solid_box(Vector3(wx, 1.15, wz), Vector3(1.36, 2.3, 0.1))
+		_box(Vector3(wx, 1.15, wz), Vector3(1.36, 2.3, 0.07), wall)
+		_box(Vector3(wx, 0.09, wz), Vector3(1.38, 0.18, 0.12), "steel" if white else "stone")
+		_box(Vector3(wx, 2.32, wz), Vector3(1.42, 0.07, 0.14), trim)
+		_box(Vector3(ws * (hw + 0.1 + 1.34), 1.18, wz), Vector3(0.1, 2.36, 0.12), trim)
+		for i4: int in 5:
+			_box(Vector3(wx - 0.5 + 0.25 * float(i4), 1.2, wz + 0.036), Vector3(0.014, 2.1, 0.006), "char")
+	# --- the coin on its bracket, both sides
+	for sx3: float in [-1.0, 1.0]:
+		var cx: float = sx3 * (hw + 0.44)
+		_box(Vector3(sx3 * (hw + 0.3), 2.3, 0.02), Vector3(0.42, 0.03, 0.03), "iron")
+		_cyl(Vector3(cx, 2.05, 0.02), 0.2, 0.04, "brass", Vector3(90, 0, 0))
+		_cyl(Vector3(cx, 2.05, 0.02), 0.15, 0.056, "brass_plate", Vector3(90, 0, 0))
+		_box(Vector3(cx, 2.26, 0.02), Vector3(0.014, 0.1, 0.014), "iron")
+	# --- behind him: the books in their pigeonholes
+	var shelf: float = minf(hw * 2.0 - 1.3, 1.5)
+	if not construct and shelf > 0.6:
+		var sc: float = -hw + shelf * 0.5 + 0.1
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = 627
+		var cols: int = maxi(2, int(shelf / 0.34))
+		_box(Vector3(sc, 1.5, zb + 0.07), Vector3(shelf, 0.98, 0.03), "frame_walnut")
+		for r: int in 4:
+			_box(Vector3(sc, 1.02 + 0.32 * float(r), zb + 0.17), Vector3(shelf, 0.024, 0.2), "walnut")
+		for u: int in cols + 1:
+			_box(Vector3(sc - shelf * 0.5 + shelf * float(u) / float(cols), 1.5, zb + 0.17), Vector3(0.022, 0.97, 0.196), "walnut")
+		for r2: int in 3:
+			for u2: int in cols:
+				for b: int in rng.randi_range(2, 5):
+					var tall: float = rng.randf_range(0.19, 0.26)
+					_obox(Vector3(sc - shelf * 0.5 + shelf * (float(u2) + 0.5) / float(cols) - 0.12 + 0.05 * float(b), 1.032 + 0.32 * float(r2) + tall * 0.5, zb + 0.17),
+						Vector3(0.042, tall, 0.15), ["leather", "cloth_red", "cloth_green", "cloth_navy"][rng.randi_range(0, 3)], Vector3(0, 0, rng.randf_range(-3.0, 3.0)))
+	var porch: OmniLight3D = OmniLight3D.new()
+	porch.name = "BankPorchLamp"
+	porch.light_color = Color(lit.r, lit.g * 0.94, lit.b * 0.9)
+	porch.light_energy = 1.9
+	porch.omni_range = 6.5
+	porch.omni_attenuation = 1.2
+	porch.distance_fade_enabled = true
+	porch.distance_fade_begin = 38.0
+	porch.distance_fade_length = 8.0
+	add_child(porch)
+	porch.position = Vector3(0, 2.3, 0.95)
+	_cyl(Vector3(0, 2.5, 0.95), 0.09, 0.06, "iron")
+	_cyl(Vector3(0, 2.44, 0.95), 0.06, 0.07, "bulb_warm")
 
 
 func _obox(c: Vector3, sz: Vector3, mat: String, rot: Vector3) -> void:

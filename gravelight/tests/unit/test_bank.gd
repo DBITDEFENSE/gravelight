@@ -130,14 +130,77 @@ func test_a_branch_and_a_teller_on_every_map() -> void:
 	assert_eq(str(BankAccount.teller_for("map04b_kranich")["speaker"]), "RUH", "the Thalbach clerk stowed away on the Kranich")
 
 
-func test_every_branch_has_a_footprint_the_generators_cut_out() -> void:
-	for m: String in ["map02_totenhafen", "map04a_thalbach", "map04b_kranich", "map04c_groomlake", "map04d_mondlicht"]:
-		var br: Dictionary = BankBranch.branch_for(m)
-		assert_true(br.has("nav_block"), "%s: nav_block" % m)
-		var nb: Array = br["nav_block"]
-		var at: Array = br["at"]
-		assert_true(float(nb[0][0]) <= float(at[0]) and float(at[0]) <= float(nb[1][0]), "%s: the counter is inside its footprint (x)" % m)
-		assert_true(float(nb[0][2]) <= float(at[2]) and float(at[2]) <= float(nb[1][2]), "%s: ... (z)" % m)
+func test_a_moved_branch_has_a_footprint_cut_from_the_walk_mesh() -> void:
+	for key: String in ["map00", "map01", "map02"]:
+		var br: Dictionary = BankBranch.branch_for(key)
+		assert_true(br.has("foot"), "%s: foot" % key)
+		var f: Array = br["foot"][0]
+		assert_true(float(f[0]) < 0.0 and float(f[2]) > 0.0 and float(f[1]) < 0.0 and float(f[3]) > 0.0, "%s: the counter is inside its footprint" % key)
+		var l: Dictionary = br.get("ledger", br.get("cabinet", {}))
+		assert_false(l.is_empty(), "%s: the savers' tonic beside it" % key)
+		assert_lt(Vector2(float(l["at"][0]), float(l["at"][1])).length(), 6.0, "%s: ... within a few steps" % key)
+		assert_true((br["foot"] as Array).any(func(r2: Array) -> bool: return float(r2[0]) <= float(l["at"][0]) and float(l["at"][0]) <= float(r2[2]) and float(r2[1]) <= float(l["at"][1]) and float(l["at"][1]) <= float(r2[3])), "%s: ... and in the footprint" % key)
+
+
+## T-627 (the owner: "dont put the bank in everyroom ... the bank in toten and kalten can be there"): One Front has the
+## hall in the town and one in each of the two districts, no other; only those two are kiosks.
+func test_one_front_has_three_banks_and_no_more() -> void:
+	var cfg: Dictionary = BankAccount.cfg()
+	var more: Array = cfg["more"]
+	assert_eq(more.map(func(r: Dictionary) -> String: return str(r.get("district", ""))), ["Kaltenbrunn", "Totenhafen"])
+	for r: Dictionary in more:
+		assert_true(bool(r["front"]), "on the joined map only")
+		assert_false(BankAccount.teller_for(str(r["teller_of"])).is_empty(), "%s: somebody at its window" % str(r["district"]))
+	for key: String in (cfg["branches"] as Dictionary).keys():
+		assert_eq((cfg["branches"][key] as Dictionary).has("kiosk"), key in ["map01", "map02"], key)
+	var hall: Array = GLData.load_json("res://data/gravelight/inn_town.json")["plots"]["bank"]
+	var at: Array = BankBranch.branch_for("map00")["at"]
+	assert_lt(Vector2(float(at[0]) - float(hall[0]), float(at[2]) - float(hall[1])).length(), 4.0, "the Crossroads' counter is in the hall on the square")
+
+
+## T-627 (the owner: "they will hold different amounts").
+func test_kaltenbrunn_and_totenhafen_hold_money_of_their_own() -> void:
+	assert_eq(str(BankBranch.branch_for("map01")["account"]), "kaltenbrunn")
+	assert_eq(str(BankBranch.branch_for("map02")["account"]), "totenhafen")
+	for key: String in ["map00", "map04a", "map04b", "map04c", "map04d"]:
+		assert_false(BankBranch.branch_for(key).has("account"), key + " opens the main account")
+	assert_eq(BankAccount.accounts(), ["", "kaltenbrunn", "totenhafen"] as Array[String])
+	Economy.grant_raw(1, 10000)
+	BankAccount.deposit(1, 5000)
+	BankAccount.deposit(1, 3000, "kaltenbrunn")
+	BankAccount.deposit(1, 2000, "totenhafen")
+	assert_eq([BankAccount.balance(), BankAccount.balance("kaltenbrunn"), BankAccount.balance("totenhafen")], [5000, 3000, 2000])
+	assert_eq(BankAccount.total(), 10000)
+	assert_eq(BankAccount.withdraw(1, 999999, "totenhafen"), 2000, "a bank pays out what is in it, no more")
+	assert_eq([BankAccount.balance(), BankAccount.balance("kaltenbrunn"), BankAccount.balance("totenhafen")], [5000, 3000, 0], "the others are as they were")
+	assert_eq(BankAccount.accrue_all(), 80, "1% of each")
+	assert_eq([BankAccount.balance(), BankAccount.balance("kaltenbrunn")], [5050, 3030])
+	assert_eq(BankAccount.interest_earned("kaltenbrunn"), 30)
+	ProfileSave.profile = {}
+	ProfileSave.load_profile()
+	assert_eq([BankAccount.balance(), BankAccount.balance("kaltenbrunn"), BankAccount.balance("totenhafen")], [5050, 3030, 0], "all of it is in the saved profile")
+
+
+## An account of its own opens with the starting balance too, once, and an older profile's savings stay where they are.
+func test_every_account_opens_with_the_starting_balance() -> void:
+	ProfileSave.profile["bank"] = {"balance": 42000, "deposited": 42000, "withdrawn": 0, "interest": 0, "opening": 0}
+	var start: int = int(BankAccount.cfg()["starting_balance"])
+	assert_eq(BankAccount.open_account(), 0)
+	assert_eq(BankAccount.open_account("kaltenbrunn"), start)
+	assert_eq(BankAccount.open_account("totenhafen"), start)
+	assert_eq(BankAccount.open_account("kaltenbrunn"), 0, "once")
+	assert_eq(BankAccount.balance(), 42000)
+	assert_eq(BankAccount.total(), 42000 + 2 * start)
+
+
+## Online the host answers in the order it was asked: the money lands in the account the request was about.
+func test_the_hosts_answer_finds_its_account() -> void:
+	BankAccount._asked.assign(["totenhafen", "", "kaltenbrunn"])
+	BankAccount.on_host_reply("deposit", 700, 700)
+	BankAccount.on_host_reply("deposit", 500, 500)
+	BankAccount.on_host_reply("withdraw", 300, 100)
+	assert_eq([BankAccount.balance(), BankAccount.balance("kaltenbrunn"), BankAccount.balance("totenhafen")], [500, 200, 700])
+	assert_true(BankAccount._asked.is_empty())
 
 
 func test_the_interest_rate_follows_the_savers_tonic() -> void:
@@ -208,7 +271,7 @@ func test_ledger_lager_is_pinned_to_the_banks_spot_on_every_map() -> void:
 			var deal: Dictionary = PerkShuffle.assign(seed_v, spots, perks, rules)
 			assert_eq(deal.size(), perks.size(), "%s seed %d: every machine is dealt" % [key, seed_v])
 			assert_eq(str(deal.get(perk, "")), sid, "%s seed %d: Ledger Lager by the bank" % [key, seed_v])
-	assert_eq(BankBranch.ledger_spot("map01"), "", "Kaltenbrunn's cabinet is bolted down in the pay office")
+	assert_eq(BankBranch.ledger_spot("map01"), "", "Kaltenbrunn's cabinet is the branch's own (bank.json cabinet)")
 	assert_false((PerkLayout.rules()["fixed"] as Dictionary).has(perk), "the file's own rules are not changed")
 	assert_eq(str(PerkLayout.rules()["one_front"][perk]["inn"]), "bank", "the joined map: the Inn's stands in the Darlehenskasse")
 

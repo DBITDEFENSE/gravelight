@@ -22,11 +22,16 @@ func get_prompt(p: Player) -> String:
 		return "The bank is shut (Classic Rules)"
 	if why == "practice":
 		return "The bank is shut (Easter Egg Mode)"
-	return "Bank: ǂ %d saved, +1%% a round" % BankAccount.balance()
+	return "Bank: ǂ %d saved here, +1%% a round" % BankAccount.balance(account())
 
 
 func can_interact(p: Player) -> bool:
 	return p != null and not p.is_bot and not p.downed and card == null and BankAccount.closed_reason() == "" and p.is_local
+
+
+## Whose money this window keeps (T-627).
+func account() -> String:
+	return branch.account if branch != null else ""
 
 
 ## Online (T-138): the card opens on the player's own machine (their balance is in their own profile).

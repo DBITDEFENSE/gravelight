@@ -323,10 +323,11 @@ func _ready() -> void:
 		InnTown.build(self)   # T-603: the great barn, the bank's hall, the stores, the town hall, Bruno (before the walk mesh is cut)
 	if map_id == &"map04d_mondlicht":
 		MoonRebuild.build(self)   # T-617: the Moon's sky, ground, base and what stands on the plain
+	BankBranch.ground(self)   # T-627: the banks' footprints (before the walk mesh is cut)
 	if has_node("TheDeep") or one_front or has_node("InnTown") or map_id == &"map01_kaltenbrunn":
 		MoonGate.attach(self)   # T-622: under One Front (the Moon's own end: MoonRebuild)
 		preload("res://gravelight/world/underground_access.gd").build(self)
-		preload("res://gravelight/world/transit_site.gd").finish(self)
+	preload("res://gravelight/world/transit_site.gd").finish(self)
 	MapState.attach(self, map_id)   # what the minimap / pause map know this match (Update 04, T-065)
 	hud = Hud.new()
 	add_child(hud)

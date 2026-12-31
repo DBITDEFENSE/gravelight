@@ -1,18 +1,19 @@
 extends Node
 ## T-136 headless smoke: the savings bank. Silent, solo, a god-mode human, a scratch profile.
-##   Map 0: the Darlehenskasse in the old woodshed: the branch, its teller and counter are there; the navmesh goes in
-##     through the doorway to the counter (a path from the start, every door open); walking up, the teller greets
+##   Map 0: the Darlehenskasse in its hall on the town's square (T-627): the branch, its teller and counter are there; the
+##     navmesh reaches the counter through the doorway; walking up, the teller greets
 ##     you (a TEL line); the counter's prompt; the card opens, DEPOSIT 1000 and DEPOSIT ALL move Scrip into the
 ##     profile's balance; a round start adds 1%.
 ##   T-586 (the owner's order): a new profile's account opens with the starting balance; the teller stands at his
 ##     window facing it, armed (a BankTeller), does not cower at a shot, and shoots the dead that come at a customer
 ##     at his counter (nothing he kills pays the customer); Ledger Lager's machine stands by the branch on every map.
-##   Kaltenbrunn: the pay office; the balance is still there (from the saved profile); WITHDRAW ALL brings it back
-##     into your pocket, and none of it counted as earned Scrip.
+##   Kaltenbrunn: the kiosk in the yard one starts in; it holds money of its own (T-627), the main account is as it was
+##     (from the saved profile); WITHDRAW ALL brings Kaltenbrunn's into your pocket, and none of it counted as earned Scrip.
 ##   T-141 (UPDATE 09 contract C6), every other map: Totenhafen's Marinekasse, Werk Thalbach's Lohnkasse, the Kranich's
 ##     Bordkasse, Groom Lake's Range Finance Office, Darkmatter's Accounts: the branch, its teller (or the Operator's
 ##     speaking-tube window), the navmesh reaches the counter, the greeting in the right voice, a deposit and a
-##     withdrawal, the same account; Ledger Lager's machine is on every map and the navmesh reaches it.
+##     withdrawal, the right account; Ledger Lager's machine is on every map and the navmesh reaches it.
+##   One Front: three banks, the town's, Kaltenbrunn's and Totenhafen's, each with its own balance on its counter.
 ## Prints "[bank-smoke] ..." and "[bank-smoke] RESULT: PASS/FAIL"; exit code 0/1.
 
 const MAP0: String = "res://gravelight/maps/map00_crossroads/map00.tscn"
@@ -101,6 +102,8 @@ func _load(scene: String) -> void:
 	await _secs(1.5)
 	GameState.god_mode = true
 	_root().player.set_process_unhandled_input(false)
+	if scene.get_file().get_basename() in ["map01", "map02"]:   # (the two that stand where one starts)
+		_from_the_start(scene.get_file().get_basename())
 	for n: Node in get_tree().get_nodes_in_group(&"doors"):
 		if n is BuyDoor and not (n as BuyDoor).is_open:
 			(n as BuyDoor).open(1)
@@ -119,6 +122,7 @@ func _run() -> void:
 		return
 	var open0: int = BankAccount.balance()
 	_check(open0 == int(BankAccount.cfg()["starting_balance"]) and open0 >= 5000, "map00: a new profile's account opens with %d in it" % open0)
+	_check(BankAccount.balance("kaltenbrunn") == open0 and BankAccount.balance("totenhafen") == open0, "map00: and so do Kaltenbrunn's and Totenhafen's")
 	_armed(b, "map00")
 	_ledger_near(b, "map00")
 	var h: Player = _root().player
@@ -170,10 +174,11 @@ func _run() -> void:
 	_check((b.teller as BankTeller).shots > 0, "map00: and the shots are seen and heard (%d)" % (b.teller as BankTeller).shots)
 	_check(Economy.get_scrip(1) == pocket1, "map00: his kills pay the customer nothing (%d -> %d)" % [pocket1, Economy.get_scrip(1)])
 	var saved: int = BankAccount.balance()
-	# Kaltenbrunn: the pay office, the same account
+	# Kaltenbrunn: the kiosk, an account of its own
+	var own: int = BankAccount.balance("kaltenbrunn")
 	ProfileSave.profile = {}
 	ProfileSave.load_profile()
-	_check(BankAccount.balance() == saved, "the balance is in the saved profile (%d)" % saved)
+	_check(BankAccount.balance() == saved and BankAccount.balance("kaltenbrunn") == own and own != saved, "the balances are in the saved profile (main %d, Kaltenbrunn %d)" % [saved, own])
 	_tel_lines.clear()
 	await _load(MAP1)
 	b = _branch()
@@ -195,11 +200,57 @@ func _run() -> void:
 		await _secs(0.3)
 		if b.counter.card != null:
 			var got: int = b.counter.card.move("withdraw_all")
-			_check(got == saved and Economy.get_scrip(1) == p0 + saved, "map01: WITHDRAW ALL brings back %d" % got)
+			_check(got == own and Economy.get_scrip(1) == p0 + own, "map01: WITHDRAW ALL brings back Kaltenbrunn's %d" % got)
+			_check(BankAccount.balance("kaltenbrunn") == 0 and BankAccount.balance() == saved, "map01: the main account's %d stay where they are" % saved)
 			b.counter.card.close()
 		_check(int(GameState.stats.get(&"scrip_earned", 0)) - earned0 <= 4500 + 50000, "no bank move counted as earned (only the test's grant)")
 	await _other_maps()
+	await _front()
 	_finish()
+
+
+## T-627: the joined map has the town's bank and one in each district, and each window shows its own money.
+func _front() -> void:
+	await _load("res://gravelight/maps/front_inn.tscn")
+	var h: Player = _root().player
+	BankAccount._rec()["balance"] = 1111
+	BankAccount._rec("kaltenbrunn")["balance"] = 2222
+	BankAccount._rec("totenhafen")["balance"] = 3333
+	var seen: Dictionary = {}
+	for n: Node in get_tree().get_nodes_in_group(&"bank_branch"):
+		var b: BankBranch = n as BankBranch
+		seen[b.account] = b.counter.get_prompt(h)
+		_check(b.teller != null and b.counter != null, "front: %s at %s" % [str(b.cfgb["title"]), str(b.global_position.snapped(Vector3.ONE * 0.1))])
+		_ledger_near(b, "front %s" % BankAccount.account_name(b.account))
+	_check(get_tree().get_nodes_in_group(&"bank_branch").size() == 3 and seen.size() == 3, "front: three banks (%d)" % seen.size())
+	_check(str(seen.get("", "")).contains("1111") and str(seen.get("kaltenbrunn", "")).contains("2222") and str(seen.get("totenhafen", "")).contains("3333"), "front: each window shows its own money (%s)" % str(seen))
+
+
+## T-627: with nothing bought, a short walk from where one starts, and in plain sight of it.
+func _from_the_start(tag: String) -> void:
+	var b: BankBranch = _branch()
+	if b == null:
+		return
+	var h: Player = _root().player
+	var front: Vector3 = b.counter.global_position + b.global_basis.z * 0.5
+	var start: Vector3 = _root().spawn_transform(1).origin
+	var path: PackedVector3Array = NavigationServer3D.map_get_path(h.get_world_3d().navigation_map, start, front, true, 0xFFFFFFFF)
+	var walk: float = 0.0
+	for i: int in range(1, path.size()):
+		walk += path[i].distance_to(path[i - 1])
+	var there: bool = not path.is_empty() and path[path.size() - 1].distance_to(front) < 0.8
+	_check(there and walk < 26.0, "%s: %.1f m from the start, no door bought (ends %s, counter %s)" % [tag, walk, str(path[path.size() - 1].snapped(Vector3.ONE * 0.1)) if not path.is_empty() else "-", str(front.snapped(Vector3.ONE * 0.1))])
+	var shut: int = 0
+	for n: Node in get_tree().get_nodes_in_group(&"doors"):
+		if n is BuyDoor and not (n as BuyDoor).is_open:
+			for i2: int in range(1, path.size()):
+				if Geometry3D.get_closest_point_to_segment((n as Node3D).global_position, path[i2 - 1], path[i2]).distance_to((n as Node3D).global_position) < 1.0:
+					shut += 1
+					break
+	_check(shut == 0, "%s: no bought door on the way (%d)" % [tag, shut])
+	var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(start + Vector3.UP * 1.6, b.to_global(Vector3(0, 2.85, 1.35)), 1)
+	var hit: Dictionary = h.get_world_3d().direct_space_state.intersect_ray(q)
+	_note("%s: the board %s from the start" % [tag, "is in sight" if hit.is_empty() else "is hidden by %s" % str((hit["collider"] as Node).get_path())])
 
 
 ## T-586: a teller of flesh and blood is a BankTeller with the house revolver, standing to face his customers.
@@ -220,7 +271,7 @@ func _ledger_near(b: BankBranch, tag: String) -> void:
 	for n: Node in get_tree().get_nodes_in_group(&"perk_machines"):
 		if n is PerkMachine and (n as PerkMachine).perk_id == &"ledger_lager":
 			best = minf(best, (n as PerkMachine).global_position.distance_to(b.global_position))
-	_check(best < 14.0, "%s: Ledger Lager's machine stands by the bank (%.1f m)" % [tag, best])
+	_check(best < (14.0 if tag == "map04c" else 6.0), "%s: Ledger Lager's machine stands by the bank (%.1f m)" % [tag, best])
 
 
 ## The five branches of UPDATE 09 (T-141) and Ledger Lager's machine on each (and on Map 0 / Kaltenbrunn).
@@ -255,14 +306,14 @@ func _other_maps() -> void:
 		_check(b.counter.get_prompt(h).begins_with("Bank:"), "%s: the counter's prompt \"%s\"" % [tag, b.counter.get_prompt(h)])
 		Economy.grant_raw(1, 3000)
 		var p0: int = Economy.get_scrip(1)
-		var bal: int = BankAccount.balance()
+		var bal: int = BankAccount.balance(b.account)
 		b.counter.interact(h)
 		await _secs(0.3)
 		var card: BankCard = b.counter.card
 		_check(card != null, "%s: the card opens" % tag)
 		if card != null:
 			_check(card.move("deposit") == 1000, "%s: DEPOSIT 1000" % tag)
-			_check(card.move("withdraw_all") >= 1000 + bal and BankAccount.balance() == 0, "%s: WITHDRAW ALL" % tag)
+			_check(card.move("withdraw_all") >= 1000 + bal and BankAccount.balance(b.account) == 0, "%s: WITHDRAW ALL" % tag)
 			card.close()
 			await _secs(0.2)
 		_check(Economy.get_scrip(1) >= p0, "%s: the Scrip came back" % tag)

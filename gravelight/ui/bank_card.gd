@@ -14,6 +14,7 @@ var _hp0: float = 0.0
 var _v: VBoxContainer
 var _bal: Label
 var _pocket: Label
+var _others: Label
 var _note: Label
 
 
@@ -45,6 +46,8 @@ func _ready() -> void:
 	_v.add_child(_bal)
 	_pocket = _label("", font, 18, Color(0.8, 0.78, 0.7))
 	_v.add_child(_pocket)
+	_others = _label("", font, 15, Color(0.72, 0.7, 0.62))
+	_v.add_child(_others)
 	_v.add_child(_label("Savings grow 1% every round you play, on any map, and stay in the bank between matches.", font, 15, Color(0.62, 0.62, 0.58)))
 	var step: int = _step()
 	_v.add_child(_label("[%s]  DEPOSIT %d     [%s]  DEPOSIT ALL" % [GLSettings.action_label(&"interact"), step, GLSettings.action_label(&"jump")], font, 20, Color(1.0, 0.82, 0.45)))
@@ -59,10 +62,19 @@ func _step() -> int:
 	return int(BankAccount.cfg().get("step", 1000))
 
 
+## T-627: whose money this window keeps: the main account, or Kaltenbrunn's or Totenhafen's own.
+func _acct() -> String:
+	return branch.account if branch != null else ""
+
+
 func _refresh() -> void:
-	_bal.text = "In the bank:  ǂ %d" % BankAccount.balance()
-	var rec: Dictionary = ProfileSave.profile.get("bank", {})
-	_pocket.text = "In your pocket:  ǂ %d     ·     interest earned so far:  ǂ %d" % [Economy.get_scrip(player.player_id), int(rec.get("interest", 0))]
+	_bal.text = "%s:  ǂ %d" % [BankAccount.account_name(_acct()), BankAccount.balance(_acct())]
+	var rest: PackedStringArray = []
+	for a: String in BankAccount.accounts():
+		if a != _acct():
+			rest.append("%s ǂ %d" % [BankAccount.account_name(a), BankAccount.balance(a)])
+	_others.text = "Kept at the other banks:  " + "     ·     ".join(rest)
+	_pocket.text = "In your pocket:  ǂ %d     ·     interest earned so far:  ǂ %d" % [Economy.get_scrip(player.player_id), BankAccount.interest_earned(_acct())]
 
 
 func _label(text: String, font: Font, size: int, col: Color) -> Label:
@@ -83,13 +95,13 @@ func move(kind: String) -> int:
 	var n: int = 0
 	match kind:
 		"deposit":
-			n = BankAccount.deposit(pid, _step())
+			n = BankAccount.deposit(pid, _step(), _acct())
 		"deposit_all":
-			n = BankAccount.deposit(pid, Economy.get_scrip(pid))
+			n = BankAccount.deposit(pid, Economy.get_scrip(pid), _acct())
 		"withdraw":
-			n = BankAccount.withdraw(pid, _step())
+			n = BankAccount.withdraw(pid, _step(), _acct())
 		"withdraw_all":
-			n = BankAccount.withdraw(pid, BankAccount.balance())
+			n = BankAccount.withdraw(pid, BankAccount.balance(_acct()), _acct())
 	_idle = 0.0
 	if n > 0:
 		AudioDirector.play_2d("bank_till", -2.0)

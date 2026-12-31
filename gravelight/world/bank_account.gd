@@ -4,6 +4,9 @@ extends RefCounted
 ## "bank": {"balance", "deposited", "withdrawn", "interest"}), so it is there in every later match. Deposits and
 ## withdrawals move Scrip with Economy.bank_move (never counted as earnings); interest is added by BankLedger at
 ## each round start.
+## T-627 (the owner: the banks in Totenhafen and Kaltenbrunn "will hold different amounts"): every function that touches
+## a balance takes the account it is about: "" the main one, or a key of bank.json "accounts", whose record lies in
+## "bank"."accounts" and has the same shape.
 
 
 static func cfg() -> Dictionary:
@@ -78,29 +81,70 @@ static func bot_plan(pocket: int, saved: int, want: int, keep: int, min_move: in
 	return 0
 
 
-static func _rec() -> Dictionary:
+## The accounts there are, the main one first.
+static func accounts() -> Array[String]:
+	var out: Array[String] = [""]
+	for k: String in (cfg().get("accounts", {}) as Dictionary).keys():
+		if k != "" and not k.begins_with("_"):
+			out.append(k)
+	return out
+
+
+static func account_name(acct: String) -> String:
+	return str(((cfg().get("accounts", {}) as Dictionary).get(acct, {}) as Dictionary).get("name", "Main account"))
+
+
+## A number an account may have of its own (bank.json accounts.<key>), else the bank's.
+static func _num(acct: String, key: String, fallback: int) -> int:
+	return int(((cfg().get("accounts", {}) as Dictionary).get(acct, {}) as Dictionary).get(key, cfg().get(key, fallback)))
+
+
+static func _new_rec() -> Dictionary:
+	return {"balance": 0, "deposited": 0, "withdrawn": 0, "interest": 0}
+
+
+static func _rec(acct: String = "") -> Dictionary:
 	var pr: Dictionary = ProfileSave.profile
 	if not pr.has("bank") or not (pr["bank"] is Dictionary):
-		pr["bank"] = {"balance": 0, "deposited": 0, "withdrawn": 0, "interest": 0}
-	return pr["bank"]
+		pr["bank"] = _new_rec()
+	if acct == "":
+		return pr["bank"]
+	var bank: Dictionary = pr["bank"]
+	if not bank.get("accounts") is Dictionary:
+		bank["accounts"] = {}
+	var own: Dictionary = bank["accounts"]
+	if not own.get(acct) is Dictionary:
+		own[acct] = _new_rec()
+	return own[acct]
 
 
-static func balance() -> int:
-	return int(_rec().get("balance", 0))
+static func balance(acct: String = "") -> int:
+	return int(_rec(acct).get("balance", 0))
+
+
+## What is in all of them together.
+static func total() -> int:
+	var n: int = 0
+	for acct: String in accounts():
+		n += balance(acct)
+	return n
+
+
+static func interest_earned(acct: String = "") -> int:
+	return int(_rec(acct).get("interest", 0))
 
 
 ## T-586 (the owner: "every new player to start with at least 5,000 ... in there"): the bank opens the account with
 ## `starting_balance`. A profile that was never given it is brought up to it once: a new one from nothing, an older
 ## one from whatever it holds (one that holds more gets nothing). What was added is kept in the record ("opening"),
 ## so taking the money out does not bring it back. BankLedger calls this at the start of every match. The amount added.
-static func open_account() -> int:
-	var r: Dictionary = _rec()
+static func open_account(acct: String = "") -> int:
+	var r: Dictionary = _rec(acct)
 	if r.has("opening"):
 		return 0
-	var c: Dictionary = cfg()
-	var add: int = maxi(0, mini(int(c.get("starting_balance", 0)), int(c.get("max_balance", 1000000))) - balance())
+	var add: int = maxi(0, mini(_num(acct, "starting_balance", 0), _num(acct, "max_balance", 1000000)) - balance(acct))
 	r["opening"] = add
-	r["balance"] = balance() + add
+	r["balance"] = balance(acct) + add
 	ProfileSave.save_profile()
 	return add
 
@@ -148,57 +192,65 @@ static func severance_for(bal: int, pct: float, cap: int) -> int:
 
 
 ## Pays `amount` (or as much as `pid` has) into the account; the amount moved.
-static func deposit(pid: int, amount: int) -> int:
+static func deposit(pid: int, amount: int, acct: String = "") -> int:
 	if closed_reason() != "":
 		return 0
-	var room: int = int(cfg().get("max_balance", 1000000)) - balance()
+	var room: int = _num(acct, "max_balance", 1000000) - balance(acct)
 	var n: int = mini(mini(amount, Economy.get_scrip(pid)), room)
 	if n <= 0:
 		return 0
 	if Net.is_client():
+		_asked.append(acct)
 		Net._rpc_bank_req.rpc_id(1, "deposit", n)   # the balance grows when the host confirms the Scrip left (on_host_reply)
 		return n
 	Economy.bank_move(pid, -n)
-	var r: Dictionary = _rec()
-	r["balance"] = balance() + n
+	var r: Dictionary = _rec(acct)
+	r["balance"] = balance(acct) + n
 	r["deposited"] = int(r.get("deposited", 0)) + n
 	ProfileSave.save_profile()
 	return n
 
 
 ## Takes `amount` (or the whole balance if less) out to `pid`'s Scrip; the amount moved.
-static func withdraw(pid: int, amount: int) -> int:
+static func withdraw(pid: int, amount: int, acct: String = "") -> int:
 	if closed_reason() != "":
 		return 0
-	var n: int = mini(amount, balance())
+	var n: int = mini(amount, balance(acct))
 	if n <= 0:
 		return 0
 	if Net.is_client():
-		var rc: Dictionary = _rec()
-		rc["balance"] = balance() - n   # taken out now (no double spend while the request travels); refunded if refused
+		var rc: Dictionary = _rec(acct)
+		rc["balance"] = balance(acct) - n   # taken out now (no double spend while the request travels); refunded if refused
 		ProfileSave.save_profile()
+		_asked.append(acct)
 		Net._rpc_bank_req.rpc_id(1, "withdraw", n)
 		return n
 	Economy.bank_move(pid, n)
-	var r: Dictionary = _rec()
-	r["balance"] = balance() - n
+	var r: Dictionary = _rec(acct)
+	r["balance"] = balance(acct) - n
 	r["withdrawn"] = int(r.get("withdrawn", 0)) + n
 	ProfileSave.save_profile()
 	return n
 
 
-## A round's interest (BankLedger); the amount added. `pid` is the saver whose tonics raise the rate (Ledger Lager
+## A round's interest on every account (BankLedger); the total added.
+static func accrue_all(pid: int = -1) -> int:
+	var n: int = 0
+	for acct: String in accounts():
+		n += accrue(pid, acct)
+	return n
+
+
+## A round's interest on one account; the amount added. `pid` is the saver whose tonics raise the rate (Ledger Lager
 ## II adds 2%); -1 pays the base rate.
-static func accrue(pid: int = -1) -> int:
+static func accrue(pid: int = -1, acct: String = "") -> int:
 	if closed_reason() != "":
 		return 0
-	var c: Dictionary = cfg()
-	var i: int = interest_for(balance(), rate_for(pid), int(c.get("min_interest", 1)),
-		int(c.get("max_balance", 1000000)))
+	var i: int = interest_for(balance(acct), rate_for(pid), int(cfg().get("min_interest", 1)), _num(acct, "max_balance", 1000000))
 	if i <= 0:
 		return 0
-	var r: Dictionary = _rec()
-	r["balance"] = balance() + i
+	var r: Dictionary = _rec(acct)
+	r["balance"] = balance(acct) + i
 	r["interest"] = int(r.get("interest", 0)) + i
 	ProfileSave.save_profile()
 	return i
@@ -225,30 +277,40 @@ static func host_move_for(pid: int, op: String, amount: int) -> int:
 	return 0
 
 
+## Client (T-627): the accounts its requests on their way to the host are about, oldest first. The host only moves the
+## Scrip and answers every request in turn, so it need not know of them. BankLedger empties it as a match begins.
+static var _asked: Array[String] = []
+
+
 ## Client (T-138): the host's answer. A deposit lands in the balance; a refused (part of a) withdrawal goes back.
 static func on_host_reply(op: String, asked: int, moved: int) -> void:
-	var r: Dictionary = _rec()
+	var acct: String = _asked.pop_front() if not _asked.is_empty() else ""
+	var r: Dictionary = _rec(acct)
 	match op:
 		"deposit":
-			r["balance"] = balance() + maxi(0, moved)
+			r["balance"] = balance(acct) + maxi(0, moved)
 			r["deposited"] = int(r.get("deposited", 0)) + maxi(0, moved)
 		"withdraw":
-			r["balance"] = balance() + maxi(0, asked - moved)
+			r["balance"] = balance(acct) + maxi(0, asked - moved)
 			r["withdrawn"] = int(r.get("withdrawn", 0)) + maxi(0, moved)
 	ProfileSave.save_profile()
 
 
 ## T-141: Ledger Lager IV's severance: when `pid` goes down the bank pays `severance_pct` of the balance (capped at
-## `severance_cap`) into their pocket on the spot, out of the account. Nothing is taken from the player. The amount paid.
+## `severance_cap`) into their pocket on the spot, out of the account with the most in it. Nothing is taken from the player. The amount paid.
 static func pay_severance(pid: int) -> int:
 	if closed_reason() != "" or not Net.is_authority() or Net.is_online():
 		return 0   # (online a client keeps its balance in its own profile: no severance there yet)
 	var pct: float = float(PerkManager.stat(pid, "severance_pct", 0.0))
-	var n: int = severance_for(balance(), pct, int(PerkManager.stat(pid, "severance_cap", 0)))
+	var acct: String = ""
+	for a: String in accounts():
+		if balance(a) > balance(acct):
+			acct = a
+	var n: int = severance_for(balance(acct), pct, int(PerkManager.stat(pid, "severance_cap", 0)))
 	if n <= 0:
 		return 0
-	var r: Dictionary = _rec()
-	r["balance"] = balance() - n
+	var r: Dictionary = _rec(acct)
+	r["balance"] = balance(acct) - n
 	r["withdrawn"] = int(r.get("withdrawn", 0)) + n
 	r["severance"] = int(r.get("severance", 0)) + n
 	Economy.bank_move(pid, n)

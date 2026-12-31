@@ -10,7 +10,7 @@ const P: String = "plate"
 
 
 static func build(t: InnTown) -> void:
-	for part: Array in [["", _square], ["", _meadow], ["store", _store], ["guns", _guns], ["hall", _hall], ["", _barn], ["", _bank], ["wait", _station]]:
+	for part: Array in [["", _square], ["", _meadow], ["store", _store], ["guns", _guns], ["hall", _hall], ["", _barn], ["bank", _bank], ["wait", _station]]:
 		if part[0] != "" and not t.plots.has(part[0]):
 			continue
 		t.here = t.plots.get(part[0], t)
@@ -204,7 +204,7 @@ static func _square(t: InnTown, g: Node3D) -> void:
 		Props.block(g, b + Vector3(-0.15, 0.47, -0.8), b + Vector3(0.15, 0.52, 0.5), "snow", false)
 		_solid(t, b + Vector3(0, 0.3, 0), Vector3(0.36, 0.6, 1.7))
 	# the advertising column
-	var a0: Vector3 = Vector3(3.9, 0, 111.6)
+	var a0: Vector3 = Vector3(4.6, 0, 120.4)
 	Props.cyl(g, a0 + Vector3(0, 0.15, 0), 0.68, 0.3, "cellar_stone")
 	Props.cyl(g, a0 + Vector3(0, 1.5, 0), 0.58, 2.5, "paper_old")
 	Props.cyl(g, a0 + Vector3(0, 2.8, 0), 0.7, 0.14, "verdigris")
@@ -421,12 +421,13 @@ static func _bank(t: InnTown, g: Node3D) -> void:
 	# the name cut in bronze on the frieze; the savings bank's plate by the door
 	TownSign.line(g, "DARLEHENSKASSE  KREUZWEG", Vector3(-4.3, 4.35, z), 0.27, "loco_black", F, 6.3, 0.04)
 	TownSign.line(g, "1898", Vector3(-4.3, 5.1, z), 0.2, "loco_black", F, 1.0, 0.03)
+	TownSign.painted(g, Vector3(-4.3, 3.5, r.position.y - 0.12), 0.0, 2.3, 0.78, "loco_black", [["BANK", 0.44, -0.01, F, "gold_leaf"]], "walnut", "gold_leaf", false)   # (T-627: a bank one can read from across the square)
 	t._light(Vector3(-4.3, 4.8, z - 1.6), 0.9, 4.8)
 	var p: Node3D = Props.group(g, "BankPlate", Vector3(-2.35, 1.7, r.position.y - 0.09), 0.0)
 	Props.block(p, Vector3(-0.3, -0.2, -0.02), Vector3(0.3, 0.2, 0.0), "brass_plate")
 	for q: Array in [["SPAR- UND", 0.045, 0.12], ["DARLEHENSKASSE", 0.045, 0.045], ["Savings & Loan", 0.034, -0.04], ["Mo–Fr  9–12", 0.03, -0.12]]:
 		TownSign.line(p, q[0], Vector3(0, q[2], -0.02), q[1], "loco_black", F, 0.52, 0.002)
-	TownSign.painted(g, Vector3(-4.5, 2.9, 56.32), 0.0, 1.7, 0.6, "loco_black", [["KASSE", 0.17, 0.07, F, "gold_leaf"], ["Cashier", 0.06, -0.12, "italic", "cream"]], "walnut", "gold_leaf", false)
+	TownSign.painted(g, Vector3(-4.3, 2.42, 57.6), 0.0, 1.7, 0.6, "loco_black", [["KASSE", 0.17, 0.07, F, "gold_leaf"], ["Cashier", 0.06, -0.12, "italic", "cream"]], "walnut", "gold_leaf", false)
 	for x: float in [-7.6, -1.0]:
 		Props.cyl(g, Vector3(x, 0.2, z + 0.2), 0.28, 0.4, "cellar_stone")
 		_fir(g, Vector3(x, 0.35, z + 0.2), 1.5, 4)

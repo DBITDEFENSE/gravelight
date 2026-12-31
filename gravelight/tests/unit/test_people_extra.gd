@@ -124,8 +124,9 @@ func test_the_totenhafen_spec() -> void:
 	var bank: Dictionary = (GLData.load_json("res://data/gravelight/bank.json") as Dictionary)["branches"]["map02"]
 	var at: Vector3 = ExtraPeople.vec(j["bodies"][0]["at"])
 	assert_lt(at.distance_to(ExtraPeople.vec(bank["at"])), 3.0, "talked to at the pay window")
-	var nb: Array = bank["nav_block"]
-	assert_true(at.x > float(nb[1][0]) or at.z > float(nb[1][2]), "and outside the counter's navigation block")
+	var foot: Array = bank["foot"][0]   # (its yaw is 0: the branch's frame is the map's, moved)
+	assert_eq(float(bank["yaw"]), 0.0)
+	assert_true(at.x < float(bank["at"][0]) + float(foot[0]) or at.z > float(bank["at"][2]) + float(foot[3]), "and outside the kiosk's footprint")
 	assert_eq(str(j["favour"]["item"]), "ledger")
 	assert_eq(str(j["favour"]["reward"]["kind"]), "scrip_mark")
 	var hut: Vector3 = ExtraPeople.vec(j["favour"]["item_at"])

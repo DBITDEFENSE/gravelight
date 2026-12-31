@@ -41,7 +41,7 @@ func _run() -> void:
 	for d: BuyDoor in get_tree().get_nodes_in_group(&"doors"):
 		d.open(0)
 	GameState.set_flag(&"deep_well", true)
-	await _frames(90) # settle the opened cellar swap and the Rope Well climb link
+	await _frames(600) # settle the opened cellar swap and the Rope Well climb link (the walk mesh is joined up off the main thread: 90 frames of a fast headless run were over before it was done)
 	_audit()
 	# The first drink applies at either counter. Clear it once to test
 	# the opposite purchase on the same player and match.

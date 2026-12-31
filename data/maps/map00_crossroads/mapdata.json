@@ -6,17 +6,17 @@
   "display_name": "Crossroads Inn",
   "world_rect": [
     -485.0,
-    -70.081,
+    -70.125,
     630.0,
-    166.163
+    198.45
   ],
   "px_per_m": 3.80952380952381,
   "image_size": [
     2400,
-    633
+    756
   ],
-  "baked_at": "2026-12-17T03:15:06",
-  "poi_signature": "3750cd9b59e723fb3cb1539dacfca077",
+  "baked_at": "2026-12-30T20:23:57",
+  "poi_signature": "488fba8709cce3f3d1ef563d6480664a",
   "floors": [
     {
       "id": "cellar",
@@ -2664,9 +2664,9 @@
       "id": "bank:BankBranch",
       "type": "bank",
       "pos": [
-        -4.5,
+        -8.2,
         0.0,
-        58.8
+        116.2
       ],
       "floor": 1,
       "label": "DARLEHENSKASSE KREUZWEG",

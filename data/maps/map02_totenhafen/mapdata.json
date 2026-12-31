@@ -15,8 +15,8 @@
     928,
     880
   ],
-  "baked_at": "2026-11-24T10:44:19",
-  "poi_signature": "db6137a65ca299d36887853a69854e8f",
+  "baked_at": "2026-12-30T20:24:36",
+  "poi_signature": "693f1bf822b033a808f08bc97bbaa71c",
   "floors": [
     {
       "id": "lower",
@@ -806,9 +806,9 @@
       "id": "bank:BankBranch",
       "type": "bank",
       "pos": [
-        44.9,
+        25.2,
         0.0,
-        58.3
+        10.2
       ],
       "floor": 1,
       "label": "MARINEKASSE · ZAHLSTELLE",

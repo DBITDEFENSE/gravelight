@@ -3,7 +3,7 @@ extends Node3D
 ## T-603 / T-604: what stands behind the Inn (the owner, 28 December: "make the stable much bigger, and make the
 ## building for the bank and train station bigger, add two stores and a town hall. add a dog house with a dog in it"):
 ##   the great barn against the stable's east side, two big doors, six stalls, two horses;
-##   the savings bank's stone hall in front of the counter, round the old shed;
+##   the savings bank's stone hall (T-627: on the square; the old shed in the yard keeps the firewood again);
 ##   the station's waiting hall beside the parcels office (One Front only: the train stops there);
 ##   MERCHANT (power-ups) and GUNSMITH (chalks, ammunition), and the town hall: its bell and the board of the
 ##   bosses to come; Bruno's house.
@@ -44,7 +44,10 @@ static func build(root: MapRoot) -> InnTown:
 	root.add_child(town)
 	TownGround.build(root)
 	town._barn()
+	town._plot("bank", BANK)   # T-627: on the square beside the town hall (it stood round the old shed in the Inn's yard)
 	town._bank_hall()
+	town.here = town
+	town._woodshed()
 	if root.has_node("Stations"):
 		town._plot("wait", WAIT)
 		town._waiting_hall()
@@ -260,12 +263,8 @@ func _bank_hall() -> void:
 	var g: Node3D = Props.group(here, "BankHall", Vector3.ZERO)
 	var r: Rect2 = BANK
 	var h: float = 5.2
-	var inner: float = 56.32   # the inner front, over the old shed's
-	_floor(g, Rect2(r.position.x, r.position.y, r.size.x, inner - r.position.y), "tile_floor")
+	_floor(g, r, "tile_floor")
 	_walls(g, r, 0.0, h, "stucco", [["n", -4.3, 2.6, 0.0, 3.1, "door"], ["e", 53.0, 2.2, 0.0, 2.7, "door"], ["w", 51.4, 1.3, 1.4, 3.6, "window"], ["w", 54.4, 1.3, 1.4, 3.6, "window"]])
-	for seg: Array in [[r.position.x + T, -5.5], [-3.5, r.end.x - T]]:
-		_solid(g, Vector3(seg[0], 0, inner), Vector3(seg[1], h, inner + 0.3), "wainscot_matte")
-	_solid(g, Vector3(-5.5, 2.15, inner), Vector3(-3.5, h, inner + 0.3), "wainscot_matte", false)
 	_ceiling(g, r, h, "stucco_trim")
 	Props.block(g, Vector3(r.position.x - 0.1, h + 0.14, r.position.y - 0.1), Vector3(r.end.x + 0.1, h + 0.24, r.end.y + 0.1), "snow", false)
 	for p: Array in [[Vector3(r.position.x - 0.12, h, r.position.y - 0.12), Vector3(r.end.x + 0.12, h + 0.75, r.position.y + 0.16)], [Vector3(r.position.x - 0.12, h, r.end.y - 0.16), Vector3(r.end.x + 0.12, h + 0.55, r.end.y + 0.12)],
@@ -307,11 +306,34 @@ func _bank_hall() -> void:
 	Props.block(g, Vector3(-7.2, 0.92, 52.7), Vector3(-6.95, 0.96, 53.1), "paper_old", false)
 	for x: float in [-6.4, -2.2]:
 		_lamp(g, Vector3(x, 3.5, 52.9), h, 1.5, 7.5)
-	_solid(g, Vector3(-3.42, 0.06, 55.55), Vector3(-1.5, 0.68, inner), "walnut")   # the bench under the vault (it stands on the old shed's snow drift)
-	Props.block(g, Vector3(-3.46, 0.68, 55.5), Vector3(-1.46, 0.74, inner), "leather")
-	Props.block(g, Vector3(-5.6, 2.35, inner - 0.05), Vector3(-3.4, 2.42, inner), "gilt")
 	_done(g)
 	_light(Vector3(-4.3, 3.3, r.position.y - 1.6), 1.4, 6.0)
+
+
+## T-627: the shed by the yard's south-west corner that was the bank is a woodshed again: split logs along its walls, the block.
+func _woodshed() -> void:
+	var g: Node3D = Props.group(self, "Woodshed", Vector3(-4.5, 0, 58.8), 180.0)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 6270
+	for wall: Array in [[Vector3(0, 0, -0.95), 4.3, 0.0], [Vector3(-1.95, 0, 0.7), 1.7, 90.0], [Vector3(1.95, 0, 0.7), 1.7, 90.0]]:
+		var stack: Node3D = Props.group(g, "Stack", wall[0], float(wall[2]))
+		var n: int = int(float(wall[1]) / 0.19)
+		for row: int in 8:
+			for i: int in n - (row % 2):
+				var x: float = -float(wall[1]) * 0.5 + 0.1 + 0.19 * (float(i) + 0.5 * float(row % 2))
+				Props.cyl(stack, Vector3(x, 0.14 + 0.165 * float(row), rng.randf_range(-0.03, 0.03)), rng.randf_range(0.08, 0.098), 0.55, "pine" if rng.randf() < 0.7 else "beam", Vector3(90, 0, rng.randf_range(0, 40)))
+		_solid_at(g.transform * stack.transform * AABB(Vector3(-float(wall[1]) * 0.5, 0, -0.3), Vector3(float(wall[1]), 1.4, 0.6)))
+	Props.cyl(g, Vector3(0.7, 0.26, 0.6), 0.24, 0.52, "beam")
+	Props.strut(g, Vector3(0.68, 0.5, 0.6), Vector3(0.98, 1.05, 0.72), 0.035, "walnut", true)
+	Props.obox(g, Vector3(0.66, 0.54, 0.6), Vector3(0.05, 0.13, 0.22), "steel", Vector3(0, 20, 24))
+	_done(g)
+	for l: Node in map.get_node("Dressing").find_children("*", "Label3D", true, false):   # (the bank's name over its door)
+		if (l as Label3D).text == "DARLEHENSKASSE":
+			(l as Label3D).hide()
+
+
+func _solid_at(b: AABB) -> void:
+	Site.solid(self, b.get_center(), b.size, true)
 
 
 # ---------------------------------------------------------------- the station's waiting hall
@@ -583,7 +605,7 @@ func _keep_snow_out() -> void:
 	var fall: Node = map.get_node_or_null("Snowfall")
 	if fall == null:
 		return
-	for r: Array in [[BARN, 7.2, ""], [BANK, 5.4, ""], [HALL, 7.9, "hall"], [STORE, 3.9, "store"], [GUNS, 3.9, "guns"], [WAIT, 5.5, "wait"]]:
+	for r: Array in [[BARN, 7.2, ""], [BANK, 5.4, "bank"], [HALL, 7.9, "hall"], [STORE, 3.9, "store"], [GUNS, 3.9, "guns"], [WAIT, 5.5, "wait"]]:
 		if r[2] != "" and not plots.has(r[2]):
 			continue
 		var b: GPUParticlesCollisionBox3D = GPUParticlesCollisionBox3D.new()
@@ -601,7 +623,7 @@ func _mark() -> void:
 	var ms: MapState = MapState.current()
 	if ms == null or ms.data == null:
 		return
-	var spots: Array = [["Great barn", Vector3(32.0, 0, 28.0)], ["Savings bank", Vector3(-4.4, 0, 53.0)], ["General store", spot("store", Vector3(43.0, 0, 44.4))], ["Gunsmith", spot("guns", Vector3(43.3, 0, 23.0))],
+	var spots: Array = [["Great barn", Vector3(32.0, 0, 28.0)], ["Savings bank", spot("bank", Vector3(-4.4, 0, 53.0))], ["General store", spot("store", Vector3(43.0, 0, 44.4))], ["Gunsmith", spot("guns", Vector3(43.3, 0, 23.0))],
 		["Town hall", spot("hall", Vector3(53.5, 0, 45.0))], ["Bruno's house", ClimbLink._v3(FarmDog.table()["house"])]]
 	if map.has_node("Stations"):
 		spots.append(["Waiting hall", spot("wait", Vector3(12.8, 0, 60.0))])

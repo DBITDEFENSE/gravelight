@@ -15,8 +15,8 @@
     1136,
     1304
   ],
-  "baked_at": "2026-11-12T00:19:33",
-  "poi_signature": "aea71310bcb077ffb979472844749f5e",
+  "baked_at": "2026-12-30T20:24:17",
+  "poi_signature": "b002157dc9ce9d3b605119865079786b",
   "floors": [
     {
       "id": "vault",
@@ -483,9 +483,9 @@
       "id": "bank:BankBranch",
       "type": "bank",
       "pos": [
-        -13.45,
+        2.05,
         0.0,
-        18.25
+        17.0
       ],
       "floor": 2,
       "label": "BERGMANNSKASSE KALTENBRUNN · LOHNBÜRO",
