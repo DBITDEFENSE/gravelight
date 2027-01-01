@@ -26,7 +26,7 @@ What INSTALL does, in order:
 | Prepare | `godot --headless --import` builds the `.godot` import cache (not in git). Slow the first time, quick after updates | game folder |
 
 PLAY runs `godot --path <game> res://gravelight/ui/main_menu.tscn` (the same as Play.bat)
-and writes `<game>\logs\game_last.log` (the previous four starts are kept as `game_<time>.log`). Windows builds use the normal render thread and two workers from the first launch, including Play.bat. Other platforms keep their default worker count.
+and writes `<game>\logs\game_last.log` (the previous four starts are kept as `game_<time>.log`). Windows builds use the normal render thread and eight workers from the first launch. Other platforms keep their default worker count.
 
 On Windows, **Safe mode** additionally ignores custom render thread options and requests two workers even on older compatible builds.
 This reduces simultaneous shader compilation and may slow loading and gameplay. The launcher appends

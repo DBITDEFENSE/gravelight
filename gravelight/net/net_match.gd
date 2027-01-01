@@ -374,8 +374,8 @@ func resync_peer(pid: int) -> void:
 	if barrage != null:
 		barrage.resync(peer)
 	for id: Variant in _zknown.keys():
-		var z: Zombie = _zknown[id] as Zombie
-		if z != null and is_instance_valid(z) and z.is_active() and not z.net_died:
+		var z: Zombie = live(_zknown[id]) as Zombie
+		if z != null and z.is_active() and not z.net_died:
 			var kind_class: int = ZombieDirector.kind_class_of(z)
 			Net._rpc_zev.rpc_id(peer, z.net_id, &"spawn", [String(z.enemy_id), String(z.tier), z.variant_name(), z.max_hp,
 				z.global_position, z.rotation.y, int(z.state), kind_class, z.net_sub_state(), str(z.get_meta("person", "")), z.held_by_pid()])
@@ -840,7 +840,7 @@ func _dyn_spawn(uid: int, script_path: String, parent_path: String, props: Dicti
 
 
 func _dyn_free(uid: int) -> void:
-	var n: Node = _dyn.get(uid) as Node
+	var n: Node = live(_dyn.get(uid))
 	_dyn.erase(uid)
 	if n != null and is_instance_valid(n):
 		n.queue_free()
@@ -1137,7 +1137,28 @@ func zombie_by_net_id(net_id: int) -> Zombie:
 			if is_instance_valid(z) and z.net_id == net_id:
 				return z
 		return null
-	return _zpuppets.get(net_id) as Zombie
+	return live(_zpuppets.get(net_id)) as Zombie
+
+
+## T-634: what a table of bodies still holds, or null: an extra (a boss, a rider) may have been freed since, and a cast
+## of a freed object ends the function it stands in.
+static func live(body: Variant) -> Node:
+	return body as Node if is_instance_valid(body) else null
+
+
+## Host, pure: takes the ids that are no longer on the field out of `known` and returns those a client must be told
+## about. Taken out before anything else looks at the body: a freed one used to stop _send_zombies here every tick, and
+## from then on no client heard of any zombie (14,681 times in the owner's match of 1 January).
+static func take_gone(known: Dictionary, now_ids: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	for id: Variant in known.keys():
+		if now_ids.has(id):
+			continue
+		var gone: Zombie = live(known[id]) as Zombie
+		known.erase(id)
+		if gone == null or not gone.net_died:
+			out.append(int(id))
+	return out
 
 
 func next_extra_id() -> int:
@@ -1159,13 +1180,13 @@ func _send_zombies() -> void:
 			_budget.forget(z.net_id)
 			_zknown[z.net_id] = z
 			_send_spawn(z)
-	for id: Variant in _zknown.keys():
+	var before: Array = _zknown.keys()
+	var told: Array[int] = take_gone(_zknown, now_ids)
+	for id: Variant in before:
 		if not now_ids.has(id):
-			var gone: Zombie = _zknown[id] as Zombie
-			_zknown.erase(id)
 			_budget.forget(int(id))
-			if gone != null and is_instance_valid(gone) and not gone.net_died:
-				Net._rpc_zev.rpc(int(id), &"gone", [])
+	for id2: int in told:
+		Net._rpc_zev.rpc(id2, &"gone", [])
 	var peers := multiplayer.get_peers() if GameState.world_links.is_empty() else _ready_peers()
 	_budget.begin(peers)
 	if peers.is_empty():
@@ -1611,7 +1632,7 @@ func on_soldier_event(net_id: int, ev: StringName, args: Array) -> void:
 	Net.applying = true
 	match ev:
 		&"spawn":
-			var old: Soldier = _sqpuppets.get(net_id) as Soldier
+			var old: Soldier = live(_sqpuppets.get(net_id)) as Soldier
 			if old != null and is_instance_valid(old):
 				old.queue_free()
 			var fac: Dictionary = ReliefSquad.faction_by_id(str(args[0]), str(args[1]), ReliefSquad.table())
@@ -1625,7 +1646,7 @@ func on_soldier_event(net_id: int, ev: StringName, args: Array) -> void:
 				sd.interp.snap(float(Time.get_ticks_msec()), sd.global_position, sd.rotation.y)
 				_sqpuppets[net_id] = sd
 		&"gone":
-			var g: Soldier = _sqpuppets.get(net_id) as Soldier
+			var g: Soldier = live(_sqpuppets.get(net_id)) as Soldier
 			_sqpuppets.erase(net_id)
 			if g != null and is_instance_valid(g):
 				g.queue_free()
@@ -1650,7 +1671,7 @@ func on_soldier_snapshot(data: PackedByteArray) -> void:
 		var yaw: float = (float(b.get_u16()) - 32768.0) / 32767.0 * PI
 		var f: int = b.get_u8()
 		var st: int = b.get_u8()
-		var sd: Soldier = _sqpuppets.get(id) as Soldier
+		var sd: Soldier = live(_sqpuppets.get(id)) as Soldier
 		if sd == null or not is_instance_valid(sd) or sd.interp == null:
 			continue
 		sd.interp.push(t, pos, yaw, 0.0, f, st)
@@ -1724,8 +1745,8 @@ func _puppet_for(net_id: int, kind_class: int) -> Zombie:
 	var dir: ZombieDirector = map.director
 	if net_id < dir._pool.size():
 		return dir._pool[net_id]
-	var have: Zombie = _zpuppets.get(net_id) as Zombie
-	if have != null and is_instance_valid(have):
+	var have: Zombie = live(_zpuppets.get(net_id)) as Zombie
+	if have != null:
 		if ZombieDirector.kind_class_of(have) == kind_class:
 			return have
 		have.queue_free()

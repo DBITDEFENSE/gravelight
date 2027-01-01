@@ -321,3 +321,20 @@ func test_the_squad_is_told_who_is_still_loading() -> void:
 	assert_eq(s.waiting_line(), "", "running")
 	s.free()
 	assert_gte(float(GLData.table("net").get("load_timeout_seconds", 0.0)), 150.0, "a first load took 145 s on a fast PC (T-596)")
+
+
+## T-634: a boss that was freed while a client still knew it. The cast of the freed body ended _send_zombies before the
+## id was taken out, so it ended there again every tick and the client's zombies stood still for the rest of the match.
+func test_a_freed_body_does_not_stop_the_zombie_updates() -> void:
+	var alive: Zombie = Zombie.new()
+	var dead: Zombie = Zombie.new()
+	var freed: Zombie = Zombie.new()
+	dead.net_died = true
+	var known: Dictionary = {1: alive, 2: dead, 200: freed}
+	freed.free()
+	assert_null(NetMatch.live(known[200]))
+	assert_eq(NetMatch.take_gone(known, {1: true}), [200] as Array[int], "a freed one is called off; one that died already was")
+	assert_eq(known.keys(), [1], "and neither is looked at again")
+	assert_eq(NetMatch.take_gone(known, {1: true}), [] as Array[int])
+	alive.free()
+	dead.free()

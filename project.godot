@@ -84,9 +84,10 @@ driver/threads/thread_model.cz_render_thread=2
 
 [threading]
 
-; The Windows compiler can exit before any autoload on a cold Forward+ cache.
-; Limit its shared pool here so direct, exported and launcher starts all benefit.
-worker_pool/max_threads.windows=2
+; The Windows shader compiler can crash on a cold Forward+ cache. The shipped shaders (T-596, T-634) are what keeps
+; it from running. Not under 8: with --render-thread separate (which old launchers always add) the renderer holds
+; workers for good; with 2 every load stood still, with 4 two maps did, with 8 none (T-634). Safe mode keeps 2.
+worker_pool/max_threads.windows=8
 worker_pool/max_threads.gl_safe_workers=2
 
 [audio]

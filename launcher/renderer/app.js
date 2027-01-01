@@ -596,7 +596,7 @@ function gameFailed(p) {
   actions.push({ label: 'Open the game log', run: () => api.openFolder('gameLogs') });
   actions.push(closeAction);
   const note = p.offerSafe
-    ? 'Windows starts with two workers for shader compilation. Safe mode also ignores custom render thread options. If startup still fails, try Direct3D 12 in Settings. Your saved graphics options stay intact.'
+    ? 'Safe mode uses two workers for shader compilation and ignores custom render thread options. If startup still fails, try Direct3D 12 in Settings. Your saved graphics options stay intact.'
     : 'Repair re-downloads and re-checks every file and prepares the assets again.';
   errDialog(p.early === false ? 'The game stopped unexpectedly' : 'The game closed right after starting', msg, p.lines, note, actions);
 }
