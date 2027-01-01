@@ -39,6 +39,8 @@ ipcMain.handle('setGraphics', (_, patch) => ok(graphics.save(videoFile, patch)))
 ipcMain.handle('patchNotes', () => ok({ incoming: [], recent: [] }));
 let launch;
 ipcMain.handle('play', (_, opts) => { launch = opts; return { ok: false, error: 'test response' }; });
+const opened = [];
+ipcMain.handle('openExternal', (_, url) => { opened.push(url); return ok(null); });
 let checks = 0;
 ipcMain.handle('check', () => { checks++; status.remote = '7654321'; status.updateAvailable = true; return ok({ feed }); });
 ipcMain.handle('feed', () => ok(feed));
@@ -110,6 +112,23 @@ async function test() {
   await wait("$('playText').textContent === 'UPDATE'");
   await run("$('playBtn').click()");
   await wait("$('playText').textContent === 'PLAY' && " + thumbShows(coverFile));
+  // Social: the accounts open in the browser, a clip plays in a vertical player
+  const social = Feed.social(feed, status.channel.id);
+  await run("document.querySelector('.tab[data-view=social]').click()");
+  assert.equal(await run("$('view-social').classList.contains('active') && !document.querySelector('.tab[data-view=social]').hidden"), true);
+  assert.equal(await run("$('accounts').children.length"), social.accounts.length);
+  assert.equal(await run("$('shorts').querySelectorAll('.short:not(:disabled)').length"), social.shorts.length);
+  await run("$('accounts').firstElementChild.click()");
+  assert.deepEqual(opened, [social.accounts[0].url]);
+  await run("$('shorts').firstElementChild.click()");
+  assert.equal(await run("!$('player').hidden && $('player').classList.contains('vertical') && $('playerVideo').getAttribute('src')"),
+    Feed.videoCandidates(social.shorts[0].src, true)[0]);
+  await run("$('playerLink').click()");
+  assert.equal(opened.length, 2);
+  await run("$('player').querySelector('.modal-x').click()");
+  assert.equal(await run("$('playerVideo').hasAttribute('src')"), false, 'closing stops the clip');
+  assert.ok(await run("$('titlebar').scrollWidth <= innerWidth && document.querySelector('.winctl').getBoundingClientRect().right <= innerWidth + 1"),
+    'six tabs fit the smallest window');
   await run("go('settings')");
   await wait("!$('setGraphics').disabled && $('setGraphics').value === 'auto'");
   await run("$('setGraphics').value = 'performance'; $('setGraphics').dispatchEvent(new Event('change'))");

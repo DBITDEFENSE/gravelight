@@ -1,5 +1,5 @@
 {
-  "_comment": "The launcher reads this file from the branch of the channel the player is on (origin/<branch>:launcher/feed.json), so news goes live with a push, no launcher rebuild. Images: 'art/<file>' = bundled with the launcher (launcher/assets/art); 'repo:<path>' = a file in the game repo (shown once installed); 'repo:launcher/assets/news/<file>' = both (a launcher built after the picture shows it at once, an older one after UPDATE). 'images' adds a gallery to the article ({src, caption} or a plain path). Items with 'channels' only show on those channels. 'hero': true puts it in the big carousel. 'upcoming' is the Upcoming tab: proposals, no dates. How to add things: launcher/README.md.",
+  "_comment": "The launcher reads this file from the branch of the channel the player is on (origin/<branch>:launcher/feed.json), so news goes live with a push, no launcher rebuild. Images: 'art/<file>' = bundled with the launcher (launcher/assets/art); 'repo:<path>' = a file in the game repo (shown once installed); 'repo:launcher/assets/news/<file>' = both (a launcher built after the picture shows it at once, an older one after UPDATE). 'images' adds a gallery to the article ({src, caption} or a plain path). Items with 'channels' only show on those channels. 'hero': true puts it in the big carousel. 'upcoming' is the Upcoming tab: proposals, no dates. 'social' is the Social tab: accounts and vertical clips. How to add things: launcher/README.md.",
   "news": [
     {
       "id": "five-words",
@@ -726,7 +726,27 @@
       }
     ]
   },
+  "social": {
+    "title": "Social",
+    "note": "Follow along, and watch the short clips here.",
+    "accounts": [
+      { "platform": "TikTok", "handle": "@loveify_ai", "url": "https://www.tiktok.com/@loveify_ai", "text": "The maker of Claude Zombies on TikTok." }
+    ],
+    "shorts": [
+      { "id": "s-01", "title": "My album in my zombies game", "src": "repo:launcher/media/shorts/S-01.mp4", "image": "repo:launcher/assets/shorts/S-01.jpg", "duration": "0:19" },
+      { "id": "s-02", "title": "A rocket launches mid-round", "src": "repo:launcher/media/shorts/S-02.mp4", "image": "repo:launcher/assets/shorts/S-02.jpg", "duration": "0:17" },
+      { "id": "s-03", "title": "This train goes to the Moon", "src": "repo:launcher/media/shorts/S-03.mp4", "image": "repo:launcher/assets/shorts/S-03.jpg", "duration": "0:18" },
+      { "id": "s-04", "title": "Zombies on the Moon", "src": "repo:launcher/media/shorts/S-04.mp4", "image": "repo:launcher/assets/shorts/S-04.jpg", "duration": "0:17" },
+      { "id": "s-05", "title": "Five things you can ride", "src": "repo:launcher/media/shorts/S-05.mp4", "image": "repo:launcher/assets/shorts/S-05.jpg", "duration": "0:14" },
+      { "id": "s-06", "title": "What round do you die?", "src": "repo:launcher/media/shorts/S-06.mp4", "image": "repo:launcher/assets/shorts/S-06.jpg", "duration": "0:18" },
+      { "id": "s-07", "title": "Headphones on", "src": "repo:launcher/media/shorts/S-07.mp4", "image": "repo:launcher/assets/shorts/S-07.jpg", "duration": "0:15" },
+      { "id": "s-08", "title": "44 guns, pick one", "src": "repo:launcher/media/shorts/S-08.mp4", "image": "repo:launcher/assets/shorts/S-08.jpg", "duration": "0:20" },
+      { "id": "s-09", "title": "Things nobody asked for", "src": "repo:launcher/media/shorts/S-09.mp4", "image": "repo:launcher/assets/shorts/S-09.jpg", "duration": "0:18" },
+      { "id": "s-10", "title": "Same scene, one day apart", "src": "repo:launcher/media/shorts/S-10.mp4", "image": "repo:launcher/assets/shorts/S-10.jpg", "duration": "0:15" }
+    ]
+  },
   "links": [
+    { "label": "TikTok", "url": "https://www.tiktok.com/@loveify_ai" },
     { "label": "GitHub", "url": "https://github.com/DBITDEFENSE/gravelight" },
     { "label": "Report a bug", "url": "https://github.com/DBITDEFENSE/gravelight/issues/new" }
   ]

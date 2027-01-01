@@ -1,6 +1,8 @@
 # PROGRESS
 
-RESUME HERE (the Five Words trailer in the launcher, T-632, 1 January, branch `launcher-five-words`) `launcher/media/merge/T-632.mp4`, first in `feed.json` and the launcher's bundled film. `node launcher/tests/check.js` checks it. The film's sources and its cutting scripts are in `build/trailers/five_words` (not in git). Open: the news goes live when this reaches master; a launcher built before this keeps its old bundled film. Next free T-633.
+RESUME HERE (the launcher's Social tab, T-633, 1 January, branch `launcher-five-words`) `feed.json` "social" + `Feed.social` + `renderSocial` (`launcher/renderer`); clips in `launcher/media/shorts`, covers in `launcher/assets/shorts`. `npm run check`, `npm run check:ui`, `npm run shots -- <dir> social social:s-06`. Open: not on master; players see the tab only with a new launcher build (1.4.0); the owner's TikTok is still named Loveify. Next free T-634.
+
+RESUME HERE (the Five Words trailer in the launcher, T-632, 1 January, branch `launcher-five-words`) `launcher/media/merge/T-632.mp4`, first in `feed.json` and the launcher's bundled film. `node launcher/tests/check.js` checks it. The film's sources and its cutting scripts are in `build/trailers/five_words` (not in git). Open: the news goes live when this reaches master; a launcher built before this keeps its old bundled film.
 
 RESUME HERE (the album on the radios and the music eggs, T-631, 1 January, branch `radio-music`, merged to master and pushed on the owner's "push and merge") `soundtrack.json` holds the songs, where each radio and record stands, and the volumes. `smoke_soundtrack.tscn -- --map=front|04a|04c|04d` uses every one of them (`--shots=<folder>` with a renderer takes their pictures), `smoke_soundtrack_online.tscn` does it with two players. Full unit suite: 4,396 tests, all passed. Open: the levels have not been judged by ear; somebody who joins while a song plays hears the next one. Next free T-632.
 

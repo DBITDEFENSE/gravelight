@@ -112,5 +112,27 @@
   /** The channel's news items that carry a trailer, newest first. */
   function trailers(feed, channelId) { return visibleNews(feed, channelId).filter((n) => video(n)); }
 
-  return { DEFAULT_IMAGE, MAX_GALLERY, safePath, candidates, gallery, visibleNews, upcoming, video, videoCandidates, trailers, safeVideoPath };
+  // ---------- social (launcher 1.4.0 and newer) ----------
+  const httpsUrl = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : '');
+
+  /**
+   * The Social tab, from feed.json "social": { title, note, accounts: [{ platform, handle, url, text }], shorts: [...] }.
+   * An account needs a platform and an https link; anything else is dropped, so a half-written row never shows.
+   * A short is { id, title, src, image, duration, url }: `src` is a clip under launcher/media (as a trailer's), `url` the
+   * post itself once it is up (optional; the player's button opens it, and the first account until then).
+   */
+  function social(feed, channelId) {
+    const s = feed && feed.social && typeof feed.social === 'object' ? feed.social : {};
+    const str = (v) => (typeof v === 'string' ? v.trim() : '');
+    const rows = (v) => (Array.isArray(v) ? v : []).filter((r) => r && typeof r === 'object' && onChannel(r, channelId));
+    const accounts = rows(s.accounts).filter((a) => str(a.platform) && httpsUrl(a.url))
+      .map((a) => ({ platform: str(a.platform), handle: str(a.handle), url: httpsUrl(a.url), text: str(a.text) }));
+    const shorts = rows(s.shorts).filter((c) => str(c.title)).map((c, i) => {
+      const v = video({ video: c.src, image: c.image });
+      return v && { id: str(c.id) || `short-${i + 1}`, title: str(c.title), src: v.src, poster: v.poster, duration: str(c.duration), url: httpsUrl(c.url) };
+    }).filter(Boolean);
+    return { title: str(s.title) || 'Social', note: str(s.note), accounts, shorts };
+  }
+
+  return { DEFAULT_IMAGE, MAX_GALLERY, safePath, candidates, gallery, visibleNews, upcoming, video, videoCandidates, trailers, safeVideoPath, social };
 });

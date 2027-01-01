@@ -146,3 +146,7 @@ Kreuzweg (T-607) is filmed in the game by gravelight/tools_src/film_town.tscn. H
 ## T-632 | Five Words, the trailer
 
 Filmed in the game with staged actors. Three inserts (11 of 75 seconds) are AI-made clips generated for the project owner with Higgsfield. Wren's narration uses her own ElevenLabs voice and the score is ElevenLabs Music, both generated for the project owner. Every effect is a game sound already listed here. See launcher/media and launcher/assets/news for the records.
+
+## T-633 | The launcher's Social tab
+
+Ten vertical clips (launcher/media/shorts) recorded in the game, with the owner's own album as music and the game's own sounds. Their covers (launcher/assets/shorts) are frames of them. The tab's line drawings are ours; no platform's logo is used. No new downloads.
