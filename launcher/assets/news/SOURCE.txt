@@ -60,3 +60,5 @@ merge_T-607.jpg is a title card for Kreuzweg: a game frame from film_town.tscn, 
 merge_T-608.jpg is a frame of Hold the Square: an AI-made clip generated for the project owner with Higgsfield from stills drawn from game frames.
 
 winter_enamel.png became winter_enamel.jpg (quality 94) on 29 December 2026, to keep the news pictures under the launcher's size limit.
+
+merge_T-632.jpg is a frame of Five Words, filmed in the game.

@@ -142,3 +142,7 @@ The counter's panelling, the teller's window, the banker's lamp, the shed's furn
 ## T-607 and T-608 | The town's two trailers
 
 Kreuzweg (T-607) is filmed in the game by gravelight/tools_src/film_town.tscn. Hold the Square (T-608) is cut from eight AI-made clips generated for the project owner with Higgsfield, from stills drawn from game frames. Both scores are made by their scripts in tools/trailer. See launcher/media and launcher/assets/news for the records.
+
+## T-632 | Five Words, the trailer
+
+Filmed in the game with staged actors. Three inserts (11 of 75 seconds) are AI-made clips generated for the project owner with Higgsfield. Wren's narration uses her own ElevenLabs voice and the score is ElevenLabs Music, both generated for the project owner. Every effect is a game sound already listed here. See launcher/media and launcher/assets/news for the records.

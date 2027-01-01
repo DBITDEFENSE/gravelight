@@ -2,6 +2,27 @@
   "_comment": "The launcher reads this file from the branch of the channel the player is on (origin/<branch>:launcher/feed.json), so news goes live with a push, no launcher rebuild. Images: 'art/<file>' = bundled with the launcher (launcher/assets/art); 'repo:<path>' = a file in the game repo (shown once installed); 'repo:launcher/assets/news/<file>' = both (a launcher built after the picture shows it at once, an older one after UPDATE). 'images' adds a gallery to the article ({src, caption} or a plain path). Items with 'channels' only show on those channels. 'hero': true puts it in the big carousel. 'upcoming' is the Upcoming tab: proposals, no dates. How to add things: launcher/README.md.",
   "news": [
     {
+      "id": "five-words",
+      "type": "video",
+      "hero": true,
+      "channels": [
+        "stable"
+      ],
+      "date": "2027-01-01",
+      "tag": "TRAILER",
+      "title": "Five Words",
+      "headline": "Five Words",
+      "backdrop": "repo:launcher/assets/news/merge_T-632.jpg",
+      "summary": "Wren's brother sent one letter from the salt mine. She went down to hear it for herself.",
+      "body": "Her brother underlined five words. Two years later, Wren is standing under Crossroads Inn, and she can feel them in her teeth.\n\nFilmed in the game on today's build, with the new arms, faces and color. Three short shots are AI-made and not in-game footage: the letter, the salt and the bell.",
+      "image": "repo:launcher/assets/news/merge_T-632.jpg",
+      "video": {
+        "src": "repo:launcher/media/merge/T-632.mp4",
+        "label": "Watch Five Words",
+        "duration": "1:15"
+      }
+    },
+    {
       "id": "eight-guns",
       "type": "update",
       "hero": true,

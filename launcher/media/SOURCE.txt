@@ -57,3 +57,10 @@ Eight AI-made clips generated for the project owner with Higgsfield (Seedance 2.
 drawn from frames of this game, with the clips' own sound. Not in-game footage; the end card
 says so. tools/trailer/town_cinematic.py cuts them and makes the score. Project OFL fonts.
 1280x720 H.264 High, AAC stereo, 27 seconds.
+
+Five Words (T-632) | 1 January 2027 | merge/T-632.mp4
+Filmed in the game off screen with staged actors. Three inserts (the letter, the salt and the bell,
+11 seconds in all) are AI-made clips generated for the project owner with Higgsfield; the news text
+says so. Wren's voice and the score were generated for the project owner with ElevenLabs. The rest
+of the sound is the game's own. Project OFL fonts.
+1280x720 H.264 High, AAC stereo, 75 seconds.
