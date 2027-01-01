@@ -383,7 +383,7 @@ func _think(p: Player, dt: float) -> void:
 		near = 1.0 - clampf((nearest - float(c.squad_near_m)) / (float(c.squad_far_m) - float(c.squad_near_m)), 0.0, 1.0)
 	var f := {
 		"health": p.hp / maxf(1.0, p.max_hp),
-		"perks": float(PerkManager.owned(p.player_id).size()) / maxf(1.0, float(PerkManager.cap_for(p.player_id))),
+		"perks": float(PerkManager.owned(p.player_id).size()) / maxf(1.0, minf(6.0, float(PerkManager.cap_for(p.player_id)))),   # (six is a full kit: T-081's cap, gone since T-635)
 		"kpm": float(kills.size()) / float(c.kpm_full),
 		"unhurt": (now - float(mind.hurt_at)) / float(c.unhurt_full_s),
 		"squad": near,

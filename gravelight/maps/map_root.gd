@@ -361,6 +361,7 @@ func _ready() -> void:
 	else:
 		add_child((load("res://gravelight/ui/coop_hud.gd") as GDScript).new() as CanvasLayer)   # T-304: plain solo has the Scoreboard too (one row)
 	SquadSocial.attach(self)   # UPDATE 22 (T-304): gestures, chalk marks, quick chat, the feed, the wheels, the match-start lineup
+	var perma: PermaPerks = PermaPerks.attach(self)   # T-635: each player picks two perks before round 1 (begun below)
 	JakubCompanion.attach(self)   # the prisoner companion (U02 section 6.2): his cage on Map 0, or he travels with you
 	PlayerBot.attach(self)   # player bot mode (T-071): off until F6 / the pause menu / `botmode on` / --botmode
 	for late: String in LATE_SCRIPTS:
@@ -469,6 +470,8 @@ func _ready() -> void:
 	LoadPump.tick(&"deferred set")
 	WorldMemory.restore(self)   # T-622: back in a world the squad left: its doors, zones, power, ruins
 	LoadPump.tick(&"memory")
+	if auto_rounds and not has_node("PracticeSetup"):
+		perma.begin(Campaign.arriving(map_id))
 	if _online and Net.is_client():
 		session.report_loaded()
 		hud.show_banner("Rejoining the match..." if Net.rejoining else "Waiting for the host...", 2.0)
@@ -617,7 +620,8 @@ func spawn_transform(pid: int) -> Transform3D:
 	return (spawns[(pid - 1) % spawns.size()] as Node3D).global_transform
 
 
-## Co-op: each player's own profile decides their Map 1 egg perk slot (the roster carries it), D-069.
+## Co-op: each player's own profile decides their Map 1 egg reward (the roster carries it), D-069: one more perk to
+## pick before round 1 (T-635; it was a slot over the cap while there was one).
 func _apply_coop_egg_slots() -> void:
 	if not Net.is_host() or (not one_front and map_id != &"map01_kaltenbrunn"):
 		return

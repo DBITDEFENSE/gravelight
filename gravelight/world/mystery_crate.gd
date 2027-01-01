@@ -25,6 +25,18 @@ extends Interactable
 ##   outside       snow on the lid (it slides off when the lid first opens) and drifted against the spot, on the maps
 ##                 crate.json "look" lists as snowy.
 
+##
+## T-636 (the owner, 1 January: "the mystery box needs to be improved, the design and animations"): presentation only
+## again, every number a player feels as it was (cost, odds, 4.5 s, 12 s, prompts, collider, messages).
+##   the box       an iron-bound walnut strongbox with a vaulted lid, portholes, four brass clamps and a dial
+##                 (tools_src/blender/world/requisition_crate.py). Shut, the dial tries a combination by itself every
+##                 few seconds, the glass breathes, and now and then something inside knocks.
+##   the opening   the dial whirls, the clamps fall one after another, the lid is thrown up, a brass cradle rises.
+##   the roll      a reel: the guns run up through the light one after another (crate.json "reveal"), slower and
+##                 slower, a tick and a click of the dial for each; the last one to come is the one you get. In the
+##                 last second everything that glows turns to the colour of its tier.
+##   the settle    sparks and a second ring for the good ones, a fountain of light for the best.
+
 enum Phase { HIDDEN, CLOSED, CYCLING, OFFERED, DRUMMER }
 
 const CrateArt: GDScript = preload("res://gravelight/world/crate_art.gd")
@@ -32,6 +44,9 @@ const CrateFx: GDScript = preload("res://gravelight/world/crate_fx.gd")
 const BEACON_H: float = 60.0
 const BEACON_IDLE: float = 0.3
 const BEACON_FLARE: float = 1.1
+## How far the lid opens: its vault stands over the hinge pins, and crates stand against walls.
+const LID_OPEN: float = 1.33
+const GUN_Y: float = 1.1
 
 ## T-599 (the owner, 28 December: "using the mystery box on mac causes some lag"). A gun's model is made the first
 ## time anything in a run asks for it (its file is read, its parts are sorted and measured, its procedural twin is
@@ -61,7 +76,6 @@ var phase: Phase = Phase.HIDDEN
 var _owner_player: int = 0
 var _result: StringName = &""
 var _t: float = 0.0
-var _swap_t: float = 0.0
 var _body: Node3D
 var _lid: Node3D
 var _glow: OmniLight3D
@@ -112,6 +126,24 @@ var _rim: ShaderMaterial
 var _seam_mat: StandardMaterial3D   # the light under the lid's edge
 var _floor_glow: MeshInstance3D     # the ashlight the crate stands in
 var _plate: MeshInstance3D          # the dark card behind the offered weapon's name
+# T-636
+var _dial: Node3D
+var _dial_to: float = 0.0           # where the dial is turning to by itself
+var _dial_wait: float = 1.0
+var _clamps: Array[Node3D] = []
+var _clamp_tw: Tween
+var _cradle: Node3D
+var _eye_mat: StandardMaterial3D
+var _reel: Array[StringName] = []   # this roll's guns in the order they run past; the last is the result
+var _reel_at: int = -1
+var _tint: Color = CrateFx.MARKE
+var _sparks: CPUParticles3D
+var _ring2: MeshInstance3D
+var _ring2_t: float = -1.0
+var _burst: MeshInstance3D          # the fountain of light when a good one settles
+var _burst_e: float = 0.0
+var _stir_t: float = 8.0            # until the shut box stirs
+var _stir: float = 0.0
 
 
 func _ready() -> void:
@@ -195,6 +227,7 @@ func set_sky(roof: float) -> void:
 		InteractableArt.place(_snow_base, "crate_snow_base", func(r: Node3D) -> void: CrateArt.snow_base(r), Vector3.ZERO, false)
 		_snow_lid = Node3D.new()
 		_snow_lid.name = "SnowLid"
+		_snow_lid.position.y = 0.055   # (over the vault)
 		_lid.add_child(_snow_lid)
 		InteractableArt.place(_snow_lid, "crate_snow_lid", func(r: Node3D) -> void: CrateArt.snow_lid(r), Vector3.ZERO, false)
 		_snow_puff = CrateFx.puff(Color(0.92, 0.95, 1.0, 0.8), 18, Vector3(0.6, 0.03, 0.28), 0.7)
@@ -256,15 +289,13 @@ func build_greybox() -> void:
 	_body = Node3D.new()
 	add_child(_body)
 	_crate_part(_body, "Body", "crate_body", func(r: Node3D) -> void: CrateArt.body(r))
-	# the lot number stencilled on the front (invented; T-247: the small print and the maker's plate are gone)
-	add_label(_body, "LOS 44-117", Vector3(0, 0.2, -0.395), 22, Color(0.8, 0.78, 0.68, 0.6))
+	# the lot number stencilled on the foot rail (invented; T-247: the small print and the maker's plate are gone)
+	add_label(_body, "LOS 44-117", Vector3(0, 0.108, -CrateArt.HD - 0.0105), 15, Color(0.8, 0.78, 0.68, 0.55))
+	_build_works()
 	_lid = Node3D.new()
 	_lid.position = Vector3(0, CrateArt.TOP + 0.1, CrateArt.HD)   # the hinge pins: the lid's top rear edge
 	_body.add_child(_lid)
 	_crate_part(_lid, "Lid", "crate_lid", func(r: Node3D) -> void: CrateArt.lid(r))
-	# the unit's own word for what is in it, stencilled across the lid ("returned goods"; invented, no maker)
-	var lid_text: Label3D = add_label(_lid, "RÜCKGUT", Vector3(0.0, -0.006, -0.13), 20, Color(0.78, 0.76, 0.66, 0.5))
-	lid_text.basis = Basis(Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 1, 0))
 	# inside: straw packing and the violet glow of whatever is in there
 	var inner: Node3D = Node3D.new()
 	_body.add_child(inner)
@@ -311,13 +342,31 @@ func build_greybox() -> void:
 	_motes.color_ramp = ramp
 	_motes.mesh.surface_set_material(0, mm)
 	_body.add_child(_motes)
-	_spill = CrateFx.spill(Vector2(0.6, 0.27), CrateArt.TOP - 0.2, 1.7)
+	_spill = CrateFx.spill(Vector2(0.58, 0.16), CrateArt.TOP - 0.2, 1.7)   # (slim enough to stand in front of the open lid)
+	_spill.position.z = -0.1
 	_spill.hide()
 	_body.add_child(_spill)
 	_ring = CrateFx.ring(2.8)
 	_ring.position = Vector3(0, 1.0, 0)
 	_ring.hide()
 	_body.add_child(_ring)
+	_ring2 = CrateFx.ring(4.4)
+	_ring2.position = Vector3(0, 0.06, -0.1)
+	_ring2.hide()
+	_body.add_child(_ring2)
+	_burst = CrateFx.spill(Vector2(0.34, 0.2), CrateArt.TOP - 0.1, 5.0)
+	_burst.hide()
+	_body.add_child(_burst)
+	_sparks = CrateFx.puff(Color(1.0, 0.86, 0.5, 0.95), 34, Vector3(0.3, 0.05, 0.12), 3.4)
+	_sparks.name = "Sparks"
+	_sparks.position = Vector3(0, GUN_Y, 0)
+	_sparks.direction = Vector3(0, 1, -0.25)
+	_sparks.gravity = Vector3(0, -6.0, 0)
+	_sparks.damping_min = 0.0
+	_sparks.damping_max = 0.4
+	_sparks.scale_amount_min = 0.1
+	_sparks.scale_amount_max = 0.28
+	_body.add_child(_sparks)
 	_bed = CrateFx.halo(1.5, Color(0.7, 0.45, 1.0, 0.0), true)
 	_bed.position = Vector3(0, 0.63, 0)
 	_bed.hide()
@@ -363,6 +412,32 @@ func build_greybox() -> void:
 	_beam = CrateFx.beacon(BEACON_H)
 	add_child(_beam)
 	_beam.hide()
+
+
+## T-636: the parts that move: the dial, the clamps, the cradle and the glass that glows. A build without the model has
+## none of them (CrateArt's plain chest), and everything that drives them leaves it at that.
+func _build_works() -> void:
+	if _art == null:
+		return
+	_dial = WorldArt.detach(_art, "Dial", _body)
+	_cradle = WorldArt.detach(_art, "Cradle", _body)
+	if _cradle != null:
+		_cradle.position.y = 0.2
+	_clamps.clear()
+	for i: int in 4:
+		var c: Node3D = WorldArt.detach(_art, "Clamp%d" % (i + 1), _body)
+		if c != null:
+			_clamps.append(c)
+	var eyes: Node3D = WorldArt.detach(_art, "Eyes", _body)
+	if eyes != null:
+		_eye_mat = StandardMaterial3D.new()
+		_eye_mat.albedo_color = Color(0.03, 0.012, 0.05)
+		_eye_mat.roughness = 0.08
+		_eye_mat.emission_enabled = true
+		_eye_mat.emission = CrateFx.MARKE
+		for mi: MeshInstance3D in WorldArt.meshes(eyes):
+			mi.material_override = _eye_mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## One part of the crate model in its place under `parent` (the parts' pivots are the frames MysteryCrate already
@@ -445,19 +520,8 @@ func _process(delta: float) -> void:
 	match phase:
 		Phase.CYCLING:
 			_t += delta
-			_swap_t -= delta
 			var cyc: float = float(GLData.table("crate")["cycle_seconds"])
-			var u: float = clampf(_t / cyc, 0.0, 1.0)
-			# rises out of the straw and slows its spin as the crate makes up its mind
-			_float.position.y = lerpf(0.46, 1.1, 1.0 - (1.0 - u) * (1.0 - u)) + sin(_t * 3.0) * 0.012
-			_float.rotation.y += delta * lerpf(5.0, 1.2, u)
-			if _swap_t <= 0.0:
-				_swap_t = lerpf(0.06, 0.4, clampf(_t / cyc, 0.0, 1.0))
-				var k: int = randi() % _ids.size()
-				_float_label.text = ""
-				_plate.hide()
-				_show_model(StringName(_ids[k]), true)
-				AudioDirector.play_3d("scrip_tick", global_position + Vector3.UP, -10.0, 0.2)
+			_run_reel(cyc)
 			if _t >= cyc:
 				_finish_cycle()
 		Phase.OFFERED:
@@ -466,7 +530,7 @@ func _process(delta: float) -> void:
 			# it hangs there, then sinks back toward the box over its last seconds and gutters at the very end
 			var window: float = float(GLData.table("crate")["pickup_window_seconds"])
 			var sink: float = clampf(1.0 - (window - _t) / 4.0, 0.0, 1.0)
-			_float.position.y = lerpf(1.1, 0.74, sink * sink) + sin(_t * 2.2) * 0.02
+			_float.position.y = lerpf(GUN_Y, 0.74, sink * sink) + sin(_t * 2.2) * 0.02
 			if _float_model != null and is_instance_valid(_float_model):
 				_float_model.visible = window - _t > 1.5 or fmod(_t, 0.26) < 0.17
 			(_bed.material_override as StandardMaterial3D).albedo_color.a = (0.5 + 0.12 * sin(_t * 3.1)) * (1.0 - 0.6 * sink)
@@ -525,6 +589,159 @@ func show_beam() -> void:
 	_beam.show()
 
 
+## T-636, pure: where the reel stands (0: the first gun, `items` - 1: the last) at `t` seconds of a cycle of `cyc`: still
+## until `start`, then fast, and braking all the way to the gun that stays.
+static func reel_at(t: float, cyc: float, start: float, items: int, ease_pow: float) -> float:
+	var u: float = clampf((t - start) / maxf(0.01, cyc - start), 0.0, 1.0)
+	return float(items - 1) * (1.0 - pow(1.0 - u, ease_pow))
+
+
+## Pure: a gun `d` places from the middle of the reel (ahead of it: above 0, still to come, below in the box): how far
+## over the middle it hangs, and its size (0: not there).
+static func reel_place(d: float, spacing: float) -> Vector2:
+	if d >= 0.0:
+		return Vector2(-d * spacing, lerpf(1.0, 0.5, smoothstep(0.15, 1.3, d)) if d < 1.5 else 0.0)
+	return Vector2(-d * spacing, 1.0 - smoothstep(0.3, 1.2, -d))
+
+
+## Pure: a roll's reel: `items` guns out of `ids`, none of them twice within four, `result` last.
+static func make_reel(ids: PackedStringArray, result: StringName, items: int, rng: RandomNumberGenerator) -> Array[StringName]:
+	var out: Array[StringName] = [result]
+	var guard: int = 0
+	while out.size() < items and not ids.is_empty():
+		var id: StringName = StringName(ids[rng.randi_range(0, ids.size() - 1)])
+		guard += 1
+		if guard < items * 40 and out.slice(0, 3).has(id):
+			continue
+		out.push_front(id)
+	return out
+
+
+static func reveal(key: String, default: Variant) -> Variant:
+	return (GLData.table("crate").get("reveal", {}) as Dictionary).get(key, default)
+
+
+## The tier of what this roll gives ("C", "B", "A", or "wonder"), and its colour.
+func _result_tier() -> String:
+	if (reveal("wonders", []) as Array).has(String(_result)):
+		return "wonder"
+	for e: Dictionary in CrateManager.pool():   # T-399: with the Store's weapon rows when the host owns them
+		if StringName(str(e["id"])) == _result:
+			return str(e["tier"])
+	return "C"
+
+
+func _result_color() -> Color:
+	return Color(str((reveal("colors", {}) as Dictionary).get(_result_tier(), "#8a52ff")))
+
+
+## The guns run up through the light; the middle one is the one the box is thinking about.
+func _run_reel(cyc: float) -> void:
+	_float_label.text = ""
+	_plate.hide()
+	_float.position.y = GUN_Y
+	_float.rotation.y = sin(_t * 1.7) * 0.22
+	var at: float = reel_at(_t, cyc, float(reveal("reel_start_s", 0.38)), _reel.size(), float(reveal("ease", 2.5)))
+	var gap: float = float(reveal("spacing_m", 0.46))
+	var near: int = int(floor(at))
+	var seen: Dictionary = {}
+	for i: int in range(near - 1, near + 3):
+		if i < 0 or i >= _reel.size() or seen.has(_reel[i]):
+			continue
+		var pl: Vector2 = reel_place(float(i) - at, gap)
+		if pl.y <= 0.02 or (_t < 0.3 and i == 0):
+			continue
+		seen[_reel[i]] = true
+		var h: Node3D = _holder(_reel[i], false)
+		h.show()
+		h.position.y = pl.x
+		h.scale = Vector3.ONE * float(h.get_meta(&"k", 1.0)) * pl.y
+		CrateFx.set_overlay(h, _rim)
+		if absf(float(i) - at) <= 0.5:
+			_float_model = h
+	for id: Variant in _models:
+		if not seen.has(id) and is_instance_valid(_models[id]):
+			(_models[id] as Node3D).hide()
+	var mid: int = roundi(at)
+	if mid != _reel_at:
+		_reel_at = mid
+		_flash = maxf(_flash, 0.14)
+		if mid > 0:
+			AudioDirector.play_3d("scrip_tick", global_position + Vector3.UP, -9.0, 0.12)
+	if _dial != null:
+		_dial.rotation.z = -at * TAU / 12.0   # a mark of the dial for every gun
+	# the last second gives it away: the light goes down and comes back in the colour of what is coming
+	var tease: float = float(reveal("tease_s", 1.0))
+	var k: float = clampf((_t - cyc + tease) / maxf(0.1, tease - 0.1), 0.0, 1.0)
+	_set_tint(_dimmed(CrateFx.MARKE, 1.0 - k * 2.0) if k < 0.5 else _dimmed(_result_color(), k * 2.0 - 1.0))
+
+
+static func _dimmed(c: Color, k: float) -> Color:
+	var f: float = lerpf(0.12, 1.0, clampf(k, 0.0, 1.0))
+	return Color(c.r * f, c.g * f, c.b * f)
+
+
+## Everything about the box that glows, in one colour.
+func _set_tint(c: Color) -> void:
+	_tint = c
+	_glow.light_color = c.lerp(Color.WHITE, 0.12)
+	(_spill.material_override as ShaderMaterial).set_shader_parameter("tint", c)
+	_rim.set_shader_parameter("tint", c)
+	_seam_mat.emission = c
+	if _eye_mat != null:
+		_eye_mat.emission = c
+	var fg: StandardMaterial3D = _floor_glow.material_override as StandardMaterial3D
+	fg.albedo_color = Color(c.r, c.g, c.b, fg.albedo_color.a)
+	var bd: StandardMaterial3D = _bed.material_override as StandardMaterial3D
+	bd.albedo_color = Color(c.r, c.g, c.b, bd.albedo_color.a)
+
+
+## The clamps: down one after another (`open`), or up again and shut.
+func _set_clamps(open: bool) -> void:
+	if _clamps.is_empty() or not is_inside_tree():
+		return
+	if _clamp_tw != null:
+		_clamp_tw.kill()
+	_clamp_tw = create_tween().set_parallel()
+	for i: int in _clamps.size():
+		var wait: float = 0.03 * float([0, 3, 1, 2][i]) if open else 0.04 * float(i)
+		var tw: PropertyTweener = _clamp_tw.tween_property(_clamps[i], "rotation:x", -2.1 if open else 0.0, 0.2 if open else 0.12).set_delay(wait)
+		if open:
+			tw.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		else:
+			tw.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## A shut box is not a dead one: the dial tries a number every few seconds, and now and then something knocks.
+func _idle(delta: float) -> void:
+	if _dial != null:
+		_dial_wait -= delta
+		if _dial_wait <= 0.0:
+			_dial_wait = randf_range(0.5, 3.2)
+			_dial_to = _dial.rotation.z + float(randi_range(1, 4)) * (1.0 if randf() < 0.5 else -1.0) * TAU / 12.0
+		_dial.rotation.z = move_toward(_dial.rotation.z, _dial_to, delta * 3.4)
+	_stir_t -= delta
+	if _stir_t <= 0.0:
+		var w: Array = reveal("rattle_s", [7.0, 15.0])
+		_stir_t = randf_range(float(w[0]), float(w[1]))
+		var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+		if cam != null and cam.global_position.distance_to(global_position) < 16.0:
+			_stir = 0.55
+			AudioDirector.play_3d("crate_close", global_position + Vector3.UP * 0.4, -15.0, 0.25)
+			_puff.restart()
+			_puff.emitting = true
+	if _stir > 0.0:
+		_stir = maxf(0.0, _stir - delta)
+		# three knocks from the inside, each weaker
+		var k: float = absf(sin(_stir * 17.0)) * _stir
+		_lid.rotation.x = k * 0.11
+		_body.rotation.z = sin(_stir * 61.0) * 0.012 * _stir
+		_flash = maxf(_flash, k * 0.5)
+		if _stir <= 0.0:
+			_lid.rotation.x = 0.0
+			_body.rotation.z = 0.0
+
+
 ## T-254: the light the crate makes, every frame: the locator (on where the crate is, brighter after a move, out as
 ## it sinks), the light out of the open box, the settle's ring, the pool under a crate that leaves or arrives, the
 ## cracks of an empty spot, the crate coming up through the floor.
@@ -544,13 +761,31 @@ func _fx_process(delta: float) -> void:
 	if _beam.visible:
 		(_beam.material_override as ShaderMaterial).set_shader_parameter("energy", _beam_e)
 	_flash = maxf(0.0, _flash - delta * 2.2)
+	if phase == Phase.CLOSED and _open_k <= 0.0 and _arrive_t < 0.0:
+		_idle(delta)
+	if _cradle != null:
+		var low: float = clampf(1.0 - (float(GLData.table("crate")["pickup_window_seconds"]) - _t) / 4.0, 0.0, 1.0) if phase == Phase.OFFERED else 0.0
+		_cradle.position.y = lerpf(0.2, lerpf(0.66, 0.44, low * low), smoothstep(0.25, 1.0, _open_k))
+		_cradle.rotation.y += delta * (0.4 + 5.0 * (1.0 if phase == Phase.CYCLING else 0.0))
+	if _burst_e > 0.0:
+		_burst_e = maxf(0.0, _burst_e - delta * 0.9)
+		_burst.visible = _burst_e > 0.0
+		(_burst.material_override as ShaderMaterial).set_shader_parameter("energy", _burst_e * _burst_e)
+	if _ring2_t >= 0.0:
+		_ring2_t += delta / 1.0
+		_ring2.visible = _ring2_t > 0.0 and _ring2_t < 1.0
+		(_ring2.material_override as ShaderMaterial).set_shader_parameter("progress", clampf(_ring2_t, 0.0, 1.0))
+		if _ring2_t >= 1.0:
+			_ring2_t = -1.0
 	if here:
 		# shut, a little violet leaks through the planks and breathes; open, the light stands out of the box
 		var breathe: float = 0.2 + 0.09 * sin(_idle_t * 1.7)
-		var open_e: float = 2.5 * (1.0 + 0.07 * sin(_idle_t * 9.0) + 0.05 * sin(_idle_t * 23.0))
+		var open_e: float = (1.7 if phase == Phase.OFFERED else 2.5) * (1.0 + 0.07 * sin(_idle_t * 9.0) + 0.05 * sin(_idle_t * 23.0))
 		_glow.light_energy = lerpf(breathe if phase == Phase.CLOSED else 0.0, open_e, _open_k) + _flash * 3.2
 		var pulse: float = 0.5 + 0.5 * sin(_idle_t * 1.7)
-		_seam_mat.emission_energy_multiplier = lerpf(0.9 + 1.3 * pulse, 2.6, _open_k) + _flash * 2.0
+		_seam_mat.emission_energy_multiplier = lerpf(0.35 + 0.65 * pulse, 2.0, _open_k) + _flash * 2.0
+		if _eye_mat != null:
+			_eye_mat.emission_energy_multiplier = lerpf(0.12 + 0.5 * pulse, 1.5, _open_k) + _flash * 2.0
 		(_floor_glow.material_override as StandardMaterial3D).albedo_color.a = lerpf(0.16 + 0.08 * pulse, 0.34, _open_k) + _flash * 0.15
 		_spill.visible = _open_k > 0.01
 		if _spill.visible:
@@ -641,7 +876,10 @@ func _net_open(owner_pid: int, result: String) -> void:
 	else:
 		phase = Phase.CYCLING
 		_t = 0.0
-		_swap_t = 0.0
+		_reel_at = -1
+		var order: RandomNumberGenerator = RandomNumberGenerator.new()
+		order.randomize()   # (what runs past is for show: each peer sees its own; the last is the host's result)
+		_reel = make_reel(_ids, _result, int(reveal("reel_items", 20)), order)
 		_float.show()
 
 
@@ -656,9 +894,15 @@ func _open_lid() -> void:
 	_lid_tw = create_tween()
 	_lid_tw.tween_property(_lid, "rotation:x", 0.13, 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_lid_tw.tween_property(_lid, "rotation:x", 0.05, 0.08)
-	_lid_tw.tween_property(_lid, "rotation:x", 1.52, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_lid_tw.tween_property(_lid, "rotation:x", 1.43, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_lid_tw.tween_property(_lid, "rotation:x", 1.52, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_lid_tw.tween_property(_lid, "rotation:x", LID_OPEN, 0.36).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_lid_tw.tween_property(_lid, "rotation:x", LID_OPEN - 0.13, 0.11).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_lid_tw.tween_property(_lid, "rotation:x", LID_OPEN, 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_lid_tw.tween_property(_lid, "rotation:x", LID_OPEN - 0.04, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_lid_tw.tween_property(_lid, "rotation:x", LID_OPEN, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_stir = 0.0
+	_body.rotation.z = 0.0
+	_set_tint(CrateFx.MARKE)
+	_set_clamps(true)
 	if _open_tw != null:
 		_open_tw.kill()
 	_open_tw = create_tween()
@@ -695,6 +939,8 @@ func _lid_shut(slam: bool) -> void:
 	if slam:
 		_drummer.hide()
 		_flash = maxf(_flash, 0.5)
+	_set_clamps(false)
+	_set_tint(CrateFx.MARKE)
 	if _body.visible:
 		_puff.restart()
 		_puff.emitting = true
@@ -712,20 +958,32 @@ func _finish_cycle() -> void:
 	_float_label.text = str(row.get("name", _result))
 	CrateFx.fit_plate(_plate, _float_label)
 	_show_model(_result, false, granted != _result)
-	var tier: String = ""
-	for e: Dictionary in CrateManager.pool():   # T-399: with the Store's weapon rows when the host owns them
-		if StringName(e["id"]) == _result:
-			tier = str(e["tier"])
+	var shown_tier: String = _result_tier()
+	var tier: String = "A" if shown_tier == "wonder" else shown_tier
 	var quality: StringName = &"good" if tier == "A" or tier == "B" else &"bad"
 	if _result == &"ashlight":
 		quality = &"wonder"
 	if Net.is_authority():
 		GLBus.crate_result.emit(_owner_player, _result, quality)   # relayed to the clients
 	# T-254: the settle: a ring runs out, the light flares, the gun gives a small kick and hangs over a bed of light
-	_flash = 1.0
+	# T-636: in the colour of its tier; the better the gun, the more of it
+	var col: Color = _result_color()
+	_set_tint(col)
+	var rank: int = ["C", "B", "A", "wonder"].find(shown_tier)
+	_flash = [0.45, 0.8, 1.2, 1.5][rank]
 	_ring.show()
 	_ring_t = 0.0
-	(_ring.material_override as ShaderMaterial).set_shader_parameter("tint", Color(1.0, 0.9, 0.7) if quality == &"wonder" else CrateFx.ASH)
+	(_ring.material_override as ShaderMaterial).set_shader_parameter("tint", col)
+	if rank >= 1:
+		_ring2_t = -0.08
+		(_ring2.material_override as ShaderMaterial).set_shader_parameter("tint", col)
+		_sparks.color = Color(col.r, col.g, col.b).lerp(Color.WHITE, 0.25)
+		_sparks.restart()
+		_sparks.emitting = true
+	if rank >= 2:
+		_burst_e = 1.25 if rank == 2 else 1.6
+		(_burst.material_override as ShaderMaterial).set_shader_parameter("tint", col)
+	_float.rotation.y = 0.0
 	_bed.show()
 	if _float_model != null and is_instance_valid(_float_model):
 		var k: Vector3 = _float_model.scale
@@ -855,7 +1113,7 @@ func warm_fx(holder: Node3D) -> void:
 	box.name = "CrateFx"
 	box.scale = Vector3.ONE * RenderWarm.SCALE
 	holder.add_child(box)
-	for src: MeshInstance3D in [_spill, _ring, _bed, _plate]:
+	for src: MeshInstance3D in [_spill, _ring, _bed, _plate, _burst, _ring2]:
 		if src != null:
 			var mi: MeshInstance3D = src.duplicate() as MeshInstance3D
 			mi.transform = Transform3D.IDENTITY
@@ -864,7 +1122,7 @@ func warm_fx(holder: Node3D) -> void:
 	var label: Label3D = add_label(box, " ".join(_names), Vector3.ZERO, 28, Color(0.95, 0.9, 1.0), SurfaceText.FLOAT)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.render_priority = 2
-	for src: CPUParticles3D in [_motes, _puff]:
+	for src: CPUParticles3D in [_motes, _puff, _sparks]:
 		if src != null:
 			var p: CPUParticles3D = src.duplicate() as CPUParticles3D
 			p.transform = Transform3D.IDENTITY
@@ -895,27 +1153,38 @@ static func warm_map(map_root: Node, holder: Node3D) -> int:
 ## Floating weapon: the real model in its own materials; while the crate is still deciding it wears a violet rim
 ## of the box's light (T-254: the old flat violet ghost hid what gun it was). One holder per id for this opening.
 func _show_model(id: StringName, ghost: bool, upgraded: bool = false) -> void:
-	if _float_model != null and is_instance_valid(_float_model):
-		_float_model.hide()
+	for other: Variant in _models:
+		if is_instance_valid(_models[other]):
+			(_models[other] as Node3D).hide()
+	var holder: Node3D = _holder(id, upgraded)
+	holder.position.y = 0.0
+	holder.scale = Vector3.ONE * float(holder.get_meta(&"k", 1.0))
+	CrateFx.set_overlay(holder, _rim if ghost else null)
+	holder.show()
+	_float_model = holder
+
+
+## The model of a gun under the float, made once an opening (hidden until somebody shows it).
+func _holder(id: StringName, upgraded: bool) -> Node3D:
 	var key: StringName = StringName(String(id) + "_up") if upgraded else id   # (the Crucible's look is its own model)
-	var holder: Node3D = _models.get(key) as Node3D
-	if holder == null or not is_instance_valid(holder):
+	var holder: Node3D = _models[key] as Node3D if is_instance_valid(_models.get(key)) else null
+	if holder == null:
 		var model: Node3D = WeaponModels.build(id, upgraded, &"", {}, true)
 		var bb: AABB = WeaponModels.model_bounds(model)
 		var length: float = maxf(0.2, bb.size.z)
 		holder = Node3D.new()
 		var k: float = clampf(0.95 / length, 0.6, 2.2)
 		holder.scale = Vector3.ONE * k
+		holder.set_meta(&"k", k)
 		# barrel along -X, the model's bounding box centred on the float (a yaw of 90 maps local (x, z) to (z, -x))
 		var c: Vector3 = bb.get_center()
 		model.rotation_degrees = Vector3(0, 90, 0)
 		model.position = -Vector3(c.z, c.y, -c.x)
 		holder.add_child(model)
+		holder.hide()
 		_float.add_child(holder)
 		_models[key] = holder
-	CrateFx.set_overlay(holder, _rim if ghost else null)
-	holder.show()
-	_float_model = holder
+	return holder
 
 
 func _clear_models() -> void:

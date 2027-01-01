@@ -94,17 +94,16 @@ func test_gift_tonic_grants_a_free_perk_without_power() -> void:
 	assert_eq(Economy.get_scrip(PID), before, "free")
 
 
-## A full cap (T-081: six tonics, four under Classic Rules).
+## Every tonic there is (T-635: there is no cap to fill).
 func _fill_cap() -> void:
-	var ids: Array[StringName] = [&"ironhide_stout", &"trigger_tonic", &"twin_barrel", &"marathon_malt", &"blastproof_bock", &"packmule_porter"]
-	for i: int in PerkManager.base_cap():
-		PerkManager.grant(PID, ids[i])
+	for id: Variant in (GLData.table("perks")["perks"] as Dictionary).keys():
+		PerkManager.grant(PID, StringName(str(id)))
 
 
-func test_gift_tonic_respects_the_cap() -> void:
+func test_gift_tonic_with_every_tonic_held_is_a_tier() -> void:
 	_fill_cap()
 	var g: Dictionary = PowerupManager.gift_tonic(PID)
-	assert_eq(PerkManager.owned(PID).size(), PerkManager.base_cap(), "no tonic past the cap")
+	assert_eq(PerkManager.owned(PID).size(), (GLData.table("perks")["perks"] as Dictionary).size())
 	assert_eq(g.get("kind"), "tier", "a tier on a carried tonic (mastery gate off in this test)")
 	assert_eq(PerkManager.tier_of(PID, StringName(g["perk"])), 2)
 

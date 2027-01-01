@@ -57,7 +57,7 @@ func test_free_perk_below_the_cap() -> void:
 
 
 func test_never_one_they_own_and_always_within_the_cap() -> void:
-	var cap: int = PerkManager.cap_for(PID)
+	var cap: int = mini(PerkManager.cap_for(PID), _all_perks().size())   # (T-635: no cap: every tonic there is)
 	var seen: Dictionary = {}
 	for i: int in cap:
 		var res: Dictionary = PerkManager.award_free(PID, &"v2")

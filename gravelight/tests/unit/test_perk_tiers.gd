@@ -118,13 +118,12 @@ func test_mastery_gate() -> void:
 	assert_eq(int(PerkManager.unlocked_tiers()["hawkeye_brandy"]), 4, "tier IV unlocks with tier III's mastery (T-129)")
 
 
-func test_tiers_take_no_cap_slot_and_go_with_the_perk() -> void:
+func test_tiers_count_once_and_go_with_the_perk() -> void:
 	var ids: Array[StringName] = [&"ironhide_stout", &"trigger_tonic", &"twin_barrel", &"marathon_malt", &"blastproof_bock", &"packmule_porter"]
-	for i: int in PerkManager.base_cap():
-		PerkManager.buy_for(PID, ids[i])
-		PerkManager.set_tier(PID, ids[i], 3)
-	assert_eq(PerkManager.capped_count(PID), PerkManager.base_cap(), "a full cap of tonics, tiers take no extra slot")
-	assert_eq(PerkManager.buy_for(PID, &"hawkeye_brandy"), &"cap", "the cap still holds")
+	for id: StringName in ids:
+		PerkManager.buy_for(PID, id)
+		PerkManager.set_tier(PID, id, 3)
+	assert_eq(PerkManager.capped_count(PID), ids.size(), "a tier is not another tonic")
 	PerkManager.on_player_downed(PID)
 	assert_eq(PerkManager.tier_of(PID, &"ironhide_stout"), 0)
 	assert_true(PerkManager.tiers(PID).is_empty(), "the tiers went with the perks")

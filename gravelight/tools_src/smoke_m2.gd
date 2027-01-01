@@ -166,18 +166,11 @@ func _run() -> void:
 	Economy.grant(1, 10000)
 	PerkManager.buy_for(1, &"second_wind")
 	PerkManager.buy_for(1, &"trigger_tonic")
-	# T-081: six tonics (four under Classic Rules), the seventh refused; a bonus slot (the Map 1 egg) makes it seven
-	var fill: Array[StringName] = [&"marathon_malt", &"blastproof_bock"]
-	var fi: int = 0
-	while PerkManager.capped_count(1) < PerkManager.base_cap() and fi < fill.size():
-		PerkManager.buy_for(1, fill[fi])
-		fi += 1
-	_check(PerkManager.capped_count(1) == PerkManager.base_cap() and PerkManager.buy_for(1, &"hawkeye_brandy") == &"cap",
-		"perk cap of %d enforced (%d held)" % [PerkManager.base_cap(), PerkManager.capped_count(1)])
-	PerkManager.add_bonus_slot(1)
-	_check(PerkManager.buy_for(1, &"hawkeye_brandy") == &"ok" and PerkManager.buy_for(1, &"twin_barrel") == &"cap",
-		"a bonus slot holds one more (%d)" % PerkManager.cap_for(1))
-	PerkManager._bonus_slots.erase(1)
+	for more: StringName in [&"marathon_malt", &"blastproof_bock"] as Array[StringName]:
+		PerkManager.buy_for(1, more)
+	var held: int = PerkManager.owned(1).size()
+	Economy.grant(1, 10000)
+	_check(PerkManager.buy_for(1, &"hawkeye_brandy") == &"ok" and PerkManager.owned(1).size() == held + 1, "no limit on perks (%d held)" % (held + 1))   # T-635
 	GameState.god_mode = false
 	_p.take_hit(9999.0, null)
 	await _secs(0.5)

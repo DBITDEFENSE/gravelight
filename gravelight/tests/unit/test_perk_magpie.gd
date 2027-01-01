@@ -106,8 +106,7 @@ func test_salvage_mult() -> void:
 	assert_almost_eq(PerkManager.salvage_mult(PID), 2.0, 0.001, "Scavenger doubles the salvage chance")
 
 
-func test_cap_of_six_still_holds_with_twelve_tonics() -> void:
+func test_fifteen_tonics_and_a_glyph_for_each() -> void:
 	var perks: Dictionary = GLData.table("perks")["perks"]
 	assert_eq(perks.size(), 15)   # (T-276: Rocket Man the thirteenth; T-412 Cutthroat Kirsch the fourteenth; T-418 Mole Rat Rum)
-	assert_eq(PerkManager.data_cap(false), 6)
 	assert_eq(PerkCap.GLYPHS.size(), perks.size(), "every tonic draws a glyph")

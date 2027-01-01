@@ -1,8 +1,16 @@
 {
  "_doc": "Perk tonics. Effects are applied by autoload/perk_manager.gd via effect keys. T-082: every tonic has a one-line 'desc' (the pause menu's perk list, PauseMenu.perk_desc) and its cap glyph is drawn by ui/perk_cap.gd ('abbr' is only the fallback for a tonic without a glyph case). Base measures raised ~10-15% in T-082 (PERKS_LORE.md section 1.0).",
- "cap": 6,
+ "cap": 0,
  "classic_cap": 4,
- "_cap_doc": "T-081: a survivor holds up to `cap` tonics (PerkManager.base_cap / cap_for); Classic Rules (Settings) keeps the genre's old four (`classic_cap`). Read once per match (the host's value in co-op). Extra slots on top: the Map 1 egg's permanent slot (cap_for). A bot's bonus perk and the tonic tiers take no slot.",
+ "_cap_doc": "T-081 / T-635 (the owner, 1 January: \"remove the cap to the amount of perks a player can have\"): how many tonics a survivor may hold. 0: as many as there are. Classic Rules (Settings) keeps the genre's old four (`classic_cap`). Read once per match (the host's value in co-op).",
+ "perma": {
+  "_doc": "T-635: the perks picked before round 1 (gravelight/world/perma_perks.gd, the card in gravelight/ui/perma_picker.gd): free, and kept through every down. picks: how many each player takes; the Requiem reward adds one on the maps it counts on. coop_seconds: how long round 1 waits for the squad's choice online (alone it waits as long as it takes). default: who takes their place when a player has never chosen and the clock runs out. levels: the points (upgrades.mastery: a kill, a round survived with the perk in your system) at which a perk is level 1, 2, 3, ... on that profile, for good. start_tier: the tier a picked perk begins the match at, by its level: the top level starts at tier IV. A long match (round 20, about 400 kills alone) is worth about 800 points to each perk carried through it.",
+  "picks": 2,
+  "coop_seconds": 30,
+  "default": ["ironhide_stout", "trigger_tonic", "twin_barrel"],
+  "levels": [0, 200, 500, 1000, 1800, 2900, 4200, 6000, 8500, 12000],
+  "start_tier": {"4": 2, "7": 3, "10": 4}
+ },
  "perks": {
   "ironhide_stout": {
    "name": "Ironhide Stout",

@@ -92,11 +92,11 @@ func test_the_gate() -> void:
 
 # ---------------------------------------------------------------- permanence
 
-func test_a_tier_four_tonic_survives_every_down_and_takes_its_cap_slot() -> void:
+func test_a_tier_four_tonic_survives_every_down() -> void:
 	_to_tier(&"ironhide_stout", 4)
 	_to_tier(&"trigger_tonic", 3)
 	PerkManager.grant(PID, &"marathon_malt")
-	assert_eq(PerkManager.capped_count(PID), 3, "a permanent tonic still counts toward the cap")
+	assert_eq(PerkManager.capped_count(PID), 3, "a permanent tonic counts like any other")
 	assert_true(PerkManager.is_permanent(PID, &"ironhide_stout"))
 	assert_false(PerkManager.is_permanent(PID, &"trigger_tonic"))
 	PerkManager.on_player_downed(PID)

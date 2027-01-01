@@ -21,26 +21,23 @@ func after_all() -> void:
 const SIX: Array[StringName] = [&"ironhide_stout", &"trigger_tonic", &"twin_barrel", &"marathon_malt", &"blastproof_bock", &"packmule_porter"]
 
 
-## T-081: the cap is six (perks.json "cap"); Classic Rules keeps the old four ("classic_cap").
+## T-635 (the owner: "remove the cap to the amount of perks a player can have"): no limit, except under Classic Rules,
+## which keep the old four ("classic_cap").
 func test_cap_data() -> void:
-	assert_eq(PerkManager.data_cap(false), 6)
+	assert_eq(PerkManager.data_cap(false), PerkManager.NO_CAP)
 	assert_eq(PerkManager.data_cap(true), 4)
-	assert_lt(PerkManager.data_cap(false), (GLData.table("perks")["perks"] as Dictionary).size(), "more tonics than slots: still a choice")
+	assert_gt(PerkManager.NO_CAP, (GLData.table("perks")["perks"] as Dictionary).size() + 1, "more than there are perks")
 
 
-func test_cap_of_six() -> void:
+func test_every_perk_at_once() -> void:
 	var was: bool = bool(GLSettings.values.get("classic_rules", false))
 	GLSettings.values["classic_rules"] = false
 	PerkManager.reset_match()
-	assert_eq(PerkManager.base_cap(), 6)
-	for id: StringName in SIX:
-		assert_eq(PerkManager.buy_for(PID, id), &"ok", String(id))
-	assert_eq(PerkManager.buy_for(PID, &"hawkeye_brandy"), &"cap", "the seventh is refused")
-	assert_eq(PerkManager.owned(PID).size(), 6)
-	PerkManager.add_bonus_slot(PID)   # the Map 1 egg's slot
-	assert_eq(PerkManager.cap_for(PID), 7)
-	assert_eq(PerkManager.buy_for(PID, &"hawkeye_brandy"), &"ok", "a seventh with the egg slot")
-	assert_eq(PerkManager.buy_for(PID, &"overclock_cordial"), &"cap")
+	assert_false(PerkManager.has_cap())
+	var all: Array = (GLData.table("perks")["perks"] as Dictionary).keys()
+	for id: Variant in all:
+		assert_eq(PerkManager.buy_for(PID, StringName(str(id))), &"ok", str(id))
+	assert_eq(PerkManager.owned(PID).size(), all.size())
 	GLSettings.values["classic_rules"] = was
 
 
@@ -54,7 +51,7 @@ func test_classic_rules_cap_of_four_latched_per_match() -> void:
 	GLSettings.values["classic_rules"] = false
 	assert_eq(PerkManager.base_cap(), 4, "a mid-match toggle waits for the next match")
 	PerkManager.reset_match()
-	assert_eq(PerkManager.base_cap(), 6)
+	assert_false(PerkManager.has_cap())
 	GLSettings.values["classic_rules"] = was
 	PerkManager.reset_match()
 

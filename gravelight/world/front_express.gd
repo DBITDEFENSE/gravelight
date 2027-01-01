@@ -98,6 +98,8 @@ class Service extends Train:
 	## T-585: the Moon line that runs on from Kaltenbrunn's buffer (front_moon_line.gd: its lever); null without
 	## the ring. While it launches the train it poses the stock on its own path.
 	var moon
+	## T-637: the squad's upgrades and the board they are bought at on every platform.
+	var works: TrainWorks
 
 	func install() -> void:
 		add_to_group(&"front_express")
@@ -166,6 +168,8 @@ class Service extends Train:
 		if north != null and cfg.has("moon"):
 			moon = MoonLine.raise(self)
 		_raise_sound()
+		if cfg.has("works"):
+			works = TrainWorks.raise(self)
 		u_at = stop_u(dock)
 		_u_dock = dock
 		goal = next_stop(dock)
@@ -333,16 +337,22 @@ class Service extends Train:
 		return cfg.legs.get("%d-%d" % [mini(dock, goal), maxi(dock, goal)], {})
 
 	func ride_s() -> float:
+		var k: float = works.time_mult() if works != null else 1.0
 		if north == null:
-			return float(link.duration)
+			return float(link.duration) * k
 		var leg := _leg()
-		return float(leg.ride) if leg.has("ride") else clampf(absf(way(dock, goal)) / float(cfg.ring.ride_mps), 8.0, 120.0)
+		return k * (float(leg.ride) if leg.has("ride") else clampf(absf(way(dock, goal)) / float(cfg.ring.ride_mps), 8.0, 120.0))
 
 	func call_s() -> float:
+		var k: float = works.time_mult() if works != null else 1.0
 		if north == null:
-			return float(cfg.call_s)
+			return float(cfg.call_s) * k
 		var leg := _leg()
-		return float(leg.call) if leg.has("call") else clampf(absf(way(dock, goal)) / float(cfg.ring.call_mps), 5.0, 120.0)
+		return k * (float(leg.call) if leg.has("call") else clampf(absf(way(dock, goal)) / float(cfg.ring.call_mps), 5.0, 120.0))
+
+	func seconds() -> float:
+		var s := super.seconds()
+		return s * works.cooldown_mult() if state == &"cooldown" and works != null else s
 
 	func prompt(t: Train.Terminal, p: Player) -> String:
 		var key := Interactable.prompt_key(&"interact")
@@ -382,6 +392,8 @@ class Service extends Train:
 	func _reached(paid: bool) -> void:
 		u_at += way(_u_dock, dock)
 		_u_dock = dock
+		if paid and works != null:
+			works.serve(riders)
 		if dock < 2:
 			map.front_arrival(dock, false)
 		elif dock == 3:   # the airfield halt is the Inn's, and inside its airfield

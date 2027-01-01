@@ -97,7 +97,7 @@ func _build_u22() -> void:
 		var names: PackedStringArray = []
 		for s: Variant in spent:
 			names.append(Muster.pistol_name(str(s)) if not Muster.pistol_def(str(s)).is_empty() else str(Muster.habit_def(str(s)).get("name", s)))
-		content.add_child(MenuKit.para("Requisition Tokens: %d to use (in the Loadout, on a locked pistol or starting perk)%s" % [
+		content.add_child(MenuKit.para("Requisition Tokens: %d to use (in the Loadout, on a locked pistol or starting bonus)%s" % [
 			int(tok.get("available", 0)), ("   ·   used on " + ", ".join(names)) if not names.is_empty() else ""], 19, MenuKit.PAPER))
 	# the Deployment
 	var row: Dictionary = ProfileSave.deployment_row()

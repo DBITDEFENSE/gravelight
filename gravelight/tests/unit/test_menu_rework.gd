@@ -104,8 +104,8 @@ func test_every_main_menu_link_has_a_plain_line() -> void:
 
 
 func test_unlock_lines_use_the_new_names() -> void:
-	assert_true(Array(Muster.unlocks_at_rank(10)).has("Starting perk slot 2"))
-	assert_eq(Muster.summary({"pistol": "m1911", "habits": []}), "M1911  ·  no starting perks")
+	assert_true(Array(Muster.unlocks_at_rank(10)).has("Starting bonus slot 2"))
+	assert_eq(Muster.summary({"pistol": "m1911", "habits": []}), "M1911  ·  no starting bonuses")
 	assert_eq(Muster.unlock_text({"unlock": [{"rank": 8}, {"dossier": 4}]}), "Rank 8 or character level 4")
 
 

@@ -35,7 +35,7 @@ var _bars: Dictionary = {}       # stat key -> [ProgressBar, Label]
 
 func _init(for_character: String = "") -> void:
 	super._init("Loadout")
-	subtitle = "Your starting pistol and starting perks, one set per character. Used in Solo, Co-op and the Campaign."
+	subtitle = "Your starting pistol, perma perks and starting bonuses. Used in Solo, Co-op and the Campaign."
 	character = for_character if NAMES.has(for_character) else String(GameState.character_id)
 	if not NAMES.has(character):
 		character = "dutch"
@@ -134,7 +134,7 @@ func build_side() -> Control:
 func build() -> void:
 	var prof: Dictionary = ProfileSave.profile
 	if Muster.classic_rules():
-		content.add_child(MenuKit.para("Classic Rules is on (Settings): everyone starts with the plain M1911 and no starting perks. Your choices are kept for when it's off.", 18, MenuKit.INK.lightened(0.35)))
+		content.add_child(MenuKit.para("Classic Rules is on (Settings): everyone starts with the plain M1911, no perma perks and no starting bonuses. Your choices are kept for when it's off.", 18, MenuKit.INK.lightened(0.35)))
 	# character tabs: one kit each
 	var tabs: HBoxContainer = HBoxContainer.new()
 	tabs.name = "Tabs"
@@ -150,6 +150,7 @@ func build() -> void:
 	if _note != "":
 		content.add_child(MenuKit.para(_note, 18, MenuKit.INK.lightened(0.35)))
 	_build_pistols(kit, prof)
+	_build_perma()
 	_build_habits(kit, prof)
 	var spacer: Control = Control.new()
 	spacer.focus_mode = Control.FOCUS_ALL   # lets a controller scroll to the bottom
@@ -228,12 +229,66 @@ func _build_m1911() -> void:
 	content.add_child(pk)
 
 
+## T-635: the two perks that come up marked on the card before round 1, and every perk's level. One set for all four
+## characters (the levels are the profile's).
+func _build_perma() -> void:
+	var count: int = int(PermaPerks.cfg().get("picks", 2))
+	var mine: Array = PermaPerks.saved().slice(0, count)
+	content.add_child(_heading("Perma perks   %d / %d" % [mine.size(), count],
+		"Free at the start of every match, and no down takes them. You confirm or change them before round 1. A perk levels up as you use it, bought or picked, and a higher level starts it at a higher tier, up to IV."))
+	for id: String in (load("res://gravelight/ui/perma_picker.gd") as GDScript).call(&"order"):
+		var pk: StringName = StringName(id)
+		var pr: Dictionary = PermaPerks.progress(PermaPerks.points(pk))
+		var tier: int = PermaPerks.start_tier(pk)
+		var on: bool = mine.has(id)
+		var b: Button = MenuKit.row_button(_toggle_perma.bind(id))
+		b.name = "Perma_" + id
+		b.custom_minimum_size = Vector2(0, 66)
+		if on:
+			MenuKit.mark_chosen(b)
+		var row: HBoxContainer = MenuKit.row_body(b)
+		var cap: PerkCap = PerkCap.new()
+		cap.custom_minimum_size = Vector2(46, 46)
+		cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		cap.perk_id = pk
+		cap.tier = tier
+		cap.font = MenuKit.stamp_font()
+		row.add_child(cap)
+		var n: Label = MenuKit.one_line(MenuKit.label(PerkManager.display_name(pk), 21, MenuKit.GOLD if on else MenuKit.PAPER, true))
+		row.add_child(n)
+		var bar: ProgressBar = MenuKit.bar(float(pr["frac"]), 150.0, MenuKit.GOLD if int(pr["span"]) == 0 else MenuKit.VIOLET)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(bar)
+		var l: Label = MenuKit.label("Level %d%s" % [int(pr["level"]), ("   ·   starts at tier %s" % PerkManager.tier_mark(tier)) if tier > 1 else ""], 18, MenuKit.DIM.lightened(0.2))
+		l.custom_minimum_size = Vector2(250, 0)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(l)
+		b.tooltip_text = str(PerkManager.perk_data(pk).get("desc", ""))
+		b.focus_entered.connect(_show_equipped)
+		content.add_child(b)
+
+
+## Takes a perk or puts it back; with both places taken the one picked first makes room.
+func _toggle_perma(id: String) -> void:
+	var count: int = int(PermaPerks.cfg().get("picks", 2))
+	var mine: Array = PermaPerks.saved().slice(0, count)
+	if mine.has(id):
+		mine.erase(id)
+	else:
+		if mine.size() >= count:
+			mine.pop_front()
+		mine.append(id)
+	PermaPerks.save(mine)
+	rebuild(true)
+
+
 func _build_habits(kit: Dictionary, prof: Dictionary) -> void:
 	var slots: int = Muster.slots_for(prof)
 	var nxt: int = Muster.next_slot_rank(Muster.effective_rank(prof))
-	content.add_child(_heading("Starting perks   %d / %d slots%s" % [(kit["habits"] as Array).size(), slots,
+	content.add_child(_heading("Starting bonuses   %d / %d slots%s" % [(kit["habits"] as Array).size(), slots,
 		("   (next slot at rank %d)" % nxt) if nxt > 0 else ""],
-		"Small bonuses you bring into every match. Free, yours for the whole match, never lost when you go down. The perk machines in a match are separate."))
+		"Small extras you bring into every match. Free, yours for the whole match, never lost when you go down."))
 	for row: Dictionary in Muster.habit_rows():
 		var id: String = str(row["id"])
 		var open: bool = Muster.habit_unlocked(id, prof, character)
@@ -435,7 +490,7 @@ func _toggle(id: String) -> void:
 	var res: Dictionary = Muster.toggle_habit(Muster.loadout_for(character, prof), id, prof, character)
 	match str(res["result"]):
 		"full":
-			_note = "Every perk slot is taken: take one off first."
+			_note = "Every bonus slot is taken: take one off first."
 		"locked":
 			_note = "Not unlocked yet."
 		_:

@@ -737,11 +737,16 @@ func _on_bonus_awarded(p: int, kind: StringName, amount: int, text: String) -> v
 		show_banner(text, 3.0)
 		if amount <= 0:
 			return
+	toast(("+%d  %s" % [amount, text]) if amount > 0 else text)
+
+
+## A line over the Scrip that rises and fades (a bonus, a perk's new level).
+func toast(text: String) -> void:
 	var slot: int = _toasts
 	_toasts += 1
 	var tw_w: float = float(MenuKit.hud("toast_width", 420.0))
 	var row_h: float = float(MenuKit.hud("toast_row", 28.0))
-	var t: Label = _label(_scrip_anchor, ("+%d  %s" % [amount, text]) if amount > 0 else text, MenuKit.size("hud_toast"), SCRIP_COL, MenuKit.type_font())
+	var t: Label = _label(_scrip_anchor, text, MenuKit.size("hud_toast"), SCRIP_COL, MenuKit.type_font())
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	t.size = Vector2(tw_w, row_h)
 	t.position = Vector2(-tw_w - 10.0, -46 - row_h * float(slot % 5))

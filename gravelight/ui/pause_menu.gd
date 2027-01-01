@@ -33,7 +33,7 @@ const TIPS: PackedStringArray = [
 	"Sprint + CROUCH slides. Crouch again to cancel, JUMP out of it to slide-jump.",
 	"Hold USE at a wall gun you already own to buy ammo.",
 	"The Crucible forges a gun three times: V, VV and VVV.",
-	"Perk slots are capped at six (four under Classic Rules): pick the ones that fit the map.",
+	"The two perks you pick before round 1 survive every down. The more you use a perk, the higher the tier it starts at.",
 	"Rebuilt boards pay Scrip. Early rounds are for building.",
 	"A thrown knife and a grenade both count as 'something between you and the pack'.",
 ]
@@ -475,7 +475,7 @@ func _refresh_loadout() -> void:
 			tac = "%s × %d" % [str((wt.get("tactical", {}) as Dictionary).get(String(h.tactical_id), {}).get("name", h.tactical_id)), h.tactical_count]
 		_loadout.add_child(MenuKit.label("KIT", 20, MenuKit.VIOLET, true))
 		_loadout.add_child(MenuKit.label("   Melee: %s   ·   Lethal: %s × %d   ·   Tactical: %s" % [melee, lname, h.grenades, tac], 18))
-	_loadout.add_child(MenuKit.label("PERKS  (%d / %d slots)" % [PerkManager.capped_count(me), PerkManager.cap_for(me)], 20, MenuKit.VIOLET, true))
+	_loadout.add_child(MenuKit.label(("PERKS  (%d / %d slots)" % [PerkManager.capped_count(me), PerkManager.cap_for(me)]) if PerkManager.has_cap() else "PERKS  (%d)" % PerkManager.owned(me).size(), 20, MenuKit.VIOLET, true))
 	var md: MapData = MapData.for_map(GameState.map_id) if GameState.map_id != &"" and MapData.exists(GameState.map_id) else null
 	if MapState.current() != null and MapState.current().data != null:
 		md = MapState.current().data   # T-251: this match's rows (the machines stand where the deal put them)

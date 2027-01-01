@@ -25,6 +25,9 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _sprint_streak: int = 0
 var _cfg: Dictionary = {}
 var _holds: Dictionary = {}    # key -> true: the round can't end while any hold is set (pylon holdouts)
+## T-635: key -> true: the clock before a round stands while any of these is set (the perk pick before round 1). Whoever
+## sets one takes it out again, also when its map goes.
+var start_gate: Dictionary = {}
 ## Special (Bellringer) rounds and the Foreman schedule.
 var is_special_round: bool = false
 var next_special: int = 5
@@ -218,6 +221,8 @@ func _process(delta: float) -> void:
 	if not Net.is_authority():
 		return   # a co-op client mirrors the host's round state (NetMatch.on_state)
 	if state == State.BREAK:
+		if not start_gate.is_empty():
+			return
 		break_left -= delta
 		if not _warned and current_round + 1 == next_special and not EggMode.on() and break_left <= float(_cfg["special_round"].get("warning_seconds", 6.0)):
 			_warned = true

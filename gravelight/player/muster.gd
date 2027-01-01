@@ -185,10 +185,10 @@ static func unlocks_at_rank(rank_n: int) -> PackedStringArray:
 	for h: Dictionary in habit_rows():
 		for u2: Dictionary in h.get("unlock", []):
 			if int(u2.get("rank", -1)) == rank_n and rank_n > 1:
-				out.append("Starting perk: %s" % str(h.get("name", h["id"])))
+				out.append("Starting bonus: %s" % str(h.get("name", h["id"])))
 	for s: Dictionary in cfg().get("slots", []):
 		if int(s["rank"]) == rank_n and rank_n > 1:
-			out.append("Starting perk slot %d" % int(s["slots"]))
+			out.append("Starting bonus slot %d" % int(s["slots"]))
 	return out
 
 
@@ -255,7 +255,7 @@ static func summary(kit: Dictionary) -> String:
 	var names: PackedStringArray = []
 	for h: Variant in kit.get("habits", []):
 		names.append(habit_name(str(h)))
-	return "%s  ·  %s" % [pistol_name(str(kit.get("pistol", default_pistol()))), ", ".join(names) if not names.is_empty() else "no starting perks"]
+	return "%s  ·  %s" % [pistol_name(str(kit.get("pistol", default_pistol()))), ", ".join(names) if not names.is_empty() else "no starting bonuses"]
 
 
 ## The next few things rank opens, nearest first: [{rank, text}] (sidearms, habits, habit slots, then the cosmetic
@@ -269,10 +269,10 @@ static func upcoming(rank_n: int, count: int = 4) -> Array:
 	for h: Dictionary in habit_rows():
 		for u2: Dictionary in h.get("unlock", []):
 			if int(u2.get("rank", 0)) > rank_n:
-				rows.append({"rank": int(u2["rank"]), "text": "Starting perk: " + str(h.get("name", h["id"]))})
+				rows.append({"rank": int(u2["rank"]), "text": "Starting bonus: " + str(h.get("name", h["id"]))})
 	for s: Dictionary in cfg().get("slots", []):
 		if int(s["rank"]) > rank_n:
-			rows.append({"rank": int(s["rank"]), "text": "Starting perk slot %d" % int(s["slots"])})
+			rows.append({"rank": int(s["rank"]), "text": "Starting bonus slot %d" % int(s["slots"])})
 	for c: Dictionary in ProfileSave.unlock_rows():
 		if c.has("rank") and int(c["rank"]) > rank_n:
 			rows.append({"rank": int(c["rank"]), "text": str(c.get("name", c["id"])) + " (%s)" % str(c.get("kind", "")).replace("_", " ")})

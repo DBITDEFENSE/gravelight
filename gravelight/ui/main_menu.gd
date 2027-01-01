@@ -62,7 +62,7 @@ const LINK_HINTS: Dictionary = {
 	"Tank test": "Face a heavy tank with a Panzerschreck. Practice only.",
 	"Air travel test": "Take the controls or ride in a gunner seat. Practice only.",
 	"Main menu": "All game modes, your loadout, settings and extras.",
-	"Loadout": "Choose your starting pistol and your starting perks.",
+	"Loadout": "Choose your starting pistol, your two perma perks and your starting bonuses.",
 	"Customize": "Your Player Card: calling card, emblem, title, squad tag and showcase. What your squad sees.",
 	"Friends": "Your friend code, who is online and what they are playing. Join a friend's lobby or invite them to yours.",
 	"Store": "The Canteen: spend the Coupons you earn by playing on new camos, outfits, kill stamps and chalk marks. Nothing costs money.",

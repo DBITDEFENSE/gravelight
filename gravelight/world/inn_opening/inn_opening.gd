@@ -333,6 +333,8 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if phase == Phase.IDLE and GameState.has_flag(&"cutscene"):
 		return   # T-194: GRAVELIGHT ONE (or FOURTH DAY) plays first; the settled view, the card and the cue start after it
+	if phase == Phase.IDLE and PermaPerks.choosing(_map()):
+		return   # T-635: nobody is looking at the taproom behind the perk card
 	if _card_t >= 0.0:
 		_tick_card(delta)
 	if phase != Phase.IDLE or RoundManager.current_round != 0:

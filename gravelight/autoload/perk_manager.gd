@@ -41,6 +41,12 @@ extends Node
 ## CUTTHROAT KIRSCH (T-412, the knife tonic): its effect keys are read by Cutthroat (gravelight/player/cutthroat.gd)
 ##   from the knife code; this autoload only ticks its bleeds (_process) and clears them at a match start.
 
+## T-635 (the owner: "remove the cap to the amount of perks a player can have"): what perks.json "cap" 0 stands for: more
+## than there are perks, so every rule that compares with the cap goes on working and none of them ever refuses.
+const NO_CAP: int = 99
+
+## T-635: a perk reached a level on this player's profile (PermaPerks.level_for of its mastery).
+signal perk_levelled(perk_id: StringName, level: int)
 ## Emitted when the solo Second Wind machine has used its last self-revive and should leave.
 signal second_wind_retired
 ## Overclock Cordial accepted a reload (before the 0.15 s delay). GLBus.overclock_burst fires when it lands.
@@ -161,7 +167,7 @@ func has_perk(player: int, perk_id: StringName) -> bool:
 	return owned(player).has(perk_id)
 
 
-## The tonic cap for this match (T-081): perks.json "cap", or "classic_cap" when Classic Rules is on. Latched for the
+## The tonic cap for this match (T-081): perks.json "cap" (0: none, NO_CAP), or "classic_cap" when Classic Rules is on. Latched for the
 ## match (toggling Classic Rules mid-match doesn't move it; reset_match re-reads it).
 func base_cap() -> int:
 	if _base_cap < 0:
@@ -174,7 +180,13 @@ static func data_cap(classic: bool) -> int:
 	var t: Dictionary = GLData.table("perks")
 	if classic and t.has("classic_cap"):
 		return int(t["classic_cap"])
-	return int(t.get("cap", 6))
+	var n: int = int(t.get("cap", 0))
+	return n if n > 0 else NO_CAP
+
+
+## Whether this match limits how many tonics a player holds (Classic Rules only).
+func has_cap() -> bool:
+	return base_cap() < NO_CAP
 
 
 func cap_for(player: int) -> int:
@@ -280,6 +292,18 @@ func grant(player: int, perk_id: StringName, quiet: bool = false) -> void:
 	if not quiet:
 		GLBus.perk_bought.emit(player, perk_id)
 	GLBus.perks_changed.emit(player)
+
+
+## T-635: a perk picked before round 1: free, at the tier its level starts at, and kept through every down.
+func grant_perma(player: int, perk_id: StringName, tier: int = 1) -> void:
+	if not Net.is_authority() or perk_data(perk_id).is_empty():
+		return
+	grant(player, perk_id, true)
+	var t: int = clampi(tier, 1, top_tier(perk_id))
+	if t > tier_of(player, perk_id):
+		_tier_dict(player)[String(perk_id)] = t
+		perk_tier_changed.emit(player, perk_id, t)
+	seal(player, perk_id)
 
 
 ## Dev console: every perk, ignoring the cap, power and cost.
@@ -696,8 +720,27 @@ func add_mastery(perk_id: StringName, points: int) -> void:
 	if points <= 0 or perk_data(perk_id).is_empty():
 		return
 	var pm: Dictionary = ProfileSave.profile.get("perk_mastery", {})
-	pm[String(perk_id)] = int(pm.get(String(perk_id), 0)) + points
+	var was: int = int(pm.get(String(perk_id), 0))
+	pm[String(perk_id)] = was + points
 	ProfileSave.profile["perk_mastery"] = pm
+	var level: int = PermaPerks.level_for(was + points)
+	if level > PermaPerks.level_for(was):
+		_levelled(perk_id, level)
+
+
+## T-635: say it once in the match and on the results screen: the level, and the starting tier when it rose.
+func _levelled(perk_id: StringName, level: int) -> void:
+	perk_levelled.emit(perk_id, level)
+	var line: String = "%s  LEVEL %d" % [display_name(perk_id).to_upper(), level]
+	var tier: int = PermaPerks.tier_for(level)
+	if tier > PermaPerks.tier_for(level - 1):
+		line += "  ·  STARTS AT TIER %s" % tier_mark(tier)
+	if not ProfileSave.cur_match.is_empty():
+		(ProfileSave.cur_match["unlocks"] as Array).append("%s: level %d%s" % [display_name(perk_id), level,
+			", starts at tier %s" % tier_mark(tier) if tier > PermaPerks.tier_for(level - 1) else ""])
+	for hud: Node in (get_tree().get_nodes_in_group(&"hud") if is_inside_tree() else []):
+		if hud.has_method(&"toast"):
+			hud.call(&"toast", line)
 
 
 ## Whether this tier is unlocked. `pid` (T-320) is the player who would brew it: in co-op a tier opens when the host's

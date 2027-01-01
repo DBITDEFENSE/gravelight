@@ -96,10 +96,9 @@ func test_bonus_perk_is_outside_the_cap() -> void:
 	assert_eq(PerkManager.bonus_perk(PID), &"overclock_cordial")
 	assert_eq(PerkManager.capped_count(PID), 0)
 	var ids: Array[StringName] = [&"ironhide_stout", &"trigger_tonic", &"twin_barrel", &"marathon_malt", &"blastproof_bock", &"packmule_porter"]
-	for i: int in PerkManager.base_cap():
-		assert_eq(PerkManager.buy_for(PID, ids[i]), &"ok", String(ids[i]))
-	assert_eq(PerkManager.owned(PID).size(), PerkManager.base_cap() + 1, "a full cap bought + the bonus")
-	assert_eq(PerkManager.buy_for(PID, &"hawkeye_brandy"), &"cap")
+	for id: StringName in ids:
+		assert_eq(PerkManager.buy_for(PID, id), &"ok", String(id))
+	assert_eq(PerkManager.capped_count(PID), ids.size(), "the bonus is not counted")
 
 
 func test_bonus_perk_is_kept_on_a_down() -> void:

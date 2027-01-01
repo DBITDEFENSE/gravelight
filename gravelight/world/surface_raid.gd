@@ -100,6 +100,9 @@ func tick(dt: float) -> void:
 
 func _wave(index: int) -> void:
 	var count := wave_size(rules,RoundManager.current_round,departures,not rules.rope and _broken(previous))
+	var works: TrainWorks = train.get("works")   # T-637: the plates keep some of them off
+	if works != null:
+		count = maxi(1,count - works.fewer())
 	var seats := []
 	for n in train.riders.size():
 		if train.riders[n] > 0:
@@ -303,7 +306,8 @@ func _attack(row: Dictionary, z: Zombie) -> void:
 	if not row.hit and z._state_t >= rules.windup_s:
 		row.hit = true
 		if best <= rules.reach_m and budget.damage > 0:
-			nearest.take_hit(damage_left(budget,rules.hit_damage),z)
+			var works: TrainWorks = train.get("works")
+			nearest.take_hit(damage_left(budget,rules.hit_damage * (works.hit_mult() if works != null else 1.0)),z)
 			hits += 1
 
 func _leave(row: Dictionary) -> void:

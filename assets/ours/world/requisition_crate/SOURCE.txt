@@ -4,6 +4,6 @@ Source: tools_src/blender/world/requisition_crate.py (headless Blender 5.1: blen
 License: Ours (original work)
 Credit line: none required (original work)
 Format: GLB, metres, +Y up, front -Z; material slots named for MaterialLibrary / Mats keys (gravelight/world/world_art.gd)
-Downloaded: generated 2026-10-25 by Claude (T-094, UPDATE_05 section 5)
+Downloaded: generated 2027-01-01 by Claude (T-094, UPDATE_05 section 5)
 Files used: model.glb
-Notes: the mystery box: chest, lid on its hinges, the spot's chalk and lantern stake
+Notes: the mystery box: an iron-bound walnut strongbox, its vaulted lid, dial, clamps and cradle, the spot's chalk and lantern stake

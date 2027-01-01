@@ -7,6 +7,17 @@
  "drummer_after_uses_max": 12,
  "pity_first_pulls": 3,
  "move_beam_seconds": 20.0,
+ "reveal": {
+  "_doc": "T-636, presentation only (MysteryCrate): the guns run up through the light like the reel of a slot machine and the last one stays. reel_items: how many pass in one roll; reel_start_s: when they start to run (the clamps fall and the lid rises first); ease: how hard the reel brakes; spacing_m: between two of them. tease_s: how long before the end the light begins to take the colour of what is coming. colors: by the pool row's tier; wonder: the two wonder weapons. rattle_s: how often a shut box stirs by itself (a random wait between the two).",
+  "reel_items": 20,
+  "reel_start_s": 0.38,
+  "ease": 2.5,
+  "spacing_m": 0.46,
+  "tease_s": 1.0,
+  "colors": {"C": "#6f9fd0", "B": "#8a52ff", "A": "#ff9420", "wonder": "#3dffc8"},
+  "wonders": ["ashlight", "elmsfeuer"],
+  "rattle_s": [7.0, 15.0]
+ },
  "upgraded_maps": [
   "map01_kaltenbrunn"
  ],
