@@ -138,7 +138,21 @@ static func dress(src: Mesh, outfit: String = "", character: StringName = &"") -
 			elif col is Color and mat is StandardMaterial3D:
 				mat = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
 				(mat as StandardMaterial3D).albedo_color = col as Color
+			if slot == "sleeve" and person.has("arms") and mat is ShaderMaterial:
+				mat = _weathered(mat as ShaderMaterial, person["arms"])
 			m.surface_set_material(si, mat)
+	return m
+
+
+## T-629: a pale sleeve is the brightest thing on the screen, so the near one wears the winter (people.json `arms`:
+## sleeve_max_luma the linear luminance its cloth is held under, grime 0..1). The colour itself stays the survivor's or
+## the outfit's (base_color), so a dark outfit keeps its own value and only gets dirtier.
+static func _weathered(src: ShaderMaterial, cfg: Dictionary) -> ShaderMaterial:
+	var m: ShaderMaterial = src.duplicate() as ShaderMaterial
+	var c: Color = (m.get_shader_parameter("base_color") as Color).srgb_to_linear()
+	var luma: float = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722
+	m.set_shader_parameter("shade", minf(1.0, float(cfg.get("sleeve_max_luma", 1.0)) / maxf(luma, 0.001)))
+	m.set_shader_parameter("grime", clampf(float(cfg.get("grime", 0.0)), 0.0, 1.0))
 	return m
 
 

@@ -169,7 +169,21 @@ func test_fitted_builds_change_torso_without_rescaling_the_rig() -> void:
 	var b: Array = heavy.surface_get_arrays(1)
 	assert_eq(a[Mesh.ARRAY_BONES], b[Mesh.ARRAY_BONES])
 	assert_eq(a[Mesh.ARRAY_WEIGHTS], b[Mesh.ARRAY_WEIGHTS])
-	assert_eq(slim.surface_get_arrays(0)[Mesh.ARRAY_VERTEX], heavy.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+	# T-629: a build has its own jaw (anim.json builds.<build>.face). Everything from the cheekbones up, where the eyes,
+	# the hat and the headshot are, stays put, and the jaw of the thinnest and the heaviest are within 1.6 cm.
+	var face_a: PackedVector3Array = slim.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var face_b: PackedVector3Array = heavy.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	assert_eq(face_a.size(), face_b.size())
+	var skull := 0.0
+	var jaw := 0.0
+	for i in face_a.size():
+		var d := face_a[i].distance_to(face_b[i])
+		if face_a[i].y > 1.701:
+			skull = maxf(skull, d)
+		else:
+			jaw = maxf(jaw, d)
+	assert_eq(skull, 0.0, "the skull is the same on every build")
+	assert_between(jaw, 0.002, 0.016, "only the jaw differs")
 	var waist := 0
 	for i: int in a[Mesh.ARRAY_VERTEX].size():
 		var p: Vector3 = a[Mesh.ARRAY_VERTEX][i]

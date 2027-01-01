@@ -17,9 +17,10 @@
     "rim_color": "#aab6d0"
   },
   "wear": {
-    "_doc": "On top of the colour: blood = the range of the per-zombie stain amount on clothes, mouth and hands (0..1); stain_color the dried blood; dead = the range of how sunken the sockets, mouth and hands are and how dark the veins under the skin; frost_scale = how much of the map's standing rime (anim.json variation.frost_by_map, tuned on the old pale cloth) a dressed walker keeps: on a colour the full amount reads as white mould. A weapon's freeze is not scaled.",
+    "_doc": "On top of the colour: blood = the range of the per-zombie stain amount on clothes, mouth and hands (0..1); stain_color the dried blood; dead = the range of how sunken the sockets, mouth and hands are and how dark the veins under the skin; frost_scale = how much of the map's standing rime (anim.json variation.frost_by_map, tuned on the old pale cloth) a dressed walker keeps: on a colour the full amount reads as white mould. A weapon's freeze is not scaled. damp (T-629) = the range of how soaked the cloth is: darker and shinier at the hems, legs and shoulders.",
     "frost_scale": 0.3,
     "blood": [0.15, 0.9],
+    "damp": [0.35, 0.95],
     "stain_color": "#4a0d0b",
     "dead": [0.55, 1.0],
     "vein_color": "#27314a",

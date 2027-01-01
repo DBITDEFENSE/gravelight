@@ -244,7 +244,7 @@ merges `_web.json` (no LUT on Compatibility) and the file's own `web` block. `--
 
 | Map (`map_id`) | The grade | Frames |
 |---|---|---|
-| Crossroads Inn (`map00_crossroads`) | **frozen night**: Filmic at exposure 1.0 (was AGX 1.3), contrast 1.16, mono 0.50 (violet and red kept), split tone `#203238` → `#d9c9a8` at 0.3, ambient 0.7x, fog 0.022 `#10161f`, volumetric 0.030; the windows' warmth, the door lantern and the wreck's orange fire are the only warm things | `frames/map00_crossroads_before|after` |
+| Crossroads Inn (`map00_crossroads`) | **frozen night**: Filmic at exposure 1.0 (was AGX 1.3), contrast 1.16, mono 0.2 (violet, red, and since T-629 skin, firelight and wood kept), split tone `#1a2a3a` → `#c9d0d6` at 0.24, ambient 0.62x, fog 0.022 `#10161f`, volumetric 0.030; the windows' warmth, the door lantern and the wreck's orange fire are the only warm things | `frames/map00_crossroads_before|after` |
 | Kaltenbrunn (`map01_kaltenbrunn`) | **cold steel over salt and sodium**: Filmic, contrast 1.12, mono 0.40, split tone `#22303a` → `#d8c6a0` at 0.25, fog 0.012 / 0.020; zones (depth_grade.gd): surface `#384566` fill at 0.26, exposure 1.05, saturation 0.8; depths `#4f4538` fill at 0.6 (salt white lit sodium amber), exposure 1.2, saturation 0.86; Core `#42336b`, exposure 1.2, saturation 1.0 | `frames/map01_kaltenbrunn_*` |
 | Totenhafen (`map02_totenhafen`) | **storm green-grey**: Filmic at exposure 1.7 (was AGX 2.0), contrast 1.12, mono 0.45, split tone `#1f2b28` → `#b7c2b3` at 0.35, ambient 0.85x, fog 0.011 `#2a3a33`, volumetric 0.015 albedo `#b8c4bb`; the red battle lanterns kept | `frames/map02_totenhafen_*` |
 | Fernflug I Thalbach (`map04a_thalbach`) | **industrial ochre and soot**: Filmic 1.7, contrast 1.10, mono 0.50, split tone `#1f1a14` → `#cfa865` at 0.45 (brown shadows, not blue), ambient 0.85x, fog 0.011 `#3a2f26`, volumetric 0.015 albedo `#c9b89a` | `frames/map04a_thalbach_*` |
@@ -347,7 +347,7 @@ weapons at the firing hand's grip (`weapon_models.gd`'s frame).
 | Asset | Triangles | Textures | LODs |
 |---|---|---|---|
 | Viewmodel gun | ≤ 25 000 by default, ≤ 30 000 for key close-ups such as the M1911, ≤ 35 000 for wonder weapons | 2K set, 1K for attachments | none (always close) |
-| Zombie body | ≤ 8 000 + ≤ 3 000 per outfit kit piece | one 2K atlas per kit | LOD1 at 15 m (50%), LOD2 at 35 m (25%), impostor crowd past 24 active |
+| Zombie body | ≤ 8 000 + ≤ 3 000 per outfit kit piece | one 2K atlas per kit; 2K x 1K close-up per head (T-629) | LOD1 at 15 m (50%), LOD2 at 35 m (25%), impostor crowd past 24 active |
 | Hero character (squad, Jakub, the Cousins, the named people) | ≤ 20 000 (T-134; people.json budget.hero_tris 19 600) | 2K body + 1K head | LOD1 at 20 m |
 | Prop | 200–3 000 | 1K (512 small) | auto LOD (import preset) past 1 000 tris |
 | Tree | LOD0 ≤ 4 000, LOD1 ≤ 1 200, impostor card past 60 m | 1K bark + 1K branch atlas | required |

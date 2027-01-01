@@ -21,6 +21,11 @@ uniform float detail_mean = 0.5;
 uniform float albedo_amount = 0.6;
 uniform float normal_strength = 0.6;
 uniform float orm_amount = 0.5;
+// T-629: what a winter underground does to a pale sleeve. shade scales the cloth's own colour (Arms caps its luminance:
+// people.json arms.sleeve_max_luma); grime lays soot and old mud over it, deepest in the folds, darker and duller
+uniform float shade = 1.0;
+uniform float grime = 0.0;
+uniform vec3 grime_color : source_color = vec3(0.16, 0.13, 0.10);
 
 // the gore rework: blood on the hands and sleeves after a kill at arm's length (GoreFx.hands sets it, 0..1; it wears off)
 global uniform float gl_hand_blood;
@@ -92,6 +97,19 @@ void fragment() {
 		vec3 nz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
 		vec3 n_obj = normalize(nx.zyx * w.x + ny.xzy * w.y + nz.xyz * w.z);
 		NORMAL = normalize(mat3(VIEW_MATRIX) * (MODEL_NORMAL_MATRIX * n_obj));
+	}
+	col *= shade;
+	if (grime > 0.0) {
+		// broad smears, streaks along the arm, a fine speckle; the folds (the baked COLOR.r) hold the most
+		float broad = blood_noise(v_p * 13.0 + 3.1) * 0.65 + blood_noise(v_p * 31.0) * 0.35;
+		float streak = blood_noise(v_p * vec3(58.0, 9.0, 58.0) + 7.7);
+		float fleck = blood_noise(v_p * 210.0);
+		float fold = 1.0 - clamp(COLOR.r, 0.0, 1.0);
+		float g = smoothstep(0.34, 0.72, broad + fold * 0.9) * 0.75 + smoothstep(0.55, 0.85, streak) * 0.35;
+		g = clamp((g + fold * 0.6) * grime, 0.0, 0.92);
+		col = mix(col, min(col, grime_color * (0.55 + 0.6 * fleck)), g);
+		col *= 1.0 - 0.35 * grime * smoothstep(0.74, 0.9, fleck);
+		r = mix(r, 0.93, g * 0.7);
 	}
 	// Joint folds, seams and contact shadows are baked into close-up vertices.
 	col *= COLOR.rgb;

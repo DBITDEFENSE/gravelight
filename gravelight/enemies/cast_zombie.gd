@@ -108,6 +108,35 @@ static func _build_shape(source: Array, build: String) -> Array:
 	return out
 
 
+# T-629: the same painted head reads as another man when the jaw changes. Only the front of the lower face moves, in
+# rest space: the skull, the eyes, the ears, the hat and the seam at the throat stay where they are.
+static func _face_shape(source: Array, build: String) -> Array:
+	var cfg: Dictionary = (GLData.table("anim")["builds"].get(build, {}) as Dictionary).get("face", {})
+	if cfg.is_empty():
+		return source
+	var jaw := float(cfg.get("jaw", 1.0)) - 1.0
+	var cheek := float(cfg.get("cheek", 1.0)) - 1.0
+	var chin := float(cfg.get("chin_m", 0.0))
+	var skew := float(cfg.get("skew_m", 0.0))
+	var out := source.duplicate()
+	var vertices: PackedVector3Array = source[Mesh.ARRAY_VERTEX].duplicate()
+	var rest: PackedFloat32Array = source[Mesh.ARRAY_CUSTOM1].duplicate()
+	for i: int in vertices.size():
+		var p := vertices[i]
+		var k := smoothstep(1.55, 1.60, p.y) * (1.0 - smoothstep(1.665, 1.70, p.y)) * (1.0 - smoothstep(-0.02, 0.035, p.z))
+		if k <= 0.0:
+			continue
+		var low := 1.0 - smoothstep(1.615, 1.66, p.y)
+		p.x = p.x * (1.0 + k * lerpf(cheek, jaw, low)) + skew * k * low
+		p.y -= chin * k * low
+		vertices[i] = p
+		rest[i * 4] = p.x
+		rest[i * 4 + 1] = p.y
+	out[Mesh.ARRAY_VERTEX] = vertices
+	out[Mesh.ARRAY_CUSTOM1] = rest
+	return out
+
+
 static func assemble(torso: String, head: String, build: String = "medium") -> ArrayMesh:
 	var key := torso + "/" + head + "/" + build
 	if _pairs.has(key):
@@ -131,10 +160,10 @@ static func assemble(torso: String, head: String, build: String = "medium") -> A
 			var error := maxf(float(a[rank]), float(b[rank]))
 			shared[error] = face.lods[a[rank]] if i == 0 else cloth.lods[b[rank]]
 		var arrays: Array = surface.arrays
-		if i == 1 and build != "medium":
-			var shapes: Dictionary = cloth.get_or_add("shapes", {})
+		if i == 0 or build != "medium":
+			var shapes: Dictionary = surface.get_or_add("shapes", {})
 			if not shapes.has(build):
-				shapes[build] = _build_shape(arrays, build)
+				shapes[build] = _face_shape(arrays, build) if i == 0 else _build_shape(arrays, build)
 			arrays = shapes[build]
 		# Body widths change positions, never weights. Share the lazy binding
 		# cache across builds but always cut the actual displayed vertices.
@@ -150,6 +179,15 @@ static func assemble(torso: String, head: String, build: String = "medium") -> A
 	m.set_meta("lod_counts", [count, count])
 	_pairs[key] = m
 	return m
+
+
+## T-629: the close-up of a head, for the dead only (tools_src/blender/characters/cast/heads/build_heads.py), or null.
+## `-- --zombie-look=oldheads` keeps the whole-body atlas, for an A/B.
+static func head_texture(id: String) -> Texture2D:
+	var path := "res://assets/ours/characters/cast/heads/head_%s.png" % id
+	if "--zombie-look=oldheads" in OS.get_cmdline_user_args() or not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
 
 
 static func _slice(id: String, face: bool) -> Dictionary:
@@ -190,6 +228,10 @@ static func _slice(id: String, face: bool) -> Dictionary:
 		mat = ZombieBody.skin_material("glass" if id == "glasshide" else "base").duplicate() as ShaderMaterial
 		mat.set_shader_parameter("albedo_tex", src.texture)
 		mat.set_shader_parameter("use_maps", 1.0)
+		var close := head_texture(id)
+		if close != null:
+			mat.set_shader_parameter("head_map", true)
+			mat.set_shader_parameter("head_tex", close)
 	else:
 		mat = ZombieBody.kit_material(true).duplicate() as ShaderMaterial
 		mat.set_shader_parameter("cast_tex", src.texture)

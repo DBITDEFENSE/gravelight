@@ -530,6 +530,12 @@ uniform float normal_depth = 0.6;
 uniform float origin_bias = 0.09;
 // A portrait atlas supplies the finished skin colour. The infection mask is stored in COLOR.a.
 uniform bool cast_atlas = false;
+// T-629: a close-up of this head (2048 x 1024 over the atlas's head panel, cast/heads/head_<id>.png). The painted face
+// carries the character there, so the shared blotches, sores and socket shadows step back and let it show.
+uniform bool head_map = false;
+uniform sampler2D head_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable, hint_default_white;
+uniform float head_relief = 0.0016;
+uniform float head_overlay : hint_range(0.0, 1.0) = 0.35;
 // one instance, two surfaces, one per-instance buffer: the slots are fixed so the skin and the kit shader agree
 instance uniform vec4 inst_tint : source_color, instance_index(0) = vec4(1.0);
 instance uniform float inst_dirt : instance_index(1) = 0.3;
@@ -589,33 +595,53 @@ void fragment() {
 		alb.a = v_col.a;
 		if (cast_has_orm) { orm = texture(cast_orm, UV).rgb; }
 	}
+	float head = 0.0;
+	float head_h = 0.0;
+	float gore = 0.0;
+	float lips = 0.0;
+	if (head_map) {
+		vec2 hu = UV / vec2(0.640625, 0.3203125);
+		head = step(hu.x, 1.0) * step(hu.y, 1.0);
+		vec3 close = texture(head_tex, hu).rgb;
+		// the ears sit elsewhere on the atlas: they take the cheek's colour
+		vec3 cheek = textureLod(head_tex, vec2(0.38, 0.5), 6.0).rgb;
+		vec3 ear = cheek * clamp(dot(painted, vec3(0.333)) / 0.16, 0.45, 1.5) * 1.1;
+		painted = mix(ear, close, head);
+		head_h = dot(close, vec3(0.333)) * head;
+		float oval = (1.0 - smoothstep(0.17, 0.22, abs(hu.x - 0.5))) * smoothstep(0.16, 0.24, hu.y);
+		gore = smoothstep(0.015, 0.07, close.r - 2.1 * max(close.g, close.b)) * oval * head;
+		// the infection's origin mask is a 5 cm ball round the mouth: whole, it lights the jaw and hides the painted one
+		lips = smoothstep(0.7, 0.95, alb.a);
+		alb.a *= head_overlay * 0.4;
+	}
+	float over = head_map ? head_overlay : 1.0;
 	vec3 base = v_col.rgb * skin_mul * inst_tint.rgb * mix(vec3(mix(0.62, 1.1, n)), painted, use_maps);
 	// T-269: dead skin. The tone, bruise-coloured blotches, dark veins under the skin (the same cells the Nachtglas
 	// veins glow along), sunken sockets and mouth, blood on the mouth and the hands (the painted map's alpha).
 	float ridge = tri(ridge_tex, v_pos, v_nrm, 3.0).r;
 	float cell = tri(vein_tex, v_pos, v_nrm, 2.2).r;
 	float mouth_hands = alb.a * use_maps;
-	base *= inst_skin.rgb;
+	base *= mix(vec3(1.0), inst_skin.rgb, head_map ? 0.3 : 1.0);
 	float blotch = smoothstep(0.42, 0.74, (n - 0.62) * 1.25 + ridge * 0.5) * inst_skin.a * inst_mottle.a;
-	base = mix(base, inst_mottle.rgb * (0.7 + 1.4 * dot(base, vec3(0.333))), blotch * 0.75);
-	base = mix(base, dead_vein_color, (1.0 - smoothstep(0.0, 0.075, cell)) * 0.6 * inst_wear.y);
-	base = mix(base, socket_color, mouth_hands * 0.62 * inst_wear.y);
-	float bloody = mouth_hands * smoothstep(0.25, 0.75, n * 0.9 + mouth_hands * 0.35) * inst_wear.x;
+	base = mix(base, inst_mottle.rgb * (0.7 + 1.4 * dot(base, vec3(0.333))), blotch * 0.75 * over);
+	base = mix(base, dead_vein_color, (1.0 - smoothstep(0.0, 0.075, cell)) * 0.6 * inst_wear.y * over);
+	base = mix(base, socket_color, mouth_hands * 0.62 * inst_wear.y * over);
+	float bloody = mouth_hands * smoothstep(0.25, 0.75, n * 0.9 + mouth_hands * 0.35) * inst_wear.x * mix(1.0, over, 0.6);
 	base = mix(base, stain_color * mix(0.7, 1.3, n), bloody * 0.9);
 	float dirt = inst_dirt * (1.0 - smoothstep(0.0, 1.3, v_h)) * (0.4 + 0.6 * n);
 	base = mix(base, base * vec3(0.5, 0.42, 0.38), dirt);
 	// T-284: rot. Sores where the ridged noise and the cells agree: the skin goes green-black and wet there.
-	float sore = smoothstep(0.55, 0.8, ridge * 0.7 + (1.0 - smoothstep(0.0, 0.2, cell)) * 0.45 + n * 0.25) * inst_terror.z;
+	float sore = smoothstep(0.55, 0.8, ridge * 0.7 + (1.0 - smoothstep(0.0, 0.2, cell)) * 0.45 + n * 0.25) * inst_terror.z * over;
 	base = mix(base, rot_color * (0.6 + 0.8 * n), sore * 0.85);
 	// A shallow torn edge and darker wet centre. The same mask drives the
 	// indentation, ambient occlusion and gloss, even on a paint-only portrait.
-	float damage = decay_strength * clamp(0.28 + 0.55 * inst_wear.y + 0.4 * inst_terror.z, 0.0, 1.0);
+	float damage = decay_strength * clamp(0.28 + 0.55 * inst_wear.y + 0.4 * inst_terror.z, 0.0, 1.0) * mix(1.0, over, 0.7);
 	float cut = (1.0 - smoothstep(0.012, 0.10, cell)) * smoothstep(0.47, 0.78, ridge + (n - 0.8) * 0.8);
 	float wound = damage * smoothstep(0.24, 0.77, cut);
 	float scab = damage * smoothstep(0.06, 0.33, cut) - wound;
 	base = mix(base, base * vec3(0.68, 0.41, 0.36), scab);
 	base = mix(base, stain_color * (0.38 + 0.72 * ridge), wound);
-	bloody = max(bloody, wound);
+	bloody = max(max(bloody, wound), gore);
 	// the eyes: a small disc round each socket's centre in the rig's rest space (both builds and sexes share it)
 	vec3 ec = vec3(abs(v_pos.x), v_pos.y, v_pos.z);
 	float eye_d = length(ec - vec3(abs(eye_centre.x), eye_centre.y, eye_centre.z));
@@ -623,15 +649,16 @@ void fragment() {
 	float eye = (1.0 - smoothstep(radius * 0.45, radius, eye_d)) * step(0.001, inst_terror.x);
 	float orbit = 1.0 - smoothstep(0.013, 0.039, eye_d);
 	float muzzle = 1.0 - smoothstep(0.016, 0.045, length((ec - vec3(0.012, 1.64, -0.085)) * vec3(0.9, 1.3, 1.0)));
-	base = mix(base, socket_color, max(orbit, muzzle) * 0.82 * step(0.001, inst_terror.x));
+	base = mix(base, head_map ? base * 0.55 : socket_color, max(orbit, head_map ? 0.0 : muzzle) * 0.82 * step(0.001, inst_terror.x));
 	base = mix(base, vec3(0.02, 0.012, 0.01), eye * 0.85);
 	float up = clamp(v_nrm.y, 0.0, 1.0);
 	float frost = inst_frost * smoothstep(0.35, 0.9, n * 0.55 + up * 0.55);
 	base = mix(base, vec3(0.86, 0.9, 0.96), frost);
 	base = mix(base, vec3(0.03, 0.02, 0.02), clamp(inst_char * smoothstep(0.15, 0.75, n + inst_char * 0.4), 0.0, 1.0));
 	ALBEDO = base;
-	float wet = clamp(inst_terror.y * (bloody + mouth_hands * 0.6 + sore * 0.8) + eye, 0.0, 1.0);
-	ROUGHNESS = mix(roughness, 0.2, max(inst_fuel, frost * 0.6)) * mix(1.0, orm.g / max(roughness, 0.05), use_maps) * mix(1.0, 0.5, bloody) * mix(1.0, 0.22, wet);
+	float wet = clamp(inst_terror.y * (bloody + mouth_hands * 0.6 + lips * 0.5 + sore * 0.8) + eye, 0.0, 1.0);
+	ROUGHNESS = mix(roughness, 0.2, max(inst_fuel, frost * 0.6)) * mix(1.0, orm.g / max(roughness, 0.05), use_maps) * mix(1.0, 0.34, bloody) * mix(1.0, 0.22, wet);
+	SPECULAR = mix(0.5, 0.72, max(bloody, wet * 0.6));
 	METALLIC = max(metallic, cast_has_orm ? orm.b : 0.0);
 	if (cast_has_normal) {
 		NORMAL = detail_normal(cast_normal, UV, NORMAL, VERTEX, normal_depth);
@@ -642,7 +669,7 @@ void fragment() {
 		// One additional filtered noise sample. Its fine grain fades into the
 		// mip chain before it can sparkle on a distant face.
 		float grain = texture(noise_tex, UV * 18.0).r - 0.85;
-		float relief = grain * 0.00034 + ridge * 0.00038 + scab * 0.0008 - wound * 0.0016;
+		float relief = grain * 0.00034 + ridge * 0.00038 + scab * 0.0008 - wound * 0.0016 + head_h * head_relief;
 		NORMAL = skin_relief(NORMAL, VERTEX, relief * surface_detail);
 		ROUGHNESS = clamp(ROUGHNESS + surface_detail * (grain * 0.32 + (ridge - 0.5) * 0.09 + dirt * 0.12 + scab * 0.15), 0.10, 0.98);
 	}
@@ -657,6 +684,7 @@ void fragment() {
 	float cr_edge = smoothstep(thr - 0.05, thr, ridge) * (1.0 - cr);
 	// veins: cellular edges under the skin, pulsing with the map's hum
 	float vein = (1.0 - smoothstep(0.0, 0.09, cell)) * 0.55 * mix(1.0, 0.45 + 0.9 * alb.a, use_maps);
+	if (head_map) { vein *= 0.5; }
 	float pulse = 0.35 + hum_pulse * gl_hum;
 	vec3 em = crack_color * cr * crack_energy * gl_round_k + crack_edge * cr_edge * crack_energy * 0.35 * gl_round_k
 		+ vein_color * vein * vein_energy * pulse * (0.35 + 0.65 * gl_round_k);
@@ -734,7 +762,7 @@ instance uniform vec4 inst_cloth : instance_index(6) = vec4(0.0);
 instance uniform vec4 inst_cloth2 : instance_index(7) = vec4(0.0);
 instance uniform vec4 inst_accent : instance_index(8) = vec4(0.0);
 instance uniform vec4 inst_pattern : instance_index(9) = vec4(0.0);   // rgb the pattern's colour, a 1 stripes / 2 check / 3 dots
-instance uniform vec4 inst_wear : instance_index(10) = vec4(0.0);    // x blood stains, z their layout
+instance uniform vec4 inst_wear : instance_index(10) = vec4(0.0);    // x blood stains, z their layout, w how wet the cloth is (T-629)
 uniform vec3 stain_color = vec3(0.07, 0.004, 0.003);
 uniform float min_light = 0.0;
 uniform float rim = 0.0;
@@ -825,6 +853,11 @@ void fragment() {
 	if (cast_atlas) {
 		// Keep the painted seams, folds and wear under an outfit dye. Plain kit keeps its atlas colours.
 		vec3 paint = texture(cast_tex, UV).rgb;
+		// T-629: some coats were painted on a living man. On the dead, the bare throat and hands lose the blood in them.
+		float bare = decay_strength * (1.0 - step(0.01, v_col.a)) * max(smoothstep(1.40, 1.46, v_pos.y) * (1.0 - smoothstep(0.085, 0.11, abs(v_pos.x))),
+			smoothstep(0.21, 0.24, abs(v_pos.x)) * (1.0 - smoothstep(0.90, 0.95, v_pos.y)));
+		bare *= smoothstep(0.25, 0.55, (paint.r - paint.b) / max(paint.r, 0.01));
+		paint = mix(paint, dot(paint, vec3(0.2126, 0.7152, 0.0722)) * vec3(1.02, 0.95, 0.84), bare * 0.8);
 		float value = clamp(dot(paint, vec3(0.2126, 0.7152, 0.0722)) / 0.18, 0.1, 3.5);
 		base = mix(paint, colour * value, v_col.a);
 		// Portrait eyes use a broad socket vertex mask with a small luminous core.
@@ -907,7 +940,15 @@ void fragment() {
 		float thr = 1.22 - 0.6 * inst_wear.x;
 		float st = smoothstep(thr, thr + 0.07, 0.5 + 0.42 * blob + (n - 0.86) * 0.45 + 0.3 * chest);
 		base = mix(base, stain_color * mix(0.7, 1.2, n), st * 0.88);
-		material_roughness = mix(material_roughness, 0.42, st * 0.5);
+		material_roughness = mix(material_roughness, 0.24, st * 0.8);
+	}
+	// T-629: they came up out of wet ground. Soaked cloth is darker and takes a low shine: the hems and the legs most,
+	// then the shoulders the rain falls on, in patches. 0 on everyone who is not one of the dead.
+	if (inst_wear.w > 0.0) {
+		float soak = (1.0 - smoothstep(0.15, 1.05, v_h)) * 0.8 + clamp(v_nrm.y, 0.0, 1.0) * 0.45 + (n - 0.84) * 1.6 + 0.12;
+		float damp = inst_wear.w * smoothstep(0.15, 0.6, soak) * (1.0 - step(0.01, emit)) * (1.0 - material_metal);
+		base *= mix(1.0, 0.66, damp);
+		material_roughness = mix(material_roughness, 0.3, damp * 0.75);
 	}
 	float up = clamp(v_nrm.y, 0.0, 1.0);
 	// (T-269: a gear piece's metal takes no rime: a helmet is on this shader now and was not frosted before)

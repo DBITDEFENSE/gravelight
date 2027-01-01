@@ -426,6 +426,7 @@ static func generate(clip: String) -> Animation:
 	var root_pos: int = a.add_track(Animation.TYPE_POSITION_3D)
 	a.track_set_path(root_pos, NodePath("Skel:Root"))
 	var hips_rest: Vector3 = ZombieRig.rest_offset("Hips")
+	var jaw_open: float = float(cfg().get("jaw_open", 1.0))
 	for i: int in steps:
 		var t: float = minf(length, float(i) / hz)
 		if i == steps - 1:
@@ -433,6 +434,8 @@ static func generate(clip: String) -> Animation:
 		var pose: Dictionary = sampler.call(t)
 		for b: String in _bones:
 			var e: Vector3 = pose.get(b, Vector3.ZERO)
+			if b == "Jaw":   # T-629: the poses say how far it is open (+); on this rig that is a -X turn, and +X pushed the chin up over the lips
+				e.x *= -jaw_open
 			a.rotation_track_insert_key(tracks[b], t, Quaternion.from_euler(e))
 		a.position_track_insert_key(hips_pos, t, hips_rest + (pose.get("hips_pos", Vector3.ZERO) as Vector3))
 		a.position_track_insert_key(root_pos, t, pose.get("root", Vector3.ZERO) as Vector3)

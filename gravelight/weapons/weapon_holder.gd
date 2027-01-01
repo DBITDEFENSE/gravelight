@@ -1932,6 +1932,7 @@ var _cycle_ejected: bool = false
 var _cycle_weapon: StringName = &""   # T-354: the gun the cycle's case came from (a swap flushes it)
 var _blowback_t: float = 0.0
 var _throw_t: float = 0.0
+var _support_b: float = 1.0          # T-629: 1 while the left hand is on the gun (the arm comes from under it)
 var _hand_r: Node3D
 var _hand_l: Node3D
 var _arm_r: Array[MeshInstance3D] = []
@@ -2675,7 +2676,8 @@ func _lh_basis() -> Basis:
 	if _lh_axis == "y":
 		return Basis(Vector3.UP, _gn(fit, "support_yaw_rad"))
 	var b: Basis = Basis(Vector3(0, 1, 0), Vector3(0, 0, -1), Vector3(-1, 0, 0))
-	return Basis(Vector3.BACK, _gn(fit, "support_roll_rad")) * b
+	# (T-629: support_back_rad turns the wrist toward the shooter, so the forearm has a way down and back)
+	return Basis(Vector3.UP, _gn(fit, "support_back_rad")) * Basis(Vector3.BACK, _gn(fit, "support_roll_rad")) * b
 
 
 ## Two-bone IK: returns the elbow position for a shoulder->hand chain with a pole direction.
@@ -2707,11 +2709,12 @@ static func _place_limb(m: MeshInstance3D, a: Vector3, b: Vector3) -> void:
 ## Poses one arm: hand at `hand_xf` (fist frame, see WeaponModels.hand_mesh), forearm cuff/rolled sleeve
 ## from the wrist toward the IK elbow, then sleeve limbs to the fixed shoulder.
 func _pose_arm(hand_node: Node3D, limbs: Array[MeshInstance3D], forearm: MeshInstance3D, hand_xf: Transform3D,
-		shoulder: Vector3, side: float, grip_radius: float, watch_lift: float = 0.0) -> void:
+		shoulder: Vector3, side: float, grip_radius: float, watch_lift: float = 0.0, pole: Vector3 = Vector3.ZERO) -> void:
 	hand_node.transform = hand_xf
 	var joint := WeaponModels.hand_wrist(side < 0.0, grip_radius)
 	var wrist: Vector3 = hand_xf * joint
-	var elbow: Vector3 = _solve_elbow(shoulder, wrist, UPPER_ARM, FOREARM, ELBOW_POLE * Vector3(side, 1, 1))
+	var bend: Vector3 = pole if pole != Vector3.ZERO else ELBOW_POLE * Vector3(side, 1, 1)
+	var elbow: Vector3 = _solve_elbow(shoulder, wrist, UPPER_ARM, FOREARM, bend)
 	var dir: Vector3 = (elbow - wrist).normalized()
 	# A close weapon can put the pole on the palm side of the wrist. Limit
 	# the visible bend and let the upper sleeve take up the difference.
@@ -3089,8 +3092,16 @@ func _animate(delta: float, sprinting: bool) -> void:
 			# hand and the grenade keep the hand; a melee swing does too unless the asker outranks it (the shield).
 			lh = _offhand_pose(delta, lh, lh_override == null and (not melee or _offhand_top_priority() >= int(_gn(gf.get("offhand", {}), "over_melee_priority"))))
 			watch_lift = smoothstep(0.0, 1.0, _watch_lift)
-		_pose_arm(_hand_l, _arm_l, _forearm_l, lh, SHOULDER_L, -1.0,
-				_lh_radius if not (_cooking or _throw_t > 0.0) else 0.03, watch_lift)
+		# T-629: on a gun the support arm comes up from under it (gunfeel.json viewmodel_fit support_shoulder_m /
+		# support_pole), so the sleeve no longer crosses the picture from the side; off the gun (a throw, a swing, the
+		# off-hand's own poses) it has its old reach back
+		var fit: Dictionary = gf.get("viewmodel_fit", {})
+		var busy: bool = _cooking or _throw_t > 0.0 or melee
+		_support_b = move_toward(_support_b, 0.0 if busy else 1.0, delta * 7.0)
+		var under: float = smoothstep(0.0, 1.0, _support_b) * (1.0 - smoothstep(0.0, 1.0, _oh_b))
+		_pose_arm(_hand_l, _arm_l, _forearm_l, lh, SHOULDER_L.lerp(_gv(fit, "support_shoulder_m"), under), -1.0,
+				_lh_radius if not (_cooking or _throw_t > 0.0) else 0.03, watch_lift,
+				(ELBOW_POLE * Vector3(-1, 1, 1)).lerp(_gv(fit, "support_pole"), under))
 		_hand_r.visible = _model != null or melee
 		_forearm_r.visible = _hand_r.visible
 		for a: MeshInstance3D in _arm_r:

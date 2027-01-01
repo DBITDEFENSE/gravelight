@@ -1,0 +1,8 @@
+Title: GRAVELIGHT close-up head maps for the dead (T-629)
+Authors: GRAVELIGHT project
+Source: the head panel of our own char_<id>.glb atlases; the face re-rendered at higher resolution with Seedream 4.5 (Higgsfield) from our own painting, then fitted back by tools_src/blender/characters/cast/heads/build_heads.py
+License: Ours (original project assets)
+Credit line: GRAVELIGHT
+Format: PNG, 2048 x 1024, sRGB
+Files used: head_*.png
+Game use: gravelight/enemies/cast_zombie.gd (the undead's face material only; living people keep their atlas)

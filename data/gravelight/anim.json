@@ -121,6 +121,7 @@
   "stagger": {"damage_fraction": 0.4},
   "knockdown": {"kinds": ["explosive"], "weapons": ["glass_shard"], "min_fraction": 0.08, "down_seconds": 0.9, "getup_seconds": 1.0},
   "foot_ik": {"range_m": 15.0, "off_m": 25.0, "ray_up": 0.5, "ray_down": 0.9, "max_hip_drop": 0.32, "blend": 12.0, "max_foot_tilt_deg": 35.0, "tilt_step_limit_m": 0.12},
+  "jaw_open": 0.65,
   "look_at": {"range_m": 25.0, "cone_deg": 60.0, "smooth_s": 0.2},
   "lod": {"full_m": 15.0, "half_m": 35.0, "ik_off_m": 25.0, "t283": {"full_m": 12.0, "half_m": 30.0}},
   "attack": {
@@ -193,10 +194,10 @@
   },
   "vocals": {"breath_every": [3.5, 8.0], "sprint_every": [2.5, 3.5], "attack_snarl_db": -2.0, "rip_db": -4.0},
   "builds": {
-    "_doc": "Base bodies: 3 builds x 2 heights, male and female. w = width scale on the skin cylinders, h = pivot scale.",
-    "thin": {"w": 0.86, "shoulder": 0.95},
-    "medium": {"w": 1.0, "shoulder": 1.0},
-    "heavy": {"w": 1.14, "shoulder": 1.06},
+    "_doc": "Base bodies: 3 builds x 2 heights, male and female. w = width scale on the skin cylinders, h = pivot scale. face (T-629, the dead only) = the lower face, in rest space: jaw and cheek are width scales, chin_m a drop, skew_m a jaw set to one side.",
+    "thin": {"w": 0.86, "shoulder": 0.95, "face": {"jaw": 0.93, "cheek": 0.9, "chin_m": 0.007, "skew_m": -0.002}},
+    "medium": {"w": 1.0, "shoulder": 1.0, "face": {"jaw": 1.0, "cheek": 0.97, "chin_m": 0.0, "skew_m": 0.0045}},
+    "heavy": {"w": 1.14, "shoulder": 1.06, "face": {"jaw": 1.1, "cheek": 1.06, "chin_m": -0.002, "skew_m": 0.0}},
     "heights": [0.95, 1.04],
     "female": {"w": 0.92, "shoulder": 0.88, "hip": 1.08}
   },

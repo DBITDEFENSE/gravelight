@@ -7,9 +7,9 @@
  "adjust": {
   "brightness": 1.0,
   "contrast": 1.16,
-  "saturation": 0.92
+  "saturation": 0.96
  },
- "mono": 0.34,
+ "mono": 0.2,
  "keep": [
   {
    "hue": 268,
@@ -28,12 +28,22 @@
     0.6,
     0.85
    ]
+  },
+  {
+   "_doc": "T-629 (the owner: 'Ease off the gray'): skin, firelight and wood keep their own colour",
+   "hue": 28,
+   "width": 22,
+   "amount": 0.6,
+   "sat": [
+    0.3,
+    0.5
+   ]
   }
  ],
  "tint": {
   "shadows": "#1a2a3a",
   "highlights": "#c9d0d6",
-  "amount": 0.3
+  "amount": 0.24
  },
  "ambient": {
   "energy_scale": 0.62
@@ -100,8 +110,8 @@
   },
   {
    "hue": 8,
-   "width": 15,
-   "amount": 0.6,
+   "width": 12,
+   "amount": 0.55,
    "max_sat": 0.55
   },
   {

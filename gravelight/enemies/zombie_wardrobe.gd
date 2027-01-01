@@ -172,7 +172,7 @@ static func look_params(map_id: String, kit: String, look: int) -> Dictionary:
 		var tone: Array = s.get("tone", [1.0, 1.0, 1.0])
 		out["inst_skin"] = Color(float(tone[0]), float(tone[1]), float(tone[2]), clampf(float(s.get("mottle", 0.4)), 0.0, 1.0))
 	out["inst_wear"] = Color(_range(wear.get("blood"), 0.15, 0.9, rand01(look, 3)), _range(wear.get("dead"), 0.55, 1.0, rand01(look, 4)),
-		rand01(look, 6), 0.0)
+		rand01(look, 6), _range(wear.get("damp"), 0.0, 0.0, rand01(look, 7)))
 	return out
 
 
