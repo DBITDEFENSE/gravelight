@@ -336,7 +336,7 @@ func _update_center(s: NetMatch) -> void:
 		if _spec_card.visible:
 			_spec_card.texture = PlayerCard.for_pid(sp, PlayerCard.Size.MEDIUM, Time.get_ticks_msec() / 1000.0)
 	else:
-		_center.text = ""
+		_center.text = s.waiting_line()   # T-634: who the match waits for before round 1
 
 
 ## T-297: a name cut with "..." so `name + suffix` fits `max_w` pixels (usernames run to 24 letters; the scoreboard's

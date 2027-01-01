@@ -4,7 +4,7 @@
   "max_players": 4,
   "default_join_ip": "127.0.0.1",
   "connect_timeout_seconds": 8.0,
-  "load_timeout_seconds": 45.0,
+  "load_timeout_seconds": 180.0,
   "enet_live": [32,5000,30000],
   "enet_drain_s": 6.0,
   "enet_loading": [32,90000,120000],

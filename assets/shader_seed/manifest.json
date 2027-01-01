@@ -1,11 +1,11 @@
 {
     "_doc":  "T-596: the game\u0027s shaders, compiled (tools/shader_seed/build_seed.ps1 wrote this folder; do not edit it by hand). The game and the launcher copy what a player\u0027s shader cache lacks before the first start. Build it again when materials, shaders or the engine version change.",
     "api":  "vulkan",
-    "id":  "73b92c784a45d129",
+    "id":  "c5d74c4034b4ae86",
     "engine":  "4.7.2.stable.official.ed1daf0bf",
-    "built":  "2026-12-29",
-    "files":  525,
-    "bytes":  110082376,
+    "built":  "2027-01-01",
+    "files":  558,
+    "bytes":  120934784,
     "runs":  [
                  "menu",
                  "load front_inn",

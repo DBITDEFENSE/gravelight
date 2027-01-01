@@ -223,6 +223,7 @@ difference under that is not a result. DECISIONS T-595 to T-598 have the reasons
 8. **A cold start:** `powershell -File tools\shader_seed\build_seed.ps1 -VerifyOnly` plays the runs of
    `tools/shader_seed/runs.json` with an empty user folder that holds only the shipped shader seed, and says for
    each how it ended and how many shaders it still compiled. Without `-VerifyOnly` it builds the seed first.
+   `tools\shader_seed\top_up.ps1` only adds what is missing (T-634); `-Check` only says what is.
 9. **A texture's look before and after an import change:** `gravelight/tools_src/probe_texture_sets.tscn --
    --out=<dir>` draws every surface texture set on a lit panel, near (a texel a pixel) and far; `--compare=<a>,<b>`
    gives the difference per picture. `python -I tools/texture_presets.py` lists the surface textures whose import

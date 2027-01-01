@@ -15,6 +15,7 @@ This project now boots directly into CLAUDE ZOMBIES. See README.md for both stan
 ## Save credits (owner, 2026-12-20)
 The owner's usage is limited. Where an older order, or the standing rules in UPDATE 39 and 40, asks for more than this, this section wins. The features an order asks for, and checks written for one of those features, still count.
 - **Tests:** while working, run only the tests and smokes for what you changed. Run the full unit suite once before a merge to `master`, and every smoke once at the end of a work order. After a failure, rerun only what failed. Print the failures and the totals, not whole logs.
+- **Shaders:** before a push to `master` that touched a material, a shader or a model, run `tools\shader_seed\top_up.ps1` on the owner's PC (hidden window). A shader missing from the seed crashes other players' loads (T-634).
 - **Trailers and wiki:** not on every merge. At most one trailer and one wiki refresh, when the whole work order is finished.
 - **T-numbers:** only for calls that change design, balance, look or performance. Keep each to a few lines.
 - **Bots and Easter eggs:** one completed bot run is enough, and only when that egg or the bot planner changed. No 3-of-5 soaks.

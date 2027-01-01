@@ -307,3 +307,17 @@ func test_bots_in_the_roster_dont_block_ready_and_are_named() -> void:
 func test_offline_is_never_webrtc() -> void:
 	assert_false(Net.is_webrtc())
 	assert_eq(Net.transport, Net.Transport.ENET)
+
+
+## T-634: the HUD says who a match waits for, and the host waits longer than a slow PC's load. Offline, and once the
+## match runs, there is nothing to say.
+func test_the_squad_is_told_who_is_still_loading() -> void:
+	assert_eq(NetMatch.wait_text(PackedStringArray(["Peg"]), 72.4), "Waiting for Peg to load   1:12")
+	assert_eq(NetMatch.wait_text(PackedStringArray(["Peg", "Wren"]), 5.0), "Waiting for Peg and Wren to load   0:05")
+	assert_eq(NetMatch.wait_text(PackedStringArray(), 5.0), "")
+	var s: NetMatch = NetMatch.new()
+	assert_eq(s.waiting_line(), "", "offline")
+	s.begun = true
+	assert_eq(s.waiting_line(), "", "running")
+	s.free()
+	assert_gte(float(GLData.table("net").get("load_timeout_seconds", 0.0)), 150.0, "a first load took 145 s on a fast PC (T-596)")

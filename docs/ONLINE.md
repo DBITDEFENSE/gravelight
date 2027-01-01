@@ -21,6 +21,9 @@ player and a desktop player can play together.
 ### If something goes wrong
 - **"Couldn't connect to that lobby (timed out after 15 s)."** The two computers couldn't reach each other (see
   "Known limits"). You're back on the lobby screen; try again, or try the other person hosting.
+- **"Waiting for ... to load."** The match starts when everyone's map is in, or after 3 minutes without the last one,
+  who then joins the running match. If a player never arrives, their game probably closed or hung: ask for the newest
+  file in `%LOCALAPPDATA%\ClaudeZombies\game\logs`.
 - **"The host left the match."** The host quit or closed the lobby: the match ends for everyone (there is no host
   migration). You land back on the lobby screen.
 - **Your own connection dropped** ("Lost the connection to the host."): the lobby screen shows **Rejoin the match**

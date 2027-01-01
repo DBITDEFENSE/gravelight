@@ -84,7 +84,8 @@ var _sqpuppets: Dictionary = {}       # client: soldier net_id -> Soldier puppet
 var _clock: Dictionary = {}        # sender key -> clock offset (ms)
 var _latest: Dictionary = {}       # host: pid -> [t, pos, yaw, pitch, flags] newest state from that client
 var _loaded: Dictionary = {}       # host: pid -> true once its map is ready
-var _load_wait: float = 0.0
+var _load_wait: float = 0.0        # both sides: seconds on the map before the match began (T-634: the client counts too)
+var _host_seen: bool = false       # T-634: client: the host's map is in (its first snapshot arrived)
 var _inv_sig: String = ""
 var _inv_ammo: int = 0
 var _inv_t: float = 0.0
@@ -212,13 +213,45 @@ func _tick_bleed(delta: float) -> void:
 
 
 func _all_loaded() -> bool:
+	return still_loading().is_empty()   # bots (peer 0) and dropped players never report in
+
+
+## T-634: the players whose maps are not in yet (never a bot or a player who dropped).
+func still_loading() -> Array[int]:
+	var out: Array[int] = []
 	for pid: int in Net.player_ids():
 		if pid != Net.local_player_id() and not _loaded.has(pid) and Net.peer_of(pid) > 1:
-			return false   # bots (peer 0) and dropped players never report in
-	return true
+			out.append(pid)
+	return out
+
+
+## T-634: what the squad is waiting for before round 1, for the HUD ("" once the match runs, and while rejoining).
+## The host names who is still loading; a client names the host until its first snapshot, then the others.
+func waiting_line() -> String:
+	if begun or _shut or not Net.is_online() or Net.rejoining:
+		return ""
+	var names: PackedStringArray = []
+	if Net.is_host():
+		for pid: int in still_loading():
+			names.append(Net.label_name(pid))
+	elif not _host_seen:
+		names.append(Net.label_name(1))
+	else:
+		names.append("the others")
+	return wait_text(names, _load_wait)
+
+
+static func wait_text(names: PackedStringArray, seconds: float) -> String:
+	if names.is_empty():
+		return ""
+	return "Waiting for %s to load   %d:%02d" % [" and ".join(names), int(seconds) / 60, int(seconds) % 60]
 
 
 func _begin() -> void:
+	var late: PackedStringArray = []
+	for pid: int in still_loading():
+		late.append(Net.label_name(pid))
+	print("[net] the match begins after %.0f s on the map%s" % [_load_wait, ", without %s (still loading)" % ", ".join(late) if not late.is_empty() else ""])
 	begun = true
 	Net._rpc_begin.rpc()
 	map.start_rounds()
@@ -228,6 +261,7 @@ func on_client_loaded(pid: int) -> void:
 	if _loaded.has(pid):
 		return
 	_loaded[pid] = true
+	print("[net] player %d's map is in, %.0f s after the host's" % [pid, _load_wait])
 	if begun:
 		resync_peer(pid)   # a rejoin (T-138): the match is already running
 
@@ -1206,6 +1240,8 @@ var _loaded_retry: float = -1.0
 
 
 func _client_tick(delta: float) -> void:
+	if not begun:
+		_load_wait += delta
 	# The client's first reliable report can reach Net while the host is
 	# between maps. Retry once a second only until begin acknowledges it.
 	if not begun and _loaded_retry >= 0.0:
@@ -1316,6 +1352,7 @@ func _check_bot_inventories(delta: float) -> void:
 
 
 func on_players(data: PackedByteArray) -> void:
+	_host_seen = true
 	if data.size() < 5:
 		return
 	var b: StreamPeerBuffer = StreamPeerBuffer.new()

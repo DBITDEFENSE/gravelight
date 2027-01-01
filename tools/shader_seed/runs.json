@@ -3,6 +3,9 @@
   "runs": [
     {"name": "menu", "engine": "--quit-after 900", "scene": "res://gravelight/ui/main_menu.tscn", "args": ""},
     {"name": "load front_inn", "scene": "res://gravelight/tools_src/probe_load.tscn", "args": "--map=front_inn --preset=high --card"},
+    {"name": "load front_inn ultra", "scene": "res://gravelight/tools_src/probe_load.tscn", "args": "--map=front_inn --preset=ultra --card"},
+    {"name": "load front_inn medium", "scene": "res://gravelight/tools_src/probe_load.tscn", "args": "--map=front_inn --preset=medium --card"},
+    {"name": "load front_inn low", "scene": "res://gravelight/tools_src/probe_load.tscn", "args": "--map=front_inn --preset=low --card"},
     {"name": "fight front_inn high", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=front_inn --preset=high --mix=high --kills=2 --tank --secs=40"},
     {"name": "fight front_valley high", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=front_valley --preset=high --mix=high --kills=2 --secs=40"},
     {"name": "fight front_harbour high", "scene": "res://gravelight/tools_src/perf_marks.tscn", "args": "--map=front_harbour --preset=high --mix=high --kills=2 --secs=40"},

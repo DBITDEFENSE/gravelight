@@ -426,6 +426,7 @@ func _drop_rtc() -> void:
 
 
 func _on_rtc_failed(reason: String) -> void:
+	print("[net] the connection could not be set up: %s" % reason)
 	if is_client() and local_pid == 0:
 		leave(reason)
 		join_failed.emit(reason)
@@ -666,6 +667,7 @@ func _process(delta: float) -> void:
 			var msg: String = "No answer from the host (timed out)."
 			if transport == Transport.WEBRTC:
 				msg = "Couldn't connect to that lobby (timed out after %d s)." % int(GLData.table("online").get("connect_timeout_s", 15))
+			print("[net] client: %s" % msg)
 			leave(msg)
 			join_failed.emit(msg)
 	if is_host() and bool(play_again.get("open", false)) and Time.get_ticks_msec() > int(play_again.get("left_ms", 0)):
@@ -699,6 +701,7 @@ func _front_transport(peer: int, loading: bool) -> void:
 
 
 func _on_peer_connected(peer: int) -> void:
+	print("[net] %s: connected to a %s" % ["host" if is_host() else "client", "player" if is_host() else "host" if peer == 1 else "player"])
 	if is_host() and in_match and not GameState.world_links.is_empty():
 		_front_transport(peer,true)
 
@@ -712,6 +715,7 @@ func _on_peer_disconnected(peer: int) -> void:
 	if _rtc != null:
 		_rtc.forget_peer(peer)
 	var pid: int = pid_of_peer(peer)
+	print("[net] host: player %d's connection closed%s" % [pid, " in a match" if in_match else ""])
 	_peer_pid.erase(peer)
 	if pid == 0 or not roster.has(pid):
 		return
