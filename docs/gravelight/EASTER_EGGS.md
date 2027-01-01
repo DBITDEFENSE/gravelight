@@ -210,6 +210,7 @@ After the ending, the match **continues** (classic). The round number keeps clim
   3. **H_LAB:** on the nursery dresser (it requires power and Lab Wing access).
 - Each cylinder hums faintly within 4 m (audio tell). Interact → a short "cylinder spin-up" sound and the counter goes up (no HUD; the character says a line: `*_SONG_CYL_*`).
 - When all 3 are found, the **original song "Lanterns Down Below"** plays over the map's ambient bus (it ducks the score, not the SFX). It lasts ~3 min; no gameplay change. Track credit: "placeholder audio." The lyrics are in `docs/JINGLES.md`.
+- **T-631:** what plays is a random song off the owner's album (`soundtrack.json`), for the whole squad; after that the phonograph plays another on request. The Inn, Totenhafen and the Fernflug places have an egg of their own: three hidden records (`SongEgg`), each humming within 6 m.
 - It can be retriggered only by the reset command (debug) or a new match.
 - Profile: unlocks the track in the Archive's "Phonograph" section, plus a calling card.
 

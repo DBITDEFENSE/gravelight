@@ -1,8 +1,8 @@
 class_name Jukebox
 extends Interactable
 ## The jukebox in the hangar's break corner (UPDATE 10 §3 Act III, DECISIONS T-157). Dark and silent until the
-## generator's power: then the arch lights up (amber and violet tubes), the bubbles glow, and it plays the act's
-## own tune (`jukebox_loop`: a 30 s period-swing pastiche from gen_audio_desert.py, our own composition; no real
+## generator's power: then the arch lights up (amber and violet tubes), the bubbles glow, and it plays. T-631: it plays
+## the owner's album, song after song (SongSet); a build without the songs has the act's own tune (`jukebox_loop`: a 30 s period-swing pastiche from gen_audio_desert.py, our own composition; no real
 ## song) from its speaker grille. Using it switches the tune off and on again (a small thing the squad can touch).
 ## Presentation only; the host's on/off is mirrored to peers. Front faces local -Z.
 
@@ -10,6 +10,7 @@ extends Interactable
 
 var playing: bool = false
 var powered: bool = false
+var songs: SongSet
 var _player: AudioStreamPlayer3D = null
 var _lit: Array[StandardMaterial3D] = []
 var _light: OmniLight3D = null
@@ -21,6 +22,10 @@ func _ready() -> void:
 	interact_offset = Vector3(0, 0.85, -0.2)
 	super._ready()
 	add_to_group(&"jukebox")
+	songs = SongSet.attach(self, Vector3(0, 0.4, -0.35))
+	songs.changed.connect(func(is_on: bool) -> void:
+		if Soundtrack.available():
+			playing = is_on)
 	GLBus.power_activated.connect(_on_power)
 	if GameState.power_on:
 		_on_power.call_deferred()
@@ -106,7 +111,10 @@ func _on_power() -> void:
 		return
 	powered = true
 	_apply_lit(1.0)
-	set_playing(true)
+	if not Soundtrack.available():
+		set_playing(true)
+	elif Net.is_authority():   # (the host draws the song, every peer plays it)
+		songs.next_song()
 
 
 func get_prompt(_player: Player) -> String:
@@ -125,6 +133,9 @@ func hold_time(_player: Player) -> float:
 
 func interact(_player: Player) -> void:
 	if not powered or not Net.is_authority():
+		return
+	if Soundtrack.available():
+		songs.toggle()
 		return
 	set_playing(not playing)
 	Net.mirror(self, &"set_playing", [playing])

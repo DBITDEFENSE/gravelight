@@ -373,6 +373,7 @@ func _ready() -> void:
 	BankBranch.attach(self)   # T-136: the savings bank's interest on every map, a branch on Map 0 and Kaltenbrunn
 	LoadPump.tick(&"perks and bank")
 	WeaponLocker.attach(self)   # T-263: the arms locker (data/gravelight/weapon_locker.json "lockers"); a new match empties it
+	Soundtrack.attach(self)   # T-631: the floor radios and the hidden records (data/gravelight/soundtrack.json; every peer, the host picks the songs)
 	MapCompanion.attach(self)   # T-135: one more companion per map (after the flags: Jette follows you between acts)
 	ReliefSquad.attach(self)   # T-142: relief squads from the map edge (host / offline; clients get puppets)
 	ExtraPeople.attach(self)   # T-143: the extra people (miners, a medic, a switchboard operator, a deserter, a widow, a courier)

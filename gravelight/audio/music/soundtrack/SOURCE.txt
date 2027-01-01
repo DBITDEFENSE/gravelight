@@ -1,0 +1,8 @@
+Title: B-Town Chronicles (2026), 25 songs
+Authors: lil bambi (Devin Blair, the project's owner)
+Source: the owner's own album files, made with Suno; given for the game on 1 January 2027
+License: Ours (original project assets)
+Credit line: "B-Town Chronicles" by lil bambi
+Format: Ogg Vorbis, 44.1 kHz stereo, about 115 kbit/s, levelled to -16 LUFS, tags removed
+Files used: song_01.ogg to song_25.ogg, in the album's order
+Game use: gravelight/world/soundtrack.gd (the radios, the jukebox, the music easter eggs)

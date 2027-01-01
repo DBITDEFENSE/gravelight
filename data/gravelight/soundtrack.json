@@ -1,0 +1,95 @@
+{
+  "_doc": "T-631 (the owner: 'add music to the radios and to the game, if the user completes a music easter egg pull a random song'): the owner's own album. Every radio, the jukebox and every music easter egg draw from `songs` (Soundtrack.pick: all of them once, in a random order, before one comes round again). `title` is what the screen says: short, and with no brand or person's name in it (the rule for game text). To add a song: put <id>.ogg in `dir` and add its row. Take a row out and it is never played.",
+  "artist": "lil bambi",
+  "album": "B-Town Chronicles",
+  "dir": "res://gravelight/audio/music/soundtrack/",
+  "songs": [
+    {"id": "song_01", "title": "Orange Juice"},
+    {"id": "song_02", "title": "Gas & Purple"},
+    {"id": "song_03", "title": "Too Much"},
+    {"id": "song_04", "title": "Yeah"},
+    {"id": "song_05", "title": "Take a Rip of This"},
+    {"id": "song_06", "title": "Just Talk About It"},
+    {"id": "song_07", "title": "Track 7"},
+    {"id": "song_08", "title": "Hard"},
+    {"id": "song_09", "title": "ICE on My"},
+    {"id": "song_10", "title": "Feeling Like Beck"},
+    {"id": "song_11", "title": "Jungle"},
+    {"id": "song_12", "title": "Friday the 13th"},
+    {"id": "song_13", "title": "Blick Up"},
+    {"id": "song_14", "title": "9 on My Side"},
+    {"id": "song_15", "title": "In the Studio"},
+    {"id": "song_16", "title": "Military Trail 12"},
+    {"id": "song_17", "title": "No Demonzz"},
+    {"id": "song_18", "title": "Some Trippy Type"},
+    {"id": "song_19", "title": "Track 19"},
+    {"id": "song_20", "title": "Til It's Blinking"},
+    {"id": "song_21", "title": "Hey, Yeah"},
+    {"id": "song_22", "title": "Love You Tonight"},
+    {"id": "song_23", "title": "Baby Boy"},
+    {"id": "song_24", "title": "Lyfestyle"},
+    {"id": "song_25", "title": "Who Let the Dawgs Out"}
+  ],
+  "set": {
+    "_doc": "a radio or the jukebox: volume_db and unit_size how loud and how far it stays full, max_distance where it is gone, tune_s the static before a song, gap_s the static between two, one_within_m turning one on turns off any other this near, caption_m who sees the song's name",
+    "volume_db": -3.0, "unit_size": 5.0, "max_distance": 34.0, "tune_s": 0.9, "gap_s": 1.6, "static_db": -6.0, "one_within_m": 70.0, "caption_m": 14.0, "hold_s": 0.3
+  },
+  "egg": {
+    "_doc": "a completed music easter egg: the song plays for the whole squad. delay_s the breath before it, score_db what the dread score drops by under it, hum_db / hum_m how a hidden record gives itself away",
+    "volume_db": -6.0, "delay_s": 1.4, "score_db": -24.0, "hum_db": -10.0, "hum_m": 6.0
+  },
+  "vo_duck": 2.4,
+  "caption_s": 5.0,
+  "radios": {
+    "map00": [
+      {"at": [6.15, 0.0, 13.05], "yaw": 90, "where": "The Inn's taproom, between the long table and the stair door"},
+      {"at": [9.41, 3.8, 5.15], "yaw": 0, "where": "The Inn, the upstairs landing"}
+    ],
+    "map01": [
+      {"at": [7.5, 0.0, 31.35], "yaw": 180, "where": "Kaltenbrunn's minehead, in front of the lockers, three metres from where the squad starts"},
+      {"at": [-0.77, 3.8, 31.85], "yaw": 180, "where": "The administration, upper floor, the corner"}
+    ],
+    "map02": [
+      {"at": [14.66, 0.0, 10.15], "yaw": 0, "where": "Totenhafen's quay, the net store under the chart"},
+      {"at": [32.15, 0.0, 12.86], "yaw": 90, "where": "The torpedo workshop, just inside its door"}
+    ],
+    "map04a": [
+      {"at": [11.85, 0.0, 8.7], "yaw": 270, "where": "Thalbach, the Siedlung, by the start yard"},
+      {"at": [-0.15, 0.0, 36.62], "yaw": 270, "where": "Thalbach, the canteen"}
+    ],
+    "map04c": [
+      {"at": [-48.0, -6.0, 103.76], "yaw": 90, "where": "Groom Lake, the lab (the hangar has the jukebox)"}
+    ],
+    "map04d": [
+      {"at": [-0.22, 0.0, 0.15], "yaw": 0, "where": "Mondlicht, reception, on the south wall by the arms locker"},
+      {"at": [14.15, 0.0, -22.29], "yaw": 90, "where": "Mondlicht, the command bunker, by its door"}
+    ]
+  },
+  "records": {
+    "map00": [
+      {"at": [9.53, 3.8, 0.15], "yaw": 0, "where": "Upstairs at the Inn, the north rooms"},
+      {"at": [17.94, 3.5, 33.85], "yaw": 180, "where": "The stable's hayloft, the south wall"},
+      {"at": [39.51, -3.2, 29.45], "yaw": 180, "where": "The cellar, the far east corner"}
+    ],
+    "map02": [
+      {"at": [-20.15, 0.0, 8.79], "yaw": 270, "where": "The cannery, behind the line"},
+      {"at": [61.85, 0.0, 26.41], "yaw": 270, "where": "The workshop, the east end, beside the stove"},
+      {"at": [27.36, 4.0, 33.0], "yaw": 0, "where": "The pen hall, up on the gallery"}
+    ],
+    "map04a": [
+      {"at": [29.85, 0.0, 158.87], "yaw": 270, "where": "The great hall, the east wall"},
+      {"at": [5.85, 0.0, 55.85], "yaw": 270, "where": "The station"},
+      {"at": [-53.72, 0.0, 73.0], "yaw": 0, "where": "The assembly shop"}
+    ],
+    "map04c": [
+      {"at": [13.85, 0.0, -35.08], "yaw": 270, "where": "Groom Lake, behind the wreck"},
+      {"at": [-61.98, 0.0, 98.4], "yaw": 0, "where": "The motor pool, the back"},
+      {"at": [21.38, 0.0, 99.85], "yaw": 180, "where": "The hangar, the south-west corner"}
+    ],
+    "map04d": [
+      {"at": [10.23, 0.0, 21.95], "yaw": 180, "where": "Reception, the far corner"},
+      {"at": [41.84, 0.0, 59.85], "yaw": 180, "where": "The fulfilment hall, the back wall"},
+      {"at": [28.32, 0.0, -43.85], "yaw": 0, "where": "The core, the north end"}
+    ]
+  }
+}

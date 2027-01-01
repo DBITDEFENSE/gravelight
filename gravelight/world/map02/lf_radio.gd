@@ -4,7 +4,8 @@ extends Interactable
 ## office, the workshop bench, U-1047's radio room) crackling German U-boat traffic. Hold [interact] to listen: the
 ## set gives its 4-letter code group and its place in the keying order ("Spruch 2 von 3") from the quest's seeded
 ## `cipher` roll, and counts for the quest's `lf_radio` collect. The groups' first letters, in that order, set the
-## rotor machine's wheels. Co-op: the host decides; the message banner shows on every peer.
+## rotor machine's wheels. Co-op: the host decides; the message banner shows on every peer. T-631: once the rotor
+## machine is keyed the code is spent, and the sets play the album (SongSet).
 
 const QUEST: StringName = &"map02_letzte_fahrt"
 
@@ -13,6 +14,7 @@ const QUEST: StringName = &"map02_letzte_fahrt"
 var heard: bool = false
 var _hum: AudioStreamPlayer3D
 var _lamp: MeshInstance3D
+var songs: SongSet
 
 
 func _ready() -> void:
@@ -23,6 +25,7 @@ func _ready() -> void:
 	_hum = AudioDirector.make_loop_3d("radio_static", self)
 	if _hum != null:
 		_hum.position = Vector3.UP
+	songs = SongSet.attach(self, Vector3(0, 0.95, -0.2))
 
 
 func build_greybox() -> void:
@@ -43,7 +46,13 @@ static func message_for(rid: StringName, roll: Dictionary) -> Array:
 
 
 func get_prompt(_player: Player) -> String:
+	if _spent():
+		return songs.prompt()
 	return "Hold [%s] to listen to the radio" % prompt_key(&"interact")
+
+
+func _spent() -> bool:
+	return Soundtrack.available() and QuestManager.is_step_done(QUEST, &"s2_cipher")
 
 
 func hold_time(_player: Player) -> float:
@@ -51,11 +60,14 @@ func hold_time(_player: Player) -> float:
 
 
 func repeats() -> bool:
-	return true
+	return not _spent()
 
 
 func interact(player: Player) -> void:
 	if not Net.is_authority():
+		return
+	if _spent():
+		songs.toggle()
 		return
 	var roll: Dictionary = QuestManager.random_value(QUEST, "cipher") if QuestManager.random_value(QUEST, "cipher") is Dictionary else {}
 	if roll.is_empty():

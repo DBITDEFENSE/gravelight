@@ -2,7 +2,8 @@ class_name QuestRadio
 extends Interactable
 ## One of the 7 candidate radios for step 2a. Three are seeded live (one per zone group). Once the Core Vault
 ## is open (step 2a active) a live radio crackles within HEAR_M (T-181: 18 m, was 12: louder, easier to find by ear);
-## using it plays its code fragment (replayable).
+## using it plays its code fragment (replayable). T-631: a set that is not calling plays the album (SongSet); the call
+## cuts in on the music, so the crackle is never covered.
 
 const QUEST: StringName = &"map01_requiem"
 
@@ -15,6 +16,7 @@ var _lamp: MeshInstance3D
 
 const LAMP_OFF: Color = Color(0.16, 0.12, 0.08)
 const HEAR_M: float = 18.0   # the crackle carries this far (the bots hear it as far: map01_requiem s2a hear_m)
+var songs: SongSet
 var _static: AudioStreamPlayer3D   # looping crackle (child): on while calling and a player is within HEAR_M
 
 
@@ -23,6 +25,7 @@ func _ready() -> void:
 	super._ready()
 	add_to_group(&"quest_radios")
 	_static = AudioDirector.make_loop_3d("radio_static", self)
+	songs = SongSet.attach(self, Vector3(0, 0.2, -0.15))
 	QuestManager.quest_loaded.connect(_on_quest_loaded)
 	_on_quest_loaded(QUEST)
 
@@ -51,7 +54,7 @@ func _on_quest_loaded(qid: StringName) -> void:
 
 
 func _calling() -> bool:
-	return live and (QuestManager.is_active(QUEST, &"s2a_radios") or QuestManager.is_step_done(QUEST, &"s2a_radios"))
+	return live and not QuestManager.is_complete(QUEST) and (QuestManager.is_active(QUEST, &"s2a_radios") or QuestManager.is_step_done(QUEST, &"s2a_radios"))
 
 
 func _process(delta: float) -> void:
@@ -59,6 +62,8 @@ func _process(delta: float) -> void:
 		if _static != null and _static.playing:
 			_static.stop()
 		return
+	if songs.on:
+		songs.hush()
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick = randf_range(2.5, 4.0)
@@ -75,16 +80,18 @@ func _process(delta: float) -> void:
 
 func get_prompt(_player: Player) -> String:
 	if not _calling():
-		return ""
+		return songs.prompt()
 	return "Hold [%s] to listen to the radio" % prompt_key(&"interact")
 
 
 func can_interact(_player: Player) -> bool:
-	return _calling()
+	return _calling() or Soundtrack.available()
 
 
 func interact(_player: Player) -> void:
 	if not _calling():
+		if Net.is_authority():
+			songs.toggle()
 		return
 	GLVO.play(StringName("FAS_M1_CODE%d_01" % fragment))
 	QuestManager.collect(&"quest_radio", radio_id)

@@ -1,7 +1,8 @@
 class_name FieldRadio
 extends Interactable
 ## The requisitioned Wehrmacht field set behind the Crossroads Inn bar. Holding use opens the tuning dial;
-## locking frequencies feeds the quest's `sequence` step (target = quest_target).
+## locking frequencies feeds the quest's `sequence` step (target = quest_target). T-631: with the quest done it is a
+## radio again and plays the album (SongSet).
 
 @export var quest_target: StringName = &"radio_m0"
 @export var quest_id: StringName = &"map00_radio"
@@ -11,6 +12,7 @@ var _dial: CanvasLayer
 var _static: AudioStreamPlayer3D   # looping static (child): short bursts only, stopped by _static_left
 var _static_left: float = 0.0
 var _static_db: float = 0.0
+var songs: SongSet
 
 
 func _ready() -> void:
@@ -19,6 +21,7 @@ func _ready() -> void:
 	_static = AudioDirector.make_loop_3d("radio_static", self)
 	if _static != null:
 		_static_db = _static.volume_db
+	songs = SongSet.attach(self, Vector3(0, 0.2, -0.15))
 	set_process(false)
 
 
@@ -61,17 +64,17 @@ func build_greybox() -> void:
 
 func get_prompt(_player: Player) -> String:
 	if QuestManager.is_complete(quest_id):
-		return ""
+		return songs.prompt()
 	return "Hold [%s] to use the radio" % prompt_key(&"interact")
 
 
 func can_interact(_player: Player) -> bool:
-	return not QuestManager.is_complete(quest_id)
+	return not QuestManager.is_complete(quest_id) or Soundtrack.available()
 
 
-## Co-op: the dial opens on the user's machine; locked frequencies go to the host (lock_frequency()).
+## Co-op: the dial opens on the user's machine; locked frequencies go to the host (lock_frequency()). Music is the host's.
 func net_local() -> bool:
-	return true
+	return not QuestManager.is_complete(quest_id)
 
 
 func net_callable() -> Array:
@@ -79,6 +82,10 @@ func net_callable() -> Array:
 
 
 func interact(player: Player) -> void:
+	if QuestManager.is_complete(quest_id):
+		if Net.is_authority():
+			songs.toggle()
+		return
 	if not QuestManager.is_step_done(quest_id, notes_step):
 		GLVO.play(&"FAS_M0_IDLE_01")
 		static_burst(0.8, -4.0)

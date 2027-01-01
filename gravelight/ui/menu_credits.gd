@@ -15,6 +15,7 @@ Unit tests: GUT (Godot Unit Test) 9.6, MIT license
 Audio
 All sound effects, stingers and ambience are original placeholder audio, synthesized in-house (tools_src/gen_sfx.gd).
 Songs ("Come Along, Little Soldier", "Lanterns Down Below") and every perk jingle: original lyrics, placeholder audio.
+On the radios, the jukebox and the hidden records: "B-Town Chronicles" by lil bambi.
 Voice lines: original script; placeholder (subtitles only) until recorded.
 
 Art

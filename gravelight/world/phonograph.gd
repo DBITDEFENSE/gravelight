@@ -1,7 +1,8 @@
 class_name Phonograph
 extends Interactable
-## Hidden song (side egg): with all 3 cylinders found, play them here: "Lanterns Down Below".
-## There's no recording yet, so the lyrics run as subtitles (credited "placeholder audio").
+## Hidden song (side egg): with all 3 cylinders found, play them here.
+## T-631: a random song off the owner's album plays for the whole squad (Soundtrack), and once the egg is done the
+## phonograph will play another. A build without the songs runs the lyrics of "Lanterns Down Below" as subtitles.
 
 const QUEST: StringName = &"map01_song"
 
@@ -23,6 +24,8 @@ func get_prompt(_player: Player) -> String:
 		return ""
 	if QuestManager.interact_ready(&"phonograph"):
 		return "Hold [%s] to play the cylinders" % prompt_key(&"interact")
+	if _again():
+		return "Hold [%s] to play another song" % prompt_key(&"interact")
 	if QuestManager.is_active(QUEST, &"s1_cylinders"):
 		var got: Variant = QuestManager.progress(QUEST, &"s1_cylinders")
 		return "A phonograph. Cylinders: %d/3" % ((got as Array).size() if got is Array else 0)
@@ -30,14 +33,31 @@ func get_prompt(_player: Player) -> String:
 
 
 func can_interact(_player: Player) -> bool:
-	return not _playing and QuestManager.interact_ready(&"phonograph")
+	return not _playing and (QuestManager.interact_ready(&"phonograph") or _again())
+
+
+## The egg is done: it is a phonograph like any other now.
+func _again() -> bool:
+	return Soundtrack.available() and QuestManager.is_complete(QUEST)
 
 
 func interact(player: Player) -> void:
-	if not QuestManager.interact(&"phonograph", player.player_id):
+	if _playing or not (_again() or QuestManager.interact(&"phonograph", player.player_id)):
 		return
-	_play_song()
-	Net.mirror(self, &"_play_song")
+	var id: String = Soundtrack.pick()
+	if id == "":
+		_play_song()
+		Net.mirror(self, &"_play_song")
+		return
+	_play_album(id)
+	Net.mirror(self, &"_play_album", [id])
+
+
+## Every peer: the same song for everyone, wherever they are.
+func _play_album(id: String) -> void:
+	_playing = true
+	var s: float = Soundtrack.play_for_everyone(get_tree(), id)
+	get_tree().create_timer(maxf(s, 1.0)).timeout.connect(func() -> void: _playing = false)
 
 
 ## The lyrics as subtitles (every peer: the host from interact(), clients from the host).

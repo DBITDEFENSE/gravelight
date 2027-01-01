@@ -58,6 +58,9 @@ var _duck_tween: Tween
 var _vo_duck_tween: Tween
 var _vo_duck_on: bool = false
 var _vo_duck_db: float = 0.0
+var _song: AudioStreamPlayer       # T-631: a whole song for everyone (a completed music easter egg)
+var _song_base_db: float = 0.0
+var _song_duck_db: float = 0.0     # what the dread score gives up under it
 var _map_id: StringName = &""
 var _match_msec: int = -100000
 var _last_round_special: bool = false
@@ -90,6 +93,7 @@ func _ready() -> void:
 		_pool2d.append(p2)
 	_music = _make_player(&"Music")
 	_music_loop = _make_player(&"Music")
+	_song = _make_player(&"Music")
 	_ambient = _make_player(&"Ambience")
 	_score = _make_player(&"Music")
 	_connect_events()
@@ -573,6 +577,41 @@ func stop_music() -> void:
 	_music_loop.stop()
 
 
+## T-631: a whole song over the match, once (Soundtrack: a completed music easter egg). The dread score steps back by
+## `score_db` while it plays, story voices push it down like the beds, and the Music slider is its volume.
+func play_song(stream: AudioStream, volume_db: float, score_db: float) -> void:
+	if stream == null:
+		return
+	_song.stop()
+	_song.stream = stream
+	_song_base_db = volume_db
+	_song.volume_db = volume_db + song_vo_db()
+	_song_duck_db = score_db
+	_song.play()
+	_mix_score()
+
+
+func song_playing() -> bool:
+	return _song != null and _song.playing
+
+
+func stop_song() -> void:
+	_song.stop()
+	_song_duck_db = 0.0
+
+
+## How far a song (the egg's, a radio's) drops while a story voice speaks.
+func song_vo_db() -> float:
+	return _vo_duck_db * float(GLData.table("soundtrack").get("vo_duck", 1.0))
+
+
+func _mix_song() -> void:
+	if _song.playing:
+		_song.volume_db = _song_base_db + song_vo_db()
+	elif _song_duck_db != 0.0:
+		_song_duck_db = 0.0
+
+
 func start_ambient() -> void:
 	var cfg: Dictionary = _music_cfg()
 	var amb: Dictionary = cfg.get("ambient", {})
@@ -610,6 +649,7 @@ func stop_all_music() -> void:
 	_vacuum = false
 	_music.stop()
 	_music_loop.stop()
+	stop_song()
 	_ambient.stop()
 	_score.stop()
 	_clear_hums()
@@ -652,10 +692,11 @@ func _ease_bed(seconds: float) -> void:
 # a fresh line of dialogue, a descent, or a change of wave intensity.
 func _mix_score() -> void:
 	if _score.playing:
-		_score.volume_db = maxf(SILENT_DB, _score_db() + _vo_duck_db + _stinger_db)
+		_score.volume_db = maxf(SILENT_DB, _score_db() + _vo_duck_db + _stinger_db + _song_duck_db)
 
 
 func _mix_wave(delta: float) -> void:
+	_mix_song()
 	if not _ambient.playing and not _score.playing:
 		return
 	if _ambient.playing:

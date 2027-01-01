@@ -12,6 +12,7 @@ const TABLES: PackedStringArray = [
 	"bosses/map04",   # Map 4 "Fernflug" bosses (UPDATE 07): the Kranführer, the Bordwart, the Test Pilot, the Account Manager
 	"bank",   # T-136: the savings bank (BankAccount)
 	"weapon_locker",   # T-263: the arms locker (WeaponLocker)
+	"soundtrack",   # T-631: the album the radios, the jukebox and the music easter eggs play (Soundtrack)
 	"fear", "snatch",   # T-419: the Deep's ambushes and the Fear Director (FearDirector, ScareSpot); T-420: the snatching Nachtmahr
 	"online",   # T-138: online lobbies (LobbyService), WebRTC ICE servers, rejoin grace, timeouts
 	"lobby",   # T-303: lobby tags, map vote, kick block, Play Again, recent squadmates, the 3D squad lineup

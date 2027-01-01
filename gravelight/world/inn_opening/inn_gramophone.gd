@@ -19,6 +19,7 @@ var _winding_down: bool = false
 
 
 func _ready() -> void:
+	add_to_group(&"gramophones")   # T-631: a song nearby winds it down (Soundtrack.wind_down_records)
 	_block(Vector3(-0.17, 0.0, -0.17), Vector3(0.17, 0.14, 0.17), "furniture")
 	_block(Vector3(-0.18, 0.14, -0.18), Vector3(0.18, 0.155, 0.18), "beam")
 	_disc = Node3D.new()

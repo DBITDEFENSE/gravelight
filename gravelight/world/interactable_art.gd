@@ -1703,6 +1703,32 @@ static func cylinder_pickup(g: Node3D) -> void:
 	C(g, Vector3(-0.15, 0.03, -0.04), 0.058, 0.02, "paint:#7a6044")
 
 
+## T-631: a wooden floor radio (MusicRadio: 0.62 x 0.94 x 0.32, its back on z = 0, the front at -Z). The lit dial is the
+## node's own.
+static func console_radio(g: Node3D) -> void:
+	B(g, Vector3(-0.29, 0.0, -0.28), Vector3(0.29, 0.07, 0.0), "furniture")   # the plinth
+	B(g, Vector3(-0.31, 0.07, -0.3), Vector3(0.31, 0.88, 0.0), "walnut")
+	B(g, Vector3(-0.325, 0.88, -0.315), Vector3(0.325, 0.91, 0.0), "furniture")
+	B(g, Vector3(-0.27, 0.91, -0.27), Vector3(0.27, 0.94, 0.0), "walnut")
+	B(g, Vector3(-0.22, 0.14, -0.306), Vector3(0.22, 0.56, -0.3), "paint:#8a7550")   # the speaker cloth
+	for x: float in [-0.15, -0.05, 0.05, 0.15]:
+		B(g, Vector3(x - 0.012, 0.12, -0.318), Vector3(x + 0.012, 0.58, -0.302), "walnut")
+	B(g, Vector3(-0.24, 0.1, -0.316), Vector3(0.24, 0.13, -0.3), "walnut")
+	B(g, Vector3(-0.24, 0.57, -0.316), Vector3(0.24, 0.6, -0.3), "walnut")
+	B(g, Vector3(-0.17, 0.635, -0.314), Vector3(0.17, 0.765, -0.3), "brass")   # the dial's frame
+	for kx: float in [-0.235, 0.235]:
+		C(g, Vector3(kx, 0.7, -0.315), 0.026, 0.03, "black_paint", Vector3(90, 0, 0))
+		C(g, Vector3(kx, 0.7, -0.332), 0.012, 0.006, "brass", Vector3(90, 0, 0))
+
+
+## T-631: a shellac record half out of its paper sleeve, leaning on the wall behind it (SongRecord; z = 0 is the wall).
+static func record_pickup(g: Node3D) -> void:
+	OB(g, Vector3(-0.03, 0.15, -0.052), Vector3(0.29, 0.29, 0.006), "paint:#8a7a5c", Vector3(15, 0, 0))
+	C(g, Vector3(0.05, 0.148, -0.062), 0.135, 0.006, "black_paint", Vector3(105, 0, 0))
+	C(g, Vector3(0.05, 0.147, -0.066), 0.048, 0.003, "paint:#8f1d1d", Vector3(105, 0, 0))
+	C(g, Vector3(0.05, 0.147, -0.068), 0.006, 0.003, "brass", Vector3(105, 0, 0))
+
+
 ## A dog tag on its bead chain.
 static func tag_pickup(g: Node3D) -> void:
 	OB(g, Vector3(0, 0.005, 0), Vector3(0.05, 0.004, 0.032), "steel", Vector3(0, 15, 0))
