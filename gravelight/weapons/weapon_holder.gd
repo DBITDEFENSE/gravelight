@@ -3097,7 +3097,7 @@ func _animate(delta: float, sprinting: bool) -> void:
 		# off-hand's own poses) it has its old reach back
 		var fit: Dictionary = gf.get("viewmodel_fit", {})
 		var busy: bool = _cooking or _throw_t > 0.0 or melee
-		_support_b = move_toward(_support_b, 0.0 if busy else 1.0, delta * 7.0)
+		_support_b = move_toward(_support_b, 0.0 if busy else 1.0, delta * _gn(fit, "support_blend_per_s"))
 		var under: float = smoothstep(0.0, 1.0, _support_b) * (1.0 - smoothstep(0.0, 1.0, _oh_b))
 		_pose_arm(_hand_l, _arm_l, _forearm_l, lh, SHOULDER_L.lerp(_gv(fit, "support_shoulder_m"), under), -1.0,
 				_lh_radius if not (_cooking or _throw_t > 0.0) else 0.03, watch_lift,
