@@ -309,7 +309,7 @@ func value() -> float:
 	# measured better than kiting a handful); once training, it keeps on while train_keep still follow
 	var chasing: int = 0
 	for e: Variant in per.known:
-		var z: Zombie = (e as Dictionary).get("node") as Zombie
+		var z: Zombie = ((e as Dictionary).get("node") if is_instance_valid((e as Dictionary).get("node")) else null) as Zombie
 		if z == null or not is_instance_valid(z) or z.state == Zombie.State.TO_WINDOW or z.state == Zombie.State.WAIT_WINDOW or z.state == Zombie.State.TEAR:
 			continue
 		if _flat((e as Dictionary)["pos"], player.global_position) < _f("horde_m", 12.0):
@@ -846,7 +846,7 @@ func _maybe_shop(now: float, me: Vector3) -> void:
 		var cnd: Dictionary = best.get(key, {}) as Dictionary
 		if cnd.is_empty() or not ["gun", "ammo", "ammo_box", "perk"].has(str(cnd.get("kind", ""))):
 			continue
-		var node: Node = cnd.get("node") as Node
+		var node: Node = (cnd.get("node") if is_instance_valid(cnd.get("node")) else null) as Node
 		if node == null or not is_instance_valid(node) or not node is Interactable:
 			continue
 		var front: Vector3 = cnd["stand"] if cnd.get("stand", Vector3.INF) is Vector3 and cnd.get("stand", Vector3.INF) != Vector3.INF else BotBrain._front_of(node as Interactable)

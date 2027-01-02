@@ -176,7 +176,7 @@ func cast_off() -> void:
 
 func _hinnerk_to_helm() -> void:
 	for c: Node in get_tree().get_nodes_in_group(&"map_companion"):
-		var p: Player = c.get("player") as Player
+		var p: Player = (c.get("player") if is_instance_valid(c.get("player")) else null) as Player
 		if p != null and is_instance_valid(p) and str(c.get("id")) == "petersen" and p.is_alive() and _here(p.global_position):
 			p.global_position = global_position + global_basis * Vector3(0, 0, -1.0)
 			_say(&"PET_LF_HELM_01")

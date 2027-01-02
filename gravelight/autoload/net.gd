@@ -992,7 +992,7 @@ func front_open_slot() -> int:
 	for pid in _front_reserves:
 		if not is_bot_pid(pid) or _dropped.has(pid) or peer_of(pid) != 0:
 			continue
-		var p: Player = session.players.get(pid) as Player
+		var p: Player = (session.players.get(pid) if is_instance_valid(session.players.get(pid)) else null) as Player
 		if not is_instance_valid(p) or not p.is_bot or not p.is_alive() or p.downed or p.spectating:
 			continue
 		# A carried reserve is safe only on a moving surface service that

@@ -865,7 +865,7 @@ func customers(r: float) -> Array[Player]:
 	if map == null or counter == null:
 		return out
 	for k: Variant in map.players.keys():
-		var p: Player = map.players[k] as Player
+		var p: Player = (map.players[k] if is_instance_valid(map.players[k]) else null) as Player
 		if p != null and is_instance_valid(p) and not p.downed and p.global_position.distance_to(counter.global_position) < r:
 			out.append(p)
 	return out

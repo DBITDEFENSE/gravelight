@@ -322,7 +322,7 @@ func _resolve(p0: Vector3, p1: Vector3, zs: Array, age: float) -> bool:
 		var at0: Vector3 = hit["position"]
 		var wide: float = float(cc.get("hit_wide_m", 1.6))
 		for v: Variant in zs:
-			var zz: Zombie = v as Zombie
+			var zz: Zombie = (v if is_instance_valid(v) else null) as Zombie
 			if zz != null and is_instance_valid(zz) and zz.is_active() and Vector2(zz.global_position.x - at0.x, zz.global_position.z - at0.z).length() <= wide and absf(zz.global_position.y - at0.y) < 2.5:
 				zl = [zz, world_d]
 				break

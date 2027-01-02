@@ -224,8 +224,8 @@ func frame_bomber_sun(index: int = 3, dist: float = 55.0) -> void:
 
 ## Holds the framing a moment (the capture tool places its camera after the hook runs; this wins for hold seconds).
 func _apply_frame() -> void:
-	var b: Node3D = _frame.get("bomber") as Node3D
-	var p: Player = _frame.get("player") as Player
+	var b: Node3D = (_frame.get("bomber") if is_instance_valid(_frame.get("bomber")) else null) as Node3D
+	var p: Player = (_frame.get("player") if is_instance_valid(_frame.get("player")) else null) as Player
 	if b == null or p == null or not is_instance_valid(b) or not is_instance_valid(p) or _moon == null:
 		_frame = {}
 		return

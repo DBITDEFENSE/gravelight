@@ -372,9 +372,35 @@ func _process(delta: float) -> void:
 		if squad.map != null and squad.map.one_front and NavigationServer3D.map_get_iteration_id(squad.map.get_world_3d().navigation_map) == 0:
 			return # Joined navigation still awaits its first sync.
 		_pick_t = float(c.get("pick_every_s", 1.0))
-		if mode() == "full":
-			_full_partner()
+		if mode() == "full" and not _picking:
+			_pick_in_slices()
 		_escorts()
+
+
+## T-638: who does what next, worked out a little every frame (SLICE_US) and not in one: with three bots on Map 0 it
+## took 15 to 23 ms at a time, a dropped frame every four or five seconds for as long as the match lasted.
+const SLICE_US: int = 1500
+var _picking: bool = false
+var _slice_t0: int = 0
+
+
+func _pick_in_slices() -> void:
+	_picking = true
+	_slice_t0 = Time.get_ticks_usec()
+	await _full_partner(true)
+	_picking = false
+
+
+## Waits for the next frame when this one's share is used up (`slice` false: never; then a coroutine runs through).
+func _breathe(slice: bool) -> void:
+	if slice and is_inside_tree() and Time.get_ticks_usec() - _slice_t0 > SLICE_US:
+		await get_tree().process_frame
+		_slice_t0 = Time.get_ticks_usec()
+
+
+## Is this bot still there and free to be given something (after a pause in the middle of the picking)?
+func _still(b: BotBrain) -> bool:
+	return is_instance_valid(b) and b.ee != null and is_instance_valid(b.player)
 
 
 ## The quest data's bot_knowledge entries that are polled: on_collect, on_step, on_flag, on_power (U08), on_seen.
@@ -491,7 +517,7 @@ func _sweep_sight() -> void:
 		if budget <= 0:
 			break
 		var it: Array = items[(i + _ray_rr) % n_items]
-		var n: Node3D = it[0] as Node3D
+		var n: Node3D = (it[0] if is_instance_valid(it[0]) else null) as Node3D
 		if n == null or not is_instance_valid(n) or not n.is_visible_in_tree():
 			continue
 		var key: String = BotEEKnowledge.seen_key(path_of(n))
@@ -534,7 +560,7 @@ func _los(p: Player, eye: Vector3, n: Node3D) -> bool:
 
 ## A free bot takes the best open step it can do (one task each, at most full_max_bots at once, never one a teammate
 ## works unless it has several targets).
-func _full_partner() -> void:
+func _full_partner(slice: bool = false) -> void:
 	var c: Dictionary = BotEECatalog.cfg()
 	var cap: int = int(c.get("full_max_bots", 2))
 	var busy: int = 0
@@ -548,17 +574,18 @@ func _full_partner() -> void:
 				continue
 			if ty != "collect" and not (ty == "carry" and (b.ee.task["def"] as Dictionary).has("pickups")):
 				taken["%s/%s" % [b.ee.task["qid"], b.ee.task["sid"]]] = true
-	_main_first(taken)
+	await _main_first(taken, slice)
 	if _hold_rally():
 		return   # U10 T-172: everyone free goes to the hold
 	_scout_first(busy >= cap)
 	if busy >= cap:
 		return
 	var now: float = squad.time()
-	for b2: BotBrain in squad.brains:
+	for b2: BotBrain in squad.brains.duplicate():
 		if busy >= cap:
 			return
-		if b2.ee == null or b2.ee.active() or b2.player.downed or b2.player.spectating or _reviving(b2):
+		await _breathe(slice)
+		if not _still(b2) or b2.ee.active() or b2.player.downed or b2.player.spectating or _reviving(b2):
 			continue
 		if is_instance_valid(b2.player.carry) and (b2.player.carry.is_in_group(&"front_train") or b2.player.carry.is_in_group(&"front_bomber") or b2.player.carry is JetFlight):
 			continue   # Rail travel has no navmesh for shopping or quest itineraries.
@@ -570,7 +597,9 @@ func _full_partner() -> void:
 			continue   # U10 T-172: escorting a teammate on a far errand
 		if b2.ee.between_steps_shop(now):
 			continue   # U10 T-172: a rich bot stocks up before its next step
-		var best: Dictionary = pick_for(b2, taken, false)
+		var best: Dictionary = await _pick(b2, taken, slice)
+		if not _still(b2) or b2.ee.active():
+			continue
 		var sj: Dictionary = scout_job()
 		if not sj.is_empty() and ((b2.front != null and not b2.front.local_quest(sj["qid"])) or backed_off(b2, sj["qid"], sj["sid"])):
 			sj = {}   # this bot just walked the map for it and found nothing
@@ -845,15 +874,16 @@ var _egg_gun_was: int = 0
 
 ## U10 (T-163): a Full Partner bot on a side quest drops it for an open main-egg step it can do now (it took the
 ## Song's cylinders at round 1 because the power switch was still behind doors, and kept them for eight rounds).
-func _main_first(taken: Dictionary) -> void:
+func _main_first(taken: Dictionary, slice: bool = false) -> void:
 	var qids: Array[StringName] = QuestManager.quest_ids()
 	if qids.is_empty() or QuestManager.is_complete(qids[0]):
 		return
-	for b: BotBrain in squad.brains:
-		if b.ee == null or not b.ee.active() or str(b.ee.task.get("source", "")) != "full" or b.ee.task["qid"] == qids[0]:
+	for b: BotBrain in squad.brains.duplicate():
+		await _breathe(slice)
+		if not _still(b) or not b.ee.active() or str(b.ee.task.get("source", "")) != "full" or b.ee.task["qid"] == qids[0]:
 			continue
-		var best: Dictionary = pick_for(b, taken, false)
-		if best.is_empty() or best["qid"] != qids[0]:
+		var best: Dictionary = await _pick(b, taken, slice)
+		if not _still(b) or not b.ee.active() or best.is_empty() or best["qid"] != qids[0]:
 			continue
 		b.ee.cancel("the main egg first")
 		start_on(b, best["qid"], best["sid"], best["t"], false, "full", null, best["as"])
@@ -956,42 +986,72 @@ func kill_zone_for(enemy_id: StringName) -> StringName:
 ## bot-mode agent's (AgentPlan, T-086: `ordered` true, the agent is the player). `taken`: "qid/sid" keys other
 ## bots already work.
 func pick_for(b: BotBrain, taken: Dictionary, ordered: bool) -> Dictionary:
-	var sc: Dictionary = BotEECatalog.cfg().get("scores", {})
-	var tg: Dictionary = BotEECatalog.cfg().get("together", {})
-	var hot: bool = not b.is_player_bot and BotEE.hot_round(tg, _round_left()) and not b.in_break() \
-		and (b.perception.pressure >= float(tg.get("pressure", 0.25)) or b.perception.count_near(b.player.global_position, float(tg.get("threat_m", 12.0))) >= int(tg.get("threat_n", 2)))
+	var hot: bool = _hot(b)
 	var qids: Array[StringName] = QuestManager.quest_ids()
 	var best: Dictionary = {}
 	for qi: int in qids.size():
-		var qid: StringName = qids[qi]
-		if QuestManager.is_complete(qid):
-			continue
-		var base: float = float(sc.get("main_quest", 70.0)) if qi == 0 else float(sc.get("side_quest", 52.0))
-		for step: Variant in QuestManager.steps_of(qid):
-			var sd: Dictionary = step as Dictionary
-			var sid: StringName = StringName(str(sd["id"]))
-			if not QuestManager.is_active(qid, sid) or taken.has("%s/%s" % [qid, sid]):
-				continue
-			if not ordered and backed_off(b, qid, sid):
-				continue   # U10 T-172: just failed it: later
-			var t: Dictionary = BotEECatalog.task_def(sd)
-			if t.is_empty():
-				continue
-			var a: Vector3 = step_anchor(qid, sid, t)
-			if not ordered and hot and a != Vector3.INF:
-				var na: Array = nearest_teammate(squad, b.player, a)
-				if BotEE.apart_rule(tg, true, false, (tg.get("exempt_types", []) as Array).has(str(t.get("type", ""))), float(na[0]), float(na[1])):
-					continue   # U10 T-172 (ee.json together): not off alone mid-round in a hot round
-			var r: Dictionary = try_brain(b, qid, sid, t, ordered, null)
-			if not bool(r["ok"]):
-				continue
-			# (U10 T-172: a bot_task `priority` adds to the score: the pylons once the power is on)
-			var s: float = base + float(sc.get(str(t.get("type", "")), 0.0)) + float(t.get("priority", 0.0)) - float(sc.get("per_m", 0.25)) * minf(_dist(b, a), 120.0)
-			if str(r.get("as", "")) == "escort":
-				s -= 10.0
-			if best.is_empty() or s > float(best["s"]):
-				best = {"s": s, "qid": qid, "sid": sid, "t": t, "as": str(r.get("as", "task"))}
+		if not QuestManager.is_complete(qids[qi]):
+			for step: Variant in QuestManager.steps_of(qids[qi]):
+				best = _better(best, _weigh(b, qids[qi], qi, step as Dictionary, taken, ordered, hot))
 	return best
+
+
+## The same pick for Full Partner, paused between two steps when the frame's share is used up. A step that was
+## done or taken meanwhile is not returned.
+func _pick(b: BotBrain, taken: Dictionary, slice: bool) -> Dictionary:
+	var hot: bool = _hot(b)
+	var qids: Array[StringName] = QuestManager.quest_ids()
+	var best: Dictionary = {}
+	for qi: int in qids.size():
+		if QuestManager.is_complete(qids[qi]):
+			continue
+		for step: Variant in QuestManager.steps_of(qids[qi]):
+			await _breathe(slice)
+			if not _still(b):
+				return {}
+			best = _better(best, _weigh(b, qids[qi], qi, step as Dictionary, taken, false, hot))
+	if not best.is_empty() and (not QuestManager.is_active(best["qid"], best["sid"]) or taken.has("%s/%s" % [best["qid"], best["sid"]])):
+		return {}
+	return best
+
+
+static func _better(best: Dictionary, other: Dictionary) -> Dictionary:
+	return other if not other.is_empty() and (best.is_empty() or float(other["s"]) > float(best["s"])) else best
+
+
+## A hot round for this bot (ee.json together): it does not go off alone.
+func _hot(b: BotBrain) -> bool:
+	var tg: Dictionary = BotEECatalog.cfg().get("together", {})
+	return not b.is_player_bot and BotEE.hot_round(tg, _round_left()) and not b.in_break() \
+		and (b.perception.pressure >= float(tg.get("pressure", 0.25)) or b.perception.count_near(b.player.global_position, float(tg.get("threat_m", 12.0))) >= int(tg.get("threat_n", 2)))
+
+
+## What step `sd` of the `qi`-th quest is worth to this brain now ({}: it cannot, or should not).
+func _weigh(b: BotBrain, qid: StringName, qi: int, sd: Dictionary, taken: Dictionary, ordered: bool, hot: bool) -> Dictionary:
+	var sid: StringName = StringName(str(sd["id"]))
+	if not QuestManager.is_active(qid, sid) or taken.has("%s/%s" % [qid, sid]):
+		return {}
+	if not ordered and backed_off(b, qid, sid):
+		return {}   # U10 T-172: just failed it: later
+	var t: Dictionary = BotEECatalog.task_def(sd)
+	if t.is_empty():
+		return {}
+	var sc: Dictionary = BotEECatalog.cfg().get("scores", {})
+	var tg: Dictionary = BotEECatalog.cfg().get("together", {})
+	var a: Vector3 = step_anchor(qid, sid, t)
+	if not ordered and hot and a != Vector3.INF:
+		var na: Array = nearest_teammate(squad, b.player, a)
+		if BotEE.apart_rule(tg, true, false, (tg.get("exempt_types", []) as Array).has(str(t.get("type", ""))), float(na[0]), float(na[1])):
+			return {}   # U10 T-172 (ee.json together): not off alone mid-round in a hot round
+	var r: Dictionary = try_brain(b, qid, sid, t, ordered, null)
+	if not bool(r["ok"]):
+		return {}
+	# (U10 T-172: a bot_task `priority` adds to the score: the pylons once the power is on)
+	var base: float = float(sc.get("main_quest", 70.0)) if qi == 0 else float(sc.get("side_quest", 52.0))
+	var s: float = base + float(sc.get(str(t.get("type", "")), 0.0)) + float(t.get("priority", 0.0)) - float(sc.get("per_m", 0.25)) * minf(_dist(b, a), 120.0)
+	if str(r.get("as", "")) == "escort":
+		s -= 10.0
+	return {"s": s, "qid": qid, "sid": sid, "t": t, "as": str(r.get("as", "task"))}
 
 
 # ================================================================== events and telemetry

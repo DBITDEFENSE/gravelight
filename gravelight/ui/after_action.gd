@@ -759,7 +759,7 @@ func _process(delta: float) -> void:
 func _apply_fill() -> void:
 	for pid: Variant in columns.keys():
 		var c: Dictionary = columns[pid]
-		var bar: ProgressBar = c["bar"] as ProgressBar
+		var bar: ProgressBar = (c["bar"] if is_instance_valid(c["bar"]) else null) as ProgressBar
 		if bar == null or not is_instance_valid(bar):
 			continue
 		var f: Dictionary = fill_at(c["plan"], _fill_t)

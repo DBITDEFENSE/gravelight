@@ -342,7 +342,7 @@ func _process(delta: float) -> void:
 ## Tags on zombies the pool reused for something else go away with their costume.
 func _prune() -> void:
 	for z: Variant in tagged.keys():
-		var zz: Zombie = z as Zombie
+		var zz: Zombie = (z if is_instance_valid(z) else null) as Zombie
 		if zz == null or not is_instance_valid(zz) or (not zz.is_active() and zz.state != Zombie.State.DEAD):
 			_untag(zz)
 
@@ -352,7 +352,7 @@ func _free_costume(z: Zombie) -> void:
 	for key: String in ["groom_hood", "groom_rig", "groom_stamp"]:
 		if not z.has_meta(key):
 			continue
-		var n: Node = z.get_meta(key) as Node
+		var n: Node = (z.get_meta(key) if is_instance_valid(z.get_meta(key)) else null) as Node
 		if n != null and is_instance_valid(n):
 			n.queue_free()
 		z.remove_meta(key)
@@ -534,7 +534,7 @@ func _on_enemy_killed_at(_enemy_id: StringName, pos: Vector3, by_player: int) ->
 	var limb: StringName = _pending_limb
 	_pending_limb = &""
 	for z: Variant in tagged.keys():
-		var zz: Zombie = z as Zombie
+		var zz: Zombie = (z if is_instance_valid(z) else null) as Zombie
 		if zz == null or not is_instance_valid(zz) or zz.has_meta("groom_dead"):
 			continue   # the signals come before the state turns DEAD: the position is the match
 		if zz.global_position.distance_to(pos) > 0.6:
@@ -571,7 +571,7 @@ func _tick_burrows(delta: float) -> void:
 	var nav := get_world_3d().navigation_map
 	var i: int = 0
 	for sp: Variant in _burrow_home.keys():
-		var spn: Node3D = sp as Node3D
+		var spn: Node3D = (sp if is_instance_valid(sp) else null) as Node3D
 		if spn == null or not is_instance_valid(spn):
 			continue
 		var home: Vector3 = _burrow_home[sp]
@@ -639,7 +639,7 @@ func _near_launch(pos: Vector3, within: float) -> bool:
 func _tick_jumpjockeys(delta: float) -> void:
 	var jc: Dictionary = cfg.get("jumpjockey", {})
 	for z: Variant in jj.keys():
-		var zz: Zombie = z as Zombie
+		var zz: Zombie = (z if is_instance_valid(z) else null) as Zombie
 		if zz == null or not is_instance_valid(zz) or not zz.is_active():
 			continue
 		var d: Dictionary = jj[z]
@@ -718,7 +718,7 @@ func _set_phased(z: Zombie, on: bool) -> void:
 func _tick_backorders(delta: float) -> void:
 	var oc: Dictionary = cfg.get("backorder", {})
 	for z: Variant in bo.keys():
-		var zz: Zombie = z as Zombie
+		var zz: Zombie = (z if is_instance_valid(z) else null) as Zombie
 		if zz == null or not is_instance_valid(zz) or not zz.is_active() or zz.state == Zombie.State.DEAD:
 			continue
 		var d: Dictionary = bo[z]
@@ -871,7 +871,7 @@ func _maybe_hunt(z: Zombie) -> void:
 
 func _release_hunters() -> void:
 	for z: Variant in hunters.keys():
-		var zz: Zombie = z as Zombie
+		var zz: Zombie = (z if is_instance_valid(z) else null) as Zombie
 		if zz != null and is_instance_valid(zz):
 			zz.hunt_by_sound = false
 			zz.heard_at = Vector3.INF

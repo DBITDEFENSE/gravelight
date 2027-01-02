@@ -7,6 +7,11 @@ extends Interactable
 
 const SHEET_Y: float = 1.05
 
+## T-638: kept for the whole run. The engine drops a material's shader with the last material that uses it and makes it
+## again for the next: 55 ms in the tick that puts a page down.
+static var _paper: StandardMaterial3D = null
+static var _glow: StandardMaterial3D = null
+
 var comic_key: String = ""
 var page: int = 0
 var total: int = 0
@@ -31,11 +36,14 @@ func build_greybox() -> void:
 	var quad: QuadMesh = QuadMesh.new()
 	quad.size = Vector2(0.96, 0.54)
 	# (unshaded and turned to whoever looks: the picture reads the same in a dark pen and on a lit quay)
-	_mat = StandardMaterial3D.new()
-	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-	_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if _paper == null:
+		_paper = StandardMaterial3D.new()
+		_paper.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_paper.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+		_paper.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_mat = _paper   # (one page lies about at a time: no copy, which cost 26 ms)
 	_mat.albedo_color = Color(0.5, 0.47, 0.43)
+	_mat.albedo_texture = null
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	mi.mesh = quad
 	mi.material_override = _mat
@@ -44,17 +52,18 @@ func build_greybox() -> void:
 	# the violet glint: a thin shaft of light over the page that turns to face whoever looks, and a pool on the floor
 	var shaft: QuadMesh = QuadMesh.new()
 	shaft.size = Vector2(0.1, 2.6)
-	var glow: StandardMaterial3D = StandardMaterial3D.new()
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glow.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	glow.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-	glow.albedo_color = Color(0.66, 0.42, 1.0, 0.5)
-	glow.disable_receive_shadows = true
+	if _glow == null:
+		_glow = StandardMaterial3D.new()
+		_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_glow.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_glow.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+		_glow.albedo_color = Color(0.66, 0.42, 1.0, 0.5)
+		_glow.disable_receive_shadows = true
 	var beam: MeshInstance3D = MeshInstance3D.new()
 	beam.name = "Glint"
 	beam.mesh = shaft
-	beam.material_override = glow
+	beam.material_override = _glow
 	beam.position = Vector3(0, 2.6, 0)
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(beam)
@@ -70,6 +79,11 @@ func build_greybox() -> void:
 		_art = LoadingComic.art_path(comic_key, pages[page] as Dictionary)
 		if ResourceLoader.load_threaded_request(_art, "Texture2D") != OK:
 			_art = ""
+
+
+func _exit_tree() -> void:
+	if _mat != null:
+		_mat.albedo_texture = null
 
 
 func _process(delta: float) -> void:

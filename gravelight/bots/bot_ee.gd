@@ -520,7 +520,9 @@ func run(delta: float) -> void:
 			brain.idle_look(delta)
 		return
 	if _replan:
+		var pt: int = BotProf.t()
 		_refresh_plan()
+		BotProf.add(&"ee.plan", pt)
 	_execute(delta)
 
 
@@ -597,7 +599,7 @@ func _refresh_plan() -> void:
 	if not active():
 		return
 	if str(_plan.get("do", "")) == "door":
-		var dn: BuyDoor = _plan.get("node") as BuyDoor
+		var dn: BuyDoor = (_plan.get("node") if is_instance_valid(_plan.get("node")) else null) as BuyDoor
 		if dn != null and is_instance_valid(dn) and not dn.is_open and float(_failed_nodes.get(dn.get_instance_id(), -INF)) <= _now():
 			return   # on the way to open a door: no second-guessing every think
 	var w: Dictionary = snapshot(task["qid"], task["sid"], task["def"], task.get("focus"), bool(task["ordered"]), str(task["type"]))
@@ -1203,6 +1205,9 @@ func _do_use(n: Node3D, delta: float) -> void:
 	if guard != "" and not QuestManager.interact_ready(StringName(guard)):
 		_replan = true   # the quest isn't ready for it (never feed the Crucible a gun by mistake)
 		_idle(delta)
+		return
+	if not brain.stand_ready(n, 1500):
+		_idle(delta)   # T-638: still looking for where to stand (a few ticks at most)
 		return
 	var sp: Vector3 = brain.stand_point(n)
 	if sp == Vector3.INF:
@@ -1822,7 +1827,7 @@ func _announce_start() -> void:
 	var label: String = str(t.get("ping", "EGG"))
 	var w: Dictionary = snapshot(task["qid"], task["sid"], t, task.get("focus"), bool(task["ordered"]), str(task["type"]))
 	var p: Dictionary = plan(str(task["type"]), t, w)
-	var n: Node3D = p.get("node") as Node3D
+	var n: Node3D = (p.get("node") if is_instance_valid(p.get("node")) else null) as Node3D
 	if n != null and is_instance_valid(n):
 		at = n.global_position + Vector3.UP * 1.2
 	elif p.has("pos"):

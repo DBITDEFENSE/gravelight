@@ -251,7 +251,7 @@ func serve(riders: Array) -> void:
 
 ## Every peer: this rider is patched up (each player's own machine keeps their health).
 func _healed(pid: int) -> void:
-	var p: Player = ((train.get("map") as Node).get("players") as Dictionary).get(pid) as Player
+	var p: Player = (((train.get("map") as Node).get("players") as Dictionary).get(pid) if is_instance_valid(((train.get("map") as Node).get("players") as Dictionary).get(pid)) else null) as Player
 	if p != null and is_instance_valid(p) and not p.downed:
 		p.hp = maxf(p.hp, p.max_hp)
 
@@ -298,10 +298,14 @@ func _target(from: Vector3, mount: Node3D) -> Zombie:
 		_ray = PhysicsRayQueryParameters3D.new()
 		_ray.collision_mask = 1
 	for row: Array in near.slice(0, 5):
-		_ray.from = from
-		_ray.to = (row[1] as Zombie).global_position + Vector3.UP * 0.95
-		if space.intersect_ray(_ray).is_empty():
-			return row[1] as Zombie
+		var to: Vector3 = (row[1] as Zombie).global_position + Vector3.UP * 0.95
+		# over the roof, or under a platform's canopy from the coach's own eaves
+		var flat: Vector3 = Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
+		for start: Vector3 in [from, from + flat * 1.7 - Vector3.UP * 2.1] as Array[Vector3]:
+			_ray.from = start
+			_ray.to = to
+			if space.intersect_ray(_ray).is_empty():
+				return row[1] as Zombie
 	return null
 
 

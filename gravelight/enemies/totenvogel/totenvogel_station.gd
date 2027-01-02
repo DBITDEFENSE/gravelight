@@ -545,7 +545,7 @@ func _physics_process(delta: float) -> void:
 			Net.session.request_call(self, &"net_by_fire", [yaw, pitch])
 			_report_shot()
 	if kind == &"light" and Net.is_authority() and encounter != null:
-		var ship: Node3D = encounter.get(&"ship") as Node3D
+		var ship: Node3D = (encounter.get(&"ship") if is_instance_valid(encounter.get(&"ship")) else null) as Node3D
 		if ship != null and is_instance_valid(ship):
 			for p: Variant in ship.get(&"parts"):
 				if p is TotenvogelPart and (p as TotenvogelPart).is_alive() and lights(p):

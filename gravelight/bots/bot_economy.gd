@@ -527,7 +527,7 @@ func candidates(anc: Vector3, range_mult: float) -> Array[Dictionary]:
 	for h2: Variant in held:
 		worst_tier = minf(worst_tier, float((h2 as Dictionary)["tier"]))
 	for wbn: Node in brain.get_tree().get_nodes_in_group(&"workbenches"):
-		var bench: Workbench = wbn as Workbench
+		var bench: Workbench = (wbn if is_instance_valid(wbn) else null) as Workbench
 		if bench == null or not is_instance_valid(bench) or not bench.built or not bench.is_visible_in_tree() or not bench.can_interact(player):
 			continue
 		if not wonder_wanted(tier_of(String(bench.buildable_id), false, eco), worst_tier, free_slot, eco):

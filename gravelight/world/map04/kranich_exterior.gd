@@ -1114,7 +1114,7 @@ func _process(delta: float) -> void:
 	# the crate and the jerrycan buzz on the skin (the impellers' beat; harder in a gust)
 	var amp: float = 0.0025 + 0.01 * gust
 	for v: Array in _vibrate:
-		var n: Node3D = v[0] as Node3D
+		var n: Node3D = (v[0] if is_instance_valid(v[0]) else null) as Node3D
 		if is_instance_valid(n):
 			n.position = (v[1] as Vector3) + Vector3(sin(_t * 61.0 + n.position.x) * amp, absf(sin(_t * 47.0)) * amp, cos(_t * 53.0) * amp * 0.6)
 	# the act's frost on the inner skin (MapAmbience kranich_frost) rimes the outer skin too

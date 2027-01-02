@@ -132,7 +132,7 @@ func _shot_collapse() -> void:
 	lights.reverse()
 	var i: int = 0
 	for l: Node in lights:
-		var ol: OmniLight3D = l as OmniLight3D
+		var ol: OmniLight3D = (l if is_instance_valid(l) else null) as OmniLight3D
 		get_tree().create_timer(0.08 * float(i)).timeout.connect(func() -> void:
 			if is_instance_valid(ol):
 				ol.light_energy = 0.0

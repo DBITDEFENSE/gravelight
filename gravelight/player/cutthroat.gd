@@ -128,7 +128,7 @@ static func terror(pid: int, at: Vector3, except: Node = null, among: Array = []
 		zs = dir.active_zombies()
 	var n: int = 0
 	for zv: Variant in zs:
-		var z: Zombie = zv as Zombie
+		var z: Zombie = (zv if is_instance_valid(zv) else null) as Zombie
 		if z == null or not is_instance_valid(z) or not z.is_active() or z == except or CloseQuarters.is_boss(z) or z.global_position.distance_to(at) > r:
 			continue
 		z.force_stagger()

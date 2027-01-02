@@ -2653,7 +2653,7 @@ func _arrival() -> void:
 ## The storm's lightning strikes now: every LightningFlash the storm kind found fires at its next frame.
 func _arrival_flash() -> void:
 	for e: Array in _lightnings:
-		var lf: LightningFlash = e[0] as LightningFlash
+		var lf: LightningFlash = (e[0] if is_instance_valid(e[0]) else null) as LightningFlash
 		if is_instance_valid(lf):
 			lf._next = 0.0
 	_count("arrival_flash")

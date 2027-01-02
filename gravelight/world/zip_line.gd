@@ -305,7 +305,7 @@ func _finish(pid: Variant, st: Dictionary, p: Player) -> void:
 
 
 func _tick(pid: Variant, st: Dictionary, delta: float) -> void:
-	var p: Player = st["p"] as Player
+	var p: Player = (st["p"] if is_instance_valid(st["p"]) else null) as Player
 	if p == null or not is_instance_valid(p) or not p.is_alive() or p.carry != self:
 		_finish(pid, st, p)   # downed on the line: the body is left where it is, physics takes it
 		return

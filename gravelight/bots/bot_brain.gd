@@ -422,7 +422,7 @@ func _physics_process(delta: float) -> void:
 		_account(t0)
 		return
 	if player.has_meta(&"front_board"):
-		var train := player.get_meta(&"front_board") as Node
+		var train := (player.get_meta(&"front_board") if is_instance_valid(player.get_meta(&"front_board")) else null) as Node
 		if is_instance_valid(train) and train.state == &"boarding" and player.carry == null:
 			loco.move_to(train.platforms[train.dock], 0.95, 1.2)
 			loco.tick(delta)
@@ -1277,7 +1277,7 @@ func _trap_value() -> float:
 	if _levers.is_empty():
 		return 0.0
 	for lv: Node in _levers:
-		var lever: Interactable = lv as Interactable
+		var lever: Interactable = (lv if is_instance_valid(lv) else null) as Interactable
 		if lever == null or not is_instance_valid(lever) or not lever.can_interact(player):
 			continue
 		var trap: Node = lever.call("trap") if lever.has_method("trap") else null
@@ -1797,11 +1797,30 @@ func los_point(from: Vector3, to: Vector3) -> bool:
 	return player.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+## T-638: the answer for a point is kept while the navmesh stays the same. One question costs 0.12 ms on a big map, and
+## a bot asks the same 54 around a thing it can't reach every few seconds (stand_point: an 8 to 10 ms tick).
+static var _snap_memo: Dictionary = {}
+static var _snap_map: int = 0   # the navigation map and its iteration the answers are from
+static var _snap_it: int = 0
+const SNAP_MEMO: int = 4096
+
 func snap(p: Vector3) -> Vector3:
 	var nav_map := player.get_world_3d().navigation_map
-	if NavigationServer3D.map_get_iteration_id(nav_map)==0:
+	var it: int = NavigationServer3D.map_get_iteration_id(nav_map)
+	if it == 0:
 		return p
-	return NavigationServer3D.map_get_closest_point(nav_map,p)
+	if it != _snap_it or nav_map.get_id() != _snap_map or _snap_memo.size() >= SNAP_MEMO:
+		_snap_map = nav_map.get_id()
+		_snap_it = it
+		_snap_memo.clear()
+	var known: Variant = _snap_memo.get(p)
+	if known != null:
+		return known
+	var pt: int = BotProf.t()
+	var q: Vector3 = NavigationServer3D.map_get_closest_point(nav_map,p)
+	BotProf.add(&"nav.snap", pt)
+	_snap_memo[p] = q
+	return q
 
 
 func _snap(p: Vector3) -> Vector3:
@@ -1820,10 +1839,42 @@ func open_path(from: Vector3, dest: Vector3) -> PackedVector3Array:
 ## Where to stand to use `node`: its use box's front, its own spot, or a ring around it, on the navmesh and
 ## reachable; Vector3.INF when there is none. Cached for a few seconds.
 func stand_point(node: Node3D) -> Vector3:
+	stand_ready(node, 1 << 60)
+	return (_stand_cache[node.get_instance_id()] as Array)[1]
+
+
+const STAND_DY: Array[float] = [0.0, -1.5, -3.0]
+var _stand_work: Dictionary = {}   # node id -> [candidates, the next try, when it was begun]
+
+## T-638: stand_point's search in parts: true when the answer is in the cache (stand_point then costs nothing), false
+## when `budget_us` ran out first (ask again next tick). A thing out of reach takes all 54 tries: 8 to 16 ms at once.
+func stand_ready(node: Node3D, budget_us: int) -> bool:
 	var key: int = node.get_instance_id()
 	var c: Variant = _stand_cache.get(key)
 	if c is Array and squad.time() - float((c as Array)[0]) < 4.0:
-		return (c as Array)[1]
+		return true
+	var t0: int = Time.get_ticks_usec()
+	var base: Vector3 = node.global_position
+	var w: Array = _stand_work.get(key, [])
+	if w.is_empty() or absf(squad.time() - float(w[2])) > 1.0:
+		w = [_stand_cands(node), 0, squad.time()]
+		_stand_work[key] = w
+	var cands: Array[Vector3] = w[0]
+	var out: Vector3 = Vector3.INF
+	while out == Vector3.INF and int(w[1]) < cands.size() * STAND_DY.size():
+		if Time.get_ticks_usec() - t0 >= budget_us:
+			return false
+		var i: int = w[1]
+		w[1] = i + 1
+		var s: Vector3 = snap(cands[i / STAND_DY.size()] + Vector3(0.0, STAND_DY[i % STAND_DY.size()], 0.0))
+		if _flat(s, base) < 1.8 and base.y - s.y < 3.2 and s.y - base.y < 1.2 and _same_storey(s, base) and _reachable(s):
+			out = s
+	_stand_work.erase(key)
+	_stand_cache[key] = [squad.time(), out]
+	return true
+
+
+func _stand_cands(node: Node3D) -> Array[Vector3]:
 	var base: Vector3 = node.global_position
 	var cands: Array[Vector3] = []
 	if node is Interactable:
@@ -1833,17 +1884,7 @@ func stand_point(node: Node3D) -> Vector3:
 		for k: int in 8:
 			var a: float = float(k) / 8.0 * TAU
 			cands.append(base + Vector3(cos(a) * r, 0.0, sin(a) * r))
-	var out: Vector3 = Vector3.INF
-	for cand: Vector3 in cands:
-		for dy: float in [0.0, -1.5, -3.0]:
-			var s: Vector3 = snap(cand + Vector3(0.0, dy, 0.0))
-			if _flat(s, base) < 1.8 and base.y - s.y < 3.2 and s.y - base.y < 1.2 and _same_storey(s, base) and _reachable(s):
-				out = s
-				break
-		if out != Vector3.INF:
-			break
-	_stand_cache[key] = [squad.time(), out]
-	return out
+	return cands
 
 
 ## Forget the cached stand points (a door just opened: what was out of reach may not be now).

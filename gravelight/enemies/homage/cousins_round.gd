@@ -528,7 +528,7 @@ func _gutter_group(g: String) -> void:
 	var at: float = 0.0
 	for n: Variant in (cfg["setup"]["lamp_groups"] as Dictionary).get(g, []):
 		if _lamps.has(str(n)):
-			var l: Light3D = (_lamps[str(n)] as Array)[0] as Light3D
+			var l: Light3D = ((_lamps[str(n)] as Array)[0] if is_instance_valid((_lamps[str(n)] as Array)[0]) else null) as Light3D
 			if l != null and is_instance_valid(l) and l.is_visible_in_tree():
 				lamps_out += 1
 				_tween_energy(l, 0.0, 0.5, at)

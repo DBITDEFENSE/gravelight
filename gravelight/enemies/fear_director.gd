@@ -275,7 +275,7 @@ func _on_holder_hit(amount: float, limb: StringName, by_player: int, kind: Strin
 func _free(pid: int, why: String) -> void:
 	var h: Dictionary = holds.get(pid, {})
 	holds.erase(pid)
-	var z: Zombie = h.get("z") as Zombie
+	var z: Zombie = (h.get("z") if is_instance_valid(h.get("z")) else null) as Zombie
 	if is_instance_valid(z):
 		_unhook(z, h)
 		if z.grab_holding() != null:
@@ -304,7 +304,7 @@ func _tick_holds(dt: float) -> void:
 	var lethal: bool = bool(mode().fail_lethal)
 	for pid: int in holds.keys():
 		var h: Dictionary = holds[pid]
-		var z: Zombie = h.z as Zombie
+		var z: Zombie = (h.z if is_instance_valid(h.z) else null) as Zombie
 		var p: Player = deep.map.players.get(pid) as Player
 		h.t = float(h.t) + dt
 		if p == null or not is_instance_valid(z):

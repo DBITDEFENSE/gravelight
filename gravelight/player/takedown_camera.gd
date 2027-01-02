@@ -131,7 +131,7 @@ static func _place(p: Player, st: Takedowns.State, cam: Camera3D) -> bool:
 static func tick(p: Player, st: Takedowns.State, delta: float) -> void:
 	if not st.cinematic:
 		return
-	var cam: Camera3D = p.get_meta(META, null) as Camera3D
+	var cam: Camera3D = (p.get_meta(META, null) if is_instance_valid(p.get_meta(META, null)) else null) as Camera3D
 	if cam == null or not is_instance_valid(cam) or not st.active or threat_behind(p, st.target) or not _place(p, st, cam):
 		finish(p, st)
 		return

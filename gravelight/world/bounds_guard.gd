@@ -45,6 +45,7 @@ var max_fall_s: float = INF
 var off_nav_m: float = 5.0
 var off_nav_s: float = 2.0
 var check_s: float = 0.25
+var above_s: float = 4.0
 var cfg: Dictionary = {}
 
 var _root: Node = null
@@ -168,6 +169,7 @@ func _setup() -> void:
 	check_s = maxf(0.05, float(cfg.get("check_s", 0.25)))
 	off_nav_m = float(cfg.get("off_nav_m", 5.0))
 	off_nav_s = float(cfg.get("off_nav_s", 2.0))
+	above_s = float(cfg.get("above_s", 4.0))
 	_measure_nav()
 	if not has_nav:
 		# no navmesh (a test range): the spawn's height is the only floor we know
@@ -240,7 +242,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var has_zones: bool = get_tree().get_first_node_in_group(&"zone_volumes") != null
 	for n: Node in get_tree().get_nodes_in_group(&"players"):
-		var p: Player = n as Player
+		var p: Player = (n if is_instance_valid(n) else null) as Player
 		if p != null and is_instance_valid(p) and p.is_inside_tree():
 			check(p, dt, has_zones)
 
@@ -277,9 +279,13 @@ func check(p: Player, dt: float, has_zones: bool = true) -> StringName:
 		st["safe"] = near
 	elif still_floor and not has_nav and verdict(pos, 0.0, 0.0, false, bounds()) == &"":
 		st["safe"] = pos
+	# T-638: a body in the air over the ceiling comes down by itself (a rocket jump's arc, a throw): only one that stays
+	# up there is brought back. In the owner's match of 1 January a friend's two-second arc at 25 to 29 m was "rescued"
+	# on every check: eight dips to black, eight times put on the ground.
+	st["above"] = float(st.get("above", 0.0)) + dt if pos.y > ceiling_y else 0.0
 	_st[pid] = st
 	var why: StringName = verdict(pos, float(st["fall"]), float(st["off"]) if owned else 0.0, p.downed or p.last_stand, bounds())
-	if why == &"":
+	if why == &"" or (why == &"above" and float(st["above"]) < above_s):
 		return &""
 	rescue(p, why)
 	return why
@@ -330,6 +336,7 @@ func rescue(p: Player, why: StringName) -> void:
 	var st: Dictionary = _st.get(p.player_id, {})
 	st["fall"] = 0.0
 	st["off"] = 0.0
+	st["above"] = 0.0
 	_st[p.player_id] = st
 	if p.is_local or p.is_bot:
 		place(p, at)

@@ -46,7 +46,7 @@ func tick(dt: float) -> void:
 	_yaw_before = flight.plane.rotation.y
 	for i in flight.riders.size():
 		var pid: int = flight.riders[i]
-		var p := flight.map.players.get(pid) as Player
+		var p := (flight.map.players.get(pid) if is_instance_valid(flight.map.players.get(pid)) else null) as Player
 		if not is_instance_valid(p) or p.spectating or not p.is_alive():
 			continue
 		_cool[pid] = maxf(0,float(_cool.get(pid,0.0))-dt)
@@ -83,7 +83,7 @@ func net_by_fire(pid: int, aim: Vector3) -> void:
 	if not Net.is_authority() or not armed() or GameState.phase != GameState.Phase.PLAYING:
 		return
 	var i: int = flight.riders.find(pid)
-	var p := flight.map.players.get(pid) as Player
+	var p := (flight.map.players.get(pid) if is_instance_valid(flight.map.players.get(pid)) else null) as Player
 	if i < 0 or not is_instance_valid(p) or p.spectating or not p.is_alive() or float(_cool.get(pid,0.0)) > 0.0:
 		return
 	if not aim.is_finite() or not is_equal_approx(aim.length_squared(),1.0) or not _in_arc(i,aim):

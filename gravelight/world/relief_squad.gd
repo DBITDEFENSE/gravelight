@@ -445,7 +445,7 @@ func _players() -> Array[Player]:
 	if map == null:
 		return out
 	for k: Variant in map.players.keys():
-		var p: Player = map.players[k] as Player
+		var p: Player = (map.players[k] if is_instance_valid(map.players[k]) else null) as Player
 		if p != null and is_instance_valid(p) and p.is_alive() and not p.spectating:
 			out.append(p)
 	return out

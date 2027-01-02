@@ -962,7 +962,7 @@ func point_lit(p: Vector3) -> bool:
 				var lamp: Node = m.find_child(str(path).get_slice("/", 0), true, false)
 				found = lamp.get_node_or_null(str(path).get_slice("/", 1)) as SpotLight3D if lamp != null else null
 			_door_cache[key] = found
-		var l: SpotLight3D = _door_cache[key] as SpotLight3D
+		var l: SpotLight3D = (_door_cache[key] if is_instance_valid(_door_cache[key]) else null) as SpotLight3D
 		if l != null and is_instance_valid(l) and in_spot(l, p):
 			return true
 	for n: Node in get_tree().get_nodes_in_group(&"searchlights"):
@@ -1131,7 +1131,7 @@ func _tick_doors() -> void:
 		var key: String = str(spec.get("node", ""))
 		if not _door_cache.has(key):
 			_door_cache[key] = m.find_child(key, true, false) as BuyDoor   # looked up once per spawn
-		var d: BuyDoor = _door_cache[key] as BuyDoor
+		var d: BuyDoor = (_door_cache[key] if is_instance_valid(_door_cache[key]) else null) as BuyDoor
 		if d == null or not is_instance_valid(d):
 			continue
 		if not d.boss_locked:
@@ -1267,7 +1267,7 @@ func _tick_dark(delta: float) -> void:
 		_spark_t = float(_mv("end_of_shift").get("fuse_spark_s", 3.0)) * randf_range(0.7, 1.3)
 		if event != null and event.get("fuse_boxes") is Array:
 			for f: Variant in event.get("fuse_boxes"):
-				var fb: Node3D = f as Node3D
+				var fb: Node3D = (f if is_instance_valid(f) else null) as Node3D
 				if fb != null and is_instance_valid(fb) and not bool(fb.get("done")):
 					BossFx.burst("sparks", fb.global_position + Vector3(0, 1.55, -0.15), get_tree(), 0.7, 0.8)
 					fuse_sparks += 1
@@ -1333,7 +1333,7 @@ func capture_dark() -> void:
 		end_of_shift()
 	if event != null and event.get("fuse_boxes") is Array:
 		for f: Variant in event.get("fuse_boxes"):
-			var fb: Node3D = f as Node3D
+			var fb: Node3D = (f if is_instance_valid(f) else null) as Node3D
 			if fb != null and is_instance_valid(fb):
 				BossFx.burst("sparks", fb.global_position + Vector3(0, 1.55, -0.15), get_tree(), 0.9, 0.9)
 				fuse_sparks += 1

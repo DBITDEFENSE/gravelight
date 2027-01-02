@@ -237,13 +237,15 @@ static func withdraw(pid: int, amount: int, acct: String = "") -> int:
 static func accrue_all(pid: int = -1) -> int:
 	var n: int = 0
 	for acct: String in accounts():
-		n += accrue(pid, acct)
+		n += accrue(pid, acct, false)
+	if n > 0:
+		ProfileSave.save_in_play()   # T-638: once for all of them, and not in the round's first frame (it took 14 ms)
 	return n
 
 
 ## A round's interest on one account; the amount added. `pid` is the saver whose tonics raise the rate (Ledger Lager
 ## II adds 2%); -1 pays the base rate.
-static func accrue(pid: int = -1, acct: String = "") -> int:
+static func accrue(pid: int = -1, acct: String = "", save: bool = true) -> int:
 	if closed_reason() != "":
 		return 0
 	var i: int = interest_for(balance(acct), rate_for(pid), int(cfg().get("min_interest", 1)), _num(acct, "max_balance", 1000000))
@@ -252,7 +254,8 @@ static func accrue(pid: int = -1, acct: String = "") -> int:
 	var r: Dictionary = _rec(acct)
 	r["balance"] = balance(acct) + i
 	r["interest"] = int(r.get("interest", 0)) + i
-	ProfileSave.save_profile()
+	if save:
+		ProfileSave.save_profile()
 	return i
 
 

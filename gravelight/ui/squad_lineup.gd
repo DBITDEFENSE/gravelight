@@ -428,7 +428,7 @@ func _process(delta: float) -> void:
 	for pid: Variant in slots.keys():
 		var s: Dictionary = slots[pid]
 		_pose(s, _t)
-		var card: Control = s.get("card", null) as Control
+		var card: Control = (s.get("card", null) if is_instance_valid(s.get("card", null)) else null) as Control
 		var tight: bool = card != null and is_instance_valid(card) and pitch < card.size.x + CARD_GAP_PX
 		_place_card(s, card.size.y + float(MenuKit.menu("card_lift", 16)) if tight and int(pid) % 2 == 0 else 0.0)
 
@@ -442,11 +442,11 @@ func _pose(s: Dictionary, t: float) -> void:
 	var hand_low: Vector3 = Vector3(0.21, 0.84, -0.14)
 	var hand_up: Vector3 = Vector3(0.1, 1.16, -0.34)
 	var hand: Vector3 = hand_low.lerp(hand_up, k)
-	var gun: Node3D = s.get("gun", null) as Node3D
+	var gun: Node3D = (s.get("gun", null) if is_instance_valid(s.get("gun", null)) else null) as Node3D
 	if gun != null and is_instance_valid(gun):
 		gun.position = hand + Vector3(0.0, 0.02, -0.04)
 		gun.rotation = Vector3(lerpf(-1.05, -0.12, k), 0.0, 0.0)   # muzzle toward the floor, then forward
-	var rig: PersonRig = s.get("rig", null) as PersonRig
+	var rig: PersonRig = (s.get("rig", null) if is_instance_valid(s.get("rig", null)) else null) as PersonRig
 	if rig == null or not is_instance_valid(rig):
 		return
 	var breathe: float = sin(tt * 1.7) * 0.006
@@ -467,7 +467,7 @@ func _tallest() -> float:
 
 ## The card over the survivor's head, wherever the camera puts it.
 func _place_card(s: Dictionary, lift_px: float = 0.0) -> void:
-	var card: Control = s.get("card", null) as Control
+	var card: Control = (s.get("card", null) if is_instance_valid(s.get("card", null)) else null) as Control
 	var root: Node3D = s.get("root", null) as Node3D
 	if card == null or root == null or not is_instance_valid(card) or not root.is_inside_tree() or camera == null:
 		return

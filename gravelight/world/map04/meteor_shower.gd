@@ -192,7 +192,7 @@ func _process(delta: float) -> void:
 	for i: int in range(_marks.size() - 1, -1, -1):
 		var m: Array = _marks[i]
 		m[1] = float(m[1]) - delta
-		var mi: MeshInstance3D = m[0] as MeshInstance3D
+		var mi: MeshInstance3D = (m[0] if is_instance_valid(m[0]) else null) as MeshInstance3D
 		if not is_instance_valid(mi):
 			_marks.remove_at(i)
 			continue

@@ -858,7 +858,7 @@ The final pass (`docs/u15/t239_kaltenbrunn_pass.md`). Rules a later edit of `gen
 **Rules that differ from Maps 0–1:**
 - **Characters:** pick 4 of 6 in co-op (Dutch, Peg, Deacon, Wren, **Bolt**, **Vendelin**), 1 in solo. See CHARACTERS.md §6–7.
 - **Special round:** Audit Rounds with Repossessors replace Bellringers (ENEMIES.md §5.2). **Boss:** the Underwriter (ENEMIES.md §5.3).
-- **Perks:** all **10** machines, as **unpainted prototypes** with plan IDs always visible (`docs/JINGLES.md` §0.2). The usual perk cap (6 since T-081) applies.
+- **Perks:** all **10** machines, as **unpainted prototypes** with plan IDs always visible (`docs/JINGLES.md` §0.2). No perk limit since T-635 (four under Classic Rules).
 - **Crate pool:** Helvetia's own, with the Return Policy and Anomalous Inventory always on (WEAPONS.md §19.4).
 - **Upgrades:** a Crucible Mod. R-E **and** the Original Omega Forge, both on the Barge (WEAPONS.md §11, §17).
 - **Buildable:** Blartz's Field-Kit OMNI-BLASTER (WEAPONS.md §19.3).

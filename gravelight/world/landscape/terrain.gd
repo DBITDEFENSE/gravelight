@@ -688,10 +688,17 @@ static func far_forest_transforms(seed_v: int, max_r: float = 1500.0) -> Array[T
 static func far_forest_ring(k: int, max_r: float, rng: RandomNumberGenerator, out: Array[Transform3D]) -> bool:
 	if k >= FAR_RINGS or far_ring_r(k) >= max_r:
 		return false
+	far_forest_part(k, 0, 1 << 30, rng, out)
+	return true
+
+
+## `most` trees of ring `k` from number `from` on; the number to go on with, 0 when the ring is full.
+static func far_forest_part(k: int, from: int, most: int, rng: RandomNumberGenerator, out: Array[Transform3D]) -> int:
 	var r: float = far_ring_r(k)
 	var step: float = clampf(r * 0.016, 7.0, 18.0)
 	var n: int = int(TAU * r / step)
-	for i: int in n:
+	var to: int = mini(n, from + most)
+	for i: int in range(from, to):
 		var b: float = 360.0 * (float(i) + rng.randf_range(-0.4, 0.4)) / float(n)
 		var rr: float = r + rng.randf_range(-0.45, 0.45) * (far_ring_r(k + 1) - r)
 		var p: Vector3 = at_bearing(b, rr)
@@ -700,7 +707,7 @@ static func far_forest_ring(k: int, max_r: float, rng: RandomNumberGenerator, ou
 			continue
 		var hgt: float = rng.randf_range(12.0, 19.0) * (1.0 + r / 1500.0)
 		out.append(Transform3D(Basis.from_scale(Vector3(hgt * 0.42, hgt, 1.0)), Vector3(p.x, far_surface(p.x, p.z) - 0.8, p.z)))
-	return true
+	return to if to < n else 0
 
 
 ## The highest drawn ground inside `r_max` metres of CENTER (a lattice of `step` metres; the note's number).

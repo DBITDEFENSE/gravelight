@@ -148,7 +148,7 @@ func _process(delta: float) -> void:
 ## front_battles.gdshader, kept here for a whole model).
 func _fly(time: float) -> void:
 	for plane in planes:
-		var node := plane.node as Node3D
+		var node := (plane.node if is_instance_valid(plane.node) else null) as Node3D
 		if not is_instance_valid(node):
 			continue
 		var t := time + float(plane.offset)

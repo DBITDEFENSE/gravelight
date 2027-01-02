@@ -795,7 +795,7 @@ func _update_hunt(now: float) -> void:
 	# (a reachable one first, then a boss: forced, a wedged Foreman must not win over a straggler we can get to)
 	var best_rank: int = -1
 	for z: Variant in act:
-		var zz: Zombie = z as Zombie
+		var zz: Zombie = (z if is_instance_valid(z) else null) as Zombie
 		if zz == null or not is_instance_valid(zz) or not BotPerception.targetable(zz):
 			continue
 		var reach: bool = not is_unreachable(zz)
@@ -905,7 +905,7 @@ func home_point(from: Vector3) -> Vector3:
 ## Bosses' keep-away rings (ai_counters keep_distance_m), burning ground, Bell Domes (a soft zone: its edge).
 func _update_danger(now: float) -> void:
 	for e: Variant in blackboard.known(now):
-		var z: Zombie = (e as Dictionary).get("node") as Zombie
+		var z: Zombie = ((e as Dictionary).get("node") if is_instance_valid((e as Dictionary).get("node")) else null) as Zombie
 		if z == null or not is_instance_valid(z):
 			continue
 		var kd: float = float(BotAIData.counter(z.enemy_id).get("keep_distance_m", 0.0))
@@ -1095,7 +1095,7 @@ func _squad_callouts(now: float) -> void:
 		var fwd: Vector3 = -p.global_basis.z
 		fwd.y = 0.0
 		for e: Variant in blackboard.known(now):
-			var z: Zombie = (e as Dictionary).get("node") as Zombie
+			var z: Zombie = ((e as Dictionary).get("node") if is_instance_valid((e as Dictionary).get("node")) else null) as Zombie
 			if z == null or not is_instance_valid(z) or z.tier != &"sprint" or z.target != p:
 				continue
 			var to: Vector3 = z.global_position - p.global_position
@@ -1121,7 +1121,7 @@ func _squad_callouts(now: float) -> void:
 			continue
 		var climbing: bool = false
 		for e2: Variant in blackboard.known(now):
-			var z2: Zombie = (e2 as Dictionary).get("node") as Zombie
+			var z2: Zombie = ((e2 as Dictionary).get("node") if is_instance_valid((e2 as Dictionary).get("node")) else null) as Zombie
 			if z2 != null and is_instance_valid(z2) and z2.window == b and (z2.state == Zombie.State.CLIMB or z2.state == Zombie.State.WAIT_WINDOW):
 				climbing = true
 		if not climbing or blackboard.claimer("repair:%d" % b.get_instance_id(), now) != 0:

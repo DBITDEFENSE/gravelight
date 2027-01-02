@@ -94,7 +94,7 @@ static func shot_key(d: Object, s: CinemaShot) -> String:
 ## [body, PersonRig, roles] for everyone a shot can see.
 static func actors(d: Object) -> Array:
 	var out: Array = []
-	var cast: CinemaCast = d.get("cast") as CinemaCast
+	var cast: CinemaCast = (d.get("cast") if is_instance_valid(d.get("cast")) else null) as CinemaCast
 	if cast != null and is_instance_valid(cast):
 		for i: int in cast.actors.size():
 			var a: RemoteBody = cast.actors[i]

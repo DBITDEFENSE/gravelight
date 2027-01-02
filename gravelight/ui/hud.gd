@@ -431,7 +431,7 @@ static func _meter_bar(parent: Control, node_name: String) -> ProgressBar:
 
 
 func _update_bike_meter() -> void:
-	var bike := player.carry as Motorcycle
+	var bike := (player.carry if is_instance_valid(player.carry) else null) as Motorcycle
 	_bike_meter.visible = is_instance_valid(bike) and not player.downed and not player.spectating
 	if not _bike_meter.visible:
 		return

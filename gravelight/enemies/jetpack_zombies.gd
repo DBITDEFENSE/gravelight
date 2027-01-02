@@ -213,7 +213,7 @@ func _untag(z: Zombie) -> void:
 
 static func _free_parts(d: Dictionary) -> void:
 	for k: String in ["pack", "ring"]:
-		var n: Node = d.get(k) as Node
+		var n: Node = (d.get(k) if is_instance_valid(d.get(k)) else null) as Node
 		if n != null and is_instance_valid(n):
 			n.queue_free()
 
@@ -331,7 +331,7 @@ static func set_thrust(pack: Node3D, k: float) -> void:
 		return
 	var on: bool = k > 0.01
 	for f: Variant in (pack.get_meta("flames", []) as Array):
-		var mi: MeshInstance3D = f as MeshInstance3D
+		var mi: MeshInstance3D = (f if is_instance_valid(f) else null) as MeshInstance3D
 		if mi == null or not is_instance_valid(mi):
 			continue
 		mi.visible = on
@@ -405,7 +405,7 @@ func _tick_look(d: Dictionary, delta: float) -> void:
 			want = 1.0
 	d["thrust"] = move_toward(float(d["thrust"]), want, delta * 6.0)
 	set_thrust(d.get("pack") as Node3D, float(d["thrust"]))
-	var ring: MeshInstance3D = d.get("ring") as MeshInstance3D
+	var ring: MeshInstance3D = (d.get("ring") if is_instance_valid(d.get("ring")) else null) as MeshInstance3D
 	if ring != null and is_instance_valid(ring):
 		var k: float = 1.0 + 0.08 * sin(float(Time.get_ticks_msec()) * 0.02)
 		ring.scale = Vector3(k, 0.15, k)
@@ -647,7 +647,7 @@ func _set_ring(d: Dictionary, z: Zombie, at: Vector3) -> void:
 
 
 static func _clear_ring(d: Dictionary) -> void:
-	var ring: Node = d.get("ring") as Node
+	var ring: Node = (d.get("ring") if is_instance_valid(d.get("ring")) else null) as Node
 	if ring != null and is_instance_valid(ring):
 		ring.queue_free()
 	d["ring"] = null

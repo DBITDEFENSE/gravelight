@@ -108,7 +108,7 @@ static func holding(p: Player) -> bool:
 static func held_by(p: Player) -> Zombie:
 	if p == null:
 		return null
-	var z: Zombie = _held.get(p.get_instance_id()) as Zombie
+	var z: Zombie = (_held.get(p.get_instance_id()) if is_instance_valid(_held.get(p.get_instance_id())) else null) as Zombie
 	if z != null and (not is_instance_valid(z) or z.state != Zombie.State.HELD):
 		_held.erase(p.get_instance_id())
 		return null

@@ -107,9 +107,9 @@ func make_leaper(z: Zombie) -> void:
 
 
 func _drop_leaper(z: Variant) -> void:
-	var zz: Zombie = z as Zombie
+	var zz: Zombie = (z if is_instance_valid(z) else null) as Zombie
 	if zz != null and is_instance_valid(zz) and zz.has_meta("moon_rig"):
-		var r: Node = zz.get_meta("moon_rig") as Node
+		var r: Node = (zz.get_meta("moon_rig") if is_instance_valid(zz.get_meta("moon_rig")) else null) as Node
 		if r != null and is_instance_valid(r):
 			r.queue_free()
 		zz.remove_meta("moon_rig")
@@ -120,7 +120,7 @@ func _physics_process(delta: float) -> void:
 	if not Net.is_authority() or leapers.is_empty():
 		return
 	for z: Variant in leapers.keys():
-		var zz: Zombie = z as Zombie
+		var zz: Zombie = (z if is_instance_valid(z) else null) as Zombie
 		if zz == null or not is_instance_valid(zz) or not zz.is_active():
 			_drop_leaper(z)
 			continue

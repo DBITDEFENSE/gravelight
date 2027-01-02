@@ -123,6 +123,7 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	_wait_for_save()
 	if _unsaved_play_ms > 0:
 		save_profile()
 
@@ -142,7 +143,7 @@ func _advance_playtime(now_ms: int, playing: bool) -> void:
 	profile["playtime_seconds"] = play_seconds(profile.get("playtime_seconds")) + float(elapsed) * 0.001
 	_unsaved_play_ms += elapsed
 	if _unsaved_play_ms >= int(_prog.playtime_checkpoint_seconds) * 1000:
-		save_profile()
+		save_in_play()
 
 
 func _process(_delta: float) -> void:
@@ -559,22 +560,55 @@ func save_profile() -> void:
 		# a test or tool put the real path back: never write the owner's save from a run without a window
 		push_warning("ProfileSave: a headless run tried to save the real profile; saved to %s instead" % HEADLESS_PATH)
 		path = HEADLESS_PATH
-	var tmp: String = path + ".tmp"
-	var f: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null:
-		push_error("ProfileSave: cannot write %s" % tmp)
-		return
-	f.store_string(JSON.stringify(profile, "  "))
-	f.close()
-	_rotate_backups()   # UPDATE 22 (T-298): the last 3 good saves stay as .bak1..3
-	var result := DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path))
-	if result != OK:
-		push_error("ProfileSave: cannot replace %s (%s)" % [path, error_string(result)])
+	_wait_for_save()
+	if not _write(profile):
 		return
 	_unsaved_play_ms = 0
 	if not is_instance_valid(Net):
 		return
 	Net.invalidate_identity()   # UPDATE 22: the next Net.identity(local) read rebuilds from the saved profile
+
+
+## The file itself: written beside the old one, the old one kept as .bak1..3, then put in its place.
+func _write(data: Dictionary) -> bool:
+	var tmp: String = path + ".tmp"
+	var f: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		push_error("ProfileSave: cannot write %s" % tmp)
+		return false
+	f.store_string(JSON.stringify(data, "  "))
+	f.close()
+	_rotate_backups()   # UPDATE 22 (T-298): the last 3 good saves stay as .bak1..3
+	var result := DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path))
+	if result != OK:
+		push_error("ProfileSave: cannot replace %s (%s)" % [path, error_string(result)])
+		return false
+	return true
+
+
+## T-638: a save in the middle of a match, off the main thread: a copy of the profile as it is now is written by a
+## worker. One at a time; a save_profile() (and leaving the game) waits for it first, so the newest always lies on top.
+## Outside a running match, and in a headless run, it is save_profile().
+var _save_task: int = -1
+
+
+func save_in_play() -> void:
+	if cur_match.is_empty() or is_headless_run():
+		save_profile()
+		return
+	if _save_task >= 0 and not WorkerThreadPool.is_task_completed(_save_task):
+		return   # (the running one is a moment old; the next checkpoint or the end of the match writes the rest)
+	_wait_for_save()
+	_save_task = WorkerThreadPool.add_task(_write.bind(profile.duplicate(true)))
+	_unsaved_play_ms = 0
+	if is_instance_valid(Net):
+		Net.invalidate_identity()
+
+
+func _wait_for_save() -> void:
+	if _save_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_save_task)
+		_save_task = -1
 
 
 func _ensure_shape() -> void:

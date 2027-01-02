@@ -240,7 +240,7 @@ func apply_rtt(d: Variant) -> void:
 func net_state() -> Dictionary:
 	var marks: Array = []
 	for pid: Variant in chalks.keys():
-		var m: ChalkMark = chalks[pid] as ChalkMark
+		var m: ChalkMark = (chalks[pid] if is_instance_valid(chalks[pid]) else null) as ChalkMark
 		if m != null and is_instance_valid(m) and not m.is_queued_for_deletion():
 			marks.append([int(pid), m.chalk_id, m.spot, m.facing, m.rounds_seen])
 	return {"s": stats, "c": marks}
@@ -269,7 +269,7 @@ func apply_net(d: Variant) -> void:
 			if not (e is Array) or (e as Array).size() < 5:
 				continue
 			var pid: int = int((e as Array)[0])
-			var have: ChalkMark = chalks.get(pid) as ChalkMark
+			var have: ChalkMark = (chalks.get(pid) if is_instance_valid(chalks.get(pid)) else null) as ChalkMark
 			if have != null and is_instance_valid(have) and not have.is_queued_for_deletion():
 				continue
 			var m: ChalkMark = _make_chalk(pid, str((e as Array)[1]), (e as Array)[2] if (e as Array)[2] is Vector3 else Vector3.INF,
@@ -280,7 +280,7 @@ func apply_net(d: Variant) -> void:
 
 func _on_round_started(_n: int, _special: bool) -> void:
 	for pid: Variant in chalks.keys():
-		var m: ChalkMark = chalks[pid] as ChalkMark
+		var m: ChalkMark = (chalks[pid] if is_instance_valid(chalks[pid]) else null) as ChalkMark
 		if m == null or not is_instance_valid(m):
 			chalks.erase(pid)
 		elif not m.round_passed():
@@ -521,7 +521,7 @@ func _net_chalk(pid: int, id: String, pos: Vector3, normal: Vector3) -> void:
 func _make_chalk(pid: int, id: String, pos: Vector3, normal: Vector3) -> ChalkMark:
 	if not Cosmetics.known("chalk", id) or not finite3(pos) or not finite3(normal) or map == null:
 		return null
-	var old: ChalkMark = chalks.get(pid) as ChalkMark
+	var old: ChalkMark = (chalks.get(pid) if is_instance_valid(chalks.get(pid)) else null) as ChalkMark
 	if old != null and is_instance_valid(old):
 		old.queue_free()
 	var m: ChalkMark = ChalkMark.new()

@@ -383,7 +383,7 @@ func alight(pid: int) -> void:
 	var seat := riders.find(pid)
 	if not Net.is_authority() or state != &"dwell" or seat < 0:
 		return
-	var p := map.players.get(pid) as Player
+	var p := (map.players.get(pid) if is_instance_valid(map.players.get(pid)) else null) as Player
 	if is_instance_valid(p) and not p.spectating:
 		_exits[pid] = _exit_spot(p)
 	riders[seat] = VACANT
@@ -691,7 +691,7 @@ func _process(dt: float) -> void:
 	var guests: Array[Player] = []
 	for i in riders.size():
 		var pid := riders[i]
-		var p := map.players.get(pid) as Player
+		var p := (map.players.get(pid) if is_instance_valid(map.players.get(pid)) else null) as Player
 		if not is_instance_valid(p) or p.spectating:
 			continue
 		if p.is_bot:
@@ -928,7 +928,7 @@ func seat_position(i: int) -> Vector3:
 func _seat_riders(dt: float = 0.0) -> void:
 	for i in riders.size():
 		var pid := riders[i]
-		var p := map.players.get(pid) as Player
+		var p := (map.players.get(pid) if is_instance_valid(map.players.get(pid)) else null) as Player
 		if not is_instance_valid(p) or p.spectating or (not p.is_local and not p.is_bot):
 			continue
 		var car: Node3D = art.cars[car_of(i)]
@@ -1034,7 +1034,7 @@ func _stride(points: Array, u: float) -> Vector3:
 func _step_off(dt: float) -> void:
 	for pid: int in _step_out.keys():
 		var step: Dictionary = _step_out[pid]
-		var p := step.p as Player
+		var p := (step.p if is_instance_valid(step.p) else null) as Player
 		if not is_instance_valid(p) or p.carry != self:
 			_step_out.erase(pid)
 			continue
@@ -1088,7 +1088,7 @@ func _write_boards() -> void:
 func _plan_exits() -> void:
 	_exits.clear()
 	for pid in riders:
-		var p := map.players.get(pid) as Player
+		var p := (map.players.get(pid) if is_instance_valid(map.players.get(pid)) else null) as Player
 		if is_instance_valid(p) and not p.spectating:
 			_exits[pid] = _exit_spot(p)
 

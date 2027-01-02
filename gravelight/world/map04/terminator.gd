@@ -306,7 +306,7 @@ func _update_lights(delta: float) -> void:
 		var want: float = (dim if bool(night_zones.get(z, false)) else 1.0)
 		_dim_k[z] = move_toward(float(_dim_k.get(z, 1.0)), want, delta * 0.25)
 	for l: Variant in _light_base.keys():
-		var li: Light3D = l as Light3D
+		var li: Light3D = (l if is_instance_valid(l) else null) as Light3D
 		if li == null or not is_instance_valid(li):
 			continue
 		var zn: String = String(li.get_meta("zone"))

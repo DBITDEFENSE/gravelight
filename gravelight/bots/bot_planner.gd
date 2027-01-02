@@ -424,7 +424,7 @@ func gather() -> Array[Dictionary]:
 				keep[cap - 1] = o3
 		sorted = keep
 	for o4: Dictionary in sorted:
-		var n: Node3D = o4.get("node") as Node3D
+		var n: Node3D = (o4.get("node") if is_instance_valid(o4.get("node")) else null) as Node3D
 		o4["dist"] = brain.flat_distance(n.global_position) if n != null and is_instance_valid(n) else 0.0
 		if n != null and str(o4["kind"]) != "follow":
 			o4["label"] = "%s (%d m)" % [str(o4.get("label", "")), int(float(o4["dist"]))]

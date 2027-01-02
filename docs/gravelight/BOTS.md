@@ -11,8 +11,8 @@ Every bot spawns with a **Thompson** in hand (the start pistol stays in slot 1),
 Juggernog equivalent: 275 health since T-082) and **Second Wind Schnapps** (the Quick Revive equivalent: ×2.3 revive speed).
 The kit is free and ignores the power rule. Co-op rules still take every perk on going down, so the kit perks come
 back when the bot is revived; after a bleed-out respawn the Thompson comes back too (`spawn_kit.restore_after_down`).
-A campaign arrival with a full loadout is never overwritten. Bots can still buy perks up to the perk cap
-(`PerkManager.cap_for`: 6 since T-081, 4 under Classic Rules; the bonus perk is outside it).
+A campaign arrival with a full loadout is never overwritten. Bots can still buy every perk
+(no limit since T-635; `PerkManager.cap_for` is 4 under Classic Rules, and the bonus perk is outside it).
 
 Change the kit in `bots.json → spawn_kit` (`weapons`, `hold`, `perks`).
 
@@ -61,7 +61,7 @@ current objective.
 ## Update 02 (T-050): bonus perks, the command wheel, nameplates, character bodies, better squad play
 
 ### Bonus perk
-At match start each bot gets **one random perk, free, outside the perk cap** (`PerkManager.grant_bonus`), drawn
+At match start each bot gets **one random perk, free, outside Classic Rules' perk limit** (`PerkManager.grant_bonus`), drawn
 from the perks this map's machines sell, never a spawn-kit perk (Ironhide Stout, Second Wind), never one in
 `bonus_perk.exclude`, and no two bots the same (`BotConfig.pick_bonus_perks`, unit-tested). When a bot goes down it
 loses its perks like a player, **except the bonus perk** (its trait); the kit perks come back on getting up as

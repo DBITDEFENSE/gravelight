@@ -326,7 +326,7 @@ func _step_one(i: int, dt: float) -> bool:
 		var at := p0 + sdir * best_a
 		var struck: Node = _tg[best_k]
 		if kind == MISSILE and struck is TotenvogelPart:
-			var ship := (struck as TotenvogelPart).ship as TotenvogelShip
+			var ship := ((struck as TotenvogelPart).ship if is_instance_valid((struck as TotenvogelPart).ship) else null) as TotenvogelShip
 			if is_instance_valid(ship) and ship.phase < TotenvogelRules.DOWN:
 				struck = ship.missile_recipient(at, guided)
 		_burst(i, at, struck, age)

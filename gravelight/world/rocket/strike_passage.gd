@@ -104,13 +104,13 @@ func interact(p: Player) -> void:
 
 
 func _blocked(pid: int) -> void:
-	var p := map.players.get(pid) as Player
+	var p := (map.players.get(pid) if is_instance_valid(map.players.get(pid)) else null) as Player
 	if is_instance_valid(p) and p.is_local:
 		map.hud.show_banner("Passage exit blocked", 1.65)
 
 
 func _net_trip(pid: int, at: Vector3, reward: int) -> void:
-	var p := map.players.get(pid) as Player
+	var p := (map.players.get(pid) if is_instance_valid(map.players.get(pid)) else null) as Player
 	if not is_instance_valid(p):
 		return
 	p.set_meta(NEXT, Engine.get_physics_frames() + ceili(float(_cfg.reuse_s) * Engine.physics_ticks_per_second))

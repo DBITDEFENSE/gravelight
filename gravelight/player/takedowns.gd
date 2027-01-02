@@ -190,7 +190,7 @@ static func respects(z: Object) -> bool:
 static func legal(z: Object) -> bool:
 	if not respects(z):
 		return false
-	var zz: Zombie = z as Zombie
+	var zz: Zombie = (z if is_instance_valid(z) else null) as Zombie
 	if not is_instance_valid(zz) or not zz.is_active():
 		return false
 	if CloseQuarters.is_boss(zz):
@@ -345,7 +345,7 @@ static func snap_for(z: Zombie) -> float:
 static func others_near(p: Node, z: Zombie, radius_m: float) -> int:
 	var n: int = 0
 	for o: Variant in _director_zombies(p):
-		var e: Zombie = o as Zombie
+		var e: Zombie = (o if is_instance_valid(o) else null) as Zombie
 		if e == null or e == z or not is_instance_valid(e) or not e.is_active() or e.state == Zombie.State.DEAD:
 			continue
 		if e.global_position.distance_to(z.global_position) <= radius_m:
@@ -370,7 +370,7 @@ static func target_for(p: Player) -> Zombie:
 	if ct != null and not cand.has(ct):
 		cand.append(ct)
 	for o: Variant in cand:
-		var z: Zombie = o as Zombie
+		var z: Zombie = (o if is_instance_valid(o) else null) as Zombie
 		if z == null or not is_instance_valid(z):
 			continue
 		var why: StringName = open_reason(z, p)
@@ -1261,7 +1261,7 @@ static func damage_mult(p: Player, source: Node) -> float:
 	var st: State = state_of(p)
 	if not protected(st):
 		return 1.0
-	var s3: Node3D = source as Node3D
+	var s3: Node3D = (source if is_instance_valid(source) else null) as Node3D
 	if s3 == null or not is_instance_valid(s3) or s3 == p:
 		return 1.0
 	var Pr: Dictionary = sec("protect")

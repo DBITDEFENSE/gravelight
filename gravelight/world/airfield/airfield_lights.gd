@@ -177,7 +177,7 @@ func refresh(animate: bool) -> void:
 	for rule2: String in _on.keys():
 		striking[rule2] = animate and bool(_on[rule2]) and was.has(rule2) and not bool(was[rule2])
 	for e: Array in _lights:
-		var l: Light3D = e[0] as Light3D
+		var l: Light3D = (e[0] if is_instance_valid(e[0]) else null) as Light3D
 		if not is_instance_valid(l):
 			continue
 		var rule3: String = str(_group(str(e[1])).get("rule", "always"))
@@ -355,7 +355,7 @@ func _process(delta: float) -> void:
 	if not _flicker.is_empty():
 		busy = true
 		for f: Array in _flicker:
-			var l: Light3D = f[0] as Light3D
+			var l: Light3D = (f[0] if is_instance_valid(f[0]) else null) as Light3D
 			if not is_instance_valid(l) or not l.visible or _is_animating(l):
 				continue
 			f[3] = float(f[3]) + delta
@@ -374,7 +374,7 @@ func _step_strikes(delta: float) -> void:
 	var left: Array = []
 	var lit_sum: float = 0.0
 	for a: Array in _anim:
-		var l: Light3D = a[0] as Light3D
+		var l: Light3D = (a[0] if is_instance_valid(a[0]) else null) as Light3D
 		if not is_instance_valid(l):
 			continue
 		a[3] = float(a[3]) + delta

@@ -72,7 +72,8 @@ var coop: CoopState = CoopState.new()
 var hard_truth: HardTruth = null
 var begun: bool = false
 var _cfg: Dictionary = {}
-var _delay_ms: float = 100.0
+const PLAY_CLOCK := preload("res://gravelight/net/play_clock.gd")
+var play := PLAY_CLOCK.new()       # T-638: the time the others' bodies are drawn at
 var _p_acc: float = 0.0
 const NET_BUDGET := preload("res://gravelight/net/snapshot_budget.gd")
 var _budget := NET_BUDGET.new()
@@ -107,7 +108,7 @@ var sent_bytes: Dictionary = {"players": 0, "zombies": 0, "state": 0}
 func setup(map_root: MapRoot) -> void:
 	map = map_root
 	_cfg = GLData.table("net")
-	_delay_ms = float(_cfg.get("interp_delay_ms", 100))
+	play.setup(_cfg)
 	local_player = map.player
 	players = map.players
 	for pid: Variant in players.keys():
@@ -152,7 +153,7 @@ func host_clock_seconds() -> float:
 
 
 func render_time_ms() -> float:
-	return float(Time.get_ticks_msec()) - _delay_ms
+	return play.at(float(Time.get_ticks_msec()))
 
 
 ## Maps a sender's clock to ours with the smallest offset seen (the least-delayed packet), drifting slowly.
@@ -162,13 +163,17 @@ func _to_local(key: String, remote_ms: float) -> float:
 	if not _clock.has(key) or off < float(_clock[key]):
 		_clock[key] = off
 	else:
-		_clock[key] = lerpf(float(_clock[key]), off, 0.01)
+		# (T-638: 0.01 pulled the clock up to the mean lateness within two seconds and a quick packet threw it back:
+		# the samples' spacing wobbled with the link. This follows two PCs' clocks apart, not the traffic.)
+		_clock[key] = lerpf(float(_clock[key]), off, 0.001)
+	play.note(off - float(_clock[key]))
 	return remote_ms + float(_clock[key])
 
 
 func _physics_process(delta: float) -> void:
 	if _shut:
 		return
+	play.tick(float(Time.get_ticks_msec()), 1000.0 / float(Engine.physics_ticks_per_second))
 	if Net.is_host():
 		_host_tick(delta)
 	elif Net.is_client():
@@ -1224,7 +1229,7 @@ func _send_zombies() -> void:
 		var remote := Net.peer_of(pid)
 		if remote <= 1 or not peers.has(remote):
 			continue
-		var viewer := players[pid] as Player
+		var viewer := (players[pid] if is_instance_valid(players[pid]) else null) as Player
 		if not is_instance_valid(viewer):
 			continue
 		var facing := -viewer.global_basis.z
@@ -1772,7 +1777,7 @@ func on_game_over(stats: Dictionary, elapsed: float) -> void:
 func _on_roster_changed_client() -> void:
 	for pid: Variant in players.keys():
 		if not Net.roster.has(int(pid)) and int(pid) != Net.local_player_id():
-			var p: Player = players[pid] as Player
+			var p: Player = (players[pid] if is_instance_valid(players[pid]) else null) as Player
 			players.erase(pid)
 			GameState.player_ids.erase(int(pid))
 			if p != null and is_instance_valid(p):
@@ -1847,7 +1852,7 @@ func _update_spectate(delta: float) -> void:
 
 ## A companion's body on this peer by its pid (host: the simulated one; client: the puppet), or null.
 func companion_body(pid: int) -> Player:
-	var c: Player = companions.get(pid) as Player
+	var c: Player = (companions.get(pid) if is_instance_valid(companions.get(pid)) else null) as Player
 	if c != null and is_instance_valid(c):
 		return c
 	for n: Node in get_tree().get_nodes_in_group(&"companions"):

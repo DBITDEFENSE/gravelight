@@ -409,7 +409,7 @@ func _tick(delta: float) -> void:
 				bstate = B.MOVE
 				_pt = 0.3
 		P.DRAG:
-			var p: Player = _grab.get("p", null) as Player
+			var p: Player = (_grab.get("p", null) if is_instance_valid(_grab.get("p", null)) else null) as Player
 			if p == null or not is_instance_valid(p) or not grabs().has(_grab) or _pt <= 0.0:
 				_end_drag()
 			else:

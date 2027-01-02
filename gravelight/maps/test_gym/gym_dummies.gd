@@ -43,7 +43,7 @@ func marks() -> Array[Dictionary]:
 
 
 func dummy(id: String) -> Zombie:
-	var z: Zombie = _dummies.get(id) as Zombie
+	var z: Zombie = (_dummies.get(id) if is_instance_valid(_dummies.get(id)) else null) as Zombie
 	return z if (z != null and is_instance_valid(z)) else null
 
 

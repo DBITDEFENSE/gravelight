@@ -61,6 +61,30 @@ func _ready() -> void:
 	GLBus.round_started.connect(_on_round)
 
 
+## T-638: a page built and drawn once behind the loading card (HitchWarm), too small to see: the first one of a match
+## took 59 ms in the tick that put it down, and its two materials' pipelines the frame after. False: none to find here.
+static func warm(map_root: Node, warmer: Node3D) -> bool:
+	var me: ComicPages = null
+	for n: Node in map_root.get_children():
+		if n is ComicPages:
+			me = n as ComicPages
+	if me == null or me.to_find() < 0:
+		return false
+	var p: ComicPagePickup = ComicPagePickup.new()
+	p.comic_key = me.key
+	p.page = me.to_find()
+	p.total = me.total
+	warmer.add_child(p)
+	p.remove_from_group(&"interactables")
+	p.area.free()
+	for n: Node in p.find_children("*", "", true, false):
+		if n is Light3D:
+			(n as Light3D).visible = false
+		elif n is MeshInstance3D:   # (a billboard takes no scale from its node)
+			((n as MeshInstance3D).mesh as QuadMesh).size = Vector2.ONE * RenderWarm.SCALE
+	return true
+
+
 func to_find() -> int:
 	return next_missing(total, ProfileSave.comic_pages(key), int(rules().get("free_pages", 1)))
 
@@ -104,12 +128,14 @@ func _physics_process(delta: float) -> void:
 		_stop()
 		return
 	var rid: RID = map.get_world_3d().navigation_map
-	if NavigationServer3D.map_get_random_point(rid, 0x7FFFFFFF, true) == Vector3.ZERO:
+	if NavigationServer3D.map_get_iteration_id(rid) == 0:
 		_tries += 1   # the map's navmesh is not up yet
 		if _tries > 600:
 			_stop()
 		return
-	var spot: Vector3 = _spot(player.global_position, rid)
+	if not _look(player.global_position, rid):
+		return   # still looking
+	var spot: Vector3 = _found
 	_stop()
 	if spot == Vector3.INF:
 		return   # nowhere good this time: the next due round tries again
@@ -147,41 +173,62 @@ static func clear_of(p: Vector3, others: Array[Vector3], gap: float) -> bool:
 ## and with room for the page to hang (not inside a crate or a barrel the navmesh runs under); failing that anywhere
 ## in the open zones, then anywhere in the map's zones (as Intel is placed). Vector3.INF: none found. Called from the
 ## physics tick (it asks the physics space where the floor is and what stands on it).
-func _spot(here: Vector3, rid: RID) -> Vector3:
+## T-638: a few tries a tick (LOOK_US) and not all at once: on One Front the whole search took 172 ms, in the seventh
+## second of a round. True when it is over: `_found` is the place, or Vector3.INF.
+const LOOK_US: int = 1500
+var _found: Vector3 = Vector3.INF
+var _look_i: int = -1
+var _used: Array[Vector3] = []
+
+
+func _look(here: Vector3, rid: RID) -> bool:
 	var tree: SceneTree = get_tree()
 	var space: PhysicsDirectSpaceState3D = map.get_world_3d().direct_space_state
 	var r: Dictionary = rules()
 	var near: float = float(r.get("min_distance_m", 8.0))
 	var far: float = maxf(near + 1.0, float(r.get("max_distance_m", 40.0)))
 	var gap: float = float(r.get("clear_m", 3.0))
-	var used: Array[Vector3] = []
-	for n: Node in tree.get_nodes_in_group(&"interactables"):
-		if n is Node3D and (n as Node3D).is_inside_tree():
-			used.append((n as Node3D).global_position)
+	if _look_i < 0:
+		_look_i = 0
+		_found = Vector3.INF
+		_used.clear()
+		for n: Node in tree.get_nodes_in_group(&"interactables"):
+			if n is Node3D and (n as Node3D).is_inside_tree():
+				_used.append((n as Node3D).global_position)
+		return false
+	var t0: int = Time.get_ticks_usec()
 	var from: Vector3 = NavigationServer3D.map_get_closest_point(rid, here)
-	for i: int in 80:
-		var a: float = randf() * TAU
-		var d: float = randf_range(near, far)
-		var q: Vector3 = here + Vector3(cos(a) * d, 0.0, sin(a) * d)
-		var c: Vector3 = NavigationServer3D.map_get_closest_point(rid, q)
-		if c == Vector3.ZERO or Vector2(c.x - q.x, c.z - q.z).length() > 3.0 or absf(c.y - here.y) > 12.0:
-			continue
-		if c.distance_to(here) < near or not clear_of(c, used, gap) or not zone_ok(ZoneVolume.zone_at(tree, c), GameState.open_zones, true):
-			continue
-		var path: PackedVector3Array = NavigationServer3D.map_get_path(rid, from, c, true, 0x7FFFFFFF)
-		if path.is_empty() or path[path.size() - 1].distance_to(c) > 1.0:
-			continue
-		var f: Vector3 = _floor(space, c)
+	while _look_i < 480 and Time.get_ticks_usec() - t0 < LOOK_US:
+		var i: int = _look_i
+		_look_i += 1
+		var at: Vector3 = Vector3.INF
+		if i < 80:   # near the player, where they can walk to
+			var a: float = randf() * TAU
+			var d: float = randf_range(near, far)
+			var q: Vector3 = here + Vector3(cos(a) * d, 0.0, sin(a) * d)
+			var c: Vector3 = NavigationServer3D.map_get_closest_point(rid, q)
+			if c == Vector3.ZERO or Vector2(c.x - q.x, c.z - q.z).length() > 3.0 or absf(c.y - here.y) > 12.0:
+				continue
+			if c.distance_to(here) < near or not clear_of(c, _used, gap) or not zone_ok(ZoneVolume.zone_at(tree, c), GameState.open_zones, true):
+				continue
+			var path: PackedVector3Array = NavigationServer3D.map_get_path(rid, from, c, true, 0x7FFFFFFF)
+			if path.is_empty() or path[path.size() - 1].distance_to(c) > 1.0:
+				continue
+			at = c
+		else:   # anywhere in the open zones, then anywhere in the map's
+			var p: Vector3 = NavigationServer3D.map_get_random_point(rid, 0x7FFFFFFF, false)
+			if p == Vector3.ZERO or p.distance_to(here) < near or not clear_of(p, _used, gap) or not zone_ok(ZoneVolume.zone_at(tree, p), GameState.open_zones, i < 280):
+				continue
+			at = p
+		var f: Vector3 = _floor(space, at)
 		if _room(space, f):
-			return f
-	for open_only: bool in [true, false]:
-		for i: int in 200:
-			var p: Vector3 = NavigationServer3D.map_get_random_point(rid, 0x7FFFFFFF, true)
-			if p != Vector3.ZERO and p.distance_to(here) >= near and clear_of(p, used, gap) and zone_ok(ZoneVolume.zone_at(tree, p), GameState.open_zones, open_only):
-				var f: Vector3 = _floor(space, p)
-				if _room(space, f):
-					return f
-	return Vector3.INF
+			_found = f
+			_look_i = -1
+			return true
+	if _look_i >= 480:
+		_look_i = -1
+		return true
+	return false
 
 
 ## The floor under a navmesh point (the navmesh floats a cell above the floor it was baked from).

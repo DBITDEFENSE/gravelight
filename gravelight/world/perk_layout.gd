@@ -170,7 +170,7 @@ func apply(seed_now: int) -> void:
 	for sid: String in _spots.keys():
 		(_spots[sid] as PerkSpot).set_machine(null)
 	for pid: String in deal.keys():
-		var m: PerkMachine = _machines.get(pid) as PerkMachine
+		var m: PerkMachine = (_machines.get(pid) if is_instance_valid(_machines.get(pid)) else null) as PerkMachine
 		var s: PerkSpot = _spots.get(str(deal[pid])) as PerkSpot
 		if m == null or s == null or not is_instance_valid(m):
 			continue

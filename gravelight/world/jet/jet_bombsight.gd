@@ -347,7 +347,7 @@ func hostiles_in_blast(at: Vector3, radius: float) -> int:
 	var n: int = 0
 	if flight != null and is_instance_valid(flight) and flight.is_inside_tree():
 		for v: Variant in flight._zombies():
-			var z: Zombie = v as Zombie
+			var z: Zombie = (v if is_instance_valid(v) else null) as Zombie
 			if z != null and is_instance_valid(z) and z.is_active() and (z.global_position + Vector3.UP * 0.9).distance_to(at) <= radius:
 				n += 1
 		for t: Variant in JetTargets.all(flight.get_tree()):

@@ -249,7 +249,7 @@ static func night_visibility(level: String) -> Dictionary:
 static func night_weight(tree: SceneTree, map_id: String) -> float:
 	if tree != null:
 		for nd: Node in tree.get_nodes_in_group(&"day_cycle"):
-			var d: DayCycle = nd as DayCycle
+			var d: DayCycle = (nd if is_instance_valid(nd) else null) as DayCycle
 			if d == null or not is_instance_valid(d):
 				continue
 			if map_id != "" and is_instance_valid(d.map) and str(d.map.get("map_id")) != map_id:

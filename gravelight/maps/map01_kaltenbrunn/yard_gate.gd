@@ -38,7 +38,7 @@ func want_open() -> bool:
 			if op.t >= float(g.get("open_at", 0.0)) and op.t < float(g.get("close_at", 0.0)):
 				return true
 	for n: Node in get_tree().get_nodes_in_group(&"sherman"):
-		var tk: ShermanTank = n as ShermanTank
+		var tk: ShermanTank = (n if is_instance_valid(n) else null) as ShermanTank
 		if tk == null or not is_instance_valid(tk) or tk.is_wreck():
 			continue
 		var d: float = Vector2(tk.global_position.x - global_position.x, tk.global_position.z - global_position.z).length()

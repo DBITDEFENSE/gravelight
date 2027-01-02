@@ -67,6 +67,7 @@ class Builder extends RefCounted:
 	var _s: int = 0
 	var _n: int = 0
 	var _ring: int = 1
+	var _tree: int = 0
 	var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	var _cards: Array[Transform3D] = []
 	var _vst: SurfaceTool = SurfaceTool.new()
@@ -104,8 +105,8 @@ class Builder extends RefCounted:
 		_s += 1
 		return _s > LandscapeTerrain.FAR_SEGS
 
-	func _job_normals() -> bool:   # 2,000 vertices a call
-		var to: int = mini(_n + 2000, _pos.size())
+	func _job_normals() -> bool:   # 250 vertices a call (T-638: 2,000 were 7 to 10 ms, past any budget)
+		var to: int = mini(_n + 250, _pos.size())
 		LandscapeTerrain.far_normals(_pos, _nrm, _n, to)
 		_n = to
 		if _n < _pos.size():
@@ -117,9 +118,11 @@ class Builder extends RefCounted:
 		data["skirts"] = FarCountry._take_early("skirts") if FarCountry._early.has("skirts") else FarCountry._skirt_arrays()
 		return true
 
-	func _job_cards() -> bool:   # one ring a call
-		if LandscapeTerrain.far_forest_ring(_ring, float(cfg.get("cards_max_r", 1500.0)), _rng, _cards):
-			_ring += 1
+	func _job_cards() -> bool:   # 40 trees of a ring a call (T-638: a whole ring was 7 to 9 ms)
+		if _ring < LandscapeTerrain.FAR_RINGS and LandscapeTerrain.far_ring_r(_ring) < float(cfg.get("cards_max_r", 1500.0)):
+			_tree = LandscapeTerrain.far_forest_part(_ring, _tree, 40, _rng, _cards)
+			if _tree == 0:
+				_ring += 1
 			return false
 		data["cards"] = FarCountry._card_sectors(_cards)
 		return true

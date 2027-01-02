@@ -728,7 +728,7 @@ func _hide_layers() -> Array:
 
 static func _restore_layers(hidden: Array) -> void:
 	for e: Variant in hidden:
-		var cl: CanvasLayer = (e as Array)[0] as CanvasLayer
+		var cl: CanvasLayer = ((e as Array)[0] if is_instance_valid((e as Array)[0]) else null) as CanvasLayer
 		if cl != null and is_instance_valid(cl):
 			cl.offset = (e as Array)[1]
 			cl.visible = true

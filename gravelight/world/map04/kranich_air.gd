@@ -452,7 +452,7 @@ func _tick_flicker(delta: float) -> void:
 			done = false
 			break
 	for f: Array in _flicker:
-		var l: OmniLight3D = f[0] as OmniLight3D
+		var l: OmniLight3D = (f[0] if is_instance_valid(f[0]) else null) as OmniLight3D
 		if is_instance_valid(l):
 			l.light_energy = float(f[1]) * (1.0 if done else k)
 	if done:
@@ -518,7 +518,7 @@ func _tick_cloud_banks(delta: float) -> void:
 		_next_bank_t = flight_t + _rng.randf_range(float(ev[0]), float(ev[1]))
 	var rot: Basis = Basis(Vector3(0, 0, 1), deg_to_rad(bank_deg))
 	for b: Dictionary in _banks.duplicate():
-		var n: Node3D = b["node"] as Node3D
+		var n: Node3D = (b["node"] if is_instance_valid(b["node"]) else null) as Node3D
 		if not is_instance_valid(n):
 			_banks.erase(b)
 			continue

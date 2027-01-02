@@ -183,7 +183,7 @@ class Flight extends Train:
 
 	func _human_aboard() -> bool:
 		for pid in riders:
-			var p := map.players.get(pid) as Player
+			var p := (map.players.get(pid) if is_instance_valid(map.players.get(pid)) else null) as Player
 			if is_instance_valid(p) and p.is_alive() and not p.is_bot and not p.spectating:
 				return true
 		return false
@@ -261,7 +261,7 @@ class Flight extends Train:
 	func _seat_riders(_dt: float = 0.0) -> void:
 		for i in riders.size():
 			var pid := riders[i]
-			var p := map.players.get(pid) as Player
+			var p := (map.players.get(pid) if is_instance_valid(map.players.get(pid)) else null) as Player
 			if not is_instance_valid(p) or p.spectating or (not p.is_local and not p.is_bot):
 				continue
 			var fresh: bool = _aboard.get(pid) != p
@@ -288,7 +288,7 @@ class Flight extends Train:
 
 	func _release() -> void:
 		for pid: int in _aboard:
-			var p := _aboard[pid] as Player
+			var p := (_aboard[pid] if is_instance_valid(_aboard[pid]) else null) as Player
 			if not is_instance_valid(p):
 				continue
 			p.hit_interceptors.erase(_protect)

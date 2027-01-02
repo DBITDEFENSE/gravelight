@@ -321,7 +321,7 @@ func _tick_squad(delta: float) -> void:
 				if hurt == null or p.hp / p.max_hp < hurt.hp / hurt.max_hp:
 					hurt = p
 		squad_state = {"alone": alive.size() == 1, "hurt": hurt, "downed": downed}
-	var h: Player = squad_state.get("hurt") as Player
+	var h: Player = (squad_state.get("hurt") if is_instance_valid(squad_state.get("hurt")) else null) as Player
 	if h != null and is_instance_valid(h) and h.is_alive():
 		if fstate == F.STALK:
 			target = h

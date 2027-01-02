@@ -433,7 +433,7 @@ func _obj_bells(delta: float, e: Dictionary) -> void:
 		return
 	var note: String = str(inputs[idx])
 	var bells: Dictionary = e.get("bells", {})
-	var bell: Node3D = bells.get(note) as Node3D
+	var bell: Node3D = (bells.get(note) if is_instance_valid(bells.get(note)) else null) as Node3D
 	if bell == null or not is_instance_valid(bell):
 		e["state"] = "failed"
 		return

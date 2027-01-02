@@ -363,7 +363,7 @@ func _tick_window(delta: float) -> void:
 			elif a.length() > float(c.get("near_window", 4.5)) + 3.0:
 				_win_state = "retract"
 		"hold":
-			var p2: Player = _win_grab.get("p", null) as Player
+			var p2: Player = (_win_grab.get("p", null) if is_instance_valid(_win_grab.get("p", null)) else null) as Player
 			if not _grabs.has(_win_grab) or p2 == null or not is_instance_valid(p2) or _win == null or not is_instance_valid(_win):
 				_win_state = "retract"
 				return
@@ -439,7 +439,7 @@ func _tick_arms(delta: float) -> void:
 		var a: HomageArm = arms[i]
 		match _arm_state[i]:
 			"shoot":
-				var p: Player = _arm_target[i] as Player
+				var p: Player = (_arm_target[i] if is_instance_valid(_arm_target[i]) else null) as Player
 				if p == null or not is_instance_valid(p) or not p.is_alive():
 					_arm_state[i] = "retract"
 					continue
@@ -463,7 +463,7 @@ func _tick_arms(delta: float) -> void:
 					_arm_state[i] = "retract"
 			"hold":
 				var g2: Dictionary = _arm_grab[i]
-				var p2: Player = g2.get("p", null) as Player
+				var p2: Player = (g2.get("p", null) if is_instance_valid(g2.get("p", null)) else null) as Player
 				if not _grabs.has(g2) or p2 == null or not is_instance_valid(p2):
 					_arm_state[i] = "retract"
 					continue

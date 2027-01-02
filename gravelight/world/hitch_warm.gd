@@ -69,6 +69,14 @@ static func run(map_root: Node, warm: Node = null) -> void:
 		t0 = Time.get_ticks_usec()
 		last_stats["cast_slices"] = Zombie.FITTED.warm_opening(ZombieDirector.opening_variants())
 		last_stats["cast_ms"] = snappedf((Time.get_ticks_usec() - t0) / 1000.0, 0.1)
+	# T-638: the caps, helmets and lamps those kits wear. Each was built for the first body that wore it, 4 to 20 ms in
+	# the middle of a round.
+	if map_root != null and not GLSettings.is_compat():
+		t0 = Time.get_ticks_usec()
+		last_stats["gear"] = warm_gear(ZombieDirector.opening_variants())
+		last_stats["gear_ms"] = snappedf((Time.get_ticks_usec() - t0) / 1000.0, 0.1)
+		if warm != null:
+			last_stats["comic"] = ComicPages.warm(map_root, warm)
 	if (GLData.table("jet").get("maps", []) as Array).has(String(GameState.map_id)):
 		t0 = Time.get_ticks_usec()
 		FarCountry.prepare_long_jobs()
@@ -90,6 +98,23 @@ static func warm_cards() -> int:
 			n += 1
 	return n
 
+
+
+## The pieces of gear the kits in `variants` can roll, built once (ZombieBody keeps them). Returns how many.
+static func warm_gear(variants: Dictionary) -> int:
+	var rows: Dictionary = GLData.table("anim")["kits"]
+	var done: Dictionary = {}
+	for kit: String in variants:
+		if not rows.has(kit) or float(variants[kit]) <= 0.0:
+			continue
+		var share: float = float((rows[kit] as Dictionary).get("female", 0.0))
+		for list: String in ["gear", "gear_one_of"]:
+			for piece: String in (rows[kit] as Dictionary).get(list, {}):
+				for female: bool in [false, true]:
+					if (female and share > 0.0) or (not female and share < 1.0):
+						ZombieBody.zombie_gear_mesh(piece, female)
+						done[[piece, female]] = true
+	return done.size()
 
 
 ## A pool with zero visible instances no longer warms its draw pipeline by accident.

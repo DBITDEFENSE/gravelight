@@ -145,7 +145,7 @@ func step(at: Vector3, axles: Array, lead_at: float, way: float, along: Vector3,
 				for i in axles.size():
 					_offsets[i] = (float(axles[i][2]) - lead_at) * way
 			for i in crossings(_was_m, m, _offsets, joint_m):
-				var car := axles[i][0] as Node3D
+				var car := (axles[i][0] if is_instance_valid(axles[i][0]) else null) as Node3D
 				if not is_instance_valid(car):
 					continue
 				var where := Vector3(float(axles[i][1]), float(k.get("up_m", 0.3)), 0.0)

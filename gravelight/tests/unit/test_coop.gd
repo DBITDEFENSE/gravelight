@@ -338,3 +338,37 @@ func test_a_freed_body_does_not_stop_the_zombie_updates() -> void:
 	assert_eq(NetMatch.take_gone(known, {1: true}), [] as Array[int])
 	alive.free()
 	dead.free()
+
+
+# ------------------------------------------------------------------ T-638: the clock the others are drawn at
+
+func test_play_clock_waits_for_the_link() -> void:
+	var c: RefCounted = preload("res://gravelight/net/play_clock.gd").new()
+	c.setup(GLData.table("net"))
+	var quiet: float = c.delay()
+	for i: int in 400:
+		c.note(0.0 if i % 10 != 0 else 300.0 * float(i == 200))
+	assert_almost_eq(float(c.delay()), quiet, 8.0, "a good link, and one stall, change next to nothing")
+	for i: int in 400:
+		c.note(70.0 if i % 3 == 0 else 5.0)
+	assert_gt(float(c.delay()), quiet + 50.0, "a third of the packets 70 ms late: the delay covers them")
+	assert_lte(float(c.delay()), float(c.most), "never more than most_ms")
+
+
+func test_play_clock_steps_evenly() -> void:
+	var c: RefCounted = preload("res://gravelight/net/play_clock.gd").new()
+	c.setup(GLData.table("net"))
+	var step: float = 1000.0 / 60.0
+	c.tick(1000.0, step)
+	var least: float = INF
+	var most: float = 0.0
+	for i: int in range(1, 600):
+		var was: float = c.ms
+		# a tick runs when a frame of a 144 Hz screen does: the wall clock moves in steps of 6.9 ms
+		c.tick(1000.0 + ceilf(float(i) * step / 6.944) * 6.944, step)
+		least = minf(least, c.ms - was)
+		most = maxf(most, c.ms - was)
+	assert_gt(least, step * 0.97, "no short steps")
+	assert_lt(most, step * 1.03, "no long ones")
+	c.tick(1000.0 + 600.0 * step + 900.0, step)
+	assert_almost_eq(float(c.ms), 1000.0 + 600.0 * step + 900.0 - float(c.delay()), 0.01, "after a stall it jumps to where it belongs")

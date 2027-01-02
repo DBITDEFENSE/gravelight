@@ -91,7 +91,7 @@ func tick(dt: float) -> void:
 		wave += 1
 	for i in range(slots.size()-1,-1,-1):
 		var row := slots[i]
-		var z := row.actor as Zombie
+		var z := (row.actor if is_instance_valid(row.actor) else null) as Zombie
 		if not is_instance_valid(z) or row.life != z.life_serial or not z.is_active():
 			slots.remove_at(i)
 		elif not _advance(row,z,dt):
@@ -311,7 +311,7 @@ func _attack(row: Dictionary, z: Zombie) -> void:
 			hits += 1
 
 func _leave(row: Dictionary) -> void:
-	var z := row.actor as Zombie
+	var z := (row.actor if is_instance_valid(row.actor) else null) as Zombie
 	if not is_instance_valid(z) or z.life_serial != row.life:
 		return
 	z.set_physics_process(true)

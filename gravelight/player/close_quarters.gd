@@ -107,7 +107,7 @@ static func pick_target(zombies: Array, eye: Vector3, fwd: Vector3, max_range: f
 	var chest: float = float(knife().get("aim_height_m", 1.0))
 	var cos_c: float = cos(deg_to_rad(cone_deg))
 	for o: Variant in zombies:
-		var z: Zombie = o as Zombie
+		var z: Zombie = (o if is_instance_valid(o) else null) as Zombie
 		if z == null or not is_instance_valid(z) or not z.is_active() or z.state == Zombie.State.HELD:
 			continue
 		var aim: Vector3 = z.global_position + Vector3.UP * chest
@@ -264,7 +264,7 @@ static func shove_targets(p: Player, zombies: Array) -> Array[Zombie]:
 	var space: PhysicsDirectSpaceState3D = p.get_world_3d().direct_space_state if p.is_inside_tree() else null
 	var chest: Vector3 = p.global_position + Vector3.UP * float(S.get("chest_h_m", 1.2))
 	for o: Variant in zombies:
-		var z: Zombie = o as Zombie
+		var z: Zombie = (o if is_instance_valid(o) else null) as Zombie
 		if z == null or not is_instance_valid(z) or not z.is_active() or z.state == Zombie.State.HELD:
 			continue
 		var to_z: Vector3 = z.global_position - p.global_position
@@ -535,7 +535,7 @@ static func grab_target(p: Player, zombies: Array) -> Zombie:
 	var best: Zombie = null
 	var best_d: float = float(C.get("grab_range_m", 1.8))
 	for o: Variant in zombies:
-		var z: Zombie = o as Zombie
+		var z: Zombie = (o if is_instance_valid(o) else null) as Zombie
 		if z == null or not is_instance_valid(z) or not z.is_active() or z.state != Zombie.State.STAGGER or not BodyShield.can_shield(z):
 			continue
 		var to_z: Vector3 = z.global_position - p.global_position

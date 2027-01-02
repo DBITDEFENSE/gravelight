@@ -781,7 +781,7 @@ func shoot(origin: Vector3, dir: Vector3, dmg: float, kind: StringName = &"bulle
 	var best: Nachtmahr = null
 	var bd: float = INF
 	for v: Variant in demons:
-		var d: Nachtmahr = v as Nachtmahr
+		var d: Nachtmahr = (v if is_instance_valid(v) else null) as Nachtmahr
 		if not is_instance_valid(d) or not d.is_alive() or d.remote:
 			continue
 		if ray_hits(origin, dir, d.global_position, r, gun_range()):
@@ -826,7 +826,7 @@ func _flares_step(dt: float) -> void:
 		return
 	var hm: float = float((cfg.get("flare", {}) as Dictionary).get("hit_m", 3.5))
 	for i: int in range(_flares.size() - 1, -1, -1):
-		var fl: Flare = _flares[i] as Flare
+		var fl: Flare = (_flares[i] if is_instance_valid(_flares[i]) else null) as Flare
 		if not is_instance_valid(fl):
 			_flares.remove_at(i)
 			continue
@@ -834,7 +834,7 @@ func _flares_step(dt: float) -> void:
 		if fl.spent:
 			continue
 		for v: Variant in demons:
-			var d: Nachtmahr = v as Nachtmahr
+			var d: Nachtmahr = (v if is_instance_valid(v) else null) as Nachtmahr
 			if is_instance_valid(d) and d.is_alive() and not d.remote and d.global_position.distance_to(fl.global_position) <= hm:
 				stats["hits"] = int(stats["hits"]) + 1
 				fl.spent = true

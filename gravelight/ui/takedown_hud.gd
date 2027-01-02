@@ -228,7 +228,7 @@ static func open_marks(p: Player, skip: Zombie) -> Array[Zombie]:
 	var range_m: float = float(HL.get("range_m", 6.0))
 	var pairs: Array = []
 	for o: Variant in Takedowns._director_zombies(p):
-		var z: Zombie = o as Zombie
+		var z: Zombie = (o if is_instance_valid(o) else null) as Zombie
 		if z == null or not is_instance_valid(z) or z == skip or Takedowns.open_reason(z, p) == &"":
 			continue
 		var d: float = z.global_position.distance_to(p.global_position)

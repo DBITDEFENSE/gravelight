@@ -244,7 +244,8 @@ func _kranich_pushes() -> void:
 
 # ---------------------------------------------------------------- 2. the safety net
 
-func _put_back_case(what: String, pos: Vector3, body: Player = null) -> void:
+## `sky`: over the ceiling a body has BoundsGuard.above_s to come down by itself (T-638): landing counts as well.
+func _put_back_case(what: String, pos: Vector3, body: Player = null, sky: bool = false) -> void:
 	var g: Variant = _guard()
 	if g == null:
 		return
@@ -253,14 +254,16 @@ func _put_back_case(what: String, pos: Vector3, body: Player = null) -> void:
 	var before: int = g.rescues
 	b.global_position = pos
 	b.velocity = Vector3.ZERO
-	var back: bool = await _until(func() -> bool: return g.rescues > before, 4.0)
+	if sky:
+		await _secs(0.5)
+	var back: bool = await _until(func() -> bool: return g.rescues > before or (sky and b.is_on_floor()), g.above_s + 4.0 if sky else 4.0)
 	var still: float = b.velocity.length()   # right as it is put down
 	await _secs(1.2)
 	var rid: RID = _map.get_world_3d().navigation_map
 	var near: Vector3 = NavigationServer3D.map_get_closest_point(rid, b.global_position)
 	var on_nav: bool = Vector2(near.x - b.global_position.x, near.z - b.global_position.z).length() < 1.5 and absf(near.y - b.global_position.y) < 1.5
 	var last: Dictionary = g.history[g.history.size() - 1] if not g.history.is_empty() else {}
-	_check(back and g.rescues == before + 1, "%s: %s comes back down once (rescues +%d, %s)" % [GameState.map_id, what, g.rescues - before, str(last.get("reason", "-"))])
+	_check(back and (g.rescues == before + 1 or (sky and g.rescues == before)), "%s: %s comes back down once (rescues +%d, %s)" % [GameState.map_id, what, g.rescues - before, str(last.get("reason", "-"))])
 	_check(on_nav and not b.downed and b.hp >= hp - 0.01 and still < 1.5, "%s: %s stands on the navmesh, still, unhurt (%s, %.1f m/s, hp %.0f/%.0f, %s)" % [GameState.map_id, what, str(b.global_position.snapped(Vector3.ONE * 0.1)), still, b.hp, hp, str(last.get("how", "-"))])
 
 
@@ -276,7 +279,7 @@ func _safety_net(key: String) -> void:
 	home = NavigationServer3D.map_get_closest_point(rid, home)
 	await _stand(home + Vector3.UP * 0.05)
 	await _secs(0.6)   # a check or two on the floor: the last safe floor
-	await _put_back_case("the human far over the ceiling", Vector3(home.x, g.ceiling_y + 25.0, home.z))
+	await _put_back_case("the human far over the ceiling", Vector3(home.x, g.ceiling_y + 25.0, home.z), null, true)
 	await _put_back_case("the human beyond the edge", Vector3(g.rect.end.x + 40.0, home.y + 1.0, home.z))
 	await _put_back_case("the human under the floor", Vector3(home.x, g.kill_y - 20.0, home.z))
 	if key == "map04b":
@@ -285,7 +288,7 @@ func _safety_net(key: String) -> void:
 	if not bots.is_empty():
 		var bot: Player = bots[0]
 		await _secs(0.6)
-		await _put_back_case("bot P%d in the sky" % bot.player_id, Vector3(bot.global_position.x, g.ceiling_y + 30.0, bot.global_position.z), bot)
+		await _put_back_case("bot P%d in the sky" % bot.player_id, Vector3(bot.global_position.x, g.ceiling_y + 30.0, bot.global_position.z), bot, true)
 
 
 ## Act IV: a launch plate's arc and the Moon's jumps are never a rescue.

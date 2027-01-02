@@ -527,7 +527,7 @@ func _pad_plan(now: float) -> Dictionary:
 
 
 func _run_pad(delta: float) -> void:
-	var pd: Node3D = move.get("node") as Node3D
+	var pd: Node3D = (move.get("node") if is_instance_valid(move.get("node")) else null) as Node3D
 	if pd == null or not is_instance_valid(pd) or brain.squad.time() - float(move.get("t0", 0.0)) > 8.0:
 		_end_move()
 		return
@@ -592,7 +592,7 @@ func _run_perch(delta: float) -> void:
 	var top: Vector3 = move.get("top", Vector3.INF)
 	match _perch_stage:
 		"up":
-			var foot: Node3D = move.get("foot") as Node3D
+			var foot: Node3D = (move.get("foot") if is_instance_valid(move.get("foot")) else null) as Node3D
 			if foot == null or not is_instance_valid(foot) or _perch_leave_reason(top) != "":
 				_perch_t = now + 20.0
 				_end_move()
@@ -660,8 +660,8 @@ func _favour_plan(now: float) -> Dictionary:
 
 
 func _run_favour(delta: float) -> void:
-	var person: Node3D = move.get("person") as Node3D
-	var slot: Node3D = move.get("slot") as Node3D
+	var person: Node3D = (move.get("person") if is_instance_valid(move.get("person")) else null) as Node3D
+	var slot: Node3D = (move.get("slot") if is_instance_valid(move.get("slot")) else null) as Node3D
 	var now: float = brain.squad.time()
 	if person == null or slot == null or not is_instance_valid(person) or not is_instance_valid(slot) or bool(slot.get("done")) 			or GameState.has_flag(&"cancelled") or now - float(move.get("t0", now)) > float(c("favour", "max_s", 90.0)):
 		brain.squad.blackboard.release("pohl_favour", player.player_id)
@@ -742,7 +742,7 @@ func _run_walk(to: Vector3, delta: float, shoot: bool) -> bool:
 
 
 func _run_grip(delta: float) -> void:
-	var rail: Node = move.get("node") as Node
+	var rail: Node = (move.get("node") if is_instance_valid(move.get("node")) else null) as Node
 	if rail == null or not is_instance_valid(rail):
 		_run_walk(move.get("to", Vector3.INF), delta, true)
 		return
@@ -759,7 +759,7 @@ func _run_grip(delta: float) -> void:
 
 
 func _run_lever(delta: float) -> void:
-	var lever: Node3D = move.get("node") as Node3D
+	var lever: Node3D = (move.get("node") if is_instance_valid(move.get("node")) else null) as Node3D
 	if lever == null or not is_instance_valid(lever):
 		_end_move()
 		return
@@ -777,8 +777,8 @@ func _run_lever(delta: float) -> void:
 
 func _run_wing(delta: float) -> void:
 	var now: float = brain.squad.time()
-	var ww: Node = move.get("walk") as Node
-	var chest: Node3D = move.get("chest") as Node3D
+	var ww: Node = (move.get("walk") if is_instance_valid(move.get("walk")) else null) as Node
+	var chest: Node3D = (move.get("chest") if is_instance_valid(move.get("chest")) else null) as Node3D
 	if ww == null or chest == null or not is_instance_valid(ww) or not is_instance_valid(chest) or now - float(move.get("t0", now)) > float(c("wing_walk", "max_s", 120.0)):
 		_wing_fail_until = now + 60.0
 		_end_move()

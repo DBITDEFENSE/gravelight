@@ -47,7 +47,7 @@ static func _class_script(cls: StringName) -> Script:
 
 ## Is the jet finished (the time to go)?
 func should_eject() -> bool:
-	var f: JetFlight = flight as JetFlight
+	var f: JetFlight = (flight if is_instance_valid(flight) else null) as JetFlight
 	if f == null or not is_instance_valid(f) or f.phase != JetFlight.Phase.AIR:
 		return false
 	return finished(f, _ej)

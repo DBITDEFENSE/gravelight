@@ -557,7 +557,7 @@ func _sense(delta: float) -> void:
 	var dir: Node = get_tree().get_first_node_in_group(&"director")
 	if dir != null and dir.has_method("active_zombies"):
 		for z: Variant in dir.call("active_zombies"):
-			var zn: Node3D = z as Node3D
+			var zn: Node3D = (z if is_instance_valid(z) else null) as Node3D
 			if zn == null or not is_instance_valid(zn):
 				continue
 			var d: float = zn.global_position.distance_to(global_position)

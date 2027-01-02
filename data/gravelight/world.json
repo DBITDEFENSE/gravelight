@@ -22,6 +22,8 @@
     "edge_m": 15.0,
     "fall_extra_s": 1.5,
     "off_nav_m": 5.0,
-    "off_nav_s": 2.0
+    "off_nav_s": 2.0,
+    "_above_s": "T-638: how long a body must stay over the ceiling before it is brought back: an arc comes down by itself.",
+    "above_s": 4.0
   }
 }

@@ -922,7 +922,7 @@ func _on_weapon_fired(player: int, weapon_id: StringName, upgraded: bool, origin
 				dir = -mx.basis.z
 				with_light = false   # the holder's own flash light already pulses
 				if fp_effects:
-					var fm: Node = holder.get("_flash_mesh") as Node
+					var fm: Node = (holder.get("_flash_mesh") if is_instance_valid(holder.get("_flash_mesh")) else null) as Node
 					if fm != null and is_instance_valid(fm):
 						fm.set_meta("size", 0.0)   # the holder scales its star by this: zero = the world flash alone
 						if fm is Node3D:
@@ -930,19 +930,19 @@ func _on_weapon_fired(player: int, weapon_id: StringName, upgraded: bool, origin
 				else:
 					return   # the holder draws the first-person flash itself
 		else:
-			var body: Node = p.get("remote_body") as Node
+			var body: Node = (p.get("remote_body") if is_instance_valid(p.get("remote_body")) else null) as Node
 			if body != null and is_instance_valid(body):
-				var mz: Node3D = body.get("_muzzle") as Node3D
+				var mz: Node3D = (body.get("_muzzle") if is_instance_valid(body.get("_muzzle")) else null) as Node3D
 				if mz != null and is_instance_valid(mz):
 					pos = mz.global_position
-					var gun: Node3D = body.get("_gun") as Node3D
+					var gun: Node3D = (body.get("_gun") if is_instance_valid(body.get("_gun")) else null) as Node3D
 					if gun != null and is_instance_valid(gun):
 						dir = -gun.global_basis.z
 				scale = 1.3
-				var bf: Node = body.get("_flash") as Node
+				var bf: Node = (body.get("_flash") if is_instance_valid(body.get("_flash")) else null) as Node
 				if bf is Node3D and is_instance_valid(bf):
 					(bf as Node3D).hide()
-				var bl: Node = body.get("_flash_light") as Node
+				var bl: Node = (body.get("_flash_light") if is_instance_valid(body.get("_flash_light")) else null) as Node
 				if bl is Light3D and is_instance_valid(bl):
 					(bl as Light3D).light_energy = 0.0
 	muzzle_flash(pos, dir, weapon_id, upgraded, scale, with_light)

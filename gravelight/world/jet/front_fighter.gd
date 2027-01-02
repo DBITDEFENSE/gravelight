@@ -56,7 +56,7 @@ func runway_busy(side: int) -> bool:
 	for f: Node in hub.flights.values():
 		if not is_instance_valid(f):
 			continue
-		var p := f.pilot as Player
+		var p := (f.pilot if is_instance_valid(f.pilot) else null) as Player
 		if is_instance_valid(p) and p.global_position.y < float(cfg.taxi_clearance_m) and JetRules.on_strip(p.global_position, strips[side], 6.0, cfg.rollout_allowance_m):
 			return true
 	return false

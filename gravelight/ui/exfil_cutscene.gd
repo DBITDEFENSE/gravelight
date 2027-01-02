@@ -266,7 +266,7 @@ func _finish() -> void:
 ## T-122: the perk row lives under PerkManager and outlives the scene change that ends a transition, so it is put
 ## back whenever the cutscene leaves the tree (it stayed 8000 px up for the rest of the run: "perks disappear").
 func _exit_tree() -> void:
-	var ph: CanvasLayer = PerkManager.get("_hud") as CanvasLayer
+	var ph: CanvasLayer = (PerkManager.get("_hud") if is_instance_valid(PerkManager.get("_hud")) else null) as CanvasLayer
 	if ph != null and is_instance_valid(ph) and ph.offset.y <= -4000.0:
 		ph.offset = _perk_hud_offset
 

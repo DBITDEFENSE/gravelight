@@ -134,7 +134,7 @@ static func pick(from: Vector3, parts: Array, phase: int, lit: Callable = Callab
 	var best_d: float = INF
 	var best_lit: bool = false
 	for v: Variant in parts:
-		var p: Node3D = v as Node3D
+		var p: Node3D = (v if is_instance_valid(v) else null) as Node3D
 		if p == null or not is_instance_valid(p) or StringName(str(p.get(&"kind"))) != kind or not bool(p.call(&"is_alive")):
 			continue
 		var at: Vector3 = p.global_position

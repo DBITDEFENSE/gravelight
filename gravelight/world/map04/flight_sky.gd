@@ -556,7 +556,7 @@ func _tick_turbulence(delta: float) -> void:
 	var damping: float = float(sw.get("damping", 0.9))
 	for id: int in _swing.keys():
 		var e: Dictionary = _swing[id]
-		var n: Node3D = e["node"] as Node3D
+		var n: Node3D = (e["node"] if is_instance_valid(e["node"]) else null) as Node3D
 		if not is_instance_valid(n):
 			_swing.erase(id)
 			continue
@@ -573,7 +573,7 @@ func _tick_turbulence(delta: float) -> void:
 			var ax: Vector3 = s.get_meta("spin_axis", Vector3(1, 0, 0))
 			s.rotate_object_local(ax.normalized(), TAU * float(s.get_meta("spin_rps", 0.5)) * delta)
 	for rd: Array in _rods:
-		var rn: Node3D = rd[0] as Node3D
+		var rn: Node3D = (rd[0] if is_instance_valid(rd[0]) else null) as Node3D
 		if is_instance_valid(rn):
 			rn.position = (rd[1] as Vector3) + rn.transform.basis.x.normalized() * sin(flight_t * float(rn.get_meta("rod_speed", 0.8))) * float(rn.get_meta("rod_amp", 0.06))
 	# a small shake on the local camera through the whole bank (the FlightController gives the onset jolt)

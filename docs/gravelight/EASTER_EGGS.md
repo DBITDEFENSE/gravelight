@@ -175,8 +175,8 @@ Steps 2, 3 and 4–7 run in parallel after the vault opens (step 3 can be done a
 
 | Reward | Scope |
 |---|---|
-| All perks for the rest of the match (above the perk cap) | match, each player present |
-| **Permanent extra perk slot on Map 1** (cap + 1: 7 since T-081; the profile key is still `map01_perk_slot_5`) | profile, each player |
+| All perks for the rest of the match (also above Classic Rules' four) | match, each player present |
+| **A third perma perk on Map 1** (an extra perk slot until T-635; the profile key is still `map01_perk_slot_5`) | profile, each player |
 | +25,000 XP ("Requiem" bonus) | profile |
 | Character dossier page `egg_map01` (for the played character) | profile |
 | Archive entry **"Requiem"** (cutscene replay + Fasbender transcript) | profile |

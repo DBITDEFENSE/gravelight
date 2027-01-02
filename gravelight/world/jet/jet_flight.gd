@@ -955,7 +955,7 @@ static func first_on_line(zs: Array, from: Vector3, dir: Vector3, reach: float, 
 	var best: Zombie = null
 	var best_a: float = reach
 	for v: Variant in zs:
-		var z: Zombie = v as Zombie
+		var z: Zombie = (v if is_instance_valid(v) else null) as Zombie
 		if z == null or not is_instance_valid(z) or not z.is_active():
 			continue
 		var r: Array = _along(from, dir, z.global_position + Vector3.UP * 0.9)
@@ -1756,7 +1756,7 @@ class JetBomb extends Node3D:
 			# (tests: no director, so Explosion found nobody; the same blast on the test's dead)
 			var radius: float = float(cfg["radius"]) * PerkManager.explosive_mults(by_player).y
 			for v: Variant in zs:
-				var z: Zombie = v as Zombie
+				var z: Zombie = (v if is_instance_valid(v) else null) as Zombie
 				if z != null and is_instance_valid(z) and z.is_active() and z.global_position.distance_to(at) <= radius:
 					z.take_damage(float(cfg["damage"]), &"torso", &"jet_bomb", by_player, &"explosive")
 		queue_free()

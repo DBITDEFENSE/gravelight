@@ -1189,7 +1189,7 @@ func _holder(id: StringName, upgraded: bool) -> Node3D:
 
 func _clear_models() -> void:
 	for id: Variant in _models:
-		var h: Node3D = _models[id] as Node3D
+		var h: Node3D = (_models[id] if is_instance_valid(_models[id]) else null) as Node3D
 		if h != null and is_instance_valid(h):
 			h.queue_free()
 	_models.clear()

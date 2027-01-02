@@ -36,7 +36,7 @@ func tick(dt: float) -> void:
 		wave += 1
 	for i in range(slots.size() - 1, -1, -1):
 		var row := slots[i]
-		var z := row.actor as Zombie
+		var z := (row.actor if is_instance_valid(row.actor) else null) as Zombie
 		if not is_instance_valid(z) or z.life_serial != row.life:
 			slots.remove_at(i)
 			continue
@@ -79,7 +79,7 @@ func _nearest_seat(z: Zombie) -> int:
 	var best := -1
 	var distance := INF
 	for i in train.riders.size():
-		var p := train.map.players.get(train.riders[i]) as Player
+		var p := (train.map.players.get(train.riders[i]) if is_instance_valid(train.map.players.get(train.riders[i])) else null) as Player
 		if is_instance_valid(p) and p.is_alive() and not p.downed and not p.spectating:
 			var d := z.global_position.distance_squared_to(train.seat_position(i))
 			if d < distance:
@@ -109,7 +109,7 @@ func _board(index: int) -> void:
 
 
 func _leave(row: Dictionary) -> void:
-	var z := row.actor as Zombie
+	var z := (row.actor if is_instance_valid(row.actor) else null) as Zombie
 	if not is_instance_valid(z) or z.life_serial != row.life:
 		return
 	z.set_physics_process(true)

@@ -545,7 +545,7 @@ func _deliver(delta: float) -> void:
 ## MAN_SEARCHLIGHT (T-153): walk to the tower light and take it; stay on it (the station holds the bot and aims for
 ## it) until the mark is removed, another order replaces it, the light goes to the boat, or someone else has it.
 func _man(delta: float) -> void:
-	var sl: Searchlight = order.get("node") as Searchlight
+	var sl: Searchlight = (order.get("node") if is_instance_valid(order.get("node")) else null) as Searchlight
 	if sl == null or not is_instance_valid(sl):
 		_finish(false, "gone")
 		return
@@ -626,7 +626,7 @@ func _window_near(p: Vector3) -> Dictionary:
 
 
 func _powerup(delta: float) -> void:
-	var n: Node3D = order.get("node") as Node3D
+	var n: Node3D = (order.get("node") if is_instance_valid(order.get("node")) else null) as Node3D
 	if n == null or not is_instance_valid(n) or not n.is_inside_tree():
 		_finish(true, "taken")
 		return

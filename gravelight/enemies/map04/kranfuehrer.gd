@@ -344,14 +344,14 @@ func _gather_work_lights() -> void:
 func _queue_light_drops() -> void:
 	var lit: int = 0
 	for e: Array in work_lights:
-		var l: OmniLight3D = e[0] as OmniLight3D
+		var l: OmniLight3D = (e[0] if is_instance_valid(e[0]) else null) as OmniLight3D
 		if is_instance_valid(l) and l.light_energy > 0.0 and not _drop_queue.has(e):
 			lit += 1
 	var n: int = lights_to_drop(work_lights.size(), lit, float(rcfg().get("lights_drop_fraction", 0.35)), int(rcfg().get("keep_lit", 3)))
 	for e: Array in work_lights:
 		if n <= 0:
 			break
-		var l: OmniLight3D = e[0] as OmniLight3D
+		var l: OmniLight3D = (e[0] if is_instance_valid(e[0]) else null) as OmniLight3D
 		if is_instance_valid(l) and l.light_energy > 0.0 and not _drop_queue.has(e):
 			_drop_queue.append(e)
 			n -= 1
@@ -366,7 +366,7 @@ func _tick_light_drops(delta: float) -> void:
 		return
 	_drop_t = float(rcfg().get("drop_gap", 1.1))
 	var e: Array = _drop_queue.pop_front()
-	var l: OmniLight3D = e[0] as OmniLight3D
+	var l: OmniLight3D = (e[0] if is_instance_valid(e[0]) else null) as OmniLight3D
 	if not is_instance_valid(l):
 		return
 	lights_dropped += 1
@@ -389,7 +389,7 @@ func _restore_work_lights() -> void:
 	if not GameState.power_on:
 		return
 	for e: Array in work_lights:
-		var l: OmniLight3D = e[0] as OmniLight3D
+		var l: OmniLight3D = (e[0] if is_instance_valid(e[0]) else null) as OmniLight3D
 		if is_instance_valid(l):
 			var tw: Tween = create_tween()
 			tw.tween_property(l, "light_energy", float(e[1]), 2.5)

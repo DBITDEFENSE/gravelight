@@ -311,7 +311,7 @@ func _scan(body: Node3D, eye_h: float) -> void:
 	if map != null and map.get("players") is Dictionary:
 		humans = (map.get("players") as Dictionary).values()
 	for h: Variant in humans:
-		var p: Player = h as Player
+		var p: Player = (h if is_instance_valid(h) else null) as Player
 		if p == null or not is_instance_valid(p) or p.is_bot or p.downed:
 			continue
 		var d2h: float = p.global_position.distance_squared_to(feet)

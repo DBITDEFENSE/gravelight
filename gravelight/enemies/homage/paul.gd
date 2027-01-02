@@ -591,7 +591,7 @@ func _tick_squad(delta: float) -> void:
 	if _squad_t <= 0.0:
 		_squad_t = 0.25
 		squad_state = read_squad(alive_players(), sq)
-	var hurt: Player = squad_state.get("hurt") as Player
+	var hurt: Player = (squad_state.get("hurt") if is_instance_valid(squad_state.get("hurt")) else null) as Player
 	if hurt != null and is_instance_valid(hurt) and hurt.is_alive():
 		if bstate == B.MOVE:
 			target = hurt

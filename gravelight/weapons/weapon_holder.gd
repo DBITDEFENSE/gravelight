@@ -2395,7 +2395,7 @@ func _part(n: String) -> Node3D:
 
 func _reset_parts() -> void:
 	for k: Variant in _rest.keys():
-		var n: Node3D = _parts[k] as Node3D
+		var n: Node3D = (_parts[k] if is_instance_valid(_parts[k]) else null) as Node3D
 		if is_instance_valid(n):
 			n.transform = _rest[k]
 
@@ -2522,7 +2522,7 @@ func _floor_below(p: Vector3) -> float:
 func _tick_debris(delta: float) -> void:
 	for i: int in range(_debris.size() - 1, -1, -1):
 		var d: Dictionary = _debris[i]
-		var n: Node3D = d["node"] as Node3D
+		var n: Node3D = (d["node"] if is_instance_valid(d["node"]) else null) as Node3D
 		d["t"] = float(d["t"]) - delta
 		if not is_instance_valid(n) or float(d["t"]) <= 0.0:
 			if is_instance_valid(n):

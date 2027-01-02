@@ -13,6 +13,9 @@ static var enabled: bool = not OS.has_feature("web") and OS.get_environment("CZ_
 
 ## Files asked for at once.
 var in_flight_max: int = 3
+## ... and asked for in one frame at most. T-638: a file costs the main thread about 1.5 ms when it comes in, and the
+## two queues together brought in six a frame for the first two seconds of a match (20 to 30 ms frames).
+var asks_per_tick: int = 1
 ## Keep whatever loads, not only audio streams (the squad's weapon models: BotSquad._warm_models).
 var any_resource: bool = false
 ## path -> the loaded stream (the reference that keeps it in the engine's resource cache).
@@ -61,11 +64,13 @@ func _tick_now() -> void:
 			var r: Resource = ResourceLoader.load_threaded_get(p)
 			if r is AudioStream or (any_resource and r != null):
 				kept[p] = r
-	while _flight.size() < in_flight_max and _next < _queue.size():
+	var asks: int = asks_per_tick
+	while asks > 0 and _flight.size() < in_flight_max and _next < _queue.size():
 		var q: String = _queue[_next]
 		_next += 1
 		if ResourceLoader.exists(q) and ResourceLoader.load_threaded_request(q) == OK:
 			_flight.append(q)
+			asks -= 1
 	if _next >= _queue.size() and _next > 0:
 		_queue = PackedStringArray()
 		_next = 0

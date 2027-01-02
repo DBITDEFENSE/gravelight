@@ -1266,7 +1266,7 @@ func break_free() -> bool:
 	if d == null:
 		return false
 	for z: Variant in d.active_zombies():
-		var b: HomageBoss = z as HomageBoss
+		var b: HomageBoss = (z if is_instance_valid(z) else null) as HomageBoss
 		if b == null or not is_instance_valid(b):
 			continue
 		for g: Dictionary in b.grabs():

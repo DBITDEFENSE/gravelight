@@ -154,7 +154,7 @@ static func step(mover: Node, body: Node, move_id: StringName, k: float, _delta:
 		return
 	lk.k_prev = lk.k if k >= lk.k else k
 	lk.k = k
-	var z: Zombie = body as Zombie
+	var z: Zombie = (body if is_instance_valid(body) else null) as Zombie
 	if z == null or not is_instance_valid(z) or not z.is_active() or z.state == Zombie.State.DEAD:
 		_tp_pose(p, lk, _delta)
 		return
@@ -365,7 +365,7 @@ static func rig_dir_world(holder: Node, p_rig: Vector3) -> Vector3:
 static func _tip_rig(holder: Node, lk: Look, xf: Transform3D, gun: bool) -> Vector3:
 	if gun:
 		var rig: Node3D = holder.get(&"_rig") as Node3D
-		var muzzle: Node3D = holder.get(&"_muzzle") as Node3D
+		var muzzle: Node3D = (holder.get(&"_muzzle") if is_instance_valid(holder.get(&"_muzzle")) else null) as Node3D
 		if rig != null and muzzle != null and is_instance_valid(muzzle):
 			# the muzzle as the pose put it this frame (before the offset), then moved by the offset
 			var m0: Vector3 = rig.global_transform.affine_inverse() * muzzle.global_position
@@ -672,7 +672,7 @@ static func local_body(p: Player, make: bool) -> RemoteBody:
 	if p == null or p.remote_body != null:
 		return null
 	if p.has_meta(BODY_META):
-		var rb: RemoteBody = p.get_meta(BODY_META) as RemoteBody
+		var rb: RemoteBody = (p.get_meta(BODY_META) if is_instance_valid(p.get_meta(BODY_META)) else null) as RemoteBody
 		if rb != null and is_instance_valid(rb):
 			return rb
 	if not make or not p.is_inside_tree():

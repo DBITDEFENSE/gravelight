@@ -212,7 +212,7 @@ static func under_nose(f: JetFlight) -> bool:
 		return false
 	var r: float = float((table().get("hints", {}) as Dictionary).get("under_nose_m", 70.0))
 	for zv: Variant in f._zombies():
-		var z: Node3D = zv as Node3D
+		var z: Node3D = (zv if is_instance_valid(zv) else null) as Node3D
 		if z != null and is_instance_valid(z) and Vector2(z.global_position.x - bp.x, z.global_position.z - bp.z).length() <= r:
 			return true
 	return false

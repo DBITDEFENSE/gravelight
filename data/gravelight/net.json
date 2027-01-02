@@ -13,6 +13,8 @@
   "state_send_hz": 5,
   "inventory_ammo_send_seconds": 0.5,
   "interp_delay_ms": 100,
+  "_play_clock": "T-638 (play_clock.gd): how far behind the others' bodies are drawn: cadence_ms (a far zombie's sends) + the link's own lateness + margin_ms, between interp_delay_ms and most_ms. learn_ms: how fast a packet moves the measured lateness. The clock eases by at most `rate`, and jumps when it is snap_ms off.",
+  "play_clock": {"cadence_ms": 100, "margin_ms": 10, "most_ms": 220, "learn_ms": 6, "snap_ms": 200, "rate": 0.1, "ease_ms": 400},
   "hit_validate": {
     "max_shooter_offset_m": 4.0,
     "ray_slack_m": 2.5,
