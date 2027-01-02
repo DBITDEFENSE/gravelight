@@ -2709,6 +2709,14 @@
       "icon": "egg"
     },
     {
+      "id": "egg_map00_theater",
+      "name": "The Winter King",
+      "unlock": {
+        "egg": "map00_theater"
+      },
+      "icon": "egg"
+    },
+    {
       "id": "egg_map01_requiem",
       "name": "Requiem for Kaltenbrunn",
       "unlock": {

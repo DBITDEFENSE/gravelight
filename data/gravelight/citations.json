@@ -63,6 +63,14 @@
       "quest": "map00_radio"
     },
     {
+      "id": "egg_map00_theater",
+      "name": "The Winter King",
+      "desc": "Complete the Hollow Theater's easter egg.",
+      "map": "map00_crossroads",
+      "event": "quest",
+      "quest": "map00_theater"
+    },
+    {
       "id": "egg_map01_requiem",
       "name": "Requiem for Kaltenbrunn",
       "desc": "Complete the easter egg.",
