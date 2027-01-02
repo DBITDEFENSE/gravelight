@@ -80,6 +80,7 @@
     "perk_cap": 40,
     "perk_gap": 8,
     "perk_row_gap": 14,
+    "perk_row_max": 8,
     "squad_cap": 16,
     "squad_row_h": 24,
     "powerup_x": 140,

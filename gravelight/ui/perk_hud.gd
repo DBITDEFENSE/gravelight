@@ -165,7 +165,8 @@ func _rebuild() -> void:
 		cap.sealed = PerkManager.is_sealed(pid, StringName(perk_id))
 		cap.font = _font
 		cap.size = Vector2(_cap_size, _cap_size)
-		cap.position = Vector2(i * (_cap_size + _gap), 0)
+		var per: int = maxi(1, int(MenuKit.hud("perk_row_max", 8.0)))   # (T-637: no perk limit, so the row wraps upward, clear of the subtitles)
+		cap.position = Vector2(float(i % per) * (_cap_size + _gap), -float(i / per) * (_cap_size + _gap))
 		cap.tooltip_text = PerkManager.tier_name(StringName(perk_id), cap.tier)
 		_row.add_child(cap)
 		cap.pop()

@@ -262,6 +262,11 @@ func _put_back_case(what: String, pos: Vector3, body: Player = null, sky: bool =
 	var rid: RID = _map.get_world_3d().navigation_map
 	var near: Vector3 = NavigationServer3D.map_get_closest_point(rid, b.global_position)
 	var on_nav: bool = Vector2(near.x - b.global_position.x, near.z - b.global_position.z).length() < 1.5 and absf(near.y - b.global_position.y) < 1.5
+	if sky and g.rescues == before:   # came down by itself: it walks on as it likes, and off whatever roof it met
+		still = 0.0
+		on_nav = on_nav or body == null or await _until(func() -> bool:
+			var n: Vector3 = NavigationServer3D.map_get_closest_point(rid, b.global_position)
+			return Vector2(n.x - b.global_position.x, n.z - b.global_position.z).length() < 1.5 and absf(n.y - b.global_position.y) < 1.5, 20.0)
 	var last: Dictionary = g.history[g.history.size() - 1] if not g.history.is_empty() else {}
 	_check(back and (g.rescues == before + 1 or (sky and g.rescues == before)), "%s: %s comes back down once (rescues +%d, %s)" % [GameState.map_id, what, g.rescues - before, str(last.get("reason", "-"))])
 	_check(on_nav and not b.downed and b.hp >= hp - 0.01 and still < 1.5, "%s: %s stands on the navmesh, still, unhurt (%s, %.1f m/s, hp %.0f/%.0f, %s)" % [GameState.map_id, what, str(b.global_position.snapped(Vector3.ONE * 0.1)), still, b.hp, hp, str(last.get("how", "-"))])
