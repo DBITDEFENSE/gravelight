@@ -76,8 +76,8 @@
    "size": 962
   },
   "renderer/app.js": {
-   "sha256": "7f972fdd37375fea412476b4f0074891f463365c8bab6a5a271d7cfc62024905",
-   "size": 53881
+   "sha256": "411f7c88501418eaf092b17a38896625f0c54850c3c3f87c733ccb543110ac40",
+   "size": 54000
   },
   "renderer/feed.js": {
    "sha256": "7a142453ad0ed60d68500d5e6c7fa3daee0eb7f184e7ecbdab1ac3cff0f9f7f1",

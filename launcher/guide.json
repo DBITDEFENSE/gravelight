@@ -1,5 +1,345 @@
 {
-  "title": "Guide",
-  "note": "How everything works.",
-  "chapters": []
+ "title": "Guide",
+ "note": "How everything works. Keys are the ones the game starts with: you can change them in Settings, Controls.",
+ "chapters": [
+  {
+   "id": "start",
+   "title": "Your first match",
+   "intro": "Zombies come in rounds, and every round is bigger than the last. You earn Scrip for fighting and spend it on getting stronger.",
+   "parts": [
+    {
+     "title": "Pick two perks",
+     "text": "Before round 1 you choose two perks for free. They stay with you for the whole match, even when you go down.",
+     "image": "repo:launcher/assets/guide/pick_two.jpg"
+    },
+    {
+     "title": "Hold the windows",
+     "text": "Zombies tear the boards off and climb in. Hold F at a window to put boards back: each one pays 10 Scrip. Early rounds are for earning, so let them come to you.",
+     "image": "repo:launcher/assets/guide/window.jpg"
+    },
+    {
+     "title": "Open doors, then turn on the power",
+     "text": "Doors cost 750 to 2,000 Scrip. Behind them are better guns, perk machines and room to run. The power switch wakes the perk machines: find it in the first five rounds or so.",
+     "image": "repo:launcher/assets/guide/power.jpg"
+    },
+    {
+     "title": "A good first ten rounds",
+     "list": [
+      "Rounds 1 and 2: shoot, then finish with the knife. A knife kill pays most.",
+      "Round 3: buy a gun off the wall.",
+      "Rounds 4 to 6: power on, first perk machine.",
+      "Round 6: the first boss comes. Save a full magazine for it.",
+      "Rounds 8 to 10: forge your best gun in the Crucible."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "keys",
+   "title": "Controls",
+   "intro": "Keyboard and mouse, with the Xbox controller button after it.",
+   "parts": [
+    {
+     "title": "Moving",
+     "list": [
+      "W A S D: walk. Shift (left stick): sprint.",
+      "Space (A): jump. C (B): crouch. P: lie down.",
+      "Sprint, then C: slide. Jump out of a slide to keep your speed.",
+      "Sprint, then P: dive. On a controller, sprint and hold B.",
+      "Z and E: lean."
+     ]
+    },
+    {
+     "title": "Fighting",
+     "list": [
+      "Left mouse (RT): fire. Right mouse (LT): aim.",
+      "R (X): reload. Tab, 1, 2, 3 (Y): change gun.",
+      "V (right stick): knife. 4, or hold V: takedown.",
+      "Alt: shove, or grab a zombie as a shield.",
+      "G (RB): grenade. Q (LB): tactical. B (D-pad right): other fire mode."
+     ]
+    },
+    {
+     "title": "Everything else",
+     "list": [
+      "F (X): use, buy, open, revive. Hold it.",
+      "Middle mouse (D-pad up): mark what you look at.",
+      "T (D-pad down): orders for your bots. F6: bot mode.",
+      "Y: gestures, or tricks next to your dog. U: quick chat. J: chalk mark. 5: hold to talk.",
+      "Esc (Start): map, objectives, your perks. Ctrl (Back): scores."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scrip",
+   "title": "Scrip",
+   "intro": "Scrip is your money. It is yours alone, and it is gone when the match ends, unless you put it in the bank.",
+   "parts": [
+    {
+     "title": "What pays",
+     "list": [
+      "A hit that does not kill: 10.",
+      "A kill: 50 in the body, 60 in the neck, 100 in the head, 130 with the knife.",
+      "A board: 10. Reviving a friend: 100.",
+      "The end of a round: more every round, and extra if you were not hit or did not go down.",
+      "Every ten headshot kills in a row: a bonus.",
+      "Dog tags some zombies drop: walk near them."
+     ],
+     "image": "repo:launcher/assets/guide/fight.jpg"
+    },
+    {
+     "title": "The bank",
+     "text": "Stand at the counter to put Scrip away or take it out. What is in the bank waits for your next match and grows a little every round."
+    }
+   ]
+  },
+  {
+   "id": "guns",
+   "title": "Guns",
+   "intro": "You carry two guns, or three with Packmule Porter.",
+   "parts": [
+    {
+     "title": "Wall guns",
+     "text": "A gun drawn in chalk is for sale. Walk up, hold F, and it is yours. Do the same again later to buy its ammo for half the price.",
+     "image": "repo:launcher/assets/guide/wallgun.jpg"
+    },
+    {
+     "title": "The mystery box",
+     "text": "950 Scrip for a random gun, sometimes a wonder weapon. You have 12 seconds to take it. After a few uses the box moves: look for the violet beam.",
+     "image": "repo:launcher/assets/guide/box.jpg"
+    },
+    {
+     "title": "The Crucible",
+     "text": "Forge your gun for 5,000 Scrip: more damage, more ammo, a new name. Do it again for 7,500 and a third time for 10,000.",
+     "image": "repo:launcher/assets/guide/crucible.jpg"
+    },
+    {
+     "title": "The bench",
+     "text": "Fit your gun with a bigger magazine, a better barrel, sights, a grip and special ammo. Each part costs Scrip and stays on the gun.",
+     "image": "repo:launcher/assets/guide/bench.jpg"
+    },
+    {
+     "title": "Ammo boxes",
+     "text": "The green box with the lantern fills the gun in your hands and your grenades: 250 Scrip, or 2,500 for a forged gun.",
+     "image": "repo:launcher/assets/guide/ammo.jpg"
+    }
+   ]
+  },
+  {
+   "id": "perks",
+   "title": "Perks",
+   "intro": "Fifteen perks, and no limit on how many you carry. They cost 1,500 to 4,000 Scrip at their machines and need the power on.",
+   "parts": [
+    {
+     "title": "The machines",
+     "text": "The machines stand somewhere else every match. Open the map (Esc) to see the ones you have found.",
+     "image": "repo:launcher/assets/guide/perk.jpg"
+    },
+    {
+     "title": "What they do",
+     "list": [
+      "Ironhide Stout: you survive a sixth hit.",
+      "Second Wind Schnapps: alone, you get yourself back up, three times a match. In a squad, you revive much faster.",
+      "Trigger Tonic: reload in less than half the time.",
+      "Twin Barrel Bitters: guns fire half as fast again.",
+      "Marathon Malt: sprint without stopping, climb fences.",
+      "Hawkeye Brandy: steadier aim, harder headshots.",
+      "Packmule Porter: a third gun and one more grenade.",
+      "Blastproof Bock: explosives and falls do not hurt you.",
+      "Overclock Cordial: reloading shocks what is near.",
+      "Skyhook Sekt: a second jump and soft landings.",
+      "Magpie Mead: kills drop ammo, Scrip or grenades.",
+      "Ledger Lager: 20% more Scrip.",
+      "Rocket Man: blast yourself into the air with X.",
+      "Cutthroat Kirsch: a stronger, faster knife.",
+      "Mole Rat Rum: faster underground, and you can dig."
+     ]
+    },
+    {
+     "title": "Perks level up",
+     "text": "Every kill and every round with a perk gives it points, and they stay with you between matches. At level 4 a picked perk starts the match at tier II, at level 7 at tier III and at level 10 at tier IV.",
+     "image": "repo:launcher/assets/guide/perk_level.jpg"
+    },
+    {
+     "title": "Stronger tiers in a match",
+     "text": "Go back to the machine you drank from and hold F. Tier II opens from round 8, tiers III and IV from round 15, once you have used that perk enough."
+    },
+    {
+     "title": "Going down",
+     "text": "Perks you bought are lost when you go down. Your two picked perks are not, and neither is a perk at tier IV."
+    }
+   ]
+  },
+  {
+   "id": "alive",
+   "title": "Staying alive",
+   "intro": "You have 100 health and a zombie hit takes 50. Stay away from them for four seconds and it comes back.",
+   "parts": [
+    {
+     "title": "Takedowns",
+     "text": "A zombie that staggers, falls or has its back to you can be finished with 4 (or hold V). Chain them: three in a row heal you, five fill your magazine, eight knock back everything around you.",
+     "image": "repo:launcher/assets/guide/close.jpg"
+    },
+    {
+     "title": "When you go down",
+     "text": "In a squad you have 45 seconds: crawl, shoot, and wait for someone to hold F on you. Alone, you need Second Wind."
+    },
+    {
+     "title": "Power-ups",
+     "text": "Some kills leave one on the ground. Pick it up within 30 seconds. It works for the whole squad.",
+     "list": [
+      "Resupply: everyone's ammo is full.",
+      "Death's Door: one hit kills.",
+      "Double Scrip: everything pays twice.",
+      "Blackout: every zombie out there drops dead.",
+      "Fortify: every window is boarded up.",
+      "Clearance: the mystery box costs 10."
+     ],
+     "image": "repo:launcher/assets/guide/drop.jpg"
+    },
+    {
+     "title": "Traps",
+     "text": "1,000 Scrip at a lever starts a trap for 25 seconds. It kills anything that walks into it, and that includes you."
+    }
+   ]
+  },
+  {
+   "id": "dog",
+   "title": "Bruno",
+   "intro": "A German shepherd who lives in the dog house in the town behind the inn. Hold F there and he follows you.",
+   "parts": [
+    {
+     "title": "He fights",
+     "text": "Bruno goes for zombies that come near you, and nothing can kill him. Buy him better gear at the dog house: a collar, a vest, a spiked harness, and last a harness that lets him howl and freeze everything around you.",
+     "image": "repo:launcher/assets/guide/dog_prompt.jpg"
+    },
+    {
+     "title": "He does tricks",
+     "text": "When it is quiet, stand next to him and hold Y. Move the mouse to a trick and let go. He knows four to begin with and learns a new one every round you live through together, up to ten. The first trick of each round earns you 50 Scrip.",
+     "image": "repo:launcher/assets/guide/dog_wheel.jpg"
+    },
+    {
+     "title": "You can pet him",
+     "text": "Hold F. That is all it does.",
+     "image": "repo:launcher/assets/guide/dog_paw.jpg"
+    }
+   ]
+  },
+  {
+   "id": "enemies",
+   "title": "Bosses and dogs",
+   "intro": "",
+   "parts": [
+    {
+     "title": "A boss every round from round 6",
+     "text": "A big name and a health bar at the top of the screen. Keep moving, shoot what glows, and take the Scrip and the drop when it falls. Each one comes back later with a twist.",
+     "image": "repo:launcher/assets/guide/boss.jpg"
+    },
+    {
+     "title": "Zombie dogs",
+     "text": "They are fast and low, and they come in packs. Put your back to a wall or stand in a doorway.",
+     "image": "repo:launcher/assets/guide/zombie_dog.jpg"
+    },
+    {
+     "title": "Special rounds",
+     "text": "From round 5 or 6, then every few rounds, something else comes instead: the Bellringers, fog, an air raid. Finish the round for a free Resupply."
+    }
+   ]
+  },
+  {
+   "id": "rides",
+   "title": "The train and other rides",
+   "intro": "",
+   "parts": [
+    {
+     "title": "The Express",
+     "text": "Hold F at the board on a platform: 500 Scrip takes the whole squad to the next stop. Zombies climb aboard on the way. From round 25 it can take you to the Moon.",
+     "image": "repo:launcher/assets/guide/train_fitted.jpg"
+    },
+    {
+     "title": "Upgrade the train",
+     "text": "The works board on every platform sells four upgrades, three levels each, for the whole squad and the whole match.",
+     "list": [
+      "Boiler: shorter rides, and less waiting.",
+      "Armour: what gets aboard hits softer.",
+      "Roof guns: they shoot by themselves while you ride.",
+      "Supply car: ammo at every stop, and at the top level health too."
+     ],
+     "image": "repo:launcher/assets/guide/train_board.jpg"
+    },
+    {
+     "title": "The tank",
+     "text": "A Sherman comes up the road in round 25. Keep the zombies off it and it fights for you until round 35.",
+     "image": "repo:launcher/assets/guide/tank.jpg"
+    },
+    {
+     "title": "The jet",
+     "text": "Repair it at the airfield and fly. Mouse to steer, Shift and C for the engines, left mouse for the cannons, right mouse for bombs, Space to bail out.",
+     "image": "repo:launcher/assets/guide/jet.jpg"
+    },
+    {
+     "title": "The Moon rover",
+     "text": "Hold F to drive it. It goes over craters, and over zombies.",
+     "image": "repo:launcher/assets/guide/rover.jpg"
+    }
+   ]
+  },
+  {
+   "id": "theater",
+   "title": "The Hollow Theater",
+   "intro": "A whole theater under the town. It sank into the salt mine in 1926, in the middle of a show.",
+   "parts": [
+    {
+     "title": "How to get in",
+     "text": "Go down into the mine under the inn. The main tunnel is behind the door in the Tally Room (1,500 Scrip). A second one, the Old Stage Tunnel, leads back to the Twin Galleries (1,000).",
+     "image": "repo:launcher/assets/guide/theater_door.jpg"
+    },
+    {
+     "title": "Turn on its lights",
+     "text": "The theater has a power room of its own, on the east side of the stage. Turn on the map's power first, then pull the lever there and the lights come up room by room.",
+     "image": "repo:launcher/assets/guide/theater_power.jpg"
+    },
+    {
+     "title": "What is inside",
+     "text": "Four perk machines, five wall guns, a Crucible in the catacombs, a bench by the workshop, two mystery box spots, and plenty of ways round: foyer, balcony, gallery, stage, dressing rooms and the tunnels below.",
+     "image": "repo:launcher/assets/guide/theater_foyer.jpg"
+    },
+    {
+     "title": "The map of it",
+     "text": "Everything for sale and every door, as it stands in the game.",
+     "image": "repo:launcher/assets/guide/theater_map.jpg"
+    },
+    {
+     "title": "The Winter King",
+     "text": "The theater's own secret. Light the house, then find the three film reels hidden in the building and run them in the projection booth. The film shows you what to do next.",
+     "image": "repo:launcher/assets/guide/theater_gallery.jpg"
+    }
+   ]
+  },
+  {
+   "id": "squad",
+   "title": "Playing together",
+   "intro": "Up to four players. Empty places can be bots.",
+   "parts": [
+    {
+     "title": "Host or join",
+     "text": "Choose Co-op in the menu. Host a lobby and give your friends the code, or find a game."
+    },
+    {
+     "title": "Bots",
+     "text": "Press T for orders: follow, hold, go there, buy that. They open doors, buy their own guns and revive you. On the map (Esc) you can click a place or a machine and send one of them."
+    },
+    {
+     "title": "The Moon Gate",
+     "text": "In a chamber under the inn there is a gate to the Moon. Waking it costs 3,000 Scrip once. It needs the power on and everyone standing in the ring.",
+     "image": "repo:launcher/assets/guide/moon.jpg"
+    },
+    {
+     "title": "Secrets",
+     "text": "Every map has a story to solve: the objectives page (Esc) tells you the next step. Notes and recordings you find are kept in the Archive."
+    }
+   ]
+  }
+ ]
 }

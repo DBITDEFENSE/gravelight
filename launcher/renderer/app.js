@@ -241,7 +241,7 @@ function renderSocial() {
   const playable = (c) => Feed.videoCandidates(c.src, !!S.status.installed, S.bundledVideo)[0] || null;
   const ready = so.shorts.filter(playable).length;
   $('shortsHead').hidden = !so.shorts.length;
-  $('shortsStatus').textContent = ready < so.shorts.length ? 'They play here once the game is installed.' : `${ready} clip${ready === 1 ? '' : 's'}, recorded in the game`;
+  $('shortsStatus').textContent = ready < so.shorts.length ? 'They play here once the game is installed.' : `${ready} clip${ready === 1 ? '' : 's'}`;
   $('shorts').replaceChildren(...so.shorts.map((c) => {
     const url = playable(c);
     const first = so.accounts[0];
@@ -931,6 +931,7 @@ function applyDemo(kind) {
   if (kind === 'builds') $('buildsTab').click();
   if (kind === 'settings') go('settings');
   if (kind === 'upcoming') go('upcoming');
+  if (kind.startsWith('guide')) { S.chapter = kind.split(':')[1] || S.chapter; renderGuide(); go('guide'); } // guide, or guide:<chapter id>
   if (kind.startsWith('article')) { // article, article:<news id>, article:<news id>:<picture>
     const [, id, pic] = kind.split(':');
     const n = visibleNews().find((x) => x.id === id) || S.hero[0];

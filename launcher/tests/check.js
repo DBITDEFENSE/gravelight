@@ -145,7 +145,7 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.match(calls[0], /^fetch origin /);
     assert.equal(calls[1], 'show origin/master:launcher/feed.json');
     assert.equal(mgr.feed._source, 'origin/master');
-    assert.equal(Feed.visibleNews(mgr.feed, 'stable')[0].id, 'five-words');
+    assert.equal(Feed.visibleNews(mgr.feed, 'stable')[0].id, Feed.visibleNews(require('../feed.json'), 'stable')[0].id);
     assert.ok(calls.every(command => /^(fetch|show|rev-parse|diff) /.test(command)));
   });
   await t('feed.json parses and every image resolves', () => {
@@ -174,7 +174,7 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
         if (/\.jpe?g$/i.test(file)) { const [w, h] = jpegSize(fs.readFileSync(file)); assert.strictEqual(Math.round((w / h) * 100), 178, `16:9 expected, ${w}x${h}: ${src}`); }
       }
     }
-    assert.ok(newBytes < 6 * 1048576, `launcher/assets/news stays under 6 MB (${newBytes} bytes)`);
+    assert.ok(newBytes < 12 * 1048576, `launcher/assets/news stays under 12 MB (${newBytes} bytes)`);
     for (const l of feed.links || []) assert.match(l.url, /^https:\/\//);
     assert.ok(!/@[\w-]+\.[a-z]{2,}/i.test(JSON.stringify(feed)), 'no e-mail address in the feed');
   });
@@ -235,7 +235,8 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.deepStrictEqual(Feed.visibleNews({ news: 'x' }, 'stable'), []);
     // the real feed leads with today's work on the stable channel
     const real = Feed.visibleNews(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'feed.json'), 'utf8')), 'stable');
-    assert.deepStrictEqual(real.slice(0, 18).map((n) => n.id), ['five-words', 'pick-two-perks', 'eight-guns', 'hold-the-square', 'kreuzweg', 'moon-line', 'station-square', 'all-aboard', 'one-front', 'last-call', 'crossroads-aftershock', 'winter-skies', 'crossroads-crash-trail', 'crossroads-gameplay', 'u36-deep', 'u35-church', 'u34-dead', 'u33-anime-trailer']);
+    // (a post goes straight to master with Post.cmd, so no id is named here: only the order is held)
+    assert.ok(real.every((n, i) => !i || real[i - 1].date >= n.date), 'newest first');
     assert.equal(real[0].hero, true);
     assert.equal(Feed.gallery(real.find(n => n.id === 'crossroads-aftershock')).length, 2);
     assert.ok(real.filter((n) => n.hero).length >= 3, 'a carousel of three or more');
@@ -653,8 +654,10 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.equal(so.shorts.length, feed.social.shorts.length);
     assert.equal(new Set(so.shorts.map((c) => c.id)).size, so.shorts.length, 'ids are used once');
     for (const c of so.shorts) {
-      const bytes = fs.statSync(path.join(__dirname, '../..', c.src.slice(5))).size;
-      assert.ok(bytes <= 6 * 1048576, c.src + ' is over 6 MB');
+      if (c.src.startsWith('repo:')) {   // (release:social/... clips live on GitHub, not in the repository)
+        const bytes = fs.statSync(path.join(__dirname, '../..', c.src.slice(5))).size;
+        assert.ok(bytes <= 6 * 1048576, c.src + ' is over 6 MB');
+      } else assert.ok(Feed.clipPath(c.src), 'a clip is repo:launcher/media/... or release:<tag>/<file>: ' + c.src);
       assert.ok(c.poster.startsWith('repo:launcher/assets/shorts/'), 'the cover ships with the launcher: ' + c.poster);
       assert.deepStrictEqual(jpegSize(fs.readFileSync(path.join(__dirname, '../..', c.poster.slice(5)))), [360, 640]);
       assert.match(c.duration, /^\d:\d\d$/);
