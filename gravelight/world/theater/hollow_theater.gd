@@ -138,6 +138,8 @@ func _house() -> void:
 		art.transform = mi.transform
 		_dress(art, (boxes[id] as AABB).position.y)
 		art.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if nm.get_slice("_", 1) in ["Walls", "Floor", "Ceiling", "Rubble", "Curtains", "Props", "Gallery", "Boxes", "Front", "Arch", "Stair", "Columns"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if nm.get_slice("_", 1) == "Brick":   # (a tunnel's vault is drawn from inside only: it must still keep the moon out)
+			art.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 		art.gi_mode = GeometryInstance3D.GI_MODE_DISABLED   # (built at match start: nothing to bake, and the outdoor GI ends above it)
 		(rooms[id] as Node3D).add_child(art)
 	whole.free()

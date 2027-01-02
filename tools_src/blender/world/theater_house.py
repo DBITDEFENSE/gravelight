@@ -190,7 +190,7 @@ def foyer():
         block(r, "Gallery", (min(s * 9.5, s * 18), UP - G, -34.0), (max(s * 9.5, s * 18), UP, -26.0), BOARDS, 0.0)
         W.box(r["Gallery"], (min(s * 10.0, s * 17.4), UP, -33.3), (max(s * 10.0, s * 17.4), UP + 0.014, -26.6), CARPET, 0.0)
         moulding(r["Gallery"], [(0, -0.42), (0.06, -0.42), (0.10, -0.30), (0.16, -0.24), (0.16, -0.1), (0.2, -0.04), (0.2, 0.0), (0, 0.0)], "x", -34.0, -1, min(s * 9.5, s * 17.8), max(s * 9.5, s * 17.8), UP, GILT)
-        for z in (-46.0,):
+        for z in (-43.4,):   # (clear of the mystery box at 12.6, -49)
             # marble benches and big dead palms in brass tubs
             block(r, "Props", (s * 13.2 - 1.1, FL + 0.42, z - 0.28), (s * 13.2 + 1.1, FL + 0.52, z + 0.28), MARBLE, 0.02)
             for k in (-0.85, 0.85):
@@ -218,6 +218,9 @@ def foyer():
     p = r["Frames"]
     W.box(p, (-1.7, -11.2, -30.62), (1.7, UP - G - 0.05, -30.52), GILT, 0.04)
     rubble(r, (-12.6, FL, -37.6), 1.7, 0.75, 34, [PLASTER, GILT, PLANKS, PLASTER], big=0.5)
+    sofa(r, (-17.0, FL, -40.7), 90, 2.1, seed=3)
+    sofa(r, (17.0, FL, -40.7), -90, 2.1, seed=5)
+    sofa(r, (17.0, FL, -45.3), -90, 1.7, seed=8)
     return r
 
 
@@ -396,12 +399,16 @@ def booth():
     y1 = -6.2
     door = [(-24.6, -23.2, UP, UP + 2.15)]
     ports = [(-3.3, -2.5, UP + 1.15, UP + 1.75), (-0.5, 0.5, UP + 1.05, UP + 1.75), (2.0, 3.6, UP + 0.95, UP + 2.0)]
-    wall(r, "z", -5.0, -25.8, -20.5, UP, y1, door, neg=OAK, pos="lib_m2_zinc", t=0.24)
-    wall(r, "z", 5.0, -25.8, -20.5, UP, y1, door, neg="lib_m2_zinc", pos=OAK, t=0.24)
-    wall(r, "x", -20.5, -5.12, 5.12, UP, y1, ports, neg="lib_m2_zinc", pos=OAK, t=0.24)
+    wall(r, "z", -5.0, -25.8, -20.5, UP, y1, door, neg=OAK, pos=PLASTER, t=0.24)
+    wall(r, "z", 5.0, -25.8, -20.5, UP, y1, door, neg=PLASTER, pos=OAK, t=0.24)
+    wall(r, "x", -20.5, -5.12, 5.12, UP, y1, ports, neg=PLASTER, pos=OAK, t=0.24)
+    for a0, a1 in ((-4.88, -3.4), (-2.4, -0.6), (0.6, 1.9), (3.7, 4.88)):   # painted tongue and groove to the ports' sills
+        W.box(r["Walls"], (a0, UP, -20.66), (a1, UP + 0.9, -20.61), "paint_3c4a42", 0.006)
     block(r, "Walls", (-5.15, y1, -26), (5.15, y1 + 0.2, -20.35), OAK, 0.02)
-    W.box(r["Walls"], (-5.0, y1 - 0.02, -25.8), (5.0, y1, -20.6), "lib_m2_zinc", 0.0)
-    W.box(r["Walls"], (-4.9, UP, -25.8), (4.9, UP + 0.012, -20.6), "lib_m2_tread", 0.0)
+    W.box(r["Walls"], (-5.0, y1 - 0.02, -25.8), (5.0, y1, -20.6), PLASTER, 0.0)
+    W.box(r["Walls"], (-4.9, UP, -25.8), (4.9, UP + 0.012, -20.6), BOARDS, 0.0)
+    for k in range(3):
+        W.box(r["Walls"], (-2.9 + 2.85 * k - 0.7, UP + 0.012, -23.0), (-2.9 + 2.85 * k + 0.7, UP + 0.018, -21.2), "lib_m2_tread", 0.0)
     p = r["Props"]
     for x0, x1, a, b in ports:   # iron shutters hanging over the ports
         W.box(p, (x0 - 0.06, a - 0.05, -20.36), (x1 + 0.06, a, -20.24), IRON, 0.01)
@@ -417,12 +424,25 @@ def booth():
         W.strut(p, (x, UP + 0.9, -25.25), (x, UP + 1.32, -25.25), 0.04, IRON)
     for k in range(5):
         W.cyl(p, (-1.55, UP + 0.94 + 0.045 * k, -25.3), 0.19, 0.04, "mats_steel", segs=20)
-    block(r, "Props", (1.5, UP, -25.75), (4.7, UP + 2.0, -25.2), IRON, 0.02)
+    solid(r, (1.5, UP, -25.75), (4.7, UP + 2.0, -25.2))
+    for x in (1.55, 3.1, 4.65):   # the film rack: cans flat in stacks, a few on edge
+        W.box(p, (x - 0.03, UP, -25.72), (x + 0.03, UP + 1.95, -25.24), OAK, 0.006)
+    for y in (0.12, 0.58, 1.04, 1.5, 1.93):
+        W.box(p, (1.5, UP + y, -25.74), (4.7, UP + y + 0.03, -25.22), OAK, 0.006)
+    W.box(p, (1.5, UP + 0.1, -25.77), (4.7, UP + 1.95, -25.74), PLANKS, 0.0)
     for i in range(4):
         for j in range(8):
-            if (i * 5 + j * 3) % 7 == 2:
+            x, y = 1.78 + j * 0.38 + (0.02 if j > 3 else 0), UP + 0.15 + 0.46 * i
+            n = (3 * i + 5 * j) % 8
+            if n == 2:
                 continue
-            W.cyl(p, (1.75 + j * 0.38, UP + 0.32 + i * 0.46, -25.16), 0.155, 0.10, "mats_steel", "z", segs=18)
+            tin = ("mats_steel", "paint_6f6a58", "mats_steel", "paint_5a3b2c")[(i + 2 * j) % 4]
+            if n in (5, 7):
+                for q in range(4):
+                    W.cyl(p, (x - 0.13 + 0.07 * q, y + 0.165, -25.46), 0.16, 0.045, tin, "x", segs=20, bevel=0.006)
+            else:
+                for q in range(2 + n % 5):
+                    W.cyl(p, (x + 0.008 * ((q * 5 + j) % 3 - 1), y + 0.026 + 0.05 * q, -25.47 + 0.008 * ((q * 3 + i) % 3 - 1)), 0.165, 0.044, tin, segs=20, bevel=0.006)
     W.tube(p, [(-4.85, UP + 0.2, -24.9), (-4.85, UP + 2.4, -24.9), (-4.85, UP + 2.5, -21.0), (-2.9, UP + 2.55, -21.0), (-2.9, UP + 1.9, -22.3)], 0.03, IRON, 6)
     for k in range(9):   # film spilled over the floor
         a = k * 0.7
@@ -751,7 +771,7 @@ def west():
         if k == 2:
             W.lathe(r["Props"], [(0.16, 0), (0.10, 0.1), (0.24, 0.22), (0.27, 0.34), (0.10, 0.46), (0.13, 0.56), (0.155, 0.7), (0.10, 0.84), (0.0, 0.88)], PLASTER, (x, FL + 1.15, z), 18)
         else:
-            surf(r["Props"], lambda u, v, x=x, z=z, k=k: (x + math.cos(u * math.tau) * (0.04 + 0.36 * v ** 0.6 + 0.05 * math.sin(u * 31 + k) * v), FL + 2.1 - 1.25 * v ** 0.8, z + math.sin(u * math.tau) * (0.04 + 0.36 * v ** 0.6 + 0.05 * math.sin(u * 31 + k) * v)), 36, 9, CANVAS + "__c8c0ae", closed_u=True, flip=False)
+            sheet(r["Props"], (x, FL, z), BUST, folds=11, depth=0.07, seed=k, wide=1.15, yaw=90)
     return r
 
 
@@ -807,6 +827,38 @@ def workshop():
     for k in range(9):
         W.obox(p, (-19.0 - 0.2 * (k % 3), FL + 0.06 + 0.06 * k, 26.6), (0.24, 0.055, 3.4), PLANKS, (0, 1.5 * (k % 4) - 2, 0), 0.006)
     solid(r, (-19.6, FL, 24.9), (-18.8, FL + 0.55, 28.3))
+    # a flat half painted on its trestles, a ladder, the moon they never hung, masks, rope
+    for dz in (-0.9, 0.9):
+        for dx in (-0.35, 0.35):
+            for s in (-1, 1):
+                W.strut(p, (-25.9 + dx * 1.5, FL, 21.3 + dz + 0.22 * s), (-25.9 + dx * 1.5, FL + 0.74, 21.3 + dz + 0.05 * s), 0.05, PLANKS, False)
+        W.box(p, (-26.7, FL + 0.7, 21.3 + dz - 0.05), (-25.1, FL + 0.78, 21.3 + dz + 0.05), PLANKS, 0.006)
+    W.box(p, (-26.75, FL + 0.78, 20.0), (-25.05, FL + 0.82, 22.6), CANVAS, 0.004)
+    for k, (x0, x1, z0, z1, m) in enumerate(((-26.7, -25.9, 20.05, 21.4, "paint_2c4560"), (-25.9, -25.1, 20.05, 20.8, "paint_2c4560"), (-26.7, -26.2, 21.4, 22.0, "paint_6f7f8f"))):
+        W.box(p, (x0, FL + 0.82, z0), (x1, FL + 0.823, z1), m, 0.0)
+    for k, m in enumerate(("paint_2c4560", "paint_b08a3a", "paint_8a7a62")):
+        W.cyl(p, (-25.35 + 0.02 * k, FL + 0.9, 21.2 + 0.32 * k), 0.085, 0.16, STEEL, segs=14)
+        W.cyl(p, (-25.35 + 0.02 * k, FL + 0.975, 21.2 + 0.32 * k), 0.078, 0.008, m, segs=14)
+        W.strut(p, (-25.35 + 0.02 * k, FL + 0.95, 21.2 + 0.32 * k), (-25.28 + 0.02 * k, FL + 1.2, 21.26 + 0.32 * k), 0.014, OAK)
+    solid(r, (-26.75, FL, 20.0), (-25.05, FL + 0.85, 22.6))
+    for s in (-0.22, 0.22):
+        W.strut(p, (-22.6 + s, FL, 29.0), (-22.6 + s, FL + 3.9, 29.72), 0.06, PLANKS, False)
+    for k in range(11):
+        W.strut(p, (-22.82, FL + 0.35 + 0.33 * k, 29.06 + 0.061 * k), (-22.38, FL + 0.35 + 0.33 * k, 29.06 + 0.061 * k), 0.035, PLANKS)
+    W.cyl(p, (-23.9, FL + 1.25, 29.62), 1.2, 0.05, "paint_b9a568", "z", segs=48, bevel=0.01)
+    for a, rr, q in ((0.6, 0.6, 0.22), (2.3, 0.45, 0.16), (3.9, 0.7, 0.26), (5.1, 0.3, 0.12)):
+        W.cyl(p, (-23.9 + math.cos(a) * rr, FL + 1.25 + math.sin(a) * rr, 29.592), q, 0.012, "paint_93814c", "z", segs=22)
+    solid(r, (-25.0, FL, 29.3), (-22.3, FL + 2.4, 29.8))
+    for k in range(5):   # papier mache faces on the wall over the flats
+        x, y = -29.0 + 0.55 * k, FL + 3.1 + 0.12 * (k % 2)
+        m = ("paint_b9ad8e", "paint_7a2a22", "paint_b9ad8e", "paint_39502f", "paint_c0a050")[k]
+        surf(p, lambda u, v, x=x, y=y: (x + 0.17 * math.cos(u * math.tau) * math.sin(v * math.pi / 2), y + 0.23 * math.sin(u * math.tau) * math.sin(v * math.pi / 2), 14.22 + 0.15 * math.cos(v * math.pi / 2)), 22, 6, m, closed_u=True, flip=True)
+        for s in (-1, 1):
+            W.sphere(p, (x + s * 0.062, y + 0.04, 14.335), (0.066, 0.04, 0.03), DARK, 10, 6)
+        W.obox(p, (x, y - 0.1, 14.325), (0.11, 0.022, 0.03), DARK, (0, 0, 6 - 4 * k), 0.004)
+    for x, z, n in ((-19.2, 20.6, 7), (-28.2, 28.9, 6)):
+        for k in range(n):
+            W.torus(p, (x + 0.02 * (k % 2), FL + 0.05 + 0.055 * k, z), 0.26 - 0.008 * k, 0.032, "lib_burlap", "y", segs=26, rsegs=5)
     for x, z in ((-26.0, 20.4), (-22.0, 18.0), (-22.0, 26.0)):
         W.tube(p, [(x, y1, z), (x, y1 - 1.1, z)], 0.012, IRON, 4)
         W.lathe(p, [(0.05, 0.0), (0.09, -0.06), (0.36, -0.28), (0.37, -0.30)], "enamel_2f4438", (x, y1 - 1.05, z), 20, cap_lo=False, cap_hi=False)
@@ -921,6 +973,27 @@ def east():
         crate(r, c, s, yaw)
     # a rack of costumes on wheels
     rack(r, (25.4, FL, -28.6), 90)
+    # the call board and its papers, a bench, coats nobody fetched, the fire buckets
+    W.box(p, (18.22, FL + 1.55, -28.9), (18.27, FL + 2.75, -26.6), OAK, 0.01)
+    W.box(p, (18.27, FL + 1.62, -28.83), (18.285, FL + 2.68, -26.67), "lib_burlap", 0.0)
+    for k in range(13):
+        a, b = -28.62 + 0.3 * (k % 7) + 0.05 * (k // 7), FL + 1.86 + 0.48 * (k // 7) + 0.05 * (k % 3)
+        W.obox(p, (18.292, b, a), (0.004, 0.3 if k % 3 else 0.21, 0.2), ("paint_cfc5a6", "paint_b9ad8e", "paint_d8d2c0")[k % 3], (5 * (k % 5) - 10, 0, 0), 0.0)
+    for z in (-28.6, -26.9):
+        W.box(p, (18.3, FL, z - 0.05), (18.7, FL + 0.44, z + 0.05), IRON, 0.01)
+    block(r, "Props", (18.26, FL + 0.44, -28.9), (18.74, FL + 0.5, -26.6), OAK, 0.01)
+    W.box(p, (29.7, FL + 1.95, -29.9), (29.78, FL + 2.05, -26.1), OAK, 0.006)
+    for k in range(9):
+        z = -29.6 + 0.42 * k
+        W.strut(p, (29.7, FL + 2.0, z), (29.58, FL + 1.97, z), 0.018, BRASS)
+        if k in (1, 2, 5, 7):
+            m = ("lib_wool__3c4a3a", "lib_wool__4a3f38", "lib_leather__3a2a20", "lib_wool__2e3440")[k % 4]
+            surf(p, lambda u, v, z=z, k=k: (29.64 - 0.05 - (0.05 + 0.05 * v) * math.sin(u * math.pi), FL + 1.97 - (1.05 + 0.1 * (k % 3)) * v, z + (0.05 + 0.2 * min(1, v * 4) + 0.05 * v) * math.cos(u * math.pi) + 0.012 * math.sin(u * 20 + k) * v), 18, 8, m)
+    for k in range(5):
+        z = -25.3 + 0.44 * k
+        W.lathe(p, [(0.02, 0.0), (0.11, 0.02), (0.15, 0.3), (0.16, 0.3), (0.13, 0.05)], "enamel_8a2018", (29.5, FL + 1.25, z), 18, cap_lo=True, cap_hi=False)
+        W.tube(p, [(29.5, FL + 1.55, z - 0.15), (29.5, FL + 1.72, z), (29.5, FL + 1.55, z + 0.15)], 0.008, IRON, 5)
+        W.strut(p, (29.5, FL + 1.72, z), (29.78, FL + 1.76, z), 0.02, IRON)
     return r
 
 
@@ -1111,6 +1184,33 @@ def power():
         W.tube(p, [(29.3, FL + 2.9, 7.0 + k * 1.1), (29.4, y, 7.0 + k * 1.1), (29.6, y, 17.0), (26.0, y - 0.05, 19.7), (18.4, y - 0.1, 19.7)], 0.028, DARK, 5)
     for c, s, yaw in (((28.9, FL, 18.9), (1.1, 0.8, 0.9), 6), ((19.1, FL, 5.2), (0.9, 0.9, 0.9), -7), ((29.0, FL + 0.8, 18.8), (0.7, 0.5, 0.6), 21)):
         crate(r, c, s, yaw)
+    for (x, z), rad in (((26.6, 18.7), 0.55), ((25.4, 19.1), 0.42)):   # cable on its reels
+        for s in (-1, 1):
+            W.cyl(p, (x + s * 0.26, FL + rad, z), rad, 0.05, PLANKS, "x", segs=28, bevel=0.008)
+        for k in range(8):
+            W.torus(p, (x - 0.2 + 0.057 * k, FL + rad, z), rad * 0.66, 0.034, DARK, "x", segs=26, rsegs=5)
+        W.cyl(p, (x, FL + rad, z), rad * 0.62, 0.48, DARK, "x", segs=22)
+        solid(r, (x - 0.32, FL, z - rad), (x + 0.32, FL + rad * 2, z + rad))
+    for x, z, m in ((18.75, 8.1, "enamel_54685c"), (18.8, 8.8, "enamel_6b2f1c"), (18.7, 7.4, "enamel_54685c")):   # oil
+        W.cyl(p, (x, FL + 0.44, z), 0.29, 0.88, m, segs=26, bevel=0.015)
+        for y in (0.29, 0.59):
+            W.torus(p, (x, FL + y, z), 0.292, 0.012, m, "y", segs=26, rsegs=5)
+    solid(r, (18.4, FL, 7.1), (19.1, FL + 0.88, 9.1))
+    block(r, "Props", (22.1, FL + 0.84, 19.0), (24.5, FL + 0.9, 19.72), OAK, 0.01)   # the electrician's bench
+    solid(r, (22.1, FL, 19.0), (24.5, FL + 0.9, 19.72))
+    for x in (22.2, 24.4):
+        W.box(p, (x - 0.05, FL, 19.05), (x + 0.05, FL + 0.84, 19.68), OAK, 0.006)
+    vise(p, (22.5, FL + 0.9, 19.2))
+    for k in range(6):
+        W.cyl(p, (23.1 + 0.2 * k, FL + 0.9 + 0.09, 19.5 - 0.05 * (k % 2)), 0.05, 0.18, "glass_9fb2ac" if k % 2 else "enamel_d8d2c0", segs=12)
+    W.obox(p, (23.4, FL + 0.95, 19.2), (0.42, 0.1, 0.24), "enamel_6b2f1c", (0, 14, 0), 0.01)
+    W.box(p, (22.1, FL + 1.3, 19.74), (24.5, FL + 2.3, 19.78), PLANKS, 0.006)
+    for k in range(10):
+        W.strut(p, (22.25 + 0.23 * k, FL + 2.15, 19.72), (22.25 + 0.23 * k, FL + 1.75 - 0.08 * (k % 3), 19.72), 0.026 if k % 3 else 0.045, STEEL if k % 2 else OAK)
+    for z in (5.0, 14.6, 16.2, 17.8):   # the walls' own pipes and a riser
+        W.tube(p, [(29.72, FL, z), (29.72, y1, z)], 0.045, IRON, 10)
+        for y in (0.6, 2.4, 4.1):
+            W.cyl(p, (29.72, FL + y, z), 0.07, 0.07, IRON, segs=12)
     for x, z in ((22.0, 7.0), (22.0, 15.5), (27.4, 11.0)):
         W.tube(p, [(x, y1, z), (x, y1 - 0.9, z)], 0.012, IRON, 4)
         W.lathe(p, [(0.05, 0.0), (0.09, -0.06), (0.36, -0.28), (0.37, -0.30)], "enamel_2f4438", (x, y1 - 0.85, z), 20, cap_lo=False, cap_hi=False)
@@ -1213,6 +1313,19 @@ def under():
     for k in range(7):
         chair(r, (-10.4 + 1.1 * k, UNDER, 31.3 + 0.1 * (k % 2)), 180 + 5 * (k % 3) - 5)
     solid(r, (-10.8, UNDER, 31.0), (-3.4, UNDER + 0.5, 31.7))
+    for k, (x, z, yw) in enumerate(((4.5, 35.1, 10), (5.45, 35.35, -14), (6.5, 35.05, 4), (7.5, 35.3, 20), (8.55, 35.15, -8))):   # wardrobe figures, sheeted, in a row
+        sheet(r["Props"], (x, UNDER, z), FIGURE, folds=9, depth=0.06, seed=20 + k, wide=1.35, yaw=yw)
+    solid(r, (4.1, UNDER, 34.7), (8.95, UNDER + 1.8, 35.7))
+    for x, z, h in ((-15.2, 27.6, 0.95), (-15.3, 28.4, 0.95), (-14.6, 28.1, 0.95), (15.2, 30.4, 0.95), (14.9, 31.1, 0.95)):
+        W.lathe(m, [(0.25, 0.0), (0.31, h * 0.3), (0.325, h * 0.5), (0.31, h * 0.7), (0.25, h)], PLANKS, (x, UNDER, z), 20)
+        for y in (0.07, 0.3, 0.68, 0.9):
+            W.torus(m, (x, UNDER + y * h / 0.95, z), 0.262 + 0.06 * (1 - abs(2 * y - 1) ** 2), 0.014, IRON, "y", segs=22, rsegs=4)
+    solid(r, (-15.6, UNDER, 27.3), (-14.3, UNDER + 0.95, 28.7))
+    solid(r, (14.6, UNDER, 30.1), (15.5, UNDER + 0.95, 31.4))
+    rack(r, (-1.0, UNDER, 15.0), 0, seed=3)
+    for x, z, ln in ((-5.2, 16.2, 2.1), (-4.9, 16.5, 1.5), (4.2, 24.9, 2.4), (-11.4, 25.1, 1.9)):   # ropes with their sandbags, still hanging from the stage
+        W.tube(m, [(x, top, z), (x + 0.02, top - ln * 0.5, z), (x, top - ln, z)], 0.016, "lib_burlap", 5)
+        W.lathe(m, [(0.02, 0.0), (0.12, 0.03), (0.15, 0.16), (0.12, 0.3), (0.03, 0.38)], CANVAS + "__7a6a50", (x, top - ln - 0.38, z), 14)
     rubble(r, (13.0, UNDER, 33.6), 2.0, 1.3, 44, [BRICK, STONE, DIRT, BRICK], big=0.55)
     rubble(r, (1.2, UNDER, 21.9), 1.0, 0.45, 20, [BOARDS, PLANKS, BRICK], big=0.4, timber=3, col=False)
     for x in (8.95, 12.05):
@@ -1263,6 +1376,10 @@ def tunnel(r, a, b, hw=1.6, h=3.2, steps=0, cap=(False, False), m=BRICK, lamps=T
         v = o + s * (x + jitter * (1 if x < 0 else -1)) + Vector((0, y, 0))
         return (v.x, v.y, v.z)
     surf(r["Brick"], ring, n, 24, m, flip=True, smooth=False)
+    def shell(t, k):   # the earth over it, never seen: one skin of brick let the moon through at its seams
+        v, o = ring(0.02 + 0.96 * t, k), A + d * (0.02 + 0.96 * t) + Vector((0, h * 0.5, 0))
+        return tuple(v[i] + (v[i] - o[i]) * 0.22 for i in range(3))
+    surf(r["Brick"], shell, max(2, n // 4), 12, m, flip=True, smooth=False)
     def q(t, x, y):
         v = A + d * t + s * x
         return (v.x, v.y + y, v.z)
@@ -1282,16 +1399,16 @@ def tunnel(r, a, b, hw=1.6, h=3.2, steps=0, cap=(False, False), m=BRICK, lamps=T
         r.col.add(tmp, "col")
     p = r["Pipes"]
     for w in (-1, 1):   # the cables of the house, sagging from hook to hook
-        for k in range(6):
-            y = 1.15 + 0.17 * k
-            m2 = max(4, int(ln / 0.8))
-            pts = [q(i / m2, w * (hw - 0.14 - 0.02 * (k % 2)), y - 0.07 * (i % 2) - 0.03 * math.sin(i * 2.1 + k)) for i in range(m2 + 1)]
-            W.tube(p, pts, 0.028 if k % 3 else 0.042, DARK if k % 2 else "mats_copper", 5)
+        for k in range(5 if w < 0 else 3):
+            y = spring - 0.5 + 0.1 * k
+            m2 = max(4, int(ln / 0.4))
+            pts = [q(i / m2, w * (hw - 0.085 - 0.012 * (k % 2)), y - 0.05 * abs(math.sin(i * math.pi / 4 + 0.25)) - 0.012 * math.sin(i * 1.3 + k)) for i in range(m2 + 1)]
+            W.tube(p, pts, (0.013, 0.019, 0.011, 0.016, 0.012)[k], ("paint_1d1a17", "paint_2a241e", "paint_1d1a17", "paint_3a2a1e", "paint_1d1a17")[k], 5)
         for i in range(int(ln / 1.6) + 1):
             t = min(0.995, (i * 1.6 + 0.3) / ln)
-            W.strut(p, q(t, w * (hw - 0.05), 1.0), q(t, w * (hw - 0.05), 2.2), 0.045, IRON)
-            for k in range(6):
-                W.strut(p, q(t, w * (hw - 0.05), 1.07 + 0.17 * k), q(t, w * (hw - 0.22), 1.1 + 0.17 * k), 0.022, IRON)
+            W.strut(p, q(t, w * (hw - 0.02), spring - 0.58), q(t, w * (hw - 0.02), spring - 0.02), 0.03, IRON)
+            for k in range(5 if w < 0 else 3):
+                W.strut(p, q(t, w * (hw - 0.02), spring - 0.52 + 0.1 * k), q(t, w * (hw - 0.13), spring - 0.505 + 0.1 * k), 0.014, IRON)
     for i in range(int(ln / 2.4)):   # fallen bricks along the foot of the wall
         t = (i + 0.5) * 2.4 / ln
         for k in range(4):
@@ -1335,6 +1452,8 @@ def tunnels():
     tunnel(q, (-18.6, y0, 26.0), (-18.6, y0, 30.0), hw=1.5, h=3.2)
     tunnel(q, (-18.6, y0, 30.0), (-18.6, y1, 44.4), hw=1.5, h=3.2, steps=40)
     tunnel(q, (-18.6, y1, 44.4), (-18.5, y1, 45.05), hw=1.5, h=3.1)
+    for z, f in ((44.97, False), (45.03, True)):
+        spandrel(q["Brick"], -18.5, z, 1.5, 3.1, y1, 3.7, 2.5, BRICK, f)
     return [r, q]
 
 

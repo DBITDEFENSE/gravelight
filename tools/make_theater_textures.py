@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The Hollow Theater's surface sets (T-639), all painted here with numpy: our own work, nothing traced.
 
-    python3 tools/make_theater_textures.py [out folder]
+    python3 tools/make_theater_textures.py [out folder] [set,set]
 
-Writes <out>/<set>/textures/<set>_{albedo,normal,orm}.png, 1024 square and tileable, for MaterialLibrary
+Writes <out>/<set>/textures/<set>_{albedo,normal,orm}.png, 1024 or 2048 square and tileable, for MaterialLibrary
 (materials.json "set": "res://assets/ours/textures/<set>"). ORM: occlusion, roughness, metal.
   th_marble   a chequer of cream and green-black marble, veined, cracked and dusty (1 m slabs, 2 m a repeat)
   th_damask   ox-blood wallpaper with a gold leaf-and-plume repeat, stained from the top and split at the seams
@@ -21,6 +21,11 @@ import numpy as np
 N = 1024
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "ours", "textures")
 yy, xx = np.mgrid[0:N, 0:N].astype(np.float32) / N
+
+
+def res(n):
+    global N, yy, xx
+    N = n; yy, xx = np.mgrid[0:N, 0:N].astype(np.float32) / N
 
 
 def noise(rng, cells):
@@ -139,18 +144,25 @@ def marble():
 
 
 def damask():
-    sh = motif(.25, .27, .46) + motif(.75, .77, .46); g = stamp(sh); edge = np.clip(g - blur(g, 5), 0, 1)
+    """2.4 m a repeat: an ogee trellis with a plume in each mesh and a small star where the ribbons cross."""
+    res(2048)
+    sh = []
+    for cx in (.125, .375, .625, .875):
+        for cy in (.135, .635) if int(cx * 4) % 2 == 0 else (.385, .885):
+            sh += motif(cx, cy, .215)
+    lat = np.abs(np.cos(xx * 4 * np.pi) + .92 * np.cos(yy * 4 * np.pi)); lat2 = np.clip(1 - np.abs(lat - .22) / .045, 0, 1) + np.clip(1 - np.abs(lat - .05) / .03, 0, 1) * .8
+    g = np.clip(stamp(sh) + lat2, 0, 1); edge = np.clip(g - blur(g, 5), 0, 1)
     sm = []
-    for cx, cy in ((.75, .27), (.25, .77)):
-        sm += [disc(cx, cy, .018)] + [leaf(cx, cy, k * np.pi / 2, .07, .016) for k in range(4)] + [leaf(cx, cy, np.pi / 4 + k * np.pi / 2, .045, .010) for k in range(4)]
-    s = stamp(sm, .9); weave = .5 + .5 * np.sin(xx * 2 * np.pi * 256); paper = lin(col((.215, .038, .040)), (.145, .026, .032), fbm(3, 4) * 1.0)
+    for cx, cy in [(x, y) for x in (.125, .625) for y in (.385, .885)] + [(x, y) for x in (.375, .875) for y in (.135, .635)]:
+        sm += [disc(cx, cy, .010)] + [leaf(cx, cy, k * np.pi / 2, .040, .009) for k in range(4)] + [leaf(cx, cy, np.pi / 4 + k * np.pi / 2, .026, .006) for k in range(4)]
+    s = stamp(sm, .9); weave = .5 + .5 * np.sin(xx * 2 * np.pi * 512); paper = lin(col((.34, .062, .058)), (.24, .042, .046), fbm(3, 4) * 1.0)
     paper *= (1 + .05 * (weave[..., None] - .5)); wear = fbm(9, 6, 6)
-    gold = lin(col((.47, .335, .135)), (.30, .20, .085), fbm(13, 8)); m = np.clip(g + s, 0, 1) * np.clip(1.35 - 1.2 * (wear > .62) * wear, .12, 1)
+    gold = lin(col((.58, .42, .18)), (.40, .27, .11), fbm(13, 8)); m = np.clip(g + s, 0, 1) * np.clip(1.35 - 1.2 * (wear > .62) * wear, .12, 1)
     a = paper * (1 - m[..., None]) + gold * m[..., None]; a = lin(a, (.62, .47, .22), edge * .7 * m)
     tide = np.clip((fbm(21, 2, 6) - .55) * 4, 0, 1); ring = np.clip(1 - np.abs(fbm(21, 2, 6) - .56) / .018, 0, 1)
     a = lin(a, (.16, .105, .07), tide * .55); a = lin(a, (.07, .045, .03), ring * .6)
     mould = np.clip((fbm(27, 10, 6) - .66) * 6, 0, 1) * tide; a = lin(a, (.055, .06, .045), mould * .8)
-    bare = (warp(fbm(30, 3, 7), fbm(31, 8), fbm(32, 8), .03) > .80).astype(np.float32); be = np.clip(blur(bare, 3) - bare, 0, 1)
+    bare = (warp(fbm(30, 3, 7), fbm(31, 8), fbm(32, 8), .03) > .865).astype(np.float32); be = np.clip(blur(bare, 3) - bare, 0, 1)
     a = lin(a, (.44, .39, .31), bare * .95); a = lin(a, (.55, .47, .36), be * 1.2)
     h = .5 + .035 * m + .012 * weave - .12 * bare + .05 * be; save("th_damask", a, blur(h, .6), .82 - .30 * m + .1 * bare, .55 * m * (1 - bare), bump=2.0)
 
@@ -183,12 +195,13 @@ def velvet():
 
 
 def fresco():
-    b = fbm(2, 4, 7); a = lin(col((.52, .435, .315)), (.40, .315, .215), b); a = lin(a, (.60, .53, .42), np.clip((fbm(6, 7, 6) - .6) * 3, 0, 1) * .6)
+    res(2048)
+    b = fbm(2, 4, 7); a = lin(col((.60, .505, .37)), (.40, .315, .215), b); a = lin(a, (.60, .53, .42), np.clip((fbm(6, 7, 6) - .6) * 3, 0, 1) * .6)
     t = fbm(11, 2, 7); a = lin(a, (.30, .205, .125), np.clip((t - .55) * 3.2, 0, 1) * .6)
-    for k, w in ((.56, .012), (.63, .009), (.70, .008)):
-        a = lin(a, (.19, .115, .065), np.clip(1 - np.abs(t - k) / w, 0, 1) * .55)
-    c1 = np.clip(ridge(21, 3, .010, .22), 0, 1); c2 = np.clip(ridge(25, 8, .010, .2), 0, 1) * (fbm(27, 3, 4) > .48)
-    gone = (warp(fbm(31, 3, 7), fbm(32, 9), fbm(33, 9), .04) > .79).astype(np.float32); lath = (np.sin(yy * 2 * np.pi * 22) > -.72).astype(np.float32)
+    for k, w in ((.60, .012), (.69, .008)):
+        a = lin(a, (.24, .155, .09), np.clip(1 - np.abs(t - k) / w, 0, 1) * .34)
+    c1 = np.clip(ridge(21, 3, .0045, .10), 0, 1) * np.clip((fbm(28, 3, 3) - .40) * 6, 0, 1); c2 = np.clip(ridge(25, 8, .006, .2), 0, 1) * (fbm(27, 3, 4) > .48)
+    gone = (warp(fbm(31, 3, 7), fbm(32, 9), fbm(33, 9), .04) > .865).astype(np.float32); lath = (np.sin(yy * 2 * np.pi * 88) > -.72).astype(np.float32)
     a = lin(a, (.13, .095, .065), np.maximum(c1 * .85, c2 * .6)); wood = lin(col((.205, .145, .095)), (.13, .09, .06), fbm(35, 12)) * (.25 + .75 * lath[..., None]); a = a * (1 - gone[..., None]) + wood * gone[..., None]
     rim = np.clip(blur(gone, 3) - gone, 0, 1); a = lin(a, (.68, .61, .50), rim)
     h = .55 + .03 * b - .10 * c1 - .06 * c2 - gone * (.24 + .12 * (1 - lath)); save("th_fresco", a, blur(h, .8), .88 + .06 * gone, bump=2.6)
@@ -196,4 +209,5 @@ def fresco():
 
 if __name__ == "__main__":
     for f in (marble, damask, carpet, gilt, velvet, fresco):
-        f()
+        if len(sys.argv) < 3 or f.__name__ in sys.argv[2].split(","):
+            res(1024); f()

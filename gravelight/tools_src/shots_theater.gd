@@ -1,7 +1,7 @@
 extends Node
 ## Pictures of the Hollow Theater in the running game (T-639 on), window off the screen:
 ##   Godot --path . --position -4000,-4000 --audio-driver Dummy res://gravelight/tools_src/shots_theater.tscn -- --out=<folder>
-##     [--only=lobby,stage] [--dark] (the house board not thrown) [--preset=high] [--hud] [--front] (on One Front)
+##     [--only=lobby,stage] [--dark] (the house board not thrown) [--plan] (two cut plans from above instead) [--preset=high] [--hud] [--front] (on One Front)
 ## name: [eye, looks at, fov], the house's frame.
 const VIEWS := {
 	"01_tally_door": [Vector3(44.5, -8.4, 18.2), Vector3(36, -8.7, 18), 72],
@@ -26,6 +26,11 @@ const VIEWS := {
 	"20_dressing_room": [Vector3(21.8, -12.0, -12.4), Vector3(28, -12.5, -17), 82],
 	"21_power_room": [Vector3(19.3, -11.8, 18.6), Vector3(28.6, -12.4, 8.6), 80],
 	"22_old_tunnel": [Vector3(-18.6, -16.3, 27.2), Vector3(-18.55, -9.4, 44.5), 76],
+	"24_tunnel_top": [Vector3(-18.9, -11.0, 39.0), Vector3(-18.5, -8.9, 45), 78],
+	"25_sheeted_row": [Vector3(3.4, -16.3, 31.6), Vector3(7.2, -17.0, 35.4), 72],
+	"26_foyer_sofa": [Vector3(-12.2, -12.0, -43.6), Vector3(-17.8, -12.2, -40.2), 74],
+	"27_portrait": [Vector3(-23.4, -11.9, -5.8), Vector3(-26, -11.0, -8.6), 62],
+	"28_from_the_throne": [Vector3(0.0, -11.3, 20.5), Vector3(0, -10.2, -20), 84],
 	"23_galleries_door": [Vector3(-16.4, -8.4, 50.6), Vector3(-18.6, -8.7, 45), 72],
 }
 var _out: String = "user://shots_theater"
@@ -33,6 +38,7 @@ var _only: PackedStringArray = []
 var _dark: bool = false
 var _hud: bool = false
 var _front: bool = false
+var _plan: bool = false
 var _preset: String = "high"
 var map: MapRoot
 var cam: Camera3D
@@ -46,6 +52,7 @@ func _ready() -> void:
 		elif a == "--dark": _dark = true
 		elif a == "--hud": _hud = true
 		elif a == "--front": _front = true
+		elif a == "--plan": _plan = true
 	ProfileSave.path = "user://_qa_theater_profile.json"
 	ProfileSave.profile = ProfileSave.new_profile()
 	GLSettings.path = "user://_qa_theater_settings.cfg"
@@ -101,6 +108,10 @@ func _run() -> void:
 	cam.current = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	if _plan:
+		await _plans(h, p)
+		get_tree().quit()
+		return
 	var first: bool = true
 	for nm: String in VIEWS:
 		if not _only.is_empty() and not _only.has(nm) and not _only.has(nm.substr(3)):
@@ -123,3 +134,36 @@ func _run() -> void:
 			RenderingServer.viewport_get_measured_render_time_cpu(get_viewport().get_viewport_rid()), h.eye_room])
 	print("[shots_theater] DONE")
 	get_tree().quit()
+
+
+## The district from straight above, its ceilings cut off: the theatre's floor, then the tunnels and the catacombs.
+func _plans(h: HollowTheater, p: Player) -> void:
+	p.global_position = h.global_position + Vector3(0, -12, 0)
+	cam.global_position = h.global_position + Vector3(0, -11.0, 0)
+	await _secs(6.0)
+	h.set_process(false)
+	for r: Node3D in h.rooms.values():
+		r.visible = true
+	h.lights.rooms_changed()
+	for l: Node in h.find_children("*", "Light3D", true, false):
+		(l as Light3D).visible = true
+		(l as Light3D).distance_fade_enabled = false
+		(l as Light3D).shadow_enabled = false
+	for v: Node in map.find_children("*", "VisualInstance3D", true, false):   # the theatre alone, over nothing
+		if not h.is_ancestor_of(v):
+			(v as VisualInstance3D).visible = false
+	get_viewport().use_occlusion_culling = false
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.keep_aspect = Camera3D.KEEP_HEIGHT
+	cam.near = 0.01
+	cam.far = 30.0
+	cam.rotation = Vector3(-PI * 0.5, PI * 0.5, 0)   # the lobby on the left, the stage on the right
+	for pl: Array in [["plan_floor", -10.6, 72.0, Vector2(4, -9)], ["plan_under", -14.7, 72.0, Vector2(4, -9)], ["plan_tunnels", -8.2, 72.0, Vector2(4, -9)]]:
+		cam.size = float(pl[2])   # metres, top to bottom
+		cam.global_position = h.global_position + Vector3((pl[3] as Vector2).x, float(pl[1]), (pl[3] as Vector2).y)
+		for cl: Node in get_tree().root.find_children("*", "WorldMarks", true, false):
+			(cl as Node3D).visible = false
+		await _secs(2.0)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [_out, pl[0]], 0.92)
+		print("[shots_theater] ", pl[0])

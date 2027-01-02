@@ -504,6 +504,80 @@ def drape(part, x0, x1, z, y_top, y_bot, m=VELVET, folds=9, depth=0.16, torn=0.0
     surf(part, lambda u, v: tuple(a + b for a, b in zip(fn(u, v), (0, 0, -0.012) if axis == "x" else (-0.012, 0, 0))), nu, nv, m, flip=True)
 
 
+LINEN = "lib_th_linen__c8c0ae"
+BUST = [(0.0, 2.05), (0.07, 2.045), (0.13, 2.01), (0.168, 1.93), (0.172, 1.83), (0.168, 1.74), (0.205, 1.66), (0.285, 1.58), (0.33, 1.49), (0.35, 1.33), (0.37, 1.12), (0.40, 0.88), (0.43, 0.62)]
+FIGURE = [(0.0, 1.80), (0.06, 1.795), (0.10, 1.765), (0.122, 1.70), (0.125, 1.62), (0.13, 1.555), (0.18, 1.49), (0.24, 1.43), (0.265, 1.32), (0.27, 1.1), (0.285, 0.8), (0.31, 0.45), (0.345, 0.12), (0.37, 0.03)]
+
+
+def sheet(part, c, prof, folds=9, depth=0.05, seed=0, wide=1.0, yaw=0.0, m=LINEN):
+    """A dust sheet over something that stands: prof (radius, height) from the top down to the hem, the folds opening
+    below the shoulders, where the cloth hangs free."""
+    q = random.Random(seed)
+    ph = [q.uniform(0, math.tau) for _ in range(4)]
+    hang = next(i for i, (rr, _) in enumerate(prof) if i > 5 and rr > max(a for a, _ in prof[:6]) * 1.35) / (len(prof) - 1)
+    ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+
+    def fn(u, v):
+        t = v * (len(prof) - 1)
+        i = min(int(t), len(prof) - 2)
+        k = t - i
+        rr = prof[i][0] * (1 - k) + prof[i + 1][0] * k
+        y = prof[i][1] * (1 - k) + prof[i + 1][1] * k
+        g = max(0.0, (v - hang) / (1 - hang))
+        b = u * math.tau
+        f = abs(math.sin(b * folds / 2 + ph[0] + 0.5 * math.sin(b * 2 + ph[1]))) ** 0.7 - 0.55
+        rr += g ** 0.75 * depth * (f + 0.35 * math.sin(b * 3 + ph[2])) + 0.004 * math.sin(b * 7 + v * 20 + ph[3])
+        y += 0.05 * g * math.sin(b * 2 + ph[1]) * (v > 0.97)
+        x, z = math.cos(b) * rr * (1 + (wide - 1) * min(1.0, max(0.0, (v - hang * 0.7) * 6))), math.sin(b) * rr
+        return (c[0] + x * ca + z * sa, c[1] + y, c[2] - x * sa + z * ca)
+    surf(part, fn, max(40, folds * 8), 2 * (len(prof) - 1), m, closed_u=True)
+
+
+def sofa(r, c, yaw, w=2.0, d=0.85, seed=0, piece="Props"):
+    """A sofa under its dust sheet: back to -d/2, the seat, the arms, and the cloth down to the floor."""
+    q = random.Random(seed)
+    ph = [q.uniform(0, math.tau) for _ in range(4)]
+    ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1.0, max(0.0, (x - a) / (b - a))))
+
+    def top(x, z):
+        back = 0.90 * (1 - ss(-d / 2 + 0.16, -d / 2 + 0.36, z))
+        arm = 0.66 * ss(w / 2 - 0.34, w / 2 - 0.14, abs(x))
+        seat = 0.47 - 0.03 * math.cos(x * 9) * ss(0, 1, 1 - abs(x) / (w / 2))
+        return max(back, arm, seat) + 0.006 * math.sin(x * 23 + ph[0]) * math.sin(z * 19 + ph[1])
+
+    def fn(u, v):
+        b = u * math.tau
+        cx, cz = math.cos(b), math.sin(b)
+        e = (abs(cx) ** 7 + abs(cz) ** 7) ** (-1 / 7.0)      # a rounded rectangle
+        ex, ez = cx * e, cz * e
+        k = min(1.0, v / 0.62)
+        x, z = ex * w / 2 * k, ez * d / 2 * k
+        y = top(x, z)
+        if v > 0.62:
+            g = (v - 0.62) / 0.38
+            edge = top(ex * w / 2 * 0.97, ez * d / 2 * 0.97)
+            y = edge * (1 - g) + 0.015 * g
+            f = abs(math.sin((ex * w + ez * d) * 7 + ph[2])) ** 0.7 - 0.4
+            o = 0.03 + 0.07 * g * (1 + f) + 0.05 * g * g
+            x += ex * o; z += ez * o
+        return (c[0] + x * ca + z * sa, c[1] + y, c[2] - x * sa + z * ca)
+    surf(r[piece], fn, 96, 26, LINEN, closed_u=True)
+    W.obox(r.col, (c[0], c[1] + 0.42, c[2]), (w, 0.84, d), "col", (0, yaw, 0), 0.0)
+
+
+def spandrel(part, cx, z, hw, h, y0, top, half, m, flip=False):
+    """The flat wall over and beside a tunnel's round mouth (in the plane z): the sky must not show past the arch."""
+    spring = h - hw * 0.72
+    n = 20
+    pts = [(-hw, 0.0), (-hw, spring)] + [(-math.cos(math.pi * k / n) * hw, spring + math.sin(math.pi * k / n) * hw * 0.72) for k in range(1, n)] + [(hw, spring), (hw, 0.0)]
+    out = [(-half, 0.0), (-half, spring)] + [(-half + 2 * half * k / n, top) for k in range(1, n)] + [(half, spring), (half, 0.0)]
+    for (a, b), (c, d) in zip(zip(pts, pts[1:]), zip(out, out[1:])):
+        quad(part, [(cx + a[0], y0 + a[1], z), (cx + b[0], y0 + b[1], z), (cx + d[0], y0 + d[1], z), (cx + c[0], y0 + c[1], z)], m, flip)
+    for s, f in ((-1, False), (1, True)):
+        quad(part, [(cx + s * half, y0 + spring, z), (cx + s * half, y0 + top, z), (cx + s * (half - 2 * half / n), y0 + top, z)], m, f != flip)
+
+
 def crate(r, c, s, yaw=0.0, piece="Props", m=PLANKS, col=True):
     p = r[piece]
     x, y, z = c
