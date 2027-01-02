@@ -153,7 +153,7 @@ Gravelight is already designed and built in the GRAVELIGHT project (DECISIONS T-
 - Perk cap: none (T-635; 4 under Classic Rules). Two perma perks are picked before round 1 and level up with use across matches. `data/gravelight/perks.json` "cap" / "classic_cap".
 
 **Maps:**
-- Map 0, Crossroads Inn (a tutorial with the perk cellar for the vertical slice)
+- Map 0, Crossroads Inn (a tutorial with the perk cellar for the vertical slice); under its town lies the Hollow Theater, a second large district reached through the mine (T-639)
 - Map 1, Kaltenbrunn (the flagship, with the "Requiem for Kaltenbrunn" egg)
 - Map 2, Totenhafen and Map 3, Morgenrot (outlines)
 - **Helvetia Works**, the crossover

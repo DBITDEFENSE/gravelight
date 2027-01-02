@@ -1,0 +1,10 @@
+T-633 | 1 January 2027 | S-01.mp4 to S-10.mp4
+
+Ten vertical clips for the project owner's TikTok, in the launcher's Social tab. Every picture is recorded in the game,
+off screen, with staged actors. The music is the owner's album "B-Town Chronicles" (gravelight/audio/music/soundtrack),
+with the swearing taken out; S-07 has none. Every effect is the game's own sound. Captions use fonts under the OFL.
+540x960 H.264, AAC stereo, 14 to 20 seconds. The full-size versions (1080x1920) are not in git.
+
+T-635 to T-637 | 1 January 2027 | S-11.mp4 to S-13.mp4
+
+Three more clips, made the same way: the two starting perks, the new mystery box, the upgraded train.

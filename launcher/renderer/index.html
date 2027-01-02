@@ -25,6 +25,7 @@
     <nav id="tabs">
       <button class="tab active" data-view="home">Home</button>
       <button class="tab" data-view="trailers">Trailers</button>
+      <button class="tab" data-view="social" hidden>Social</button>
       <button class="tab" data-view="upcoming">Upcoming</button>
       <button class="tab" data-view="notes">Patch notes</button>
       <button class="tab" data-view="settings">Settings</button>
@@ -92,6 +93,21 @@
           <div class="sheet-sub" id="trailerStatus"></div>
         </div>
         <div class="films" id="films"></div>
+      </div>
+    </section>
+
+    <!-- SOCIAL: accounts and vertical clips from feed.json "social" -->
+    <section class="view" id="view-social">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h1 id="socialTitle">Social</h1>
+          <div class="sheet-sub" id="socialNote"></div>
+        </div>
+        <div class="social">
+          <div class="accounts" id="accounts"></div>
+          <div class="shorts-head" id="shortsHead"><h2>Shorts</h2><span id="shortsStatus"></span></div>
+          <div class="shorts" id="shorts"></div>
+        </div>
       </div>
     </section>
 
@@ -279,7 +295,7 @@
   <div class="modal" id="player" hidden>
     <div class="modal-card player-card" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
       <video id="playerVideo" controls playsinline preload="auto"></video>
-      <div class="player-title" id="playerTitle"></div>
+      <div class="player-title"><span id="playerTitle"></span><button class="ghost" id="playerLink" hidden></button></div>
       <p id="playerError" role="alert" hidden></p>
       <button class="modal-x" data-close aria-label="Close">&times;</button>
     </div>

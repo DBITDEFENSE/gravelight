@@ -1,11 +1,60 @@
 {
-  "_comment": "The launcher reads this file from the branch of the channel the player is on (origin/<branch>:launcher/feed.json), so news goes live with a push, no launcher rebuild. Images: 'art/<file>' = bundled with the launcher (launcher/assets/art); 'repo:<path>' = a file in the game repo (shown once installed); 'repo:launcher/assets/news/<file>' = both (a launcher built after the picture shows it at once, an older one after UPDATE). 'images' adds a gallery to the article ({src, caption} or a plain path). Items with 'channels' only show on those channels. 'hero': true puts it in the big carousel. 'upcoming' is the Upcoming tab: proposals, no dates. How to add things: launcher/README.md.",
+  "_comment": "The launcher reads this file from the branch of the channel the player is on (origin/<branch>:launcher/feed.json), so news goes live with a push, no launcher rebuild. Images: 'art/<file>' = bundled with the launcher (launcher/assets/art); 'repo:<path>' = a file in the game repo (shown once installed); 'repo:launcher/assets/news/<file>' = both (a launcher built after the picture shows it at once, an older one after UPDATE). 'images' adds a gallery to the article ({src, caption} or a plain path). Items with 'channels' only show on those channels. 'hero': true puts it in the big carousel. 'upcoming' is the Upcoming tab: proposals, no dates. 'social' is the Social tab: accounts and vertical clips. How to add things: launcher/README.md.",
   "news": [
+    {
+      "id": "five-words",
+      "type": "video",
+      "hero": true,
+      "channels": [
+        "stable"
+      ],
+      "date": "2027-01-01",
+      "tag": "TRAILER",
+      "title": "Five Words",
+      "headline": "Five Words",
+      "backdrop": "repo:launcher/assets/news/merge_T-632.jpg",
+      "summary": "Wren's brother sent one letter from the salt mine. She went down to hear it for herself.",
+      "body": "Her brother underlined five words. Two years later, Wren is standing under Crossroads Inn, and she can feel them in her teeth.\n\nFilmed in the game on today's build, with the new arms, faces and color. Three short shots are AI-made and not in-game footage: the letter, the salt and the bell.",
+      "image": "repo:launcher/assets/news/merge_T-632.jpg",
+      "video": {
+        "src": "repo:launcher/media/merge/T-632.mp4",
+        "label": "Watch Five Words",
+        "duration": "1:15"
+      }
+    },
+    {
+      "id": "pick-two-perks",
+      "type": "update",
+      "hero": true,
+      "channels": [
+        "stable"
+      ],
+      "date": "2027-01-01",
+      "tag": "UPDATE",
+      "title": "Two perks and a new mystery box",
+      "headline": "Two perks and a new mystery box",
+      "backdrop": "repo:launcher/assets/news/merge_T-636.jpg",
+      "summary": "Start every match with two perks that level up as you play. Plus a new mystery box and a train you can upgrade.",
+      "body": "Pick two perks before round 1. They are free and you keep them all match, even if you go down. Each one levels up as you use it, from match to match, until it starts at tier IV. The perk limit is gone, so drink all fifteen if you can pay for them.\n\nThe mystery box is a new machine: the clamps pop, the lid opens, and the light shows how good your pull is.\n\nEvery One Front platform has a board for the train: a faster boiler, armour, roof guns that shoot by themselves, and a supply car that refills your ammo.\n\nFights run smoother, and in co-op zombies and teammates move evenly on an uneven connection. Everyone in your squad needs this update to play together.",
+      "image": "repo:launcher/assets/news/merge_T-636.jpg",
+      "images": [
+        {
+          "src": "repo:launcher/assets/news/merge_T-635.jpg",
+          "caption": "Pick two perks before round 1"
+        },
+        {
+          "src": "repo:launcher/assets/news/merge_T-637.jpg",
+          "caption": "The train with armour and roof guns"
+        }
+      ]
+    },
     {
       "id": "eight-guns",
       "type": "update",
       "hero": true,
-      "channels": ["stable"],
+      "channels": [
+        "stable"
+      ],
       "date": "2026-12-30",
       "tag": "UPDATE",
       "title": "Eight new guns",
@@ -15,14 +64,19 @@
       "body": "New in the mystery box and on the walls: the C96 Schnellfeuer, Auto-5, M30 Drilling, Owen Gun, M3 Grease Gun, SVT-40, DP-28 and M1 Bazooka. The first one hangs in the taproom, and the gunsmith in town sells three.\n\nOne Front has three banks now. The big one is on the town square. Kaltenbrunn and Totenhafen have their own, and each keeps its own money, so remember where you left it.\n\nThere is also a way to the Moon and back. Look for the Moon Gate under Crossroads Inn.",
       "image": "repo:launcher/assets/news/merge_T-627.jpg",
       "images": [
-        {"src": "repo:launcher/assets/news/merge_T-628.jpg", "caption": "The gunsmith's wall in town"}
+        {
+          "src": "repo:launcher/assets/news/merge_T-628.jpg",
+          "caption": "The gunsmith's wall in town"
+        }
       ]
     },
     {
       "id": "hold-the-square",
       "type": "video",
       "hero": true,
-      "channels": ["stable"],
+      "channels": [
+        "stable"
+      ],
       "date": "2026-12-29",
       "tag": "UPDATE",
       "title": "Hold the Square",
@@ -41,7 +95,9 @@
       "id": "kreuzweg",
       "type": "video",
       "hero": true,
-      "channels": ["stable"],
+      "channels": [
+        "stable"
+      ],
       "date": "2026-12-29",
       "tag": "UPDATE",
       "title": "Kreuzweg",
@@ -60,7 +116,9 @@
       "id": "moon-line",
       "type": "video",
       "hero": true,
-      "channels": ["stable"],
+      "channels": [
+        "stable"
+      ],
       "date": "2026-12-27",
       "tag": "UPDATE",
       "title": "The Moon Line",
@@ -79,7 +137,9 @@
       "id": "station-square",
       "type": "video",
       "hero": true,
-      "channels": ["stable"],
+      "channels": [
+        "stable"
+      ],
       "date": "2026-12-18",
       "tag": "UPDATE",
       "title": "Station Square",
@@ -98,7 +158,9 @@
       "id": "all-aboard",
       "type": "video",
       "hero": true,
-      "channels": ["stable"],
+      "channels": [
+        "stable"
+      ],
       "date": "2026-12-18",
       "tag": "UPDATE",
       "title": "All Aboard",
@@ -138,7 +200,9 @@
       "id": "last-call",
       "type": "video",
       "hero": true,
-      "channels": ["stable"],
+      "channels": [
+        "stable"
+      ],
       "date": "2026-12-17",
       "tag": "UPDATE",
       "title": "Last Call at Crossroads Inn",
@@ -417,7 +481,10 @@
       "body": "Three more things from the Upcoming list are in, and half of a fourth.\n\nBlood. A pool now takes its look from the ground under it: on snow it soaks in, dark in the middle with a pink rim and a melted pit; on the taproom's dark boards it is a deep red film that catches the lamps. Before, blood on snow read as a grey smear and blood on the Inn's floor was buried under the boards. Tread in a wet pool and your boots carry it: each real footfall lays one print, fading over nine steps, fourteen on snow. Teammates, squad bots and the dead leave them too. A close kill, a melee hit or a takedown puts blood on the weapon in your hands; it dries, wears off as you fire, and never covers the sights. All of it follows the Gore setting.\n\nSquad bots. A bot no longer stands under a tonic machine, a wall gun or an ammunition box that is on another floor: it walks to a spot on the shop's own floor, and if there is no way there it gives that shop up for a minute and says why in its status line. The workbench: the Crucible used to outbid the bench at every turn, so a bot taught its gun again and again and never fitted a part. Now a taught gun's first part comes before its next teaching. Bots also no longer wait at the spot of a power-up that is gone, and they leave the zombie at Jakub's cage to Jakub.\n\nKaltenbrunn's rail yard. The locomotive and the boxcar are rebuilt: spoked wheels standing on the rails, rods and valve gear, riveted tanks, a cab you can look into, a planked wagon with its door open. They stand where the old ones stood and block exactly what the old ones blocked.\n\nThe wreck at night. The crashed transport outside the Inn was as dark as the sky behind it. Its paint is bleached now and the night sky lights its edges and the snow lying on it, so you can find it from the Inn's door. No lamp was added.\n\nStill on the list: Groom Lake's trucks and bomber, and the ships off Totenhafen.\n\nNone of this has been looked at on a real graphics card yet; every picture so far is a software render. If something looks wrong, say so.",
       "image": "repo:launcher/assets/news/u28_blood_on_snow.jpg",
       "images": [
-        { "src": "repo:launcher/assets/news/u28_blood_on_snow.jpg", "caption": "A pool on the Inn's snow by day: dark centre, soaked rim, two drops beside it." }
+        {
+          "src": "repo:launcher/assets/news/u28_blood_on_snow.jpg",
+          "caption": "A pool on the Inn's snow by day: dark centre, soaked rim, two drops beside it."
+        }
       ]
     },
     {
@@ -429,7 +496,10 @@
       "body": "Six things from the Upcoming list are in.\n\nThe Crucible. Something chest-high and unseen stood a metre and a half in front of it on every map: a hidden part of the machine had been given a solid shape. It is gone, and shots at the machine now land on the machine. On Kaltenbrunn, der Kranich, Groom Lake and Mondlicht the Crucible is now built into its wall as it is on the Inn.\n\nFour wall guns. The Sten hangs in the Inn's Old Cellar for 900, the Mosin-Nagant in Kaltenbrunn's Rail Yard for 300, the Bren in Totenhafen's Pen Hall for 1,800 and the FG 42 in Werk Thalbach's wind tunnel hall for 1,500. Ammunition is half the price. Squad bots buy them too.\n\nJakub. The zombie that comes for his cage is his. A relief patrol no longer shoots it first, and your squad's shots pass it by. If you kill it yourself, another comes through the coal window two seconds later, and the shovel does its work.\n\nPower. Lights, tonic panels and powered doors no longer stay lit when a map loads after one where the power was on.\n\nTonic machines. Every map already dealt them to new places each match; checking every place found one on Groom Lake that nobody could reach. It is gone.\n\nHitches. The short stall when a survivor gets back up is fixed. It was the squad feed drawing that survivor's card at that moment.\n\nNone of this has been looked at on a real graphics card yet. If something looks wrong, say so.",
       "image": "repo:launcher/assets/news/u28_crucible_wall.jpg",
       "images": [
-        { "src": "repo:launcher/assets/news/u28_crucible_wall.jpg", "caption": "Groom Lake's Crucible, housed against the back wall of the test silo." }
+        {
+          "src": "repo:launcher/assets/news/u28_crucible_wall.jpg",
+          "caption": "Groom Lake's Crucible, housed against the back wall of the test silo."
+        }
       ]
     },
     {
@@ -525,7 +595,10 @@
       "body": "Until now a hit threw a puff of red and left the room clean. Now a round that goes through marks what is behind the body: a spatter on the wall, drops on the floor, a run creeping down the brick. About a second after a zombie falls, a pool spreads under it. Wet blood is dark and glossy and dries darker still.\n\nA head that comes off leaves the neck spurting for a few seconds. A stump is torn meat round a snapped bone instead of a flat red cap, and wounds are ragged dark holes. Walk through a fresh pool and you leave boot prints; a zombie that loses its legs drags a smear behind it. A kill at arm's length puts a few drops at the edges of your view and blood on your hands. Both fade in seconds, and the crosshair, ammo and Scrip stay clear. New sounds go with all of it.\n\nWhere you will notice it most: on walls, in lit stone rooms and on headshots. Where you will not, yet: on the taproom's dark floorboards and on snow, where the marks barely show. That is on the Upcoming list.\n\nNo damage number, hit box or zombie timing changed. Everything new appears only with Gore set to Full; Low and Off look as they did. Parts of this have only been checked by the automated tests so far (the boot prints, the smears, the sounds), so tell us what looks or sounds wrong.",
       "image": "repo:launcher/assets/news/gore_wall.jpg",
       "images": [
-        { "src": "repo:launcher/assets/news/gore_wall.jpg", "caption": "The taproom after a fight: a spatter and a run on the plaster beside the boarded window." }
+        {
+          "src": "repo:launcher/assets/news/gore_wall.jpg",
+          "caption": "The taproom after a fight: a spatter and a run on the plaster beside the boarded window."
+        }
       ],
       "hero": true
     },
@@ -538,10 +611,22 @@
       "body": "Tonic machines. Every machine stood a metre out from the wall behind it, and the taproom's stood in the middle of the walk to the Old Cellar door. Sixteen of the seventeen places now put the machine's back on the wall, and the taproom's is tucked into the north-west corner. The fine print moved from the back of the machine to its side.\n\nThe cellar before the lever. The two new rooms had one flickering lantern each, for rooms ten metres long. Each now has two brighter, steady lanterns, and so does the cellar bay, so you can find the doors and the far corners before the power is on. It is still a cellar at night.\n\nKäthe's drawing hung in the air a metre in front of the upstairs hall's wall. It is flat on the wall at the top of the stairs again, and the unsent letter in Room 3 lies on the bed instead of half over its edge.\n\nIntel pickups. Each match's three to five random Intel pickups all landed on a single point. On the Inn that point is inside the taproom's corner wall, so only their blue glint showed on the floor. They are spread over the map now, lying on the floor where you can pick them up.",
       "image": "repo:launcher/assets/news/fix_perk_wall.jpg",
       "images": [
-        { "src": "repo:launcher/assets/news/fix_perk_wall.jpg", "caption": "A tonic machine with its back on the vault's wall." },
-        { "src": "repo:launcher/assets/news/fix_perk_road.jpg", "caption": "The place on the carters' road, against the yard's fence." },
-        { "src": "repo:launcher/assets/news/fix_cellar_before.jpg", "caption": "Before: the Lagering Vault with the power off." },
-        { "src": "repo:launcher/assets/news/fix_cellar_after.jpg", "caption": "After: the same view, the door to the Dynamo Room in sight." }
+        {
+          "src": "repo:launcher/assets/news/fix_perk_wall.jpg",
+          "caption": "A tonic machine with its back on the vault's wall."
+        },
+        {
+          "src": "repo:launcher/assets/news/fix_perk_road.jpg",
+          "caption": "The place on the carters' road, against the yard's fence."
+        },
+        {
+          "src": "repo:launcher/assets/news/fix_cellar_before.jpg",
+          "caption": "Before: the Lagering Vault with the power off."
+        },
+        {
+          "src": "repo:launcher/assets/news/fix_cellar_after.jpg",
+          "caption": "After: the same view, the door to the Dynamo Room in sight."
+        }
       ]
     },
     {
@@ -563,13 +648,34 @@
       "body": "The cellar. Two rooms behind two new doors: the Lagering Vault (750) and the Dynamo Room (1000). The power lever and the Crucible stand in the Dynamo Room now, two doors deeper than before: getting the power on costs 3250 from the taproom, where it used to cost 1500. From round 4 the dead come up through the floor of the new rooms too.\n\nTonics. On the Inn the twelve machines are dealt onto seventeen places at the start of every match, the same deal for everyone in a co-op match. A nailed crate stands on every place that stays empty. Second Wind is always within one door of the taproom.\n\nSurfaces and sky. New walked snow, frozen mud, the Inn's plaster, and Kaltenbrunn's render and rock. Surfaces repeat less, and snow sparkles. The night sky has a moon and clouds with form; Totenhafen has a sky dome too.\n\nModels. The Sherman is rebuilt in detail, the dive bomber has camouflage, a crew and flaps, and the six aircraft that cross the sky, the cart and the crates are new.\n\nThe Requisition Crate stands under a tall column of light that marks where it is, rolls through the real weapon models, and sinks and rises when it moves. The Crucible is built into the wall behind it: fully on the Inn, Totenhafen and Thalbach, with a back plate and flue on the other maps for now.",
       "image": "repo:launcher/assets/news/u19_taproom.jpg",
       "images": [
-        { "src": "repo:launcher/assets/news/u19_taproom.jpg", "caption": "The taproom with the new plaster and timber." },
-        { "src": "repo:launcher/assets/news/u19_lagering_vault.jpg", "caption": "The Lagering Vault, one of the two new cellar rooms (work light on for the picture)." },
-        { "src": "repo:launcher/assets/news/u19_sherman.jpg", "caption": "The rebuilt Sherman." },
-        { "src": "repo:launcher/assets/news/u19_crate_column.jpg", "caption": "The Requisition Crate under its column of light." },
-        { "src": "repo:launcher/assets/news/u19_crucible.jpg", "caption": "The Crucible, built into its wall." },
-        { "src": "repo:launcher/assets/news/u19_snow.jpg", "caption": "New snow in the Inn's yard." },
-        { "src": "repo:launcher/assets/news/u19_chapel.jpg", "caption": "Kaltenbrunn's chapel with the new surfaces." }
+        {
+          "src": "repo:launcher/assets/news/u19_taproom.jpg",
+          "caption": "The taproom with the new plaster and timber."
+        },
+        {
+          "src": "repo:launcher/assets/news/u19_lagering_vault.jpg",
+          "caption": "The Lagering Vault, one of the two new cellar rooms (work light on for the picture)."
+        },
+        {
+          "src": "repo:launcher/assets/news/u19_sherman.jpg",
+          "caption": "The rebuilt Sherman."
+        },
+        {
+          "src": "repo:launcher/assets/news/u19_crate_column.jpg",
+          "caption": "The Requisition Crate under its column of light."
+        },
+        {
+          "src": "repo:launcher/assets/news/u19_crucible.jpg",
+          "caption": "The Crucible, built into its wall."
+        },
+        {
+          "src": "repo:launcher/assets/news/u19_snow.jpg",
+          "caption": "New snow in the Inn's yard."
+        },
+        {
+          "src": "repo:launcher/assets/news/u19_chapel.jpg",
+          "caption": "Kaltenbrunn's chapel with the new surfaces."
+        }
       ],
       "hero": true
     },
@@ -583,8 +689,14 @@
       "body": "Companions. Trudi and the other companions buy tonics from their own Scrip when the fight around them is calm, or on yours if you ask (Talk: GET YOURSELF A TONIC). You can hand them a wonder weapon. Like you, they lose their tonics when they go down.\n\nPeople. Everyone who waits in the world watches you come, shifts their weight, startles at shots, breathes fog in the cold and greets you. Civilians put their hands up if you aim at them.\n\nGuns. The FG 42, the Mosin-Nagant, the Bren and the Sten come out of the Requisition Crate, each with its own Crucible upgrade. The Type 100 has a new model and steadier handling. None of the four is a wall-buy yet.\n\nThe Inn, round 30. A Sherman comes up the carters' road and parks outside the yard gate, and a horde goes for it. Keep the dead off it and it fights beside you through rounds 31 to 39; lose it and a second one comes on round 32. On round 40 a dive bomber destroys it and the air raid begins: a siren, twenty seconds to get inside the Inn, then a minute of bombs. Indoors you are safe.\n\nSigns. Text in the world is painted, chalked or printed onto its surface instead of floating in front of it, and there is less of it.",
       "image": "repo:launcher/assets/news/u18_air_raid.jpg",
       "images": [
-        { "src": "repo:launcher/assets/news/u18_air_raid.jpg", "caption": "Round 40 on the Inn: the rings on the snow show where the bombs will land." },
-        { "src": "repo:launcher/assets/news/u18_type100.jpg", "caption": "The Type 100's new model." }
+        {
+          "src": "repo:launcher/assets/news/u18_air_raid.jpg",
+          "caption": "Round 40 on the Inn: the rings on the snow show where the bombs will land."
+        },
+        {
+          "src": "repo:launcher/assets/news/u18_type100.jpg",
+          "caption": "The Type 100's new model."
+        }
       ],
       "hero": true
     },
@@ -705,8 +817,123 @@
       }
     ]
   },
+  "social": {
+    "title": "Social",
+    "note": "Follow along, and watch the short clips here.",
+    "accounts": [
+      {
+        "platform": "TikTok",
+        "handle": "@loveify_ai",
+        "url": "https://www.tiktok.com/@loveify_ai",
+        "text": "The maker of Claude Zombies on TikTok."
+      }
+    ],
+    "shorts": [
+      {
+        "id": "s-11",
+        "title": "Pick two perks",
+        "src": "repo:launcher/media/shorts/S-11.mp4",
+        "image": "repo:launcher/assets/shorts/S-11.jpg",
+        "duration": "0:14"
+      },
+      {
+        "id": "s-12",
+        "title": "New mystery box",
+        "src": "repo:launcher/media/shorts/S-12.mp4",
+        "image": "repo:launcher/assets/shorts/S-12.jpg",
+        "duration": "0:16"
+      },
+      {
+        "id": "s-13",
+        "title": "Upgrade the train",
+        "src": "repo:launcher/media/shorts/S-13.mp4",
+        "image": "repo:launcher/assets/shorts/S-13.jpg",
+        "duration": "0:14"
+      },
+      {
+        "id": "s-01",
+        "title": "My album in my zombies game",
+        "src": "repo:launcher/media/shorts/S-01.mp4",
+        "image": "repo:launcher/assets/shorts/S-01.jpg",
+        "duration": "0:19"
+      },
+      {
+        "id": "s-02",
+        "title": "A rocket launches mid-round",
+        "src": "repo:launcher/media/shorts/S-02.mp4",
+        "image": "repo:launcher/assets/shorts/S-02.jpg",
+        "duration": "0:17"
+      },
+      {
+        "id": "s-03",
+        "title": "This train goes to the Moon",
+        "src": "repo:launcher/media/shorts/S-03.mp4",
+        "image": "repo:launcher/assets/shorts/S-03.jpg",
+        "duration": "0:18"
+      },
+      {
+        "id": "s-04",
+        "title": "Zombies on the Moon",
+        "src": "repo:launcher/media/shorts/S-04.mp4",
+        "image": "repo:launcher/assets/shorts/S-04.jpg",
+        "duration": "0:17"
+      },
+      {
+        "id": "s-05",
+        "title": "Five things you can ride",
+        "src": "repo:launcher/media/shorts/S-05.mp4",
+        "image": "repo:launcher/assets/shorts/S-05.jpg",
+        "duration": "0:14"
+      },
+      {
+        "id": "s-06",
+        "title": "What round do you die?",
+        "src": "repo:launcher/media/shorts/S-06.mp4",
+        "image": "repo:launcher/assets/shorts/S-06.jpg",
+        "duration": "0:18"
+      },
+      {
+        "id": "s-07",
+        "title": "Headphones on",
+        "src": "repo:launcher/media/shorts/S-07.mp4",
+        "image": "repo:launcher/assets/shorts/S-07.jpg",
+        "duration": "0:15"
+      },
+      {
+        "id": "s-08",
+        "title": "44 guns, pick one",
+        "src": "repo:launcher/media/shorts/S-08.mp4",
+        "image": "repo:launcher/assets/shorts/S-08.jpg",
+        "duration": "0:20"
+      },
+      {
+        "id": "s-09",
+        "title": "Things nobody asked for",
+        "src": "repo:launcher/media/shorts/S-09.mp4",
+        "image": "repo:launcher/assets/shorts/S-09.jpg",
+        "duration": "0:18"
+      },
+      {
+        "id": "s-10",
+        "title": "Same scene, one day apart",
+        "src": "repo:launcher/media/shorts/S-10.mp4",
+        "image": "repo:launcher/assets/shorts/S-10.jpg",
+        "duration": "0:15"
+      }
+    ]
+  },
   "links": [
-    { "label": "GitHub", "url": "https://github.com/DBITDEFENSE/gravelight" },
-    { "label": "Report a bug", "url": "https://github.com/DBITDEFENSE/gravelight/issues/new" }
+    {
+      "label": "TikTok",
+      "url": "https://www.tiktok.com/@loveify_ai"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/DBITDEFENSE/gravelight"
+    },
+    {
+      "label": "Report a bug",
+      "url": "https://github.com/DBITDEFENSE/gravelight/issues/new"
+    }
   ]
 }

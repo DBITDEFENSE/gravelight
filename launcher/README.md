@@ -7,11 +7,11 @@ button. It installs everything a new player needs and keeps them on the newest b
 1. Run `ClaudeZombiesLauncher-Setup-<version>.exe` (installs per user, no admin) or the `-portable.exe`.
 2. Press **Install**. The game downloads from the public Gravelight repository on GitHub.
 
-Launcher 1.3.2 refreshes the selected game channel on startup and again when the launcher is visible and idle after five minutes. You can disable automatic checks in Settings. The progress panel shows the installed and incoming build IDs when a new build is available.
+Launcher 1.3.2 and newer refresh the selected game channel on startup and again when the launcher is visible and idle after five minutes. You can disable automatic checks in Settings. The progress panel shows the installed and incoming build IDs when a new build is available.
 
 **Hours played** below the build number shows the time your local profile has saved in matches. It refreshes when the game saves, when you return to the launcher and when the game exits. A profile without a recorded total starts at zero.
 
-The launcher includes the Hold the Square trailer. Select **Watch trailer** during setup or open **Trailers** to browse all films. The rest play from the installed game. Use **Settings** to opt into muted previews on Home. Pause the slideshow to stop moving backgrounds.
+The launcher includes the Five Words trailer. Select **Watch trailer** during setup or open **Trailers** to browse all films. The rest play from the installed game. Use **Settings** to opt into muted previews on Home. Pause the slideshow to stop moving backgrounds.
 
 **Check for updates** works even when startup checks are disabled. **Builds** shows the recent changes on Home. Older launcher-managed installs automatically switch from the original GitHub URL to Gravelight on the next check or update. Custom remotes stay unchanged.
 
@@ -56,7 +56,7 @@ player is on** (read with `git show origin/<branch>:launcher/feed.json` after ea
 After the merge, **Check for updates** refreshes **Latest News** before the game downloads. **Builds**
 lists commits automatically. **Latest News** shows only the posts in the feed.
 
-Posts work in launcher 1.3.2. New pictures may show the default art until the player updates the game and
+Posts work in launcher 1.3.2 and newer. New pictures may show the default art until the player updates the game and
 reopens the launcher. Changes to the Electron interface itself require a new launcher build.
 
 - `news[]`: `id`, `date` (YYYY-MM-DD), `tag`, `title`, `summary`, optional `body` (paragraphs split by a blank line),
@@ -89,6 +89,13 @@ reopens the launcher. Changes to the Electron interface itself require a new lau
     "video": { "src": "repo:launcher/media/teaser_720p.mp4", "label": "Watch the teaser", "duration": "1:07" } }
   ```
   Older launchers show a video item as an ordinary news item with its poster.
+- **Social** (launcher 1.4.0 and newer; the **Social** tab): `"social": { "title", "note", "accounts", "shorts" }`.
+  An account is `{ "platform": "TikTok", "handle": "@name", "url": "https://...", "text": "..." }`: add a line for each
+  place, change one when a handle changes (the same link is in `links`, which older launchers show on Home). A short is
+  `{ "id", "title", "src": "repo:launcher/media/shorts/<file>.mp4", "image": "repo:launcher/assets/shorts/<file>.jpg",
+  "duration", "url" }`. Clips are 540x960 H.264 + AAC under 6 MB, covers 360x640 JPEG. They play in the launcher once the
+  game is installed. `url` is the post itself and optional: with it the player's button opens the post, without it the
+  first account. The tab hides itself when both lists are empty.
 - Optional overrides: `channels` (id, name, branch, description), `godot.version`, `mainScene`, `exclude` (repo
   folders players never download).
 - Patch notes need nothing: they are the branch's first-parent commit subjects.

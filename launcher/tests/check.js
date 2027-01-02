@@ -129,7 +129,7 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.match(calls[0], /^fetch origin /);
     assert.equal(calls[1], 'show origin/master:launcher/feed.json');
     assert.equal(mgr.feed._source, 'origin/master');
-    assert.equal(Feed.visibleNews(mgr.feed, 'stable')[0].id, 'hold-the-square');
+    assert.equal(Feed.visibleNews(mgr.feed, 'stable')[0].id, 'five-words');
     assert.ok(calls.every(command => /^(fetch|show|rev-parse) /.test(command)));
   });
   await t('feed.json parses and every image resolves', () => {
@@ -219,7 +219,7 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.deepStrictEqual(Feed.visibleNews({ news: 'x' }, 'stable'), []);
     // the real feed leads with today's work on the stable channel
     const real = Feed.visibleNews(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'feed.json'), 'utf8')), 'stable');
-    assert.deepStrictEqual(real.slice(0, 16).map((n) => n.id), ['hold-the-square', 'kreuzweg', 'moon-line', 'station-square', 'all-aboard', 'one-front', 'last-call', 'crossroads-aftershock', 'winter-skies', 'crossroads-crash-trail', 'crossroads-gameplay', 'u36-deep', 'u35-church', 'u34-dead', 'u33-anime-trailer', 'u32-moments']);
+    assert.deepStrictEqual(real.slice(0, 18).map((n) => n.id), ['five-words', 'pick-two-perks', 'eight-guns', 'hold-the-square', 'kreuzweg', 'moon-line', 'station-square', 'all-aboard', 'one-front', 'last-call', 'crossroads-aftershock', 'winter-skies', 'crossroads-crash-trail', 'crossroads-gameplay', 'u36-deep', 'u35-church', 'u34-dead', 'u33-anime-trailer']);
     assert.equal(real[0].hero, true);
     assert.equal(Feed.gallery(real.find(n => n.id === 'crossroads-aftershock')).length, 2);
     assert.ok(real.filter((n) => n.hero).length >= 3, 'a carousel of three or more');
@@ -618,6 +618,34 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
       }
     }
   });
+  await t('feed: the Social tab drops half-written rows, and an account opens only an https link', () => {
+    const empty = { title: 'Social', note: '', accounts: [], shorts: [] };
+    for (const bad of [null, {}, { social: 5 }, { social: { accounts: 'x', shorts: {} } }]) assert.deepStrictEqual(Feed.social(bad, 'stable'), empty);
+    const so = Feed.social({ social: { title: 'Follow us', accounts: [{ platform: 'TikTok', url: 'https://example.com/@a', handle: '@a' }, { platform: 'X', url: 'http://example.com' },
+      { platform: 'X', url: 'javascript:alert(1)' }, { url: 'https://example.com' }, null, { platform: 'Chat', url: 'https://example.com/c', channels: ['preview'] }],
+    shorts: [{ id: 'a', title: 'A', src: 'repo:launcher/media/shorts/a.mp4', image: 'repo:launcher/assets/shorts/a.jpg', duration: '0:10' }, { title: 'No clip' },
+      { title: 'Outside', src: 'repo:docs/a.mp4' }, { src: 'repo:launcher/media/shorts/b.mp4' }] } }, 'stable');
+    assert.equal(so.title, 'Follow us');
+    assert.deepStrictEqual(so.accounts, [{ platform: 'TikTok', handle: '@a', url: 'https://example.com/@a', text: '' }]);
+    assert.deepStrictEqual(so.shorts, [{ id: 'a', title: 'A', src: 'repo:launcher/media/shorts/a.mp4', poster: 'repo:launcher/assets/shorts/a.jpg', duration: '0:10', url: '' }]);
+  });
+  await t('feed.json social: no row is dropped, every clip is there (up to 6 MB) with a 9:16 cover in the launcher', () => {
+    const feed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'feed.json'), 'utf8'));
+    const so = Feed.social(feed, 'stable');
+    assert.ok(so.accounts.length >= 1);
+    assert.equal(so.accounts.length, feed.social.accounts.length);
+    assert.equal(so.shorts.length, feed.social.shorts.length);
+    assert.equal(new Set(so.shorts.map((c) => c.id)).size, so.shorts.length, 'ids are used once');
+    for (const c of so.shorts) {
+      const bytes = fs.statSync(path.join(__dirname, '../..', c.src.slice(5))).size;
+      assert.ok(bytes <= 6 * 1048576, c.src + ' is over 6 MB');
+      assert.ok(c.poster.startsWith('repo:launcher/assets/shorts/'), 'the cover ships with the launcher: ' + c.poster);
+      assert.deepStrictEqual(jpegSize(fs.readFileSync(path.join(__dirname, '../..', c.poster.slice(5)))), [360, 640]);
+      assert.match(c.duration, /^\d:\d\d$/);
+    }
+    const html = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'index.html'), 'utf8');
+    for (const id of ['accounts', 'shorts', 'shortsHead', 'playerLink']) assert.ok(html.includes(`id="${id}"`), 'missing #' + id);
+  });
   await t('renderer: trailer elements exist and the page may play media from the bundle and game:// only', () => {
     const html = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'index.html'), 'utf8');
     assert.match(html, /media-src 'self' game:;/);
@@ -635,9 +663,9 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     const pathInRepo = 'launcher/' + pkg.build.extraResources[0].from;
     const trailers = Feed.trailers(require('../feed.json'), 'stable');
     const feature = trailers[0];
-    assert.equal(feature.id, 'hold-the-square');
-    assert.equal(feature.video.duration, '0:27');
-    for (const id of ['last-call', 'one-front', 'all-aboard', 'station-square', 'moon-line', 'kreuzweg', 'hold-the-square']) {
+    assert.equal(feature.id, 'five-words');
+    assert.equal(feature.video.duration, '1:15');
+    for (const id of ['last-call', 'one-front', 'all-aboard', 'station-square', 'moon-line', 'kreuzweg', 'hold-the-square', 'five-words']) {
       const film = trailers.find(n => n.id === id);
       const src = path.join(__dirname, '../..', Feed.video(film).src.slice(5));
       const bytes = fs.statSync(src).size;
