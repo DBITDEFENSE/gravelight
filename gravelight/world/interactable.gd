@@ -147,3 +147,12 @@ static func add_label(parent: Node3D, text: String, pos: Vector3, size: int = 24
 	SurfaceText.apply(l, look)
 	parent.add_child(l)
 	return l
+
+
+## Draws a label smaller when its longest line is wider than `width` metres (a name must not run off its plate).
+static func fit_label(l: Label3D, width: float) -> void:
+	var f: Font = l.font if l.font != null else ThemeDB.fallback_font
+	var w: float = 0.0
+	for line: String in l.text.split("\n"):
+		w = maxf(w, f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x)
+	l.pixel_size = minf(0.004, width / maxf(1.0, w))
