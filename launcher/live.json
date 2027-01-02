@@ -1,0 +1,119 @@
+{
+ "format": 1,
+ "version": "1.6.0",
+ "electron": 45,
+ "files": {
+  "assets/art/claude_zombies.png": {
+   "sha256": "dd79d3364872820e7640fed88eb741dacb48bc513d04e91a939869275fb0c741",
+   "size": 306823
+  },
+  "assets/art/claude_zombies_icon.png": {
+   "sha256": "43f2dcab13860299f87e160cd255a8b1aef496d93937f69dc254d71eca7e3478",
+   "size": 17734
+  },
+  "assets/art/map00_crossroads.png": {
+   "sha256": "d9b020282527baf68fbd38b5b6f735e5b9ce67554fa39b35dcd57f919f1fa998",
+   "size": 490267
+  },
+  "assets/art/map01_kaltenbrunn.png": {
+   "sha256": "ef13f4db8456314eae44cf5d22a0e6c0f26c0d7a7e24cbc4a7ff46a8656f3512",
+   "size": 765369
+  },
+  "assets/art/map02_totenhafen.png": {
+   "sha256": "01630b1edea509818e828cfa4586dd601c6cc16fb2d697d35136d3fe387ca663",
+   "size": 880836
+  },
+  "assets/art/map04a_thalbach.png": {
+   "sha256": "312d0b8332260c8d29812e1c6d6d22b815408b7fa20873aac10a432f1e16b4e8",
+   "size": 511486
+  },
+  "assets/art/map04b_kranich.png": {
+   "sha256": "888831da57e25b0537c1e5b06ffc293c61f2556c56ff73e0d02ee0672a2394eb",
+   "size": 70073
+  },
+  "assets/art/map04c_groomlake.png": {
+   "sha256": "51a39fd4f56ca07a0959a43205e5afe1fde0381e655e1701f0af786475ad4e52",
+   "size": 280479
+  },
+  "assets/art/map04d_mondlicht.png": {
+   "sha256": "c4400ec9ebe4734fc1164356216d69d1c37e2b34d4a939c5217860866954b90e",
+   "size": 295146
+  },
+  "assets/fonts/IBMPlexSans-Variable.ttf": {
+   "sha256": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3",
+   "size": 537244
+  },
+  "assets/fonts/SpecialElite-Regular.ttf": {
+   "sha256": "a776fcb4ceb8bdf03e2967688ebdad42680de5b91a7e62c17e718ae212d14bc4",
+   "size": 166180
+  },
+  "assets/fonts/StardosStencil-Bold.ttf": {
+   "sha256": "6b15f50b1b358512d922b5f11937af17e90704587e1d7fb009f1715d2d5dfa74",
+   "size": 33044
+  },
+  "boot.js": {
+   "sha256": "3be8795228506f17a35fd73d46b2582cfadb8b2dabf16194a59af1130188b9c9",
+   "size": 1136
+  },
+  "build/icon.png": {
+   "sha256": "43f2dcab13860299f87e160cd255a8b1aef496d93937f69dc254d71eca7e3478",
+   "size": 17734
+  },
+  "config.json": {
+   "sha256": "f7262dfdb6e44a4cefe563bbca7dd3fb709908591e74dc317d387a3ee32d765b",
+   "size": 958
+  },
+  "main.js": {
+   "sha256": "2dbd52986d20fa22b6ff880d2e2ea8ae19c9fdca4eeee2ada3bc231c05296ce1",
+   "size": 16212
+  },
+  "package.json": {
+   "sha256": "90f2e45a52bd5ee1dffad2597999e92fff550fced7072522dba5c417ccd9b840",
+   "size": 1631
+  },
+  "preload.js": {
+   "sha256": "38e0de1e4877485f78e43c566d8100b9a8ed255762dac83defc7cd598aaf85a2",
+   "size": 962
+  },
+  "renderer/app.js": {
+   "sha256": "411f7c88501418eaf092b17a38896625f0c54850c3c3f87c733ccb543110ac40",
+   "size": 54000
+  },
+  "renderer/feed.js": {
+   "sha256": "7a142453ad0ed60d68500d5e6c7fa3daee0eb7f184e7ecbdab1ac3cff0f9f7f1",
+   "size": 9461
+  },
+  "renderer/index.html": {
+   "sha256": "d65cb2c4bbc68fb9a880a02f4407abeaa66e7ed8c42140ddee451ab5112debab",
+   "size": 15934
+  },
+  "renderer/styles.css": {
+   "sha256": "d9499a5fe69e86f1fa2319a7712640c0f08f593accc8c1bbb0a512fa222d5fae",
+   "size": 38643
+  },
+  "src/graphics.js": {
+   "sha256": "aa74ff2c5228cb3e3af9487e7cdf71400811b81e8832a22858d5f8ee58319ee8",
+   "size": 3618
+  },
+  "src/live.js": {
+   "sha256": "ffa060d889c94d15818024e486540f4c6d4296968c2856d5fb10d31ff59d1846",
+   "size": 9485
+  },
+  "src/manager.js": {
+   "sha256": "6807cfb14af42962bbb04409764f293b07473dcbb755185ae641191e981f6901",
+   "size": 60128
+  },
+  "src/news.js": {
+   "sha256": "f8f5af139157b31d73513fe5ef4b14857ddcc4b2e375e5ee9f5d9b4283ffffc3",
+   "size": 3906
+  },
+  "src/playtime.js": {
+   "sha256": "0c9c0ceb65d442ac5db91f7ecb4ca0b39209034a0d0002ba5edee72aa34d8f04",
+   "size": 665
+  },
+  "src/proc.js": {
+   "sha256": "57549b405e00ed7fdb992efbf483968b67dd8fae87c70fcb546720b3acd0892e",
+   "size": 4205
+  }
+ }
+}

@@ -2,6 +2,74 @@
   "_comment": "The launcher reads this file from the branch of the channel the player is on (origin/<branch>:launcher/feed.json), so news goes live with a push, no launcher rebuild. Images: 'art/<file>' = bundled with the launcher (launcher/assets/art); 'repo:<path>' = a file in the game repo (shown once installed); 'repo:launcher/assets/news/<file>' = both (a launcher built after the picture shows it at once, an older one after UPDATE). 'images' adds a gallery to the article ({src, caption} or a plain path). Items with 'channels' only show on those channels. 'hero': true puts it in the big carousel. 'upcoming' is the Upcoming tab: proposals, no dates. 'social' is the Social tab: accounts and vertical clips. How to add things: launcher/README.md.",
   "news": [
     {
+      "id": "hollow-theater",
+      "type": "update",
+      "hero": true,
+      "channels": [
+        "stable"
+      ],
+      "date": "2027-01-01",
+      "tag": "NEW PLACE",
+      "title": "The Hollow Theater",
+      "headline": "The Hollow Theater",
+      "backdrop": "repo:launcher/assets/news/theater_14.jpg",
+      "summary": "A whole theater sank into the salt mine in 1926, in the middle of a show. Now you can walk in.",
+      "body": "Go down into the mine under the inn and open the door in the Tally Room. A maintenance tunnel leads under the stage and up into twelve rooms, from the catacombs to the grand foyer. No loading screen.\n\nIt starts dark. Turn on the map's power, then find the theater's own switch and watch the lights come up room by room.\n\nFour perk machines, five wall guns, a Crucible, a bench and two mystery box spots are inside. So is a secret: find the three film reels and run them in the booth.",
+      "image": "repo:launcher/assets/news/theater_14.jpg",
+      "images": [
+        {
+          "src": "repo:launcher/assets/news/theater_14.jpg",
+          "caption": "The grand foyer"
+        },
+        {
+          "src": "repo:launcher/assets/news/theater_11.jpg",
+          "caption": "The auditorium from the pit"
+        },
+        {
+          "src": "repo:launcher/assets/news/theater_28.jpg",
+          "caption": "What the king sees"
+        },
+        {
+          "src": "repo:launcher/assets/news/theater_17.jpg",
+          "caption": "The west gallery. Somebody cut out every face."
+        },
+        {
+          "src": "repo:launcher/assets/news/theater_25.jpg",
+          "caption": "Under the stage"
+        },
+        {
+          "src": "repo:launcher/assets/news/theater_21.jpg",
+          "caption": "The power room: pull this one second"
+        }
+      ]
+    },
+    {
+      "id": "real-dogs",
+      "type": "update",
+      "hero": true,
+      "channels": [
+        "stable"
+      ],
+      "date": "2027-01-01",
+      "tag": "UPDATE",
+      "title": "New dogs, and Bruno does tricks",
+      "headline": "New dogs, and Bruno does tricks",
+      "backdrop": "repo:launcher/assets/news/dogs_dead.jpg",
+      "summary": "Real fur, real teeth, and ten tricks for Bruno. He starts with four and learns one every round you live through together.",
+      "body": "Bruno, the zombie dogs and the boss hound are all new models. Bruno has fur. The others used to.\n\nWhen it is quiet, stand next to Bruno and hold Y to pick a trick. He knows sit, shake hands, speak and lie down. Stay alive with him to teach him the rest, all the way to a backflip. The first trick each round pays 50 Scrip.",
+      "image": "repo:launcher/assets/news/dogs_bruno.jpg",
+      "images": [
+        {
+          "src": "repo:launcher/assets/news/dogs_bruno.jpg",
+          "caption": "Shake hands"
+        },
+        {
+          "src": "repo:launcher/assets/news/dogs_dead.jpg",
+          "caption": "Not this one"
+        }
+      ]
+    },
+    {
       "id": "five-words",
       "type": "video",
       "hero": true,
@@ -47,6 +115,19 @@
           "caption": "The train with armour and roof guns"
         }
       ]
+    },
+    {
+      "id": "live-launcher",
+      "type": "update",
+      "channels": [
+        "stable"
+      ],
+      "date": "2027-01-01",
+      "tag": "LAUNCHER",
+      "title": "The launcher updates itself, and there is a guide",
+      "summary": "No more downloading a new launcher. News, Social and the new Guide tab stay up to date by themselves.",
+      "body": "Launcher 1.6.0 is the last one you have to download. From now on it fetches its own changes in the background and uses them the next time you open it.\n\nThe new Guide tab explains everything in the game with pictures: money, guns, perks, power-ups, bosses, the dog, the train and the theater.",
+      "image": "repo:launcher/assets/news/launcher_guide.jpg"
     },
     {
       "id": "eight-guns",
@@ -829,6 +910,41 @@
       }
     ],
     "shorts": [
+      {
+        "id": "s-18",
+        "title": "Same dog, one day apart",
+        "src": "release:social/S-18.mp4",
+        "image": "repo:launcher/assets/shorts/S-18.jpg",
+        "duration": "0:16"
+      },
+      {
+        "id": "s-17",
+        "title": "I taught my dog tricks",
+        "src": "release:social/S-17.mp4",
+        "image": "repo:launcher/assets/shorts/S-17.jpg",
+        "duration": "0:18"
+      },
+      {
+        "id": "s-16",
+        "title": "This theater sank in 1926",
+        "src": "release:social/S-16.mp4",
+        "image": "repo:launcher/assets/shorts/S-16.jpg",
+        "duration": "0:30"
+      },
+      {
+        "id": "s-15",
+        "title": "One night, five art styles",
+        "src": "release:social/S-15.mp4",
+        "image": "repo:launcher/assets/shorts/S-15.jpg",
+        "duration": "0:19"
+      },
+      {
+        "id": "s-14",
+        "title": "1950s ads for my perks",
+        "src": "release:social/S-14.mp4",
+        "image": "repo:launcher/assets/shorts/S-14.jpg",
+        "duration": "0:25"
+      },
       {
         "id": "s-11",
         "title": "Pick two perks",

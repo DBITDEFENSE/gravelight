@@ -9,6 +9,15 @@ button. It installs everything a new player needs and keeps them on the newest b
 
 Launcher 1.3.2 and newer refresh the selected game channel on startup and again when the launcher is visible and idle after five minutes. You can disable automatic checks in Settings. The progress panel shows the installed and incoming build IDs when a new build is available.
 
+**The launcher updates itself** (1.6.0 and newer). Its own pages and code come from `launcher/` on `master`: it fetches only
+the files that changed (usually well under a megabyte), checks each one, and uses them the next time it opens. A small
+button says when that is ready; **Restart now** does it at once. If a new version fails to start twice, the launcher goes
+back to the one before. You only need a new Setup file when the browser engine inside it changes; the launcher says so
+and gives the link.
+
+**Guide** explains the game's mechanics with pictures. News, Social and Guide come straight from GitHub within about five
+minutes, whether or not the game is installed or up to date.
+
 **Hours played** below the build number shows the time your local profile has saved in matches. It refreshes when the game saves, when you return to the launcher and when the game exits. A profile without a recorded total starts at zero.
 
 The launcher includes the Five Words trailer. Select **Watch trailer** during setup or open **Trailers** to browse all films. The rest play from the installed game. Use **Settings** to opt into muted previews on Home. Pause the slideshow to stop moving backgrounds.
@@ -50,11 +59,16 @@ fullscreen, **Safe mode**, extra arguments (engine options; anything after
 "Switch GitHub account" and Uninstall. The channel and the install folder cannot change while files are being written.
 
 ## For the owner: posting news
-News, the hero carousel and the channel list come from **`launcher/feed.json` on the branch of the channel the
-player is on** (read with `git show origin/<branch>:launcher/feed.json` after each fetch). Stable follows
-`master`. Include the post in the game pull request. Commits on a separate branch do not reach Stable.
-After the merge, **Check for updates** refreshes **Latest News** before the game downloads. **Builds**
-lists commits automatically. **Latest News** shows only the posts in the feed.
+**The quick way: double-click `launcher/Post.cmd`** (or `npm run post`). It asks for news or social, a title, the text and a
+picture or clip, shows what it will post, and on "yes" puts it straight on `master`. Launchers from 1.6.0 on show it within
+about five minutes; nobody updates anything. It needs the GitHub CLI (`gh`) signed in. Clips go to the GitHub release
+`social` and are written `release:social/<file>.mp4` in the feed, so they play without the game installed.
+
+By hand: news, social, the hero carousel and the channel list are `launcher/feed.json`, the guide is `launcher/guide.json`
+(`{ title, note, chapters: [{ id, title, intro, parts: [{ title, text, list, image, caption }] }] }`), their pictures
+`launcher/assets/news`, `assets/shorts` and `assets/guide`. Commit them to `master`: no launcher build, no version change.
+A launcher older than 1.6.0 reads `feed.json` from the branch of the channel the player is on (`git show
+origin/<branch>:launcher/feed.json` after each fetch). **Builds** lists commits automatically.
 
 Posts work in launcher 1.3.2 and newer. New pictures may show the default art until the player updates the game and
 reopens the launcher. Changes to the Electron interface itself require a new launcher build.
@@ -128,8 +142,13 @@ npm run dist                    # dist/ClaudeZombiesLauncher-Setup-<v>.exe and -
   `.launcher-managed` marker, so pointing it at a developer checkout cannot destroy work.
 - Settings live in `%LOCALAPPDATA%\ClaudeZombies\launcher\settings.json`, logs in `...\launcher\logs\`
   (`launcher.log`, `import_last.log`, `launcher_play.log`). `CZ_LAUNCHER_DATA` overrides the folder (tests use it).
-- The launcher does not update itself: a fixed launcher reaches players as a new Setup / portable exe (`npm run dist`).
-  Only `feed.json` (news, channels) changes without a rebuild.
+- **Releasing a launcher change (1.6.0 and newer):** raise `version` in `package.json`, run `npm run live` (it rewrites
+  `live.json`, the list of files with their SHA-256), run the checks, and merge to `master`. Players get it by themselves:
+  `boot.js` starts the newest complete copy in `%LOCALAPPDATA%\ClaudeZombies\launcher\live\<version>`, `src/live.js`
+  fetches and checks the files. `npm run check` fails when `live.json` does not match the files.
+- A new Setup / portable exe (`npm run dist`) is only needed for a new Electron version, `boot.js`, or an icon. Raise
+  `electron` in `live.json` by building from the new version: older installs then show the download link instead.
+- `tests/live_update.js` and `tests/boot_live.js` check the update, a bad download and the way back.
 
 ## Known limits
 - The exe is not code-signed, so Windows SmartScreen warns on first run ("More info" > "Run anyway"). An antivirus

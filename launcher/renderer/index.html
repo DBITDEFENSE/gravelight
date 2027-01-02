@@ -26,11 +26,13 @@
       <button class="tab active" data-view="home">Home</button>
       <button class="tab" data-view="trailers">Trailers</button>
       <button class="tab" data-view="social" hidden>Social</button>
+      <button class="tab" data-view="guide" hidden>Guide</button>
       <button class="tab" data-view="upcoming">Upcoming</button>
       <button class="tab" data-view="notes">Patch notes</button>
       <button class="tab" data-view="settings">Settings</button>
     </nav>
     <div class="spacer"></div>
+    <button id="selfUpdate" class="self-update" hidden></button>
     <div class="channel" id="channel">
       <button id="channelBtn" class="channel-btn" title="Release channel"><i class="dot"></i><span id="channelName">STABLE</span><svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4"/></svg></button>
       <div class="channel-menu" id="channelMenu"></div>
@@ -107,6 +109,20 @@
           <div class="accounts" id="accounts"></div>
           <div class="shorts-head" id="shortsHead"><h2>Shorts</h2><span id="shortsStatus"></span></div>
           <div class="shorts" id="shorts"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUIDE: how everything works, from guide.json -->
+    <section class="view" id="view-guide">
+      <div class="sheet guide-sheet">
+        <div class="sheet-head">
+          <h1 id="guideTitle">Guide</h1>
+          <div class="sheet-sub" id="guideNote"></div>
+        </div>
+        <div class="guide">
+          <nav class="guide-nav" id="guideNav" aria-label="Chapters"></nav>
+          <div class="guide-body" id="guideBody" tabindex="0"></div>
         </div>
       </div>
     </section>
@@ -215,6 +231,7 @@
               <button class="ghost danger" id="actUninstall">Uninstall game</button>
             </div>
             <div class="about" id="about"></div>
+            <div class="btn-col"><button class="ghost" id="actLauncher">Check for a launcher update</button></div>
           </div>
         </div>
       </div>

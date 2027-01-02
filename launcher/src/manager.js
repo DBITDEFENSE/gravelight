@@ -567,9 +567,20 @@ class GameManager {
       const head = await this.headSha();
       if (!tip || !head) throw new Error('Could not verify both builds. Check for updates again.');
       if (ch.branch !== this.channel.branch) throw new Error('Channel changed during the check. Check the new channel again.');
-      this.remoteSha = tip;
-      return { available: tip !== head };
+      // T-643: a commit that only posts news, updates the launcher or writes docs is no new build of the game
+      const same = tip !== head && !(await this.gameChanged(head, tip));
+      this.remoteSha = same ? head : tip;
+      return { available: tip !== head && !same };
     });
+  }
+
+  /** Whether anything the game plays from differs between two commits (the trailers in launcher/media count). */
+  async gameChanged(a, b) {
+    for (const paths of [['.', ':(exclude)launcher', ':(exclude)docs'], ['launcher/media']]) {
+      const r = await this.gitRun(['diff', '--name-only', '--no-renames', a, b, '--', ...paths], { cwd: this.gameDir });
+      if (r.code !== 0 || r.stdout.trim()) return true;
+    }
+    return false;
   }
 
   /** Commits (first parent) for the patch-notes panel: incoming ones if an update waits, else the latest installed. */
