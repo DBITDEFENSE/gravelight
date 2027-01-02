@@ -11,3 +11,5 @@ T-585 The Moon Line is five clips recorded in smoke_front_moon.tscn with --film:
 T-607 Kreuzweg is filmed in the game by film_town.tscn. The original score and project sound mix are in tools/trailer/town.py. No external footage.
 
 T-608 Hold the Square is eight AI-made clips (Higgsfield, Seedance 2.6) generated for the project owner from stills drawn from game frames. Cut and score in tools/trailer/town_cinematic.py. Not in-game footage.
+
+T-632 Five Words is filmed in the game, with three AI-made inserts (Higgsfield, 11 of its 75 seconds: the letter, the salt, the bell). Wren's voice and the score are ElevenLabs, generated for the project owner. The other sound is the game's own.

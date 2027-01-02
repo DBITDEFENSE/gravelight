@@ -126,6 +126,7 @@ function renderNews() {
   renderUpcoming();
   renderTrailerButton();
   renderFilms();
+  renderSocial();
 }
 // ---------- trailers (feed.json items with "type": "video") ----------
 function trailerUrl(n) { const v = Feed.video(n); return v ? Feed.videoCandidates(v.src, !!S.status.installed, S.bundledVideo)[0] || null : null; }
@@ -169,9 +170,16 @@ function renderFilms() {
 let returnTo = null;
 function openPlayer(n) {
   const url = trailerUrl(n);
-  if (!url) return;
+  if (url) playVideo(n.title, url);
+}
+/** Plays a film, or a vertical clip with a button to the account it belongs to: link = { label, url }. */
+function playVideo(title, url, link) {
   returnTo = document.activeElement;
-  $('playerTitle').textContent = n.title;
+  $('playerTitle').textContent = title;
+  $('player').classList.toggle('vertical', !!link);
+  const post = $('playerLink');
+  post.hidden = !link || !link.url;
+  if (!post.hidden) { post.textContent = link.label; post.onclick = () => api.openExternal(link.url); }
   $('playerError').hidden = true;
   $('player').hidden = false;
   $('player').querySelector('.modal-x').focus();
@@ -195,6 +203,57 @@ function closePlayer() {
   requestAnimationFrame(() => { if (previous?.isConnected) previous.focus(); });
   returnTo = null;
   syncPreview();
+}
+// ---------- social (feed.json "social") ----------
+// Plain line drawings, one per kind of place; no company's logo.
+const KINDS = [
+  [/tiktok|shorts|reels/i, 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM10 8.5l5 3.5-5 3.5z'],
+  [/youtube|twitch|kick|video/i, 'M3 5h18v14H3zM10 9l5 3-5 3z'],
+  [/instagram|photo/i, 'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
+  [/discord|chat|forum|reddit/i, 'M3 4h18v12H11l-5 4v-4H3zM8 10h8'],
+  [/soundcloud|spotify|music/i, 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'],
+];
+function kindIcon(platform) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', (KINDS.find(([re]) => re.test(platform)) || [0, 'M14 4h6v6M20 4l-9 9M17 14v6H4V7h6'])[1]);
+  svg.append(p);
+  return svg;
+}
+function renderSocial() {
+  const so = Feed.social(S.feed, (S.status.channel || {}).id);
+  document.querySelector('.tab[data-view="social"]').hidden = !so.accounts.length && !so.shorts.length;
+  $('socialTitle').textContent = so.title;
+  $('socialNote').textContent = so.note;
+  $('accounts').replaceChildren(...so.accounts.map((a) => {
+    const b = el('button', 'account');
+    const text = el('span', 'who');
+    text.append(el('small', null, a.platform), el('strong', null, a.handle || a.platform));
+    if (a.text) text.append(el('span', null, a.text));
+    b.append(kindIcon(a.platform), text, el('span', 'follow', `Open ${a.platform}`));
+    b.title = a.url;
+    b.onclick = () => api.openExternal(a.url);
+    return b;
+  }));
+  $('accounts').hidden = !so.accounts.length;
+  const playable = (c) => Feed.videoCandidates(c.src, !!S.status.installed, S.bundledVideo)[0] || null;
+  const ready = so.shorts.filter(playable).length;
+  $('shortsHead').hidden = !so.shorts.length;
+  $('shortsStatus').textContent = ready < so.shorts.length ? 'They play here once the game is installed.' : `${ready} clip${ready === 1 ? '' : 's'}, recorded in the game`;
+  $('shorts').replaceChildren(...so.shorts.map((c) => {
+    const url = playable(c);
+    const first = so.accounts[0];
+    const link = c.url ? { label: 'Open the post', url: c.url } : first ? { label: `Open ${first.platform}`, url: first.url } : {};
+    const b = el('button', 'short');
+    const still = el('div', 'still'); setBg(still, c.poster);
+    still.append(el('span', 'runtime', url ? c.duration || 'Play' : 'After install'));
+    if (url) still.append(el('span', 'play-badge'));
+    b.append(still, el('strong', null, c.title));
+    b.disabled = !url;
+    b.onclick = () => playVideo(c.title, url, link);
+    return b;
+  }));
 }
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = reducedMotion.matches;
@@ -798,6 +857,12 @@ function applyDemo(kind) {
   renderAll(); renderNotes(); renderNews(); // the news too: trailer buttons depend on "installed"
   if (kind === 'notes') go('notes');
   if (kind === 'films') go('trailers');
+  if (kind.startsWith('social')) { // social, or social:<short id> with that clip playing
+    S.status = { ...S.status, installed: true, head: 'a83f7441c0ffee', channel: ch };
+    renderAll(); renderNews(); go('social');
+    const at = Feed.social(S.feed, ch.id).shorts.findIndex((c) => c.id === kind.split(':')[1]);
+    if (at >= 0) $('shorts').children[at].click();
+  }
   if (kind === 'crossroads') openPlayer(Feed.trailers(S.feed, ch.id)[0]);
   if (kind === 'firstfilm') { showWelcome(); $('welcomeTrailer').click(); }
   if (kind === 'builds') $('buildsTab').click();
