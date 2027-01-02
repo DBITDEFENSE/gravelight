@@ -14,11 +14,13 @@ const BAYS := [
 	[6,46,14,47,3.15], [7,54,13,68,8.4],
 	# T-622: the way south out of the Loading, and the Moon Gate's chamber
 	[6,75,14,81,3.75], [-2,81,22,99,8.4],
+	# T-639: the mouth of the theatre's old stage tunnel, off the west end
+	[-60,45,-57,47,3.15],
 	# Open pits on either side of the central trestle.
 	[-6,54,7,68,8.4], [13,54,26,68,8.4],
 ]
 const HOLES := {0:Vector2(-65,46),4:Vector2(36.55,46),5:Vector2(45,50),7:Vector2(96,46)}
-const PITS := 19
+const PITS := 20
 ## What stands on the chamber's floor (x, z, width, depth): the gate's coil towers and its desk (MoonGate), the
 ## condensers and the booth (gate_chamber.gd).
 const STANDING := [[9.3,93.7,1.5,1.5],[13.1,87.0,1.5,1.5],[5.4,87.0,1.5,1.5],[8.9,85.4,2.2,1.0],
@@ -108,6 +110,8 @@ func _process(_delta: float) -> void:
 		return
 	var p: Player = deep.map.player
 	var show_line := p.global_position.y < -5.1 or p.carry is LadderClimb
+	if show_line and deep.theater != null and deep.theater.holds(p.global_position):
+		show_line = deep.theater.sees_out(p.global_position)
 	if show_line != visible:
 		visible = show_line
 
@@ -151,6 +155,8 @@ func _edge(r: Rect2,h: float,axis: int,positive: bool) -> void:
 	var line := r.end[axis] if positive else r.position[axis]
 	if axis == 1 and line == 46 and not positive:
 		return
+	if axis == 1 and line == 45 and not positive and not HollowTheater.mouths().is_empty():
+		return   # (the tunnel's own door stands here)
 	var segments := [r.position[cross],r.end[cross]]
 	var adjacent: Array = []
 	for b: Array in BAYS:

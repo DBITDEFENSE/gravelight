@@ -21,6 +21,12 @@
     "grime_height": 0.7
   },
   "library": {
+    "th_marble": {"set": "res://assets/ours/textures/th_marble", "id": "th_marble", "tile_m": 2.0, "tint": [0.78, 0.76, 0.72], "rough": [0.22, 0.75], "grime": 0.45, "note": "The Hollow Theater: chequered floors, treads, column shafts (T-639)"},
+    "th_damask": {"set": "res://assets/ours/textures/th_damask", "id": "th_damask", "tile_m": 1.2, "tint": [0.9, 0.84, 0.8], "rough": [0.6, 1.0], "grime": 0.4, "note": "The Hollow Theater: the house's ox-blood wallpaper (T-639)"},
+    "th_carpet": {"set": "res://assets/ours/textures/th_carpet", "id": "th_carpet", "tile_m": 1.5, "tint": [0.9, 0.85, 0.82], "rough": [0.8, 1.0], "grime": 0.3, "note": "The Hollow Theater: runners and aisles (T-639)"},
+    "th_gilt": {"set": "res://assets/ours/textures/th_gilt", "id": "th_gilt", "tile_m": 1.0, "tint": [1.0, 0.92, 0.78], "rough": [0.25, 0.7], "grime": 0.25, "note": "The Hollow Theater: mouldings, rails, the proscenium (T-639)"},
+    "th_velvet": {"set": "res://assets/ours/textures/th_velvet", "id": "th_velvet", "tile_m": 0.8, "tint": [1.0, 0.9, 0.88], "rough": [0.7, 1.0], "grime": 0.2, "note": "The Hollow Theater: curtains and chairs (T-639)"},
+    "th_fresco": {"set": "res://assets/ours/textures/th_fresco", "id": "th_fresco", "tile_m": 2.5, "tint": [0.92, 0.88, 0.82], "rough": [0.7, 1.0], "grime": 0.15, "note": "The Hollow Theater: ceilings and the dome (T-639)"},
     "floorboards": {
       "set": "polyhaven/wood-floor-worn",
       "id": "wood_floor_worn",

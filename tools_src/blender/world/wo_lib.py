@@ -178,6 +178,7 @@ class Part:
         self.uvr = self.bm.faces.layers.int.new("uvr")
         self.mats = []
         self.shadows = shadows
+        self.pics = {}   # material -> where a picture of its own lies (T-639)
 
     def mi(self, m):
         if m not in self.mats:
@@ -224,6 +225,17 @@ class Part:
                 if rot:
                     u, v = v, u
                 lp[uvl].uv = (u + ou, v + ov)
+            # T-639: a picture (th_kit.picture) is laid once over its whole face, not by the metre
+            pic = self.pics.get(self.mats[f.material_index]) if self.pics else None
+            if callable(pic):
+                for lp in f.loops:
+                    lp[uvl].uv = pic(lp.vert.co)
+            elif pic:
+                c = f.calc_center_median()
+                o, ux, uy, w, h = min(pic, key=lambda q: (q[0] + q[1] * q[3] * 0.5 + q[2] * q[4] * 0.5 - c).length)
+                for lp in f.loops:
+                    d = lp.vert.co - o
+                    lp[uvl].uv = (d.dot(ux) / w, d.dot(uy) / h)
         # sharp edges by angle
         for e in bm.edges:
             if len(e.link_faces) == 2:

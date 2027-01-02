@@ -20,6 +20,9 @@ static func gallery_under(body: Node3D) -> String:
 	# Skip surface actors cheaply. The gallery owns its exact vertical limits.
 	if not body.is_inside_tree() or body.global_position.y >= 0.0:
 		return ""
+	var theater: HollowTheater = HollowTheater.current(body.get_tree())
+	if theater != null and theater.holds(body.global_position):
+		return theater.surface_at(body.global_position)
 	var line := body.get_tree().get_first_node_in_group(&"gallery_surfaces")
 	return line.surface_at(body.global_position) if line != null else ""
 

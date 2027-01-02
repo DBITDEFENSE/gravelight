@@ -1,12 +1,23 @@
 {
-  "_doc": "T-598: how the pictures on 3D surfaces are imported. A picture the engine imports as it finds it (Lossless, no mipmaps) sits in video memory uncompressed: 16 MB for a 2048 x 2048 one where a compressed one with its mipmaps takes 2.7 MB (colour, packed) or 5.3 MB (normals). The intake of October set the compressed preset for the sets of that time; sets added since by headless tools kept the engine's default. `python -I tools/texture_presets.py` lists the pictures that break the rule, `--fix` sets their presets (then run the import, which rewrites the rest of each .import file), and the GUT test test_texture_presets holds it. 'folders': where every picture named as one of 'kinds' is a surface texture (a name is the file's name without its ending: it is the word, or ends with '_' and the word). 'files': single pictures by path, {path: kind} (none today). 'must': the presets the test demands, for every kind and per kind. 'also': what --fix sets beside them in a file it changes: colour and packed pictures get the high quality compression (BC7, a byte a pixel), because the cheaper one (BC1, which the October sets carry) shows as blocks in dark, smooth pictures seen at one texel a pixel, a first-person weapon above all (the before and after pictures: gravelight/tools_src/probe_texture_sets.tscn); normals get the two-channel format made for them. Not listed, on purpose: pictures for the screen (cards, comic pages, icons, map sheets) stay Lossless, and so do the C-47's decal sheets (assets/ours/world/c47_*/model_decals.png: stencil lettering and dials, which the block compression fringes).",
-  "folders": ["assets/third_party/polyhaven", "assets/third_party/ambientcg", "assets/ours/weapons"],
+  "_doc": "T-598: how the pictures on 3D surfaces are imported. A picture the engine imports as it finds it (Lossless, no mipmaps) sits in video memory uncompressed: 16 MB for a 2048 x 2048 one where a compressed one with its mipmaps takes 2.7 MB (colour, packed) or 5.3 MB (normals). The intake of October set the compressed preset for the sets of that time; sets added since by headless tools kept the engine's default. `python -I tools/texture_presets.py` lists the pictures that break the rule, `--fix` sets their presets (then run the import, which rewrites the rest of each .import file), and the GUT test test_texture_presets holds it. 'folders': where every picture named as one of 'kinds' is a surface texture (a name is the file's name without its ending: it is the word, or ends with '_' and the word). 'files': single pictures by path, {path: kind} (the Hollow Theater's pictures). 'must': the presets the test demands, for every kind and per kind. 'also': what --fix sets beside them in a file it changes: colour and packed pictures get the high quality compression (BC7, a byte a pixel), because the cheaper one (BC1, which the October sets carry) shows as blocks in dark, smooth pictures seen at one texel a pixel, a first-person weapon above all (the before and after pictures: gravelight/tools_src/probe_texture_sets.tscn); normals get the two-channel format made for them. Not listed, on purpose: pictures for the screen (cards, comic pages, icons, map sheets) stay Lossless, and so do the C-47's decal sheets (assets/ours/world/c47_*/model_decals.png: stencil lettering and dials, which the block compression fringes).",
+  "folders": ["assets/third_party/polyhaven", "assets/third_party/ambientcg", "assets/ours/weapons", "assets/ours/textures/th_marble", "assets/ours/textures/th_damask", "assets/ours/textures/th_carpet", "assets/ours/textures/th_gilt", "assets/ours/textures/th_velvet", "assets/ours/textures/th_fresco"],
   "kinds": {
     "colour": ["albedo", "diff"],
     "normal": ["normal", "nor_gl"],
     "packed": ["orm", "arm"]
   },
-  "files": {},
+  "files": {
+    "assets/ours/textures/th_pictures/textures/th_backcloth.png": "colour",
+    "assets/ours/textures/th_pictures/textures/th_portrait_0.png": "colour",
+    "assets/ours/textures/th_pictures/textures/th_portrait_1.png": "colour",
+    "assets/ours/textures/th_pictures/textures/th_portrait_2.png": "colour",
+    "assets/ours/textures/th_pictures/textures/th_portrait_3.png": "colour",
+    "assets/ours/textures/th_pictures/textures/th_portrait_4.png": "colour",
+    "assets/ours/textures/th_pictures/textures/th_portrait_5.png": "colour",
+    "assets/ours/textures/th_pictures/textures/th_bill_0.png": "colour",
+    "assets/ours/textures/th_pictures/textures/th_bill_1.png": "colour",
+    "assets/ours/textures/th_pictures/textures/th_bill_2.png": "colour"
+  },
   "must": {
     "all": {"compress/mode": 2, "mipmaps/generate": true},
     "colour": {},

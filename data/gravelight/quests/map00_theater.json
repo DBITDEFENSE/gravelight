@@ -1,0 +1,184 @@
+{
+ "id": "map00_theater",
+ "display_name": "The Winter King",
+ "map": "map00_crossroads",
+ "version": 1,
+ "_story": "T-641: the theatre's own story, optional, beside Glasmacher Calling. Light the house, find the three reels of the last night, run them in the booth, hang the star as the film shows, then sit in the king's chair and hold the stage through the third act that was never finished. What happened: the stage machinist, Prosper, had sunk a well under the stage for the star's counterweight, and went through into the old salt workings. On 14 December 1926, in the third act, the house went down with him still at the winch.",
+ "random": {
+  "order": {
+   "type": "permutation",
+   "items": [
+    "I",
+    "II",
+    "III",
+    "IV"
+   ],
+   "count": 4
+  }
+ },
+ "steps": [
+  {
+   "id": "s1_house",
+   "type": "flag",
+   "params": {
+    "flag": "theater_lights"
+   },
+   "requires": [],
+   "on_complete": [
+    {
+     "banner": "THE HOUSE IS LIT\nThree reels of the last night are still in the building",
+     "banner_s": 5.0
+    }
+   ],
+   "debug_skip": "quest skip map00_theater s1_house"
+  },
+  {
+   "id": "s2_reels",
+   "type": "collect",
+   "params": {
+    "tag": "theater_reel",
+    "count": 3
+   },
+   "requires": [
+    "s1_house"
+   ],
+   "on_complete": [
+    {
+     "banner": "THREE REELS\nThe projector in the booth still turns",
+     "banner_s": 4.0
+    }
+   ],
+   "debug_skip": "quest skip map00_theater s2_reels"
+  },
+  {
+   "id": "s3_film",
+   "type": "interact",
+   "params": {
+    "target": "theater_projector"
+   },
+   "requires": [
+    "s2_reels"
+   ],
+   "on_complete": [
+    {
+     "banner": "14 DECEMBER 1926\nThe picture is on the backcloth",
+     "banner_s": 4.0
+    }
+   ],
+   "debug_skip": "quest skip map00_theater s3_film"
+  },
+  {
+   "id": "s4_lines",
+   "type": "sequence",
+   "params": {
+    "target": "theater_lines",
+    "inputs_from": "order",
+    "repeat_ok": true
+   },
+   "requires": [
+    "s3_film"
+   ],
+   "reset": {
+    "on": "wrong_input",
+    "actions": [
+     {
+      "banner": "THE STAR SLIPS BACK",
+      "banner_s": 2.5
+     }
+    ]
+   },
+   "on_complete": [
+    {
+     "banner": "THE STAR HANGS\nThe king's chair is empty",
+     "banner_s": 4.0
+    }
+   ],
+   "debug_skip": "quest skip map00_theater s4_lines"
+  },
+  {
+   "id": "s5_act",
+   "type": "holdout",
+   "params": {
+    "start_target": "theater_throne",
+    "duration": 75.0,
+    "zone": "HOLLOW_STAGE",
+    "abort_after": 12.0,
+    "wave_every": 9.0,
+    "wave_gangers": 4,
+    "points": [
+     [
+      -55.2,
+      -13.6,
+      17.6
+     ],
+     [
+      -25.6,
+      -13.6,
+      21.2
+     ],
+     [
+      -39.5,
+      -13.6,
+      26.6
+     ],
+     [
+      -46,
+      -14.8,
+      9.6
+     ],
+     [
+      -34,
+      -14.8,
+      9.6
+     ],
+     [
+      -55.8,
+      -14.65,
+      4
+     ]
+    ]
+   },
+   "requires": [
+    "s4_lines"
+   ],
+   "on_holdout_start": [
+    {
+     "banner": "THE THIRD ACT\nHold the stage",
+     "banner_s": 4.0
+    },
+    {
+     "shake": 0.5
+    }
+   ],
+   "on_complete": [
+    {
+     "flag": "theater_complete"
+    },
+    {
+     "xp": 5000
+    },
+    {
+     "scrip_all": 3000
+    },
+    {
+     "tier_all": 1
+    }
+   ],
+   "debug_skip": "quest skip map00_theater s5_act",
+   "fail": {
+    "abandoned": [
+     {
+      "banner": "THE HOUSE IS EMPTY\nSit in the chair to begin again",
+      "banner_s": 4.0
+     }
+    ]
+   }
+  }
+ ],
+ "on_complete": [
+  {
+   "banner": "CURTAIN\nEvery tonic you hold is a tier stronger",
+   "banner_s": 6.0
+  }
+ ]
+}

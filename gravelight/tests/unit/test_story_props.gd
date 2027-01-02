@@ -20,7 +20,8 @@ const MAP4A_IDS: PackedStringArray = ["INT_M4A_WORKSPASS", "INT_M4A_RIVETLOG", "
 const MAP1_IDS: PackedStringArray = ["INT_MARKE_JAKUB", "INT_M1_FENSKE_LEDGER"]   # (T-141: Fenske's second ledger)
 ## UPDATE 36 (T-421): the Deep's two documents, placed by TheDeep (inn_deep.gd STORY), not story_props.json (the Deep
 ## is built at runtime, so the baked scene's mount survey does not see its walls).
-const DEEP_IDS: PackedStringArray = ["INT_M0_DEEP_LETTER", "INT_M0_DEEP_DRAWING"]
+const DEEP_IDS: PackedStringArray = ["INT_M0_DEEP_LETTER", "INT_M0_DEEP_DRAWING",
+	"INT_M0_HOLLOW_BOOK", "INT_M0_HOLLOW_LETTER", "INT_M0_HOLLOW_LOG"]   # (T-641: the theatre's three)
 
 
 const Mount: GDScript = preload("res://gravelight/tools_src/story_prop_mount.gd")
@@ -114,6 +115,9 @@ func test_the_deeps_documents_are_placed_by_the_deep() -> void:
 	for e: Dictionary in load("res://gravelight/world/inn_deep.gd").STORY:
 		placed[str(e.id)] = true
 		assert_true(StoryProp.STYLES.has(str(e.style)), "%s has a known prop style" % e.id)
+	for e2: Dictionary in HollowTheater.table()["story"]:   # T-641
+		placed[str(e2.id)] = true
+		assert_true(StoryProp.STYLES.has(str(e2.style)), "%s has a known prop style" % e2.id)
 	for id: String in DEEP_IDS:
 		assert_true(rows.has(id) and str((rows[id] as Dictionary).get("map", "")) == "0", "%s is a Map 0 row" % id)
 		assert_true(placed.has(id), "%s is placed by the Deep" % id)

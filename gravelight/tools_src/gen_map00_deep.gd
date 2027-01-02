@@ -30,6 +30,8 @@ var hatches := {}
 var cuts := {}
 var rng := RandomNumberGenerator.new()
 var air := Atmosphere.new()
+## T-639: walls with an opening and no bay behind it: {bay centre: [directions]} (the theatre's tunnel).
+var mouths := {}
 var rail := bool(GLData.load_json("res://data/gravelight/crossroads.json").rail.enabled)
 
 func _init() -> void:
@@ -94,11 +96,12 @@ func generate(root: Node3D, routes: Dictionary = {}) -> void:
 			art.add_child(side)
 			var d: Vector3 = direction
 			side.rotation.y = atan2(d.x,d.z)
-			var cut := bays.has(centre+d*8)
+			var mouth: bool = (mouths.get(centre, []) as Array).has(d)
+			var cut := bays.has(centre+d*8) or mouth
 			if rail and title == "Rope Well" and d.z > 0:
 				# The south wall opens onto the headframe, which owns this seam.
 				continue
-			var drift_end := cut and d.z != 0 and (width == DRIFT_HALF or bay_width(centre+d*8) == DRIFT_HALF)
+			var drift_end := cut and not mouth and d.z != 0 and (width == DRIFT_HALF or bay_width(centre+d*8) == DRIFT_HALF)
 			if drift_end and width == DRIFT_HALF and bay_width(centre+d*8) == DRIFT_HALF:
 				# One continuous bore. The navigation edges meet at this seam.
 				continue
@@ -113,7 +116,7 @@ func generate(root: Node3D, routes: Dictionary = {}) -> void:
 				Props.obox(side, Vector3(x,1.53,depth-0.34),Vector3(0.23,3.06,0.25),"beam")
 				Props.obox(side, Vector3(x-sign_x*0.27,2.68,depth-0.35),Vector3(0.15,0.98,0.17),"beam",Vector3(0,0,sign_x*-42))
 			Props.obox(side, Vector3(0,2.99,depth-0.35),Vector3(span*2,0.28,0.3),"beam")
-			if cut and (d.x > 0 or d.z > 0):
+			if cut and not mouth and (d.x > 0 or d.z > 0):
 				connect_bays(root, centre, d)
 		shell.attach(cell)
 		if centre in RISES:

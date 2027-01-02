@@ -92,6 +92,9 @@ func test_every_map_and_cutscene_set_has_a_room() -> void:
 	var mine := preload("res://gravelight/tools_src/gen_map00_deep.gd").new()
 	for centre: Vector3 in mine.bays:
 		ids[String(mine.zone(centre.y))] = true
+	# So does the Hollow Theater (T-639).
+	for z: Dictionary in GLData.load_json("res://data/gravelight/theater.json").zones:
+		ids[str(z.id)] = true
 	# The Twin Galleries have a private room inside the GALLERIES game zone.
 	var line := _rail_fixture()
 	ids[String(line.acoustic_zone(Vector3(10,-10,61)))] = true

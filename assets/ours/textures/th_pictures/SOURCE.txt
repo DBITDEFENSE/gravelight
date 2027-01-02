@@ -1,0 +1,9 @@
+Title: th_pictures (six portraits with their faces cut out, the stage's painted night, three playbills)
+Authors: the GRAVELIGHT team
+Source: this repository, drawn by tools/make_theater_pictures.py (PIL shapes, brush dabs and ageing by code, deterministic; lettering in Old Standard TT, assets/third_party/google_fonts/old-standard-tt, OFL; DECISIONS T-639)
+License: CC0 1.0 Universal (original work of the GRAVELIGHT project, dedicated to the public domain)
+Credit line: none needed (original work)
+Format: PNG, sRGB (the bills with alpha)
+Downloaded: n/a (generated 2027-01-01)
+Files used: textures/*.png
+Game use: The Hollow Theater (gravelight/world/theater/hollow_theater.gd)
