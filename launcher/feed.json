@@ -44,6 +44,65 @@
       ]
     },
     {
+      "id": "wonder-weapons-rebuilt",
+      "type": "update",
+      "hero": true,
+      "channels": [
+        "stable"
+      ],
+      "date": "2027-01-02",
+      "tag": "UPDATE",
+      "title": "All seven wonder weapons rebuilt",
+      "headline": "The wonder weapons, rebuilt",
+      "backdrop": "repo:launcher/assets/news/wonder_suncatcher.jpg",
+      "summary": "Seven new models: brass with seams and rivets, wood with grain, glass you can see into.",
+      "body": "Ashlight, Totenglocke, Sankt-Elmsfeuer, Lodestone, Undertow, Moon Sickle and Suncatcher all have new models, in your hands and on the ground.\n\nDamage, ammo and reload times have not changed. Four of them have new sights, so take a second to look down Ashlight, Totenglocke, Sankt-Elmsfeuer and the Moon Sickle before you trust them.\n\nHow they were made: we drew our own guns from five sides, an AI 3D tool turned the drawings into shapes, and we fitted those back onto the originals.",
+      "image": "repo:launcher/assets/news/wonder_ashlight.jpg",
+      "images": [
+        {
+          "src": "repo:launcher/assets/news/wonder_ashlight.jpg",
+          "caption": "Ashlight"
+        },
+        {
+          "src": "repo:launcher/assets/news/wonder_elmsfeuer.jpg",
+          "caption": "Sankt-Elmsfeuer"
+        },
+        {
+          "src": "repo:launcher/assets/news/wonder_undertow.jpg",
+          "caption": "Undertow"
+        },
+        {
+          "src": "repo:launcher/assets/news/wonder_suncatcher.jpg",
+          "caption": "Suncatcher"
+        },
+        {
+          "src": "repo:launcher/assets/news/wonder_totenglocke.jpg",
+          "caption": "Totenglocke"
+        },
+        {
+          "src": "repo:launcher/assets/news/wonder_moon_sickle.jpg",
+          "caption": "Moon Sickle"
+        },
+        {
+          "src": "repo:launcher/assets/news/wonder_lodestone.jpg",
+          "caption": "Lodestone"
+        }
+      ]
+    },
+    {
+      "id": "weight-in-the-walk",
+      "type": "update",
+      "channels": [
+        "stable"
+      ],
+      "date": "2027-01-02",
+      "tag": "UPDATE",
+      "title": "Zombies and players move with weight",
+      "summary": "The dead need a moment to get going and a moment to turn. So do you, a little.",
+      "body": "A zombie used to hit full speed at once and turn on the spot. Now it pushes off, leans into a corner and swings wide. A sprinter that misses you has to come round again, so a sidestep at the right moment works.\n\nYou run up to a sprint instead of snapping into it. Walking backward and uphill is a bit slower, and snow and water give you a bit less grip. If head movement bothers you, turn off head bob in the settings and the new camera motion goes with it.\n\nIn co-op, your friends' feet stay where they put them.",
+      "image": "repo:launcher/assets/guide/fight.jpg"
+    },
+    {
       "id": "real-dogs",
       "type": "update",
       "hero": true,
@@ -115,19 +174,6 @@
           "caption": "The train with armour and roof guns"
         }
       ]
-    },
-    {
-      "id": "live-launcher",
-      "type": "update",
-      "channels": [
-        "stable"
-      ],
-      "date": "2027-01-01",
-      "tag": "LAUNCHER",
-      "title": "The launcher updates itself, and there is a guide",
-      "summary": "No more downloading a new launcher. News, Social and the new Guide tab stay up to date by themselves.",
-      "body": "Launcher 1.6.0 is the last one you have to download. From now on it fetches its own changes in the background and uses them the next time you open it.\n\nThe new Guide tab explains everything in the game with pictures: money, guns, perks, power-ups, bosses, the dog, the train and the theater.",
-      "image": "repo:launcher/assets/news/launcher_guide.jpg"
     },
     {
       "id": "eight-guns",
