@@ -1,15 +1,17 @@
 {
   "name": "claude-zombies-launcher",
   "productName": "CLAUDE ZOMBIES Launcher",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Installs, updates and launches CLAUDE ZOMBIES from GitHub.",
-  "main": "main.js",
+  "main": "boot.js",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "check": "node tests/check.js && node --test tests/graphics.js tests/playtime.js",
-    "check:ui": "electron tests/ui.js",
+    "live": "node tools/live_manifest.js",
+    "post": "node tools/post.js",
+    "check": "node tests/check.js && node --test tests/graphics.js tests/playtime.js tests/live_update.js",
+    "check:ui": "electron tests/ui.js && electron tests/boot_live.js",
     "shots": "node tests/shots.js",
     "dist": "electron-builder --win nsis portable",
     "dist:portable": "electron-builder --win portable"
@@ -22,7 +24,7 @@
     "appId": "dev.gravelight.claudezombies.launcher",
     "productName": "CLAUDE ZOMBIES Launcher",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "config.json", "feed.json", "src/**", "renderer/**", "assets/**", "build/icon.png"],
+    "files": ["boot.js", "main.js", "preload.js", "config.json", "feed.json", "guide.json", "src/**", "renderer/**", "assets/**", "build/icon.png"],
     "extraResources": [{ "from": "media/merge/T-632.mp4", "to": "media/merge/T-632.mp4" }],
     "win": { "icon": "build/icon.ico", "target": ["nsis", "portable"] },
     "nsis": {

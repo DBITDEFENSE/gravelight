@@ -112,6 +112,22 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     await assert.rejects(mgr.checkForUpdate(), /verify both builds/);
     assert.match(mgr.lastError, /verify both builds/);
   });
+  await t('a commit that only posts news or updates the launcher is no new build of the game (T-643)', async () => {
+    const mgr = new GameManager({ dataDir: tmp, config, getSettings: () => settings });
+    mgr.detectGit = async () => true;
+    mgr.isInstalled = () => true;
+    mgr.migrateOrigin = mgr.loadFeed = async () => {};
+    mgr.headSha = async () => '1'.repeat(40);
+    let changed = '';
+    const asked = [];
+    mgr.gitRun = async args => { if (args[0] !== 'diff') return { code: 0, stdout: '2'.repeat(40) }; asked.push(args.slice(args.indexOf('--') + 1)); return { code: 0, stdout: changed }; };
+    assert.equal((await mgr.checkForUpdate()).available, false);
+    assert.equal(mgr.remoteSha, '1'.repeat(40), 'the button keeps saying PLAY');
+    assert.deepStrictEqual(asked, [['.', ':(exclude)launcher', ':(exclude)docs'], ['launcher/media']]);
+    changed = 'gravelight/a.gd';
+    assert.equal((await mgr.checkForUpdate()).available, true);
+    assert.equal(mgr.remoteSha, '2'.repeat(40));
+  });
   await t('a channel check reads the fetched News before updating the installed tree', async () => {
     const mgr = new GameManager({ dataDir: tmp, config, getSettings: () => settings });
     mgr.detectGit = async () => true;
@@ -130,7 +146,7 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.equal(calls[1], 'show origin/master:launcher/feed.json');
     assert.equal(mgr.feed._source, 'origin/master');
     assert.equal(Feed.visibleNews(mgr.feed, 'stable')[0].id, 'five-words');
-    assert.ok(calls.every(command => /^(fetch|show|rev-parse) /.test(command)));
+    assert.ok(calls.every(command => /^(fetch|show|rev-parse|diff) /.test(command)));
   });
   await t('feed.json parses and every image resolves', () => {
     const feed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'feed.json'), 'utf8'));
@@ -185,10 +201,10 @@ const m = new GameManager({ dataDir: path.join(tmp, 'data'), config, getSettings
     assert.deepStrictEqual(up.items, [{ id: 'upcoming-1', area: '', title: 'A', summary: '' }, { id: 'c', area: 'MAPS', title: 'C', summary: 's' }]);
     assert.strictEqual(up.title, 'Upcoming');
   });
-  await t('feed: pictures fall back cleanly (bundled copy, then the installed game, then the key art)', () => {
+  await t('feed: pictures fall back cleanly (bundled copy, then the installed game or master, then the key art)', () => {
     const D = Feed.DEFAULT_IMAGE;
     assert.deepStrictEqual(Feed.candidates('art/map01_kaltenbrunn.png', false), ['../assets/art/map01_kaltenbrunn.png', D]);
-    assert.deepStrictEqual(Feed.candidates('repo:launcher/assets/news/u19_snow.jpg', false), ['../assets/news/u19_snow.jpg', D]);
+    assert.deepStrictEqual(Feed.candidates('repo:launcher/assets/news/u19_snow.jpg', false), ['../assets/news/u19_snow.jpg', 'game://img/launcher/assets/news/u19_snow.jpg', D], 'the launcher fetches it from master (T-643)');
     assert.deepStrictEqual(Feed.candidates('repo:launcher/assets/news/u19_snow.jpg', true), ['../assets/news/u19_snow.jpg', 'game://img/launcher/assets/news/u19_snow.jpg', D]);
     assert.deepStrictEqual(Feed.candidates('repo:docs/captures/a b.png', true), [D], 'spaces are not a feed path');
     assert.deepStrictEqual(Feed.candidates('repo:docs/captures/x.png', true), ['game://img/docs/captures/x.png', D]);

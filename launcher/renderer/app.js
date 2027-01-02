@@ -127,6 +127,7 @@ function renderNews() {
   renderTrailerButton();
   renderFilms();
   renderSocial();
+  renderGuide();
 }
 // ---------- trailers (feed.json items with "type": "video") ----------
 function trailerUrl(n) { const v = Feed.video(n); return v ? Feed.videoCandidates(v.src, !!S.status.installed, S.bundledVideo)[0] || null : null; }
@@ -254,6 +255,67 @@ function renderSocial() {
     b.onclick = () => playVideo(c.title, url, link);
     return b;
   }));
+}
+// ---------- guide (guide.json, T-643) ----------
+function renderGuide() {
+  const g = Feed.guide(S.guide);
+  document.querySelector('.tab[data-view="guide"]').hidden = !g.chapters.length;
+  if (!g.chapters.length) return;
+  $('guideTitle').textContent = g.title;
+  $('guideNote').textContent = g.note;
+  const open = g.chapters.find((c) => c.id === S.chapter) || g.chapters[0];
+  S.chapter = open.id;
+  $('guideNav').replaceChildren(...g.chapters.map((c, i) => {
+    const b = el('button', c === open ? 'sel' : '');
+    b.append(el('small', null, String(i + 1).padStart(2, '0')), el('span', null, c.title));
+    if (c === open) b.setAttribute('aria-current', 'true');
+    b.onclick = () => { S.chapter = c.id; renderGuide(); $('guideBody').scrollTop = 0; };
+    return b;
+  }));
+  const body = $('guideBody');
+  body.replaceChildren(el('h2', null, open.title));
+  if (open.intro) body.append(el('p', 'guide-intro', open.intro));
+  for (const p of open.parts) {
+    const sec = el('section', 'guide-part' + (p.image ? '' : ' plain'));
+    if (p.image) {
+      const fig = el('figure'); const still = el('div', 'guide-pic'); setBg(still, p.image);
+      fig.append(still); if (p.caption) fig.append(el('figcaption', null, p.caption));
+      sec.append(fig);
+    }
+    const words = el('div', 'guide-words');
+    if (p.title) words.append(el('h3', null, p.title));
+    for (const para of p.text.split(/\n\s*\n/).filter(Boolean)) words.append(el('p', null, para));
+    if (p.list.length) { const ul = el('ul'); ul.append(...p.list.map((x) => el('li', null, x))); words.append(ul); }
+    sec.append(words); body.append(sec);
+  }
+  const at = g.chapters.indexOf(open);
+  if (at < g.chapters.length - 1) {
+    const n = el('button', 'ghost guide-next', `Next: ${g.chapters[at + 1].title}`);
+    n.onclick = () => { S.chapter = g.chapters[at + 1].id; renderGuide(); $('guideBody').scrollTop = 0; };
+    body.append(n);
+  }
+}
+// ---------- the launcher's own update (T-643) ----------
+function renderSelfUpdate() {
+  const u = S.self || {}; const b = $('selfUpdate');
+  b.hidden = !(u.ready || u.needsInstaller);
+  if (u.ready) {
+    b.textContent = `Launcher ${u.ready} ready: restart`;
+    b.title = 'The new launcher is already downloaded. It also starts by itself the next time you open the launcher.';
+    b.onclick = async () => { const r = await api.launcherRestart(); if (!r.ok) toast('Not now', r.error, 'err'); };
+  } else if (u.needsInstaller) {
+    b.textContent = `Get launcher ${u.needsInstaller}`;
+    b.title = 'This one needs the full installer once.';
+    b.onclick = () => api.openExternal(S.config.repoWeb + '/releases/latest');
+  }
+}
+async function checkLauncher() {
+  const b = $('actLauncher'); b.disabled = true;
+  const r = await api.launcherCheck(); b.disabled = false;
+  if (!r.ok) return toast('Could not check', r.error, 'err');
+  S.self = r.value; renderSelfUpdate();
+  if (r.value.ready) toast('Launcher update ready', `Restart the launcher to use ${r.value.ready}.`, 'ok');
+  else if (!r.value.needsInstaller) toast('Launcher up to date', `You have launcher ${S.version}.`, 'ok');
 }
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = reducedMotion.matches;
@@ -716,6 +778,7 @@ function wire() {
   document.querySelectorAll('[data-goto]').forEach((t) => t.onclick = () => go(t.dataset.goto));
   document.querySelectorAll('[data-win]').forEach((b) => b.onclick = () => api.win(b.dataset.win));
   $('checkBtn').onclick = () => checkUpdates(false);
+  $('actLauncher').onclick = checkLauncher;
   $('heroPause').onclick = () => setPaused(!paused);
   reducedMotion.onchange = () => setPaused(reducedMotion.matches);
   document.addEventListener('visibilitychange', syncPreview);
@@ -901,7 +964,7 @@ function applyDemo(kind) {
   const r = await api.boot();
   if (!r.ok) { toast('Launcher error', r.error, 'err'); return; }
   const b = r.value;
-  Object.assign(S, { config: b.config, settings: b.settings, status: b.status, feed: b.feed, version: b.version, demo: b.demo });
+  Object.assign(S, { config: b.config, settings: b.settings, status: b.status, feed: b.feed, guide: b.guide, version: b.version, demo: b.demo });
   syncGame();
   $('tagline').textContent = b.config.tagline || '';
   S.bundledVideo = b.bundledVideo;
@@ -909,6 +972,10 @@ function applyDemo(kind) {
   syncPlaytime();
   renderAll(); renderNews(); requestAnimationFrame(heroTick);
   if (S.demo) { applyDemo(S.demo); return; }
+  api.on('feed', (f) => { S.feed = f; renderNews(); });
+  api.on('guide', (g) => { S.guide = g; renderGuide(); });
+  api.on('launcherUpdate', (u) => { S.self = u; renderSelfUpdate(); });
+  api.ready();
   window.addEventListener('focus', checkIfDue);
   window.addEventListener('focus', () => {
     syncPlaytime();

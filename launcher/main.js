@@ -8,10 +8,16 @@ const { Readable } = require('stream');
 const { GameManager } = require('./src/manager');
 const graphics = require('./src/graphics');
 const playtime = require('./src/playtime');
+const liveFiles = require('./src/live');
+const { News } = require('./src/news');
 
 const ROOT = __dirname;
+// T-643: boot.js says which launcher this is, the installed one or a downloaded newer one
+const SELF = global.czLauncher || { root: ROOT, version: liveFiles.versionOf(ROOT), live: false, bundledRoot: ROOT };
+const INSTALLED_ROOT = SELF.bundledRoot;
 const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
-const BUNDLED_FEED = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'feed.json'), 'utf8')); } catch (_) { return null; } })();
+const bundledJson = (name) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, name), 'utf8')); } catch (_) { return null; } };
+const BUNDLED_FEED = bundledJson('feed.json');
 // One feature is available even on a fresh machine. An LFS pointer is not playable.
 const FEATURE = 'launcher/media/merge/T-632.mp4';
 const featureFile = path.join(app.isPackaged ? process.resourcesPath : ROOT, FEATURE.slice('launcher/'.length));
@@ -60,6 +66,30 @@ function bringBack() { if (win && !win.isDestroyed()) { if (win.isMinimized()) w
 const emit = (ch, payload) => { if (ch === 'game' && payload && payload.state === 'failed') bringBack(); send(ch, payload); };
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const mgr = new GameManager({ dataDir: DATA_DIR, config: CONFIG, getSettings: () => settings, emit });
+
+// ---------- live news and the launcher's own updates (T-643) ----------
+// Both always follow master, whatever channel the game is on. CZ_LAUNCHER_BASE is for tests on this machine only.
+const TEST_BASE = /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.CZ_LAUNCHER_BASE || '') ? process.env.CZ_LAUNCHER_BASE : '';
+const RAW = TEST_BASE || CONFIG.repoWeb.replace('https://github.com/', 'https://raw.githubusercontent.com/') + '/master';
+const RELEASES = CONFIG.repoWeb + '/releases/download/';
+const news = new News({ dataDir: DATA_DIR, base: RAW, log: (m) => mgr.log(m) });
+const live = new liveFiles.Live({ dataDir: DATA_DIR, base: RAW + '/launcher', running: { root: SELF.root, version: SELF.version },
+  electron: process.versions.electron, log: (m) => mgr.log(m) });
+const ONLINE = !CAPTURE && !DEMO;
+/** The feed that shows: master's own for the stable channel, else the channel's. */
+const currentFeed = () => (ONLINE && mgr.channel.branch === 'master' && news.cached('feed.json')) || mgr.feed;
+const currentGuide = () => (ONLINE && news.cached('guide.json')) || bundledJson('guide.json');
+let lastLive = 0;
+async function refreshLive(force) {
+  if (!ONLINE || (!force && Date.now() - lastLive < 4 * 60 * 1000)) return;
+  lastLive = Date.now();
+  const [feed, guide] = await Promise.all([news.refresh('feed.json'), news.refresh('guide.json')]);
+  if (feed) send('feed', currentFeed());
+  if (guide) send('guide', currentGuide());
+  const before = live.ready;
+  const st = await live.update();
+  if (force || st.ready !== before || st.needsInstaller) send('launcherUpdate', st);
+}
 
 // One launcher at a time: a second start focuses the first.
 if (!CAPTURE && !app.requestSingleInstanceLock()) { app.quit(); }
@@ -124,25 +154,36 @@ function openExternal(url) {
 }
 
 app.whenReady().then(async () => {
-  protocol.handle('game', (req) => {
+  protocol.handle('game', async (req) => {
     const u = new URL(req.url);
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
     if (u.host === 'media' && rel === bundledVideo) return serveVideo(featureFile, req.headers.get('range'));
+    if (u.host === 'clip') {   // a clip published as a release file: streamed, never Git LFS
+      if (!/^[\w\-.]+\/[\w\-.]+\.(mp4|webm)$/i.test(rel) || rel.includes('..')) return new Response('not found', { status: 404 });
+      const range = req.headers.get('range');
+      return net.fetch(RELEASES + rel, range ? { headers: { Range: range } } : {});
+    }
     const base = path.resolve(settings.installDir);
     const file = path.resolve(base, rel);
     const inside = file.startsWith(base + path.sep);
     if (inside && u.host === 'media' && /\.(mp4|webm)$/i.test(file) && file.startsWith(path.join(base, 'launcher', 'media') + path.sep) && fs.existsSync(file)) {
       return serveVideo(file, req.headers.get('range'));
     }
-    if (!inside || !/\.(png|jpe?g|webp|gif|svg)$/i.test(file) || !fs.existsSync(file)) {
-      return new Response('not found', { status: 404 });
+    if (u.host === 'img' && inside && /\.(png|jpe?g|webp|gif|svg)$/i.test(file)) {
+      if (fs.existsSync(file)) return net.fetch(pathToFileURL(file).toString());
+      if (News.isPicture(rel)) {   // not in the game yet: the installed launcher's copy, else master's
+        const own = path.join(INSTALLED_ROOT, rel.slice('launcher/'.length));
+        const got = fs.existsSync(own) ? own : ONLINE ? await news.picture(rel) : null;
+        if (got) return net.fetch(pathToFileURL(got).toString());
+      }
     }
-    return net.fetch(pathToFileURL(file).toString());
+    return new Response('not found', { status: 404 });
   });
   // Local build information and notes should work with auto-check disabled.
   if (!CAPTURE && mgr.isInstalled()) await mgr.detectGit().catch(() => null);
   await mgr.loadFeed(BUNDLED_FEED).catch(() => {});
   createWindow();
+  if (ONLINE) setInterval(() => { if (settings.autoCheck) refreshLive(); }, 5 * 60 * 1000);
 });
 app.on('window-all-closed', () => { mgr.cancel(); app.quit(); });
 
@@ -155,18 +196,32 @@ const handle = (ch, fn) => ipcMain.handle(ch, async (_e, ...a) => {
 
 handle('boot', async () => ({
   config: { productName: CONFIG.productName, subtitle: CONFIG.subtitle, tagline: CONFIG.tagline, repoWeb: CONFIG.repoWeb, installSizeGB: CONFIG.installSizeGB },
-  version: app.getVersion(),
+  version: SELF.version,
   bundledVideo,
   settings,
   status: await mgr.status(),
-  feed: mgr.feed,
+  feed: currentFeed(),
+  guide: currentGuide(),
   demo: DEMO || null,
 }));
 handle('status', () => mgr.status());
 handle('requirements', () => mgr.requirements());
-handle('feed', async () => mgr.feed);
+handle('feed', async () => currentFeed());
+// the page is up and talking: this launcher is good, and it may look for what is new
+handle('ready', async () => {
+  if (SELF.live) liveFiles.confirm(DATA_DIR, SELF.version);
+  if (settings.autoCheck) refreshLive(true);
+});
+handle('launcherStatus', () => live.status());
+handle('launcherCheck', async () => { lastLive = 0; await refreshLive(true); return live.status(); });
+handle('launcherRestart', () => {
+  if (mgr.status && mgr.busy) throw new Error('The launcher is still working on the game. Try again when it is done.');
+  app.releaseSingleInstanceLock();
+  app.relaunch(process.env.PORTABLE_EXECUTABLE_FILE ? { execPath: process.env.PORTABLE_EXECUTABLE_FILE } : undefined);
+  app.exit(0);
+});
 handle('patchNotes', () => mgr.patchNotes());
-handle('check', async () => { const r = await mgr.checkForUpdate(); return { ...r, feed: mgr.feed }; });
+handle('check', async () => { refreshLive(); const r = await mgr.checkForUpdate(); return { ...r, feed: currentFeed() }; });
 handle('install', () => mgr.install());
 handle('update', () => mgr.update());
 handle('repair', () => mgr.repair());
