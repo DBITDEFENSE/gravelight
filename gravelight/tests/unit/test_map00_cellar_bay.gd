@@ -72,7 +72,8 @@ func test_power_prices_and_cap_are_unchanged() -> void:
 	var perks: Dictionary = GLData.table("perks")
 	assert_eq(int(perks["perks"]["skyhook_sekt"]["cost"]), 2500, "Skyhook Sekt's price")
 	assert_eq(int(perks["perks"]["magpie_mead"]["cost"]), 3000, "Magpie Mead's price")
-	assert_eq(int(perks["cap"]), 6, "the cap stays six")
+	assert_eq(int(perks["classic_cap"]), 4, "classic rules keep four")
+	assert_eq(int(perks["cap"]), 0, "no limit otherwise (T-637)")
 	for id: String in BAY_PERKS:
 		assert_true(PerkManager.needs_power(StringName(id)), "%s runs off the cellar lever" % id)
 
