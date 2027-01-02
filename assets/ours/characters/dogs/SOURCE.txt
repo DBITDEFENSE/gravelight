@@ -1,0 +1,9 @@
+Title: The dogs: Bruno the shepherd, the Totenhund, the Hoellenhund (models, color, normals, gloss, fur)
+Authors: the GRAVELIGHT team
+Source: four reference pictures of each dog and a raw scan-like mesh of it were generated for this game on 1 January 2027 with the owner's Higgsfield account (image models Nano Banana 3 and Seedream 5.5, 3D model Hunyuan3D 3.1); thinned, unwrapped, baked, cut, rigged, furred and given its gear by tools_src/blender/characters/dogs/build_dogs.py (DECISIONS T-644). AI-generated source material: name it in the store page's AI disclosure.
+License: CC0 1.0 Universal (original work of the GRAVELIGHT project, dedicated to the public domain)
+Credit line: none needed (original work)
+Format: GLB (skinned) and PNG maps
+Downloaded: 2027-01-01
+Files used: bruno/, totenhund/, hoellenhund/
+Game use: DogMesh, DogRig (Bruno, the dead dogs, the Hoellenhund)

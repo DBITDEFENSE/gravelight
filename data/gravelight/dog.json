@@ -4,6 +4,22 @@
   "follow_m": 2.4, "leash_m": 32.0, "sense_m": 12.0, "bite_every_s": 1.0, "bite_m": 1.5,
   "fetch": ["resupply", "double_scrip", "fortify", "deaths_door", "blackout"], "fetch_after_s": 14.0,
   "howl_m": 7.0, "howl_s": 25.0, "howl_stun_s": 3.0, "howl_min": 3,
+  "tricks": {
+    "_doc": "T-644: what he can be asked to do (hold the gesture key beside him: DogTricks poses him). He knows the first `known`; each round his master lives through with him he learns the next, and it stays on the profile. s: its length. treat: Scrip to his master for the first trick of a round.",
+    "known": 4, "near_m": 4.5, "treat": 50, "quiet_m": 9.0,
+    "list": [
+      {"id": "sit", "name": "Sit", "s": 3.0},
+      {"id": "give", "name": "Shake hands", "s": 3.6},
+      {"id": "speak", "name": "Speak", "s": 2.8},
+      {"id": "down", "name": "Lie down", "s": 3.4},
+      {"id": "spin", "name": "Spin", "s": 1.9},
+      {"id": "roll", "name": "Roll over", "s": 2.9},
+      {"id": "bow", "name": "Take a bow", "s": 2.8},
+      {"id": "beg", "name": "Beg", "s": 3.6},
+      {"id": "play_dead", "name": "Play dead", "s": 4.2},
+      {"id": "flip", "name": "Backflip", "s": 1.55}
+    ]
+  },
   "levels": [
     {"title": "", "price": 0, "speed": 5.6, "bite": 0.35, "boss": 120},
     {"title": "Collar and bell", "text": "bites harder, runs faster", "price": 1500, "speed": 6.2, "bite": 0.55, "boss": 250},

@@ -13,12 +13,14 @@ static var capturing: bool = false
 
 const KIND_GESTURE: String = "gesture"
 const KIND_CHAT: String = "quick_chat"
+const KIND_DOG: String = "dog"          # T-644: the gesture key beside your own dog
 
 var social: SquadSocial = null
 var state: BotCommandState = null
 var kind: String = ""
 var ids: Array[StringName] = []
 var _canvas: Wheel = null
+var _dog: FarmDog = null
 
 
 func _init() -> void:
@@ -50,6 +52,8 @@ static func slots_for(wheel_kind: String, identity: Dictionary) -> Array[StringN
 
 ## The label a slot shows.
 static func label_of(wheel_kind: String, id: String) -> String:
+	if wheel_kind == KIND_DOG:
+		return str(DogTricks.row(id).get("name", id))
 	var r: Dictionary = Cosmetics.row(wheel_kind, id)
 	return str(r.get("name", r.get("text", id)))
 
@@ -80,9 +84,10 @@ func _input(event: InputEvent) -> void:
 			continue
 		if event.is_action_pressed(act, false, true) and not is_open():
 			if _can_open():
-				open(str(pair[1]))
+				_dog = FarmDog.beside((social.map as MapRoot).player) if act == &"gesture_wheel" else null
+				open(KIND_DOG if _dog != null else str(pair[1]))
 			return
-		if is_open() and kind == str(pair[1]) and event.is_action_released(act, true):
+		if is_open() and (kind == str(pair[1]) or kind == KIND_DOG and act == &"gesture_wheel") and event.is_action_released(act, true):
 			confirm()
 			return
 	if is_open() and event is InputEventMouseMotion:
@@ -106,12 +111,12 @@ func _process(_delta: float) -> void:
 
 ## True when the wheel is open but the key that opened it is no longer held.
 func key_up() -> bool:
-	var act: StringName = &"gesture_wheel" if kind == KIND_GESTURE else &"quick_chat"
+	var act: StringName = &"gesture_wheel" if kind != KIND_CHAT else &"quick_chat"
 	return is_open() and InputMap.has_action(act) and not Input.is_action_pressed(act)
 
 
 func open(wheel_kind: String) -> bool:
-	var list: Array[StringName] = slots_for(wheel_kind, social.my_identity())
+	var list: Array[StringName] = FarmDog.known_ids() if wheel_kind == KIND_DOG else slots_for(wheel_kind, social.my_identity())
 	if list.is_empty():
 		return false
 	kind = wheel_kind
@@ -143,7 +148,10 @@ func confirm() -> void:
 	if pick == &"" or social == null:
 		return
 	AudioDirector.play_2d("ui_confirm", -6.0, 0.0)
-	if k == KIND_GESTURE:
+	if k == KIND_DOG:
+		if is_instance_valid(_dog):
+			_dog.request_trick(String(pick))
+	elif k == KIND_GESTURE:
 		social.request_gesture(String(pick))
 	else:
 		social.request_quick_chat(String(pick))
@@ -197,7 +205,7 @@ class Wheel extends Control:
 		draw_arc(c, r, 0.0, TAU, 64, Color(0.93, 0.89, 0.8, 0.5), 2.0)
 		draw_arc(c, gap, 0.0, TAU, 32, Color(0.93, 0.89, 0.8, 0.5), 2.0)
 		if font != null:
-			var t: String = "GESTURES" if wheel.kind == SquadWheel.KIND_GESTURE else "QUICK CHAT"
+			var t: String = {SquadWheel.KIND_GESTURE: "GESTURES", SquadWheel.KIND_DOG: str(FarmDog.table()["name"]).to_upper()}.get(wheel.kind, "QUICK CHAT")
 			var tw: float = font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 			draw_string(font, c + Vector2(-tw * 0.5, 5.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.93, 0.89, 0.8, 0.8))
 		var pv: Vector2 = wheel.state.pointer / maxf(1.0, wheel.state.radius) * (r - 12.0)
