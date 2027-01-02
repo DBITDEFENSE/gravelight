@@ -126,6 +126,7 @@ static func _navigation(root: Node3D, valley: Node3D, bits: Dictionary, adj: Dic
 	# The Inn previously had no adjacency filter. Preserve that within its
 	# borders, including the runtime Deep, without spawning across the valley.
 	var inn: Array[StringName] = [&"GROUNDS", &"GALLERIES", &"WORKINGS", &"BOTTOM"]
+	inn.append_array(HollowTheater.ZONES)
 	for node: Node in root.get_node("Gameplay").get_children():
 		if node is ZoneVolume or node is ZombieSpawn:
 			var zone: StringName = node.get("zone_id")

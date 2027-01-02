@@ -4,6 +4,7 @@ Keep the original GLB node hierarchy, materials and external atlas references.
 import json
 from pathlib import Path
 import struct
+import sys
 import bpy
 import bmesh
 import numpy as np
@@ -97,8 +98,11 @@ def reduce_glb(path, target):
     return triangles
 
 
-report = {}
-for wid in ('type100','thompson','m1_garand','kar98k','ashlight','totenglocke','elmsfeuer','lodestone'):
+IDS = ('type100','thompson','m1_garand','kar98k','ashlight','totenglocke','elmsfeuer','lodestone','undertow','moon_sickle','suncatcher')
+picked = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else IDS     # blender ... -- ashlight undertow
+file = HERE/'reports/world.json'
+report = json.loads(file.read_text()) if file.exists() else {}
+for wid in picked:
     report[wid] = reduce_glb(ROOT/DB[wid]['glb'][6:],5200)
     print(wid, report[wid])
-(HERE/'reports/world.json').write_text(json.dumps(report,indent=1)+'\n')
+file.write_text(json.dumps(report,indent=1)+'\n')

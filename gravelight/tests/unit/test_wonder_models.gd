@@ -5,12 +5,13 @@ extends GutTest
 ## same as with the greybox), the part drivers follow the holder's state, and the Siren Gramophone's world model has
 ## its moving parts while its gameplay body is unchanged.
 
-const WONDER: Array[String] = ["ashlight", "totenglocke", "elmsfeuer", "lodestone"]
+const WONDER: Array[String] = ["ashlight", "totenglocke", "elmsfeuer", "lodestone", "undertow", "moon_sickle", "suncatcher"]   # (T-646: all seven)
 ## Parts each model must carry (the holder's or WonderLook's drivers move them).
 const PARTS: Dictionary = {"ashlight": ["Mag", "Needle", "Halo"], "totenglocke": ["Bell", "Crank", "Hammer", "Pawl", "Runes"],
-	"elmsfeuer": ["Crank", "Dial", "Arc", "Orb"], "lodestone": ["Sphere", "Cradle", "Coil", "Corona"]}
+	"elmsfeuer": ["Crank", "Dial", "Arc", "Orb"], "lodestone": ["Sphere", "Cradle", "Coil", "Corona"],
+	"undertow": ["Chain", "Gauge", "Glow", "Harpoon", "Pump", "Trigger"], "moon_sickle": ["Rocket", "Mag"], "suncatcher": ["Dial", "Mag"]}
 ## The Crucible-only parts (hidden on the base weapon).
-const CRUCIBLE: Dictionary = {"ashlight": "Halo", "totenglocke": "Runes", "elmsfeuer": "Orb", "lodestone": "Corona"}
+const CRUCIBLE: Dictionary = {"ashlight": "Halo", "totenglocke": "Runes", "elmsfeuer": "Orb", "lodestone": "Corona", "undertow": "Glow"}
 
 var _p: Player
 
@@ -42,7 +43,7 @@ func test_wonder_weapons_are_ours_and_mapped() -> void:
 	for id: String in WONDER:
 		var e: Dictionary = WeaponGLB.entry(StringName(id))
 		assert_eq(str(e.get("source", "")), "ours", id + " is our own model")
-		assert_true(str(e.get("glb", "")).begins_with("res://assets/ours/wonder/"), id + " GLB under assets/ours/wonder")
+		assert_true(str(e.get("glb", "")).begins_with("res://assets/ours/"), id + " GLB under assets/ours")
 		assert_true(WeaponGLB.wants(StringName(id)), id + " goes to the GLB path")
 		assert_true(WeaponGLB.fit_for(StringName(id)).has("wonder"), id + " has its model_fit wonder block")
 	var g: Dictionary = (WeaponGLB.models().get("extras", {}) as Dictionary).get("gramophone", {})
@@ -80,7 +81,8 @@ func test_every_wonder_builds_with_the_contract_and_its_parts() -> void:
 				if mat != null:
 					kinds[mat.shader.resource_path.get_file()] = true
 		assert_true(kinds.has("wonder_body.gdshader"), id + " body in wonder_body")
-		assert_true(kinds.has("wonder_glow.gdshader"), id + " has glowing surfaces")
+		if id != "undertow":   # (its light is painted into the body)
+			assert_true(kinds.has("wonder_glow.gdshader"), id + " has glowing surfaces")
 		m.free()
 
 
@@ -116,9 +118,10 @@ func test_crucible_is_material_and_parts_only() -> void:
 			var ma: MeshInstance3D = WonderLook._first_mesh(a.get_node(part))
 			var mb: MeshInstance3D = WonderLook._first_mesh(b.get_node(part))
 			assert_eq(ma.mesh, mb.mesh, "%s %s: the same mesh in the Crucible version" % [id, part])
-		var cp: String = CRUCIBLE[id]
-		assert_false((a.get_node(cp) as Node3D).visible, "%s: %s hidden on the base weapon" % [id, cp])
-		assert_true((b.get_node(cp) as Node3D).visible, "%s: %s shown on the Crucible version" % [id, cp])
+		if CRUCIBLE.has(id):
+			var cp: String = CRUCIBLE[id]
+			assert_false((a.get_node(cp) as Node3D).visible, "%s: %s hidden on the base weapon" % [id, cp])
+			assert_true((b.get_node(cp) as Node3D).visible, "%s: %s shown on the Crucible version" % [id, cp])
 		assert_not_null(b.get_node_or_null("Nachtglow"), id + " upgraded glow light")
 		a.free()
 		b.free()

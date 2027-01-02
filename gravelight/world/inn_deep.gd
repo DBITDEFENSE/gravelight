@@ -36,6 +36,7 @@ var below := false
 const Bell := preload("res://gravelight/world/deep_bell.gd")
 var bells: Array[Node3D] = []
 var last_task := ""
+var last_head := "THE DROWNED BELL"
 var quest_hint: Label
 var gate: BuyDoor
 const Wall := preload("res://gravelight/world/blast_wall.gd")
@@ -64,12 +65,15 @@ var snatch: Node = null
 var body: Node = null
 var was_lit := false
 var dying := {}
+## T-639: the theatre that opens off the Tally Room and the galleries (null: this match has none).
+var theater: HollowTheater = null
 
 func _ready() -> void:
 	map = get_parent() as MapRoot
 	gate = map.get_node("Gameplay/Door_Krypta") as BuyDoor
 	var rail := Line.config()
 	gen.rail = rail.enabled
+	gen.mouths = HollowTheater.mouths()
 	gen.generate(self, ROUTES)
 	_water = gen.groups[Vector3(10,-10,18)].get_node("Brine").material_override
 	Generator.Detail.crypt(self)
@@ -287,6 +291,7 @@ func wayfinding() -> void:
 		[Vector3(18,-10,10), 0, "OSSUARY  /  EXIT"],
 		[Vector3(18,-10,10), 180, "CACHE"],
 		[Vector3(2,-10,18), -90, "CISTERN"],
+		[Vector3(2,-10,18), 90, "THE HOLLOW THEATER"],
 		[Vector3(2,-19,18), 0, "PUMP HALL"],
 		[Vector3(2,-19,18), -90, "II   SIDINGS"],
 		[Vector3(2,-19,10), -90, "SURVEY  /  WINZE"],
@@ -294,6 +299,8 @@ func wayfinding() -> void:
 		[Vector3(18,-19,10), -90, "III   LAST SHAFT"],
 		[Vector3(18,-19,10), 90, "PUMP HALL"],
 	]:
+		if row[2] == "THE HOLLOW THEATER" and gen.mouths.is_empty():
+			continue
 		var anchor := Node3D.new()
 		gen.groups[row[0]].add_child(anchor)
 		anchor.rotation_degrees.y = row[1]
@@ -528,12 +535,17 @@ func _process(delta: float) -> void:
 		return
 	below = entering
 	var pid := map.player.player_id
-	var task := Bell.task(pid) if below else ""
-	if task != last_task:
-		if task.is_empty() and below:
+	var inside := theater != null and theater.holds(at)   # (the theatre keeps its own light, and its own story on the line)
+	var task := ""
+	if below:
+		task = theater.task() if inside else Bell.task(pid)
+	var head := "THE WINTER KING" if inside else "THE DROWNED BELL"
+	if task != last_task or head != last_head:
+		if task.is_empty() and below and head == last_head and not inside:
 			say("The Drowned Bell  /  Totenglocke claimed")
 		last_task = task
-		quest_hint.text = "THE DROWNED BELL    /    " + task
+		last_head = head
+		quest_hint.text = head + "    /    " + task
 		quest_hint.size = quest_hint.get_minimum_size()
 		quest_hint.position.x = roundf((get_viewport().get_visible_rect().size.x - quest_hint.size.x) * 0.5)
 	quest_hint.visible = below and not task.is_empty() and map.player.carry == null and not map.player.downed and not GameState.input_blocked
@@ -542,13 +554,13 @@ func _process(delta: float) -> void:
 		if bell.visible:
 			bell.refresh(pid)
 	var now := Time.get_ticks_msec()*0.001
-	local_lamp.visible = below
+	local_lamp.visible = below and not inside
 	local_lamp.position = map.player.camera.global_position + Vector3.UP*0.51
 	for centre: Vector3 in gen.groups:
 		var cell: Node3D = gen.groups[centre]
 		# Long drifts have an uninterrupted sight line. Keep the active floor
 		# closed at its far end and reveal both landings during a ride.
-		var in_range := below and absf(centre.y-at.y)<5
+		var in_range := below and absf(centre.y-at.y)<5 and (not inside or theater.sees_out(at))
 		if riding:
 			var ends: Array = _routes[map.player.carry.route]
 			in_range = centre.y == ends[0].y or centre.y == ends[1].y
@@ -656,6 +668,8 @@ func floor_plan(base: MapData) -> MapData:
 			"label":tonic["name"],"price":tonic["cost"],"data":{"perk_id":"mole_rat_rum"}})
 	if gallery != null:
 		line.paint(md)
+	if theater != null:
+		theater.chart(md)
 	return md
 
 func say(words: String) -> void:

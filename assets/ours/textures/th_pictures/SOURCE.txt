@@ -1,0 +1,9 @@
+Title: th_pictures (six portraits with their faces cut out, the stage's painted night, three playbills)
+Authors: the GRAVELIGHT team
+Source: painted for this game. The six portraits and the night sky were generated on 1 January 2027 with the owner's Higgsfield account (Nano Banana 3; kept in tools_src/blender/world/theater_paintings/), then aged and cut by tools/make_theater_pictures.py (DECISIONS T-642); the playbills are drawn by the same script. AI-generated source material: name it in the store page's AI disclosure.
+License: CC0 1.0 Universal (original work of the GRAVELIGHT project, dedicated to the public domain)
+Credit line: none needed (original work)
+Format: PNG, sRGB (the bills with alpha)
+Downloaded: n/a (generated 2027-01-01)
+Files used: textures/*.png
+Game use: The Hollow Theater (gravelight/world/theater/hollow_theater.gd)

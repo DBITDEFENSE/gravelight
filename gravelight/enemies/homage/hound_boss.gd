@@ -49,7 +49,7 @@ func _ready() -> void:
 			fx.stomp(at))
 	var b: Array = [[&"torso", Vector3(0.8, 0.95, 1.0), Vector3(0, 1.2, -0.35)], [&"torso", Vector3(0.7, 0.85, 1.0), Vector3(0, 1.3, 0.6)], [&"legs", Vector3(0.75, 0.8, 1.6), Vector3(0, 0.4, 0.05)]]
 	for h: int in 3:
-		var p: Vector3 = DogMesh.head_xf("hound", h) * DogMesh.head_point(0.08, 0.0, 0.0) * BIG
+		var p: Vector3 = DogMesh.head_xf("hound", h) * DogMesh.head_point("hound", 0.08, 0.0, 0.0) * BIG
 		b.append([&"head", Vector3(0.45, 0.45, 0.62), p])
 	for r: Array in b:
 		var hb: Hitbox = Hitbox.new()
@@ -66,7 +66,7 @@ func _ready() -> void:
 	_glow.set_meta("no_dim", true)
 	_pivot.add_child(_glow)
 	for h: int in 3:
-		var e: GPUParticles3D = BossFx.emitter("embers", _pivot, DogMesh.head_xf("hound", h) * DogMesh.head_point(0.2, 0.0, -0.03) * BIG, 1.6)
+		var e: GPUParticles3D = BossFx.emitter("embers", _pivot, DogMesh.head_xf("hound", h) * DogMesh.head_point("hound", 0.2, 0.0, -0.03) * BIG, 1.6)
 		_flames.append(e)
 
 

@@ -732,6 +732,30 @@
       "map": "0",
       "text": "Pencil and red crayon on the back of a survey form, pinned to the chapel wall beside the altar with a horseshoe nail.\n\nA house with a smoking chimney sits at the top of the page. Under it the page is coloured brown all the way down, and in the brown there are tunnels like worm tracks, and one small man with a lamp walking in them. The lamp has red lines coming off it on every side. An arrow goes from the man up to the house.\n\nAcross the top, in capitals that run out of room at the edge: FOR OPA JOST SO HE CAN FIND THE WAY UP\n\nOn the back, in an old man's hand: I did.",
       "placement": "fixed"
+    },
+    {
+      "id": "INT_M0_HOLLOW_BOOK",
+      "title": "The Box Office Book",
+      "type": "DOC",
+      "map": "0",
+      "text": "A tall ruled ledger, open at its last page, the ink gone brown. A theater ticket marks the place. Translated.\n\n14 December 1926. THE WINTER KING, third night.\nStalls 412. Balcony 131. Boxes, four of six.\nSnow on the road, and still they came. Two sleighs from the lower town.\nRefunds: one. A gentleman in row K says the floor hums. Gave him row C.\nSecond act, a quarter past nine: a lady from the boxes asks if the theater stands on a stream. Told her no.\nThird act. They have asked for the house doors to be kept shut, for the draught, until the star is down.\n\nThe next line is begun and not finished: The floor is",
+      "placement": "fixed"
+    },
+    {
+      "id": "INT_M0_HOLLOW_LETTER",
+      "title": "A Letter on the Dressing Table",
+      "type": "DOC",
+      "map": "0",
+      "text": "Cream paper under a broken mirror, one corner glued down with old greasepaint. Translated.\n\nMy dear Halina,\nA full house again and my throat holds. You would laugh at the star: it is as tall as a man and comes down on four ropes, and the whole town sighs.\nProsper has dug a pit under the trap so its weight can fall further. He says the star must come down slowly or it is only a lamp. He is proud of the pit. He will not say how deep it is.\nLast night while I waited in the wings I heard it. Not the winch. Something that breathed in when we were quiet and out when they clapped.\nI told Prosper. He said all theaters do that.\nThree more nights, then home for Christmas. Keep my goose.\nYour Wanda",
+      "placement": "fixed"
+    },
+    {
+      "id": "INT_M0_HOLLOW_LOG",
+      "title": "The Trap Room Log",
+      "type": "DOC",
+      "map": "0",
+      "text": "An oilcloth notebook, swollen with damp, tied shut with sash cord. The last pages are in pencil, the letters very large, written without a light. Translated.\n\nOct. Broke through at eleven meters. Old workings. Salt, and air coming up warm.\nNov. Hung the counterweight in it. The star comes down like a feather now.\n14 Dec. Third act. Two lines down when the rope went slack by itself. The weight is standing on something.\n\nWe are all down here. The house came down whole, lamps and all, and nobody was hurt who sat still. They went up by my tunnels, two and two, holding coats.\nI counted four hundred and six. I sold none of the tickets but I know the number was more.\nI have stayed to get the star down. They paid to see it.\nI, then the order on the film, then let it hang. If you find this, finish the act for them.\nProsper",
+      "placement": "fixed"
     }
   ]
 }

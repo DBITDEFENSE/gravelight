@@ -1,11 +1,9 @@
-Title: Totenglocke (Opitz's bell cannon, built from the Map 1 parts)
-Author: GRAVELIGHT project (modelled in-house by tools_src/blender/wonder/totenglocke.py, T-090)
-Source: this repository (tools_src/blender/wonder/totenglocke.py + wonder_lib.py)
-License: Ours (original work, in-house)
+Title: Totenglocke (the bell that is carried)
+Authors: the GRAVELIGHT team
+Source: designed and first modelled by us (tools_src/blender/wonder/totenglocke.py). On 1 and 2 January 2027 a blueprint of that model (gravelight/tools_src/wonder_sheet.gd) was painted as five photoreal views (Seedream 5.5) and a raw solid was made from them (Hunyuan 3D v3.1), both with the owner's Higgsfield account; fitted over our model, cut into its moving parts, thinned, unwrapped and baked by tools_src/blender/wonder/hunyuan.py (DECISIONS T-646). Glass, fluid, light, gauges and needles are our own geometry. AI-generated source material: name it in the store page's AI disclosure.
+License: Ours (original GRAVELIGHT work)
 Credit line: none needed
-Format: GLB (Blender 5.1.2 export, external PNG textures): nodes Bell, Body, Crank, Hammer, Pawl, Runes; 21214 tris; baked PBR set 2048px (albedo, normal OpenGL, ORM)
-Downloaded: n/a (generated 2026-10-26 by Claude for Devin Blair)
-Files used: model.glb, textures/totenglocke_albedo.png, textures/totenglocke_normal.png, textures/totenglocke_orm.png
-Game use: first-person wonder weapon (gravelight/weapons/weapon_glb.gd + wonder_look.gd)
-
-UPDATE 48. GRAVELIGHT reduced the original mesh for world.glb using tools_src/blender/guns/world.py in Blender 5.1.2. It shares the original materials, textures, attribution and licence.
+Format: GLB (Blender 5.1.2 export, external PNG textures): nodes Bell, Body, Crank, Hammer, Pawl, Runes; 29954 tris; baked PBR set 2048px (albedo, normal OpenGL, ORM)
+Downloaded: 2027-01-02
+Files used: model.glb, world.glb (the same by tools_src/blender/guns/world.py, about 5200 tris), textures/totenglocke_albedo.png, textures/totenglocke_normal.png, textures/totenglocke_orm.png
+Game use: first-person and world model of the wonder weapon (gravelight/weapons/weapon_glb.gd + wonder_look.gd)

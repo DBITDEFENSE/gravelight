@@ -41,6 +41,11 @@ let launch;
 ipcMain.handle('play', (_, opts) => { launch = opts; return { ok: false, error: 'test response' }; });
 const opened = [];
 ipcMain.handle('openExternal', (_, url) => { opened.push(url); return ok(null); });
+let readies = 0;
+ipcMain.handle('ready', () => { readies++; return ok(null); });
+let restarts = 0;
+ipcMain.handle('launcherRestart', () => { restarts++; return ok(null); });
+ipcMain.handle('launcherCheck', () => ok({ version: 'test', ready: null, needsInstaller: null }));
 let checks = 0;
 ipcMain.handle('check', () => { checks++; status.remote = '7654321'; status.updateAvailable = true; return ok({ feed }); });
 ipcMain.handle('feed', () => ok(feed));
@@ -113,6 +118,20 @@ async function test() {
   await run("$('playBtn').click()");
   await wait("$('playText').textContent === 'PLAY' && " + thumbShows(coverFile));
   // Social: the accounts open in the browser, a clip plays in a vertical player
+  // T-643: the page reports that it is up; news, the guide and a new launcher arrive while it is open
+  assert.equal(readies, 1);
+  assert.equal(await run("$('selfUpdate').hidden && document.querySelector('.tab[data-view=guide]').hidden"), true);
+  w.webContents.send('guide', { chapters: [{ title: 'One', intro: 'i', parts: [{ title: 'p', text: 'a\n\nb', list: ['x'] }] }, { title: 'Two', parts: [{ text: 'c' }] }] });
+  w.webContents.send('launcherUpdate', { version: 'test', ready: '9.9.9' });
+  await new Promise(r => setTimeout(r, 150));
+  assert.equal(await run("!$('selfUpdate').hidden && $('selfUpdate').textContent.includes('9.9.9')"), true);
+  await run("$('selfUpdate').click()");
+  assert.equal(restarts, 1);
+  await run("document.querySelector('.tab[data-view=guide]').click()");
+  assert.equal(await run("$('guideNav').children.length + '|' + $('guideBody').querySelector('h2').textContent + '|' + $('guideBody').querySelectorAll('.guide-words p').length"), '2|One|2');
+  await run("$('guideBody').querySelector('.guide-next').click()");
+  assert.equal(await run("$('guideBody').querySelector('h2').textContent"), 'Two');
+  w.webContents.send('launcherUpdate', { version: 'test', ready: null, needsInstaller: null });
   const social = Feed.social(feed, status.channel.id);
   await run("document.querySelector('.tab[data-view=social]').click()");
   assert.equal(await run("$('view-social').classList.contains('active') && !document.querySelector('.tab[data-view=social]').hidden"), true);

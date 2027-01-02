@@ -715,12 +715,12 @@
    ],
    "sight_rear": [
     0,
-    0.0985,
+    0.0945,
     0.026
    ],
    "sight_front": [
     0,
-    0.0985,
+    0.0965,
     -0.292
    ],
    "sights_on": "root",
@@ -801,14 +801,14 @@
     -0.47
    ],
    "sight_rear": [
-    0,
-    0.228,
+    -0.001,
+    0.2275,
     -0.205
    ],
    "sight_front": [
-    0,
-    0.228,
-    -0.452
+    -0.0022,
+    0.2296,
+    -0.4454
    ],
    "sights_on": "root",
    "sight_front_on": "Bell",
@@ -921,7 +921,7 @@
     -0.54
    ],
    "sight_rear": [
-    0,
+    0.003,
     0.1068,
     -0.002
    ],
@@ -2114,6 +2114,180 @@
      "Glow"
     ]
    }
+  },
+  "moon_sickle": {
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 0.749,
+   "sight_rear": [
+    -0.0003,
+    0.0868,
+    0.026
+   ],
+   "sight_front": [
+    0,
+    0.0868,
+    -0.385
+   ],
+   "sights_on": "root",
+   "muzzle": [
+    0,
+    0.05,
+    -0.42
+   ],
+   "left_hand": [
+    0,
+    -0.002,
+    -0.245
+   ],
+   "lh_axis": "z",
+   "lh_radius": 0.027,
+   "no_bore": true,
+   "pivots": {
+    "Mag": [
+     0,
+     -0.01,
+     -0.13
+    ],
+    "Rocket": [
+     0,
+     0.052,
+     -0.2
+    ]
+   },
+   "shader": {
+    "wear": 0.2,
+    "grime": 0.2,
+    "scratches": 0.16
+   },
+   "wonder": {
+    "crucible_parts": [],
+    "materials": {
+     "glow": {
+      "strength": 2.6,
+      "color": [
+       0.35,
+       0.8,
+       1.0
+      ],
+      "hot": [
+       0.85,
+       0.97,
+       1.0
+      ]
+     }
+    },
+    "upgraded": {
+     "energy": 1.5,
+     "shader": {
+      "patina": [
+       0.2,
+       0.3,
+       0.5,
+       0.55
+      ],
+      "patina_rough": 0.3,
+      "veins": 0.25,
+      "vein_color": [
+       0.45,
+       0.85,
+       1.0,
+       1.0
+      ]
+     }
+    }
+   },
+   "_doc": "T-646: the arms, rail and stock are the new solid; the string is light, the crescent on the rail is the part Rocket."
+  },
+  "suncatcher": {
+   "grip_native": [
+    0,
+    0,
+    0
+   ],
+   "length": 1.027,
+   "sight_rear": [
+    0,
+    0.098,
+    0.086
+   ],
+   "sight_front": [
+    0,
+    0.098,
+    -0.53
+   ],
+   "sights_on": "root",
+   "muzzle": [
+    0,
+    0.04,
+    -0.63
+   ],
+   "left_hand": [
+    0,
+    -0.004,
+    -0.255
+   ],
+   "lh_axis": "z",
+   "lh_radius": 0.03,
+   "no_bore": true,
+   "pivots": {
+    "Mag": [
+     0,
+     0,
+     -0.085
+    ],
+    "Dial": [
+     -0.092,
+     0.02,
+     0.03
+    ]
+   },
+   "shader": {
+    "wear": 0.2,
+    "grime": 0.2,
+    "scratches": 0.16
+   },
+   "wonder": {
+    "crucible_parts": [],
+    "materials": {
+     "glow": {
+      "strength": 2.8,
+      "color": [
+       1.0,
+       0.6,
+       0.16
+      ],
+      "hot": [
+       1.0,
+       0.9,
+       0.7
+      ]
+     }
+    },
+    "upgraded": {
+     "energy": 1.5,
+     "shader": {
+      "patina": [
+       0.55,
+       0.32,
+       0.1,
+       0.4
+      ],
+      "patina_rough": 0.25,
+      "veins": 0.25,
+      "vein_color": [
+       1.0,
+       0.7,
+       0.25,
+       1.0
+      ]
+     }
+    }
+   },
+   "_doc": "T-646: Dial = the mirror out to the left, clear of the sights."
   }
  }
 }

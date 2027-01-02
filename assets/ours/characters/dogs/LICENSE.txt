@@ -1,0 +1,4 @@
+Ours: original work made for GRAVELIGHT (T-644).
+
+Every file in this folder is made by tools_src/blender/characters/dogs/build_dogs.py from reference meshes generated for
+this project (SOURCE.txt says how). No third-party mesh, texture or brand is in them. CC0 1.0 Universal.

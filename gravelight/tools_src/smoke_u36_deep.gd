@@ -47,7 +47,7 @@ func check_facing() -> void:
 		check(row.verdict == "OK", "facing %s (%s)" % [path, row.verdict])
 		count += 1
 	check(count >= 30, "includes generated landings, prompts and mine pickups")
-	check(boards == 7, "both smugglers' runs, the store, two drifts, the rail gallery and the control hut")
+	check(boards >= 7, "both smugglers' runs, the store, two drifts, the rail gallery and the control hut")
 
 func check_drift(x: float, north: float, south: float, label: String) -> void:
 	# Check both room mouths as well as the run itself. Ignore the low

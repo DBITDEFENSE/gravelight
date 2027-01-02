@@ -13,6 +13,7 @@ var _greybox: Node3D
 var _panel_mat: StandardMaterial3D
 var _sign: Label3D
 var _footprint: Vector3 = Vector3(1.0, 2.0, 0.7)
+const PLATE_W: float = 0.5              # the name and price must fit this (metres)
 var _lit: MeshInstance3D          # neon tubes + lamp globe, lit
 var _unlit: MeshInstance3D        # the same glass, dark
 var _light: OmniLight3D
@@ -338,7 +339,7 @@ func _build_procedural() -> void:
 	var ss: Vector2 = lay["sign_size"]
 	var font: int = clampi(int((ss.x - 0.14) / (maxf(1.0, float(text.length())) * 0.0026)), 22, 42)
 	_sign = add_label(_greybox, text, lay["sign"], font)
-	add_label(_greybox, "%s  %d" % [d.get("name", perk_id), PerkManager.price(perk_id)], (lay["price"] as Vector3) + Vector3(0, 0, -0.035), 17, Color(1, 0.93, 0.75, 0.95))
+	fit_label(add_label(_greybox, "%s  %d" % [d.get("name", perk_id), PerkManager.price(perk_id)], (lay["price"] as Vector3) + Vector3(0, 0, -0.035), 17, Color(1, 0.93, 0.75, 0.95)), PLATE_W)
 	# moving parts
 	match shape:
 		"cabinet":
@@ -869,6 +870,7 @@ func _build_cabinet() -> bool:
 	var row := "%d Scrip"%PerkManager.price(perk_id) if joined else "%s  %d" % [d.get("name", perk_id), PerkManager.price(perk_id)]
 	var price: Label3D = add_label(art, row, (lay["price"] as Vector3) + Vector3(0, 0, -0.035), 17, Color(1, 0.93, 0.75, 0.95))
 	price.font = MenuKit.font("type")
+	fit_label(price, PLATE_W)
 	# the moving parts
 	for pn: String in ["Arm", "Bellows", "Dome", "Paws", "PompL", "PompR", "FlashL", "FlashR", "Belt", "RollerL", "RollerR", "Head",
 			"EyePlate", "Sign", "Gear", "Wheel", "Burst", "Arc", "Needle", "Coil"]:

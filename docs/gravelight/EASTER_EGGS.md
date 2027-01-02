@@ -242,6 +242,12 @@ Solo/co-op: identical.
 
 ---
 
+## 4b. MAP 0: "THE WINTER KING" (the Hollow Theater, T-641; `quests/map00_theater.json`)
+Optional and apart from Glasmacher Calling. 1. Throw the theatre's own power board. 2. Find the three film reels. 3. Run
+them in the projection booth: the picture shows four fly lines in an order dealt each match. 4. Pull the lines backstage
+in that order (a wrong one lets the star slip back). 5. Sit in the king's chair and hold the stage for 75 s. Pays 5,000 XP,
+3,000 Scrip each, and every tonic held goes up a tier.
+
 ## 5. RANDOMIZED ELEMENTS & SEEDING
 
 All randomness flows from **one per-match seed** (`GameState.match_seed`, chosen at match start, shown in the pause menu and dev console, and settable via `quest seed`). Each system derives its own RNG with `hash(match_seed, "<system>")` so a change in one system doesn't shift another's results.

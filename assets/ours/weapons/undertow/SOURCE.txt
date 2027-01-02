@@ -1,3 +1,9 @@
-License: Ours (original in-house work)
-undertow | Original Blender meshes and procedural material bakes.
-Generated with tools_src/blender/guns/armory.py and wonder/wonder_lib.py. No third party meshes or images.
+Title: Undertow (the harpoon that pulls)
+Authors: the GRAVELIGHT team
+Source: designed and first modelled by us (tools_src/blender/guns/armory.py). On 1 and 2 January 2027 a blueprint of that model (gravelight/tools_src/wonder_sheet.gd) was painted as five photoreal views (Seedream 5.5) and a raw solid was made from them (Hunyuan 3D v3.1), both with the owner's Higgsfield account; fitted over our model, cut into its moving parts, thinned, unwrapped and baked by tools_src/blender/wonder/hunyuan.py (DECISIONS T-646). Glass, fluid, light, gauges and needles are our own geometry. AI-generated source material: name it in the store page's AI disclosure.
+License: Ours (original GRAVELIGHT work)
+Credit line: none needed
+Format: GLB (Blender 5.1.2 export, external PNG textures): nodes Body, Chain, Gauge, Glow, Harpoon, Needle, Pump, Trigger; 27279 tris; baked PBR set 2048px (albedo, normal OpenGL, ORM)
+Downloaded: 2027-01-02
+Files used: model.glb, world.glb (the same by tools_src/blender/guns/world.py, about 5200 tris), textures/undertow_albedo.png, textures/undertow_normal.png, textures/undertow_orm.png
+Game use: first-person and world model of the wonder weapon (gravelight/weapons/weapon_glb.gd + wonder_look.gd)

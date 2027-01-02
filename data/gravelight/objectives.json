@@ -303,6 +303,9 @@
             {"id":"power", "when":{"flag":"deep_lit_once"}, "hint":"Follow the pipes under the tally room.", "guide":"Take the cage down and restore power in Pump Hall.", "where":"Pump Hall", "pos":[2,-19,6.6], "done":"Lit the Workings."},
             {"id":"record", "when":{"flag":"deep_record"}, "hint":"A survey mark points east through the earth.", "guide":"Blast through east of Survey and read the last page below.", "where":"The Bottom", "pos":[26,-27,8], "done":"Found the surveyor's last page."}
           ]
+        },
+        {
+          "quest": "map00_theater"
         }
       ]
     },
@@ -938,6 +941,66 @@
           },
           "nodes": [
             "FieldRadio"
+          ]
+        }
+      }
+    },
+    "map00_theater": {
+      "title": "The Winter King",
+      "steps": {
+        "s1_house": {
+          "story": "The town's theater stood over the old salt workings. On 14 December 1926, in the third act of The Winter King, the ground gave way and the whole house went down, upright, with the lamps still lit. The town filled in the street and did not speak of it. Past the Tally Room, its doors still open.",
+          "done": "The house is lit.",
+          "hint": "The old theater has a board of its own. It wants the map's power first.",
+          "guide": "Turn on the cellar power, buy the way into the Hollow Theater from the Tally Room, and pull the house breaker in the power room, east of the stage.",
+          "where": "Hollow Theater, the power room",
+          "nodes": [
+            "HouseBreaker"
+          ]
+        },
+        "s2_reels": {
+          "story": "Somebody was filming the last night. The three cans are still in the building.",
+          "done": "Found the three reels of the last night.",
+          "hint": "Three cans of film: one where the coats hang, one before a mirror, one below the stage. ({n}/3)",
+          "guide": "Reel I lies on the cloakroom counter in the lobby, Reel II on a dressing table, Reel III on the trunks at the north wall of the catacombs. ({n}/3)",
+          "where": "Lobby · Dressing rooms · Catacombs",
+          "nodes": [
+            "Reel_I",
+            "Reel_II",
+            "Reel_III"
+          ]
+        },
+        "s3_film": {
+          "story": "The projector in the booth still turns. Whatever he filmed, it was pointed at the stage.",
+          "done": "The last night ran on the painted sky.",
+          "hint": "Film wants a projector, and a projector looks down on the house.",
+          "guide": "Climb to the balcony and hold USE on the projector in the booth behind it.",
+          "where": "The projection booth, off the balcony",
+          "nodes": [
+            "Projector"
+          ]
+        },
+        "s4_lines": {
+          "story": "Four fly lines carry the Winter King's star. Prosper, the stage machinist, hauled them in an order only he knew, and the camera caught it.",
+          "done": "The star hangs over the stage again.",
+          "hint": "Watch the painted sky: the film counts for you. A wrong line and the star slips.",
+          "guide": "Read the four numerals the film shows on the backcloth, then haul the fly lines at the stage's east wall in that order.",
+          "where": "Main stage, the east wall",
+          "nodes": [
+            "Line_I",
+            "Line_II",
+            "Line_III",
+            "Line_IV"
+          ]
+        },
+        "s5_act": {
+          "story": "Prosper had sunk a pit under the stage so the star's counterweight could fall further, and broke through into the old workings. In the third act something down there took the weight. Nobody has finished the play since.",
+          "done": "The third act is played to its end.",
+          "hint": "The king's chair is empty. Whoever sits in it has to hold the stage.",
+          "guide": "Hold USE on the throne, then stay on the stage or in the auditorium for 75 seconds while the dead come. Leave for more than 12 seconds and the act stops.",
+          "where": "Main stage and auditorium",
+          "nodes": [
+            "Throne"
           ]
         }
       }

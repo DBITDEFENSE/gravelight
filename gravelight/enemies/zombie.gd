@@ -369,6 +369,7 @@ func activate(spec: Dictionary, spawn: ZombieSpawn, at_target: Player) -> void:
 	if bool(spec.get("crawler", false)) and bool(_cfg.get("can_crawl", true)):
 		_spawn_as_crawler()
 	_pivot.rotation = Vector3.ZERO
+	_gait_reset()
 	_pivot.position = Vector3.ZERO
 	_smooth_off = Vector3.ZERO
 	velocity = Vector3.ZERO
@@ -2229,6 +2230,10 @@ func _nav_move(goal: Vector3, spd: float, delta: float, repath_interval: float) 
 		dir = goal - global_position
 	dir.y = 0.0
 	spd *= frost_speed_mult()
+	var gait: bool = ZombieGait.enabled()
+	if gait:
+		_gait_begin(spd)
+		dir = _gait_weave(dir, goal)
 	var desired: Vector3 = dir.normalized() * spd if dir.length_squared() > 0.0001 else Vector3.ZERO
 	if _sidestep_t > 0.0:
 		_sidestep_t -= delta
@@ -2238,8 +2243,11 @@ func _nav_move(goal: Vector3, spd: float, delta: float, repath_interval: float) 
 		_agent.velocity = desired
 	else:
 		_safe_vel = desired
-	velocity.x = _safe_vel.x
-	velocity.z = _safe_vel.z
+	if gait:
+		desired = _gait_step(_safe_vel, desired, delta)   # T-647: what the body really tries this tick, from here on
+	else:
+		velocity.x = _safe_vel.x
+		velocity.z = _safe_vel.z
 	_apply_gravity(delta)
 	var before: Vector3 = global_position
 	move_and_slide()
@@ -2261,6 +2269,10 @@ func _nav_move(goal: Vector3, spd: float, delta: float, repath_interval: float) 
 	if _sidestep_t <= 0.0 and _corner_t <= 0.0:
 		_prog_want += desired.length() * delta
 	_prog_t += delta
+	if gait and _gait_turning:   # T-647: swinging round, not stuck: the window starts over
+		_prog_t = 0.0
+		_prog_want = 0.0
+		_prog_from = global_position
 	if _prog_t >= 0.4:
 		var got: float = Vector2(global_position.x - _prog_from.x, global_position.z - _prog_from.z).length()
 		if _prog_want > 0.6 and got < _prog_want * 0.25:
@@ -2273,9 +2285,177 @@ func _nav_move(goal: Vector3, spd: float, delta: float, repath_interval: float) 
 		_prog_t = 0.0
 		_prog_want = 0.0
 		_prog_from = global_position
+	if gait:
+		_gait_face(delta)
+		return
 	var flat: Vector3 = Vector3(velocity.x, 0, velocity.z)
 	if flat.length_squared() > 0.05:
 		_face(global_position + flat)
+
+
+# ---------------------------------------------------------------- the weight in the walk (T-647, ZombieGait)
+var _gait_v: Vector2 = Vector2.ZERO       # the body's own flat velocity: what it has worked up to (before the surge)
+var _gait_want: Vector2 = Vector2.ZERO    # the flat heading it is trying to take (unit; zero = none)
+var _gait_acc: Vector2 = Vector2.ZERO     # this tick's change of it, m/s2 (the lean)
+var _gait_tick: int = -2                  # the physics tick of the last step: a gap = something else moved the body
+var _gait_row: Dictionary = {}
+var _gait_row_mps: float = -1.0
+var _gait_norm: float = 1.0
+var _gait_phase: float = 0.0              # the stride, 0..1, from the distance covered; the legs' clock corrects it
+var _gait_seen: float = -1.0
+var _gait_crawl_phase: float = -1.0
+var _gait_k: float = 1.0                  # the surge's factor in this tick's velocity
+var _gait_turning: bool = false
+var _gait_drag: bool = false              # its clip drags a leg
+var _gait_lean: Vector2 = Vector2.ZERO    # the lean now on the Pivot (pitch, roll), radians
+var _gait_hold: float = 0.0               # a puppet: the speed its blend stands on (see _blend_speed)
+var _gait_bump_t: float = 0.0
+
+
+func _gait_begin(spd: float) -> void:
+	var tick: int = Engine.get_physics_frames()
+	if tick - _gait_tick > 1:
+		_gait_v = Vector2(velocity.x, velocity.z)   # an attack, a shove or a halt came between: on from how it moves now
+		_gait_k = 1.0
+	_gait_tick = tick
+	if absf(spd - _gait_row_mps) > 0.05:
+		_gait_row_mps = spd
+		_gait_row = ZombieGait.row(spd, ZombieGait.cfg())
+		if not _gait_drag:
+			_gait_row["limp"] = 0.0
+		if is_crawler or not has_rig() or self is Foreman or self is HomageBoss:
+			_gait_row["surge"] = float(ZombieGait.cfg().get("crawl_surge", 0.0)) if is_crawler else 0.0
+			_gait_row["surge_peak"] = 0.0
+			_gait_row["limp"] = 0.0
+		_gait_norm = ZombieGait.surge_norm(float(_gait_row["surge"]), float(_gait_row["limp"]))
+
+
+## A slow one never walks a straight line: its heading swings a few degrees either way while the way ahead is long.
+func _gait_weave(dir: Vector3, goal: Vector3) -> Vector3:
+	var deg: float = float(_gait_row["weave_deg"])
+	if deg <= 0.0 or state != State.CHASE or _sidestep_t > 0.0 or _corner_t > 0.0 or is_crawler:
+		return dir
+	var c: Dictionary = ZombieGait.cfg()
+	var most: float = float(c.get("weave_min_m", 4.0))
+	var ahead: float = minf(Vector2(dir.x, dir.z).length() * 2.0, _flat_dist(goal))
+	var k: float = smoothstep(most * 0.5, most, ahead)
+	if k <= 0.0:
+		return dir
+	var at: float = float(Engine.get_physics_frames()) * get_physics_process_delta_time() / maxf(0.1, float(c.get("weave_period_s", 3.4)))
+	return dir.rotated(Vector3.UP, deg_to_rad(deg) * k * sin(TAU * (at + float(get_instance_id() % 97) / 97.0)))
+
+
+## This tick's velocity: the crowd's safe velocity is the wish; the body speeds up, brakes and turns toward it at the
+## rate its legs allow, holds back while it isn't facing that way, slows on a climb, and surges with each step.
+## Returns the flat velocity the body tries (the blocked checks measure the real move against it).
+func _gait_step(safe: Vector3, desired: Vector3, delta: float) -> Vector3:
+	var c: Dictionary = ZombieGait.cfg()
+	var want: Vector2 = Vector2(safe.x, safe.z)
+	var top: float = want.length()
+	_gait_want = want / top if top > 0.05 else Vector2.ZERO
+	_gait_turning = false
+	if top > 0.05:
+		var facing: Vector2 = Vector2(-sin(rotation.y), -cos(rotation.y))
+		want *= ZombieGait.dare(facing, _gait_want, c)
+		if is_on_floor():
+			want *= ZombieGait.hill(get_floor_normal(), _gait_want, c)
+		_gait_turning = _gait_v.length() > 0.3 and _gait_v.normalized().dot(_gait_want) < 0.5
+	var was: Vector2 = _gait_v
+	_gait_v = ZombieGait.steer(_gait_v, want, float(_gait_row["accel"]), delta, c)
+	_gait_acc = (_gait_v - was) / maxf(delta, 0.0001)
+	# the stride: by the distance covered, set right by the legs' own clock whenever that has moved on
+	var at_speed: float = _gait_v.length()
+	var legs: float = _gait_crawl_phase if is_crawler else (_cycle if _step_phase_valid else -1.0)
+	var cycle_m: float = maxf(0.2, _loco_speed * _cycle_len)
+	_gait_phase = fposmod(_gait_phase + at_speed * _gait_k * delta / cycle_m, 1.0)
+	if legs >= 0.0 and legs != _gait_seen:
+		_gait_phase = legs
+		_gait_seen = legs
+	var share: float = clampf(at_speed / maxf(0.1, desired.length()), 0.0, 1.0)
+	_gait_k = lerpf(1.0, _gait_norm * ZombieGait.surge_at(_gait_phase, float(_gait_row["surge"]), float(_gait_row["surge_peak"]), float(_gait_row["limp"])), share)
+	velocity.x = _gait_v.x * _gait_k
+	velocity.z = _gait_v.y * _gait_k
+	_gait_bump_t = maxf(0.0, _gait_bump_t - delta)
+	return Vector3(_gait_v.x, 0.0, _gait_v.y)
+
+
+## The body comes round toward where it is going (the heading it wants while slow, the way it moves once under way),
+## no faster than its tier turns. A shoulder that meets another body on the way takes a knock.
+func _gait_face(delta: float) -> void:
+	var v: float = _gait_v.length()
+	var to: Vector2 = _gait_want
+	if v > 0.3:
+		to = _gait_want.lerp(_gait_v / v, 0.6 * clampf(v / maxf(0.1, _gait_row_mps), 0.0, 1.0))
+	if to.length_squared() > 0.0001:
+		var before: float = rotation.y
+		rotation.y = wrapf(ZombieGait.turn(before, atan2(-to.x, -to.y), float(_gait_row["turn_dps"]), delta, ZombieGait.cfg()), -PI, PI)
+		_turn_rate = wrapf(rotation.y - before, -PI, PI) / maxf(0.0001, delta)
+	if _gait_bump_t <= 0.0 and _anim_div == 1 and has_rig():
+		_gait_bump()
+
+
+func _gait_bump() -> void:
+	var b: Dictionary = ZombieGait.cfg().get("bump", {})
+	if b.is_empty() or _gait_v.length() < float(b["min_mps"]):
+		return
+	for i: int in get_slide_collision_count():
+		var hit: KinematicCollision3D = get_slide_collision(i)
+		if not (hit.get_collider() is Zombie) or absf(hit.get_normal().y) > 0.5:
+			continue
+		var side: float = signf(hit.get_normal().dot(global_basis.x))   # + = pushed to its right: the left shoulder took it
+		var kick: float = float(b["kick"]) * clampf(_gait_v.length() / 3.0, 0.5, 1.4)
+		_modifier.kick(2, Vector3(0.0, -side * kick, -side * kick))
+		_gait_bump_t = float(b["every_s"])
+		return
+
+
+## The speed the gait blend stands on. The surge is part of a stride, not a change of gait, so it is divided out; a
+## puppet sees only the speed that arrives, so its blend holds the recent peak and lets go of it slowly.
+func _blend_speed(spd: float, dt: float) -> float:
+	if not ZombieGait.enabled():
+		return spd
+	if not puppet:
+		return spd / maxf(0.3, _gait_k) if Engine.get_physics_frames() - _gait_tick <= maxi(2, _anim_div + 1) else spd
+	_gait_hold = maxf(spd, move_toward(_gait_hold, spd, dt * float(ZombieGait.cfg().get("puppet_release", 2.5))))
+	return _gait_hold
+
+
+## The lean of a body that pushes off, brakes or swings round a corner, added onto the Pivot (the takedowns and the
+## recorded turns add theirs beside it). Eased off everywhere but in the upright walk.
+func _gait_lean_tick(dt: float) -> void:
+	if not ZombieGait.enabled() or self is Foreman or self is HomageBoss:
+		return
+	var c: Dictionary = ZombieGait.cfg()
+	var to: Vector2 = Vector2.ZERO
+	if _tree_state == "Locomotion" and not is_crawler:
+		if puppet:
+			var spd: float = Vector2(velocity.x, velocity.z).length()
+			if absf(spd - _gait_row_mps) > 0.4:
+				_gait_row_mps = spd
+				_gait_row = ZombieGait.row(spd, c)
+			to.y = clampf(_turn_rate * spd / maxf(0.1, float(_gait_row["accel"])), -1.0, 1.0) * float(_gait_row["bank_deg"])
+		elif Engine.get_physics_frames() - _gait_tick <= maxi(2, _anim_div + 1) and not _gait_row.is_empty():
+			var local: Vector3 = Vector3(_gait_acc.x, 0.0, _gait_acc.y) * global_basis.orthonormalized()
+			var a: float = maxf(0.1, float(_gait_row["accel"]))
+			to = Vector2(clampf(local.z / a, -1.0, 1.0) * float(_gait_row["pitch_deg"]), -clampf(local.x / a, -1.0, 1.0) * float(_gait_row["bank_deg"]))
+	var now: Vector2 = _gait_lean.lerp(to * (PI / 180.0), 1.0 - exp(-float(c.get("lean_rate", 7.0)) * dt))
+	_pivot.rotation.x += now.x - _gait_lean.x
+	_pivot.rotation.z += now.y - _gait_lean.y
+	_gait_lean = now
+
+
+func _gait_reset() -> void:
+	_gait_v = Vector2.ZERO
+	_gait_acc = Vector2.ZERO
+	_gait_tick = -2
+	_gait_row_mps = -1.0
+	_gait_row = {}
+	_gait_k = 1.0
+	_gait_seen = -1.0
+	_gait_crawl_phase = -1.0
+	_gait_turning = false
+	_gait_lean = Vector2.ZERO
+	_gait_hold = 0.0
 
 
 ## A small step up (T-057): at the crest of Map 0's staircase the ramp meets the hall floor in a seam the slide
@@ -4617,6 +4797,8 @@ func _pick_locomotion() -> void:
 	_loco_clip = str(_pick(ZombieClips.locomotion_clips(key)))
 	_loco_speed = ZombieClips.stride_speed(_loco_clip, key)
 	_cycle_len = ZombieClips.length_of(_loco_clip)
+	_gait_drag = bool((_anim["clip_variants"] as Dictionary).get(_loco_clip, {}).get("drag", false))
+	_gait_row_mps = -1.0
 	(_loco_bs.get_blend_point_node(0) as AnimationNodeAnimation).animation = StringName(str(_pick(ZombieClips.idle_clips())))
 	for i: int in 3:
 		var clip: String = _loco_clip if i == 0 else _loco_clip + ("_lean_l" if i == 1 else "_lean_r")
@@ -5724,9 +5906,10 @@ func _animate(dt: float) -> void:
 			_tree_locomotion()
 	if _tree_state == "Locomotion":
 		var below: float = float(_anim["turn"].get("in_place_below_mps", 0.5))
-		var target_x := clampf(spd / maxf(0.1, _loco_speed), 0.0, 1.0)
-		if spd < below:
-			target_x *= smoothstep(0.0, below, spd)
+		var even: float = _blend_speed(spd, dt)   # T-647: without the surge of the step
+		var target_x := clampf(even / maxf(0.1, _loco_speed), 0.0, 1.0)
+		if even < below:
+			target_x *= smoothstep(0.0, below, even)
 		_loco_x = move_toward(_loco_x, target_x, dt * 6.0)
 		var lean_t: Dictionary = _anim["turn"]["lean_tiers"]
 		var lean: float = float(lean_t.get(String(tier), 0.0))
@@ -5744,6 +5927,7 @@ func _animate(dt: float) -> void:
 		_tree.set(&"parameters/SM/Crawl/Anim/blend_position", cx)
 		var cs: float = maxf(spd, 0.1) / (float(_anim["gait"]["crawl"]["speed"]) * _pivot.scale.y) if cx > 0.05 else 1.0
 		_tree.set(&"parameters/SM/Crawl/TimeScale/scale", cs)
+	_gait_lean_tick(dt)
 	_turn_rate = move_toward(_turn_rate, 0.0, dt * 8.0)
 	if _flinch > 0.0:
 		_flinch = maxf(0.0, _flinch - dt)
@@ -5814,6 +5998,8 @@ func _animate(dt: float) -> void:
 		_step_phase_valid = true
 	else:
 		_step_phase_valid = false
+	_gait_crawl_phase = fposmod(_playback.get_current_play_position() / maxf(0.01, _playback.get_current_length()), 1.0) \
+			if _tree_state == "Crawl" and _playback.get_current_node() == &"Crawl" else -1.0
 	# root motion bookkeeping for the foot-slide check: the clip's stride distance against the body's travel
 	# over the same window, only while fully in the gait (the idle blend scales the root motion down)
 	var rm: Vector3 = _tree.get_root_motion_position()
@@ -6085,6 +6271,7 @@ func _puppet_show(pos: Vector3, yaw: float) -> void:
 		hb.collision_layer = Hitbox.LAYER_HITBOX
 	_marke_layers(true)
 	_pivot.rotation = Vector3.ZERO
+	_gait_reset()
 	_pivot.position = Vector3.ZERO
 	_smooth_off = Vector3.ZERO
 	velocity = Vector3.ZERO

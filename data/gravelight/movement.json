@@ -4,6 +4,47 @@
   "decel_time": 0.17,
   "_accel_doc": "Ground: 0 -> full target speed in accel_time (the rate scales with the target, so walk and sprint both take ~0.12 s); letting go of the stick bleeds walk speed to 0 in decel_time (a slight slide on stop). turn_boost (T-236): the rate is multiplied by this while the stick points against the current motion, so a strafe reversal brakes faster than it starts (1 = off).",
   "turn_boost": 1.6,
+  "weight": {
+    "_doc": "T-647 the weight in the human's walk (WalkWeight; bots keep their speeds). run_up_s: a sprint climbs from the walk's speed to its own in this time. run_out: letting go of the stick at a full sprint takes decel_time x this (a walk: x 1, in between by speed). carve_s: accel_time while sprinting, so a turn at a sprint is a curve. side / back: the speed of steps across / backwards against steps ahead (walking, aiming, crouched). uphill / downhill: speed lost / won per unit of slope (its sine; stairs are about 0.5). grip: accel, turn and stop times x this on a surface. head_*: the view's inertia, a shift of the head in metres (never of the aim): at head_full_mps2 it is head_max_m, head_dip of that downwards, eased at head_rate; off with Reduce camera motion and with head bob off.",
+    "enabled": true,
+    "run_up_s": 0.32,
+    "run_out": 1.55,
+    "carve_s": 0.21,
+    "side": 0.94,
+    "back": 0.86,
+    "uphill": 0.16,
+    "downhill": 0.04,
+    "grip": {
+      "snow": 1.3,
+      "hay": 1.15,
+      "water": 1.2,
+      "earth": 1.05
+    },
+    "head_max_m": 0.026,
+    "head_full_mps2": 38.0,
+    "head_dip": 0.45,
+    "head_rate": 9.0
+  },
+  "body_stride": {
+    "_doc": "T-647 the legs of a body seen from outside (RemoteBody: co-op players and the squad; BodyStride). by_speed rows: [m/s, metres a step, share of the cycle a sole is on the ground, lift of the swinging foot in metres]. backward_deg: past this angle from ahead the legs run backwards. yaw_max_deg / yaw_rate: how far and how fast the legs turn toward the way of travel. way_rate: how fast a new direction is taken up; start_rate: standing to stepping (1/s). stand_drop: hip over ankle as a share of the straight leg, less speed_sink per m/s and crouch_sink crouched.",
+    "enabled": true,
+    "by_speed": [
+      [0.4, 0.38, 0.6, 0.05],
+      [1.3, 0.62, 0.56, 0.08],
+      [2.4, 0.84, 0.47, 0.12],
+      [4.5, 1.15, 0.34, 0.2],
+      [6.8, 1.5, 0.27, 0.3],
+      [9.0, 1.75, 0.24, 0.34]
+    ],
+    "backward_deg": 92,
+    "yaw_max_deg": 98,
+    "yaw_rate": 10.0,
+    "way_rate": 12.0,
+    "start_rate": 6.0,
+    "stand_drop": 0.935,
+    "speed_sink": 0.012,
+    "crouch_sink": 0.34
+  },
   "air_accel": 5.0,
   "air_speed_cap_mult": 1.0,
   "_air_doc": "Air control: m/s^2 toward the stick. Horizontal speed in the air never grows past max(take-off speed, target speed) x air_speed_cap_mult, and a landing above the target speed loses land_speed_loss of the excess: no bunny-hop gain.",

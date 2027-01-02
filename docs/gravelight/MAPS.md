@@ -342,6 +342,23 @@ Hold interact on one: "Hold [F] to arm Konrad Wiesner with a Kar98k [750]" (Scri
 
 **Door clearance (T-072).** `DoorClearance` (gravelight/world/door_clearance.gd) lists every drawn triangle and solid collider that crosses a doorway (all bought doors, the yard passage arch, the guest-room doorways, the front door). smoke_map00_alive fails on any; it found the taproom post standing in the stable door (Door 2) and the scuff strips across Doors 1 and 2.
 
+## Map 0 the Hollow Theater (T-639 to T-642)
+A sunken theatre west of the Deep, x -70 to -2, z -62 to 47, floors at -13.6 (house, stage, wings), -9.2 (balcony, upper
+foyer, projection booth) and -18 (catacombs). Ways in: the Tally Room's west door (1,500, down to the catacombs) and the
+Old Stage Tunnel from the Twin Galleries' west drift (1,000). Zones `HOLLOW_UNDER`, `HOLLOW_STAGE`, `HOLLOW_HOUSE`,
+`HOLLOW_WEST`, `HOLLOW_EAST`. Plan, rooms and loops: `docs/theater/LAYOUT.md`; every position: `data/gravelight/theater.json`.
+
+| Inside | Where |
+|---|---|
+| Tonics | Ironhide (lobby), Marathon (west gallery), Trigger (stage door hall), Second Wind (catacombs) |
+| Wall guns | Trench Gun (lobby), Thompson (stage), Drilling (workshop), Grease Gun (catacombs), SVT-40 (dressing rooms) |
+| Crucible, bench | catacombs; stage side of the workshop wall |
+| Mystery box | stage, grand foyer |
+| Ammo boxes | grand foyer, catacombs |
+| Power board | power room, east of the stage; wants the map's power first |
+
+Checks: `smoke_theater.tscn`, `test_theater.gd`; pictures: `shots_theater.tscn` (`--dark` before the board is thrown).
+
 ## Map 0 lighting (DECISIONS T-061)
 A warm refuge you're about to lose, in a bitterly cold, huge night. All of it is built by `build_environment` and
 `_dress_lighting` in `gen_map00.gd`; shots from fixed viewpoints: `data/gravelight/lighting/shots_map00.json` (light_shots).

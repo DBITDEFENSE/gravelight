@@ -493,6 +493,31 @@
     "glow_min": 0.25,
     "glow_max": 1.0
   },
+  "walk_physics": {
+    "_doc": "T-647: the weight in a zombie's walk (ZombieGait). by_speed is a table over the commanded speed in m/s (the five tiers; bosses, dogs and crawlers fall in between): accel m/s2, turn_dps the fastest turn of the body, surge the share of the speed that comes and goes with each step, surge_peak where in the cycle it peaks (0 = the foot lands), limp the same once a cycle (a dragged leg; only the clips that drag), bank_deg / pitch_deg how far the body leans into a turn / into speeding up, weave_deg how far a slow one strays off a straight line. Mean speeds stay the tiers'. turn_floor: the share of its speed it uses while the way is slowest_deg or more off its facing (all of it within full_speed_deg). brake_mult: braking against accel. uphill / downhill: speed lost / won per unit of slope (sine). crawl_surge: the same for a crawler (each haul on an elbow). puppet_release: on a co-op client, how fast the gait blend lets go of a peak in the speed that arrives (m/s2). bump: a shoulder knock when two bodies collide (spring kick, seconds between two).",
+    "enabled": true,
+    "by_speed": [
+      {"mps": 0.8, "accel": 3.0, "turn_dps": 120, "surge": 0.0, "surge_peak": 0.0, "limp": 0.0, "bank_deg": 0.0, "pitch_deg": 0.0, "weave_deg": 0.0},
+      {"mps": 1.3, "accel": 5.0, "turn_dps": 190, "surge": 0.3, "surge_peak": 0.96, "limp": 0.16, "bank_deg": 3.0, "pitch_deg": 3.0, "weave_deg": 6.0},
+      {"mps": 2.0, "accel": 7.5, "turn_dps": 240, "surge": 0.2, "surge_peak": 0.98, "limp": 0.1, "bank_deg": 4.0, "pitch_deg": 3.5, "weave_deg": 4.0},
+      {"mps": 3.4, "accel": 11.0, "turn_dps": 300, "surge": 0.1, "surge_peak": 0.35, "limp": 0.0, "bank_deg": 6.0, "pitch_deg": 4.5, "weave_deg": 0.0},
+      {"mps": 4.8, "accel": 15.0, "turn_dps": 360, "surge": 0.07, "surge_peak": 0.3, "limp": 0.0, "bank_deg": 8.0, "pitch_deg": 5.5, "weave_deg": 0.0},
+      {"mps": 5.6, "accel": 18.0, "turn_dps": 400, "surge": 0.06, "surge_peak": 0.28, "limp": 0.0, "bank_deg": 9.0, "pitch_deg": 6.0, "weave_deg": 0.0}
+    ],
+    "turn_gain": 9.0,
+    "turn_floor": 0.35,
+    "full_speed_deg": 35,
+    "slowest_deg": 130,
+    "brake_mult": 1.6,
+    "uphill": 0.22,
+    "downhill": 0.08,
+    "weave_period_s": 3.4,
+    "weave_min_m": 4.0,
+    "lean_rate": 7.0,
+    "crawl_surge": 0.4,
+    "puppet_release": 2.5,
+    "bump": {"min_mps": 1.0, "kick": 1.1, "every_s": 0.7}
+  },
   "repath": {
     "near_m": 15.0,
     "far_m": 40.0,

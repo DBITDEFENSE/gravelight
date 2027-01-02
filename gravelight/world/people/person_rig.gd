@@ -115,6 +115,10 @@ func terrain_contact(grounded: bool) -> void:
 	_terrain_feet.call("request", grounded)
 
 
+## T-647: the pelvis's share of the legs' turn toward the way of travel (the thighs take the rest).
+const HIP_SHARE: float = 0.55
+
+
 ## One frame of pose, everything in this node's parent space (the puppet pivot):
 ##   hips: Vector3, the hip node's position; chest: Basis, the chest relative to the hips; head: Basis, the head
 ##   relative to the chest; legs: [[thigh_a, knee_a, foot_x], [...]] left, right (radians, the puppet's angles about
@@ -134,6 +138,11 @@ func drive(d: Dictionary) -> void:
 	var q_head: Quaternion = head.get_rotation_quaternion()
 	var q_neck: Quaternion = Quaternion.IDENTITY.slerp(q_head, 0.35)
 	var q_head_l: Quaternion = q_neck.inverse() * q_head
+	# T-647: the legs step along the way the body moves; the pelvis takes part of that turn and the spine gives it back
+	var leg_yaw: float = float(d.get("leg_yaw", 0.0))
+	var q_hips: Quaternion = Quaternion(Vector3.UP, leg_yaw * HIP_SHARE)
+	var q_leg: Quaternion = Quaternion(Vector3.UP, leg_yaw * (1.0 - HIP_SHARE))
+	q_spine = q_hips.inverse() * q_spine
 	_rot("Spine", q_spine)
 	_rot("Chest", q_chest_l)
 	_rot("Neck", q_neck)
@@ -147,7 +156,7 @@ func drive(d: Dictionary) -> void:
 		var ta: float = float(la[0])
 		var ka: float = float(la[1])
 		var fx: float = float(la[2]) if la.size() > 2 else 0.0
-		_rot(pre + "UpperLeg", Quaternion(Vector3.RIGHT, ta))
+		_rot(pre + "UpperLeg", q_leg * Quaternion(Vector3.RIGHT, ta))
 		_rot(pre + "LowerLeg", Quaternion(Vector3.RIGHT, ka))
 		_rot(pre + "Foot", Quaternion(Vector3.RIGHT, fx - ta - ka))
 		# the ankle and toe height relative to the hips (sagittal plane, rest offsets)
@@ -162,11 +171,11 @@ func drive(d: Dictionary) -> void:
 		var low: float = minf(soles[0], soles[1])
 		hips_p.y = -low   # the lower sole on the floor
 	skeleton.set_bone_pose_position(int(_idx["Hips"]), hips_p)
-	skeleton.set_bone_pose_rotation(int(_idx["Hips"]), Quaternion.IDENTITY)
+	skeleton.set_bone_pose_rotation(int(_idx["Hips"]), q_hips)
 	# arms: two-bone IK from the rig's shoulder (forward kinematics of the trunk) to the hand targets
 	var hands: Array = d.get("hands", [])
 	var poles: Array = d.get("poles", [])
-	var g_hips: Transform3D = Transform3D(Basis.IDENTITY, hips_p)
+	var g_hips: Transform3D = Transform3D(Basis(q_hips), hips_p)
 	var g_spine: Transform3D = g_hips * Transform3D(Basis(q_spine), _rest["Spine"])
 	var g_chest: Transform3D = g_spine * Transform3D(Basis(q_chest_l), _rest["Chest"])
 	for side2: int in 2:
