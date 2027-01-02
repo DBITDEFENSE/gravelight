@@ -196,6 +196,7 @@ var _crouch_hold_t: float = -1.0         # seconds crouch has been held toward p
 var _crouch_release_stands: bool = false # prone setting: a crouched tap stands up on release (a hold goes prone)
 var _air_cap: float = 0.0                # horizontal speed allowed while airborne (no bunny-hop gain)
 var _floor_y: float = 0.0                # feet height on the last floor (mantle reach in the air)
+var _ww: WalkWeight = WalkWeight.new()   # T-647: the weight in the walk
 var _roll: float = 0.0                   # strafe roll (radians)
 var _bob_k: float = 0.0
 var _land_dip: float = 0.0               # head dip on landing (spring)
@@ -912,6 +913,9 @@ func _update_movement(delta: float) -> void:
 		target_speed *= float(get_meta(&"deep").speed_mult(self))   # T-416 wading the cistern, T-418 Mole Rat Rum's crawl
 	target_speed *= weapons.move_mult() * lerpf(1.0, weapons.ads_move_mult(), weapons.ads_t) * float(PerkManager.stat(player_id, "move_speed_mult", 1.0))
 	target_speed *= status_move_mult() * extra_move_mult()
+	var WT: Dictionary = WalkWeight.cfg(_mv) if is_local and not bot_driven else {}   # T-647: the weight in the walk
+	if not WT.is_empty() and not prone:
+		target_speed *= _ww.speed_mult(self, input, wish, on_floor, float(_cfg["walk_speed"]), float(_cfg["sprint_speed"]), delta, WT)
 	var horizontal: Vector3 = Vector3(velocity.x, 0, velocity.z)
 	# T-351: this tick's acceleration (m/s2) for the move (_tick_corr): an impulse (a jump, a lunge, a take-off) is not one
 	var acc: Vector3 = Vector3.ZERO
@@ -960,13 +964,18 @@ func _update_movement(delta: float) -> void:
 		var rate: float
 		if wish.length_squared() < 0.0001:   # literal-ok: an epsilon (no division by zero / a near-zero test), not a tunable
 			var dec: float = maxf(0.02, float(_mv.get("decel_time", 0.17)))   # literal-ok: a floor on the time so a 0 slider cannot divide by zero
+			if not WT.is_empty():
+				dec = _ww.stop_s(dec, horizontal.length(), walk, float(_cfg["sprint_speed"]), WT)
 			if _tick60(delta):
 				rate = maxf(walk, horizontal.length()) / dec
 				horizontal = horizontal.move_toward(wish * target_speed, rate * delta)
 			else:
 				horizontal = stop_step(horizontal, walk, dec, delta)   # (the 60 Hz stop's own curve at any tick)
 		else:
-			rate = maxf(target_speed, horizontal.length()) / maxf(0.02, float(_mv.get("accel_time", 0.12)))   # literal-ok: a floor on the time so a 0 slider cannot divide by zero
+			var up_s: float = maxf(0.02, float(_mv.get("accel_time", 0.12)))   # literal-ok: a floor on the time so a 0 slider cannot divide by zero
+			if not WT.is_empty():
+				up_s = _ww.speed_up_s(up_s, sprinting, WT)
+			rate = maxf(target_speed, horizontal.length()) / up_s
 			if horizontal.dot(wish) < 0.0:
 				rate *= float(_mv.get("turn_boost", 1.0))   # T-236: braking against the stick is quicker (strafe reversals)
 			horizontal = horizontal.move_toward(wish * target_speed, rate * delta)
@@ -979,6 +988,7 @@ func _update_movement(delta: float) -> void:
 		if horizontal.length() > cap:
 			horizontal = horizontal.limit_length(cap)
 		acc = (horizontal - ha) / delta
+	_ww.acc = acc if on_floor else Vector3.ZERO
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	var jumped: bool = false
@@ -2688,6 +2698,7 @@ func _footstep(volume_db: float, stride: bool = false) -> void:
 	var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * float(ray["down_m"]), int(ray["mask"]), [get_rid()])
 	var hit: Dictionary = space.intersect_ray(q)
 	var surface: String = _floor_surface(hit.get("collider") as Object) if not hit.is_empty() else str(SurfaceTable.cfg()["no_floor"])
+	_ww.surface = surface   # T-647: what gives under the sole
 	AudioDirector.play_2d(SurfaceTable.footstep_key(surface), volume_db, 0.0)
 	MoveSound.step(self)   # T-354: the gear moves with the step
 	if stride and Effects.gore != null:
@@ -3304,6 +3315,10 @@ func _update_camera(delta: float) -> void:
 	# the eye eases after a step up / down instead of jumping with the body (T-236; at the render rate the tick
 	# blend in _process carries it: _tick_cur includes the offset)
 	var step_off: Vector3 = global_basis.inverse() * _view_off if vf >= 1.0 else Vector3.ZERO
+	# T-647: the head's own weight (it stays back a little as the body sets off, goes on as it stops)
+	var WT: Dictionary = WalkWeight.cfg(_mv)
+	if not WT.is_empty():
+		step_off += _ww.head_lag(global_basis, delta, _ease60(float(WT.get("head_rate", 9.0)), delta), WT) * k_bob * bob_scale
 	_rk_drawn = _rk_show * k_rc
 	_mantle_pitch_drawn = mk * float(CC.get("mantle_pitch", 0.06)) * k_dip
 	head.position.y = lerpf(_eye_prev, _eye, vf) - dip + bob_y + _land_show * k_dip - mk * float(CC.get("mantle_dip_m", 0.08)) * k_dip + step_off.y + carry_head.y

@@ -1519,34 +1519,34 @@
    "asset": "ours/wonder/ashlight",
    "glb": "res://assets/ours/wonder/ashlight/model.glb",
    "parts": {
-    "mag": "Mag",
-    "needle": "Needle",
+    "body": "Body",
     "halo": "Halo",
-    "body": "Body"
+    "mag": "Mag",
+    "needle": "Needle"
    },
    "native": {
     "forward": "-Z",
     "up": "+Y",
-    "origin": "the right-hand grip (authored in the game frame)",
-    "length_m": 0.3871,
+    "origin": "the right-hand grip (the game frame)",
+    "length_m": 0.3878,
     "real_length_m": 0.3871,
     "scale": 1.0,
     "size": [
      0.0882,
-     0.2113,
-     0.3871
+     0.2127,
+     0.3878
     ],
     "bbox_min": [
      -0.0441,
-     -0.1103,
+     -0.1155,
      -0.3036
     ],
     "bbox_max": [
      0.0441,
-     0.101,
-     0.0835
+     0.0972,
+     0.0842
     ],
-    "tris": 24416,
+    "tris": 27443,
     "materials": [
      "ashlight_atlas",
      "coil_glow",
@@ -1560,15 +1560,15 @@
    },
    "alt": [],
    "nodes": {
-    "Body": 21356,
+    "Body": 24121,
     "Halo": 1552,
-    "Mag": 1448,
+    "Mag": 1710,
     "Needle": 60
    },
-   "notes": "Brass spine, glass chamber with the Nachtglas capsule (Mag, slides out of the back), copper coils over the barrel, bronze emitter bell, leather-wrapped grip; Needle = the charge gauge; Halo = the Ashlight Corona ring (Crucible only).",
-   "script": "tools_src/blender/wonder/ashlight.py",
+   "notes": "Brass spine, glass chamber with the Nachtglas capsule (Mag, slides out of the back), copper coils over the barrel, bronze emitter bell, leather-wrapped grip; Needle = the charge gauge; Halo = the Ashlight Corona ring (Crucible only). T-646: the solid is Hunyuan 3D v3.1 from five views of our own gun.",
+   "script": "tools_src/blender/wonder/hunyuan.py",
    "world_glb": "res://assets/ours/wonder/ashlight/world.glb",
-   "world_tris": 5212
+   "world_tris": 5225
   },
   "totenglocke": {
    "source": "ours",
@@ -1576,35 +1576,35 @@
    "glb": "res://assets/ours/wonder/totenglocke/model.glb",
    "parts": {
     "bell": "Bell",
+    "body": "Body",
     "crank": "Crank",
     "hammer": "Hammer",
     "pawl": "Pawl",
-    "runes": "Runes",
-    "body": "Body"
+    "runes": "Runes"
    },
    "native": {
     "forward": "-Z",
     "up": "+Y",
-    "origin": "the right-hand grip (authored in the game frame)",
-    "length_m": 0.579,
+    "origin": "the right-hand grip (the game frame)",
+    "length_m": 0.5838,
     "real_length_m": 0.579,
     "scale": 1.0,
     "size": [
-     0.312,
-     0.3428,
-     0.579
+     0.3039,
+     0.3398,
+     0.5838
     ],
     "bbox_min": [
-     -0.164,
-     -0.1118,
-     -0.467
+     -0.1523,
+     -0.1102,
+     -0.4775
     ],
     "bbox_max": [
-     0.148,
-     0.231,
-     0.112
+     0.1516,
+     0.2296,
+     0.1063
     ],
-    "tris": 21214,
+    "tris": 29954,
     "materials": [
      "runes",
      "totenglocke_atlas"
@@ -1613,52 +1613,52 @@
    },
    "alt": [],
    "nodes": {
-    "Bell": 7276,
-    "Body": 10150,
-    "Crank": 2408,
-    "Hammer": 476,
+    "Bell": 17359,
+    "Body": 10394,
+    "Crank": 877,
+    "Hammer": 420,
     "Pawl": 120,
     "Runes": 784
    },
-   "notes": "Rail-yard locomotive bell on its cast yoke, barracks bunk-tube frame with a quartermaster stencil, Salt Chapel turret-clock crank with a hank of bell rope; Bell vibrates, Crank winds, Hammer cocks on the wind and strikes on the toll, Clapper swings, Pawl clicks; Runes = Mitternacht's violet runes (Crucible only).",
-   "script": "tools_src/blender/wonder/totenglocke.py",
+   "notes": "Rail-yard locomotive bell on its cast yoke, barracks bunk-tube frame with a quartermaster stencil, Salt Chapel turret-clock crank with a hank of bell rope; Bell vibrates, Crank winds, Hammer cocks on the wind and strikes on the toll, Clapper swings, Pawl clicks; Runes = Mitternacht's violet runes (Crucible only). T-646: the solid is Hunyuan 3D v3.1 from five views of our own gun.",
+   "script": "tools_src/blender/wonder/hunyuan.py",
    "world_glb": "res://assets/ours/wonder/totenglocke/world.glb",
-   "world_tris": 5183
+   "world_tris": 5289
   },
   "elmsfeuer": {
    "source": "ours",
    "asset": "ours/wonder/elmsfeuer",
    "glb": "res://assets/ours/wonder/elmsfeuer/model.glb",
    "parts": {
+    "arc": "Arc",
+    "body": "Body",
     "crank": "Crank",
     "dial": "Dial",
-    "arc": "Arc",
-    "orb": "Orb",
-    "body": "Body"
+    "orb": "Orb"
    },
    "native": {
     "forward": "-Z",
     "up": "+Y",
-    "origin": "the right-hand grip (authored in the game frame)",
-    "length_m": 0.8505,
+    "origin": "the right-hand grip (the game frame)",
+    "length_m": 0.8509,
     "real_length_m": 0.8505,
     "scale": 1.0,
     "size": [
-     0.1143,
-     0.2225,
-     0.8505
+     0.1184,
+     0.2234,
+     0.8509
     ],
     "bbox_min": [
-     -0.0418,
-     -0.1059,
+     -0.0459,
+     -0.1088,
      -0.5705
     ],
     "bbox_max": [
      0.0725,
-     0.1166,
-     0.28
+     0.1146,
+     0.2804
     ],
-    "tris": 22204,
+    "tris": 27110,
     "materials": [
      "arc",
      "coil_glow",
@@ -1671,53 +1671,53 @@
    "alt": [],
    "nodes": {
     "Arc": 408,
-    "Body": 20616,
+    "Body": 25522,
     "Crank": 656,
     "Dial": 60,
     "Orb": 464
    },
-   "notes": "Navy-grey magneto breech with a hand crank (the reload), ammeter Dial, copper coil in a glass sleeve over a brass bore, porcelain insulator sights, violet discharge gap (Arc flickers), wooden stock; Orb = Kugelblitz's ball lightning (Crucible only).",
-   "script": "tools_src/blender/wonder/elmsfeuer.py",
+   "notes": "Navy-grey magneto breech with a hand crank (the reload), ammeter Dial, copper coil in a glass sleeve over a brass bore, porcelain insulator sights, violet discharge gap (Arc flickers), wooden stock; Orb = Kugelblitz's ball lightning (Crucible only). T-646: the solid is Hunyuan 3D v3.1 from five views of our own gun.",
+   "script": "tools_src/blender/wonder/hunyuan.py",
    "world_glb": "res://assets/ours/wonder/elmsfeuer/world.glb",
-   "world_tris": 5202
+   "world_tris": 5207
   },
   "lodestone": {
    "source": "ours",
    "asset": "ours/wonder/lodestone",
    "glb": "res://assets/ours/wonder/lodestone/model.glb",
    "parts": {
-    "sphere": "Sphere",
-    "cradle": "Cradle",
-    "yoke": "Yoke",
+    "body": "Body",
     "coil": "Coil",
+    "corona": "Corona",
+    "cradle": "Cradle",
     "grip_l": "Grip_L",
     "grip_r": "Grip_R",
-    "corona": "Corona",
-    "body": "Body"
+    "sphere": "Sphere",
+    "yoke": "Yoke"
    },
    "native": {
     "forward": "-Z",
     "up": "+Y",
-    "origin": "the right-hand grip (authored in the game frame)",
-    "length_m": 0.566,
+    "origin": "the right-hand grip (the game frame)",
+    "length_m": 0.5671,
     "real_length_m": 0.566,
     "scale": 1.0,
     "size": [
-     0.254,
-     0.2755,
-     0.566
+     0.2482,
+     0.2992,
+     0.5671
     ],
     "bbox_min": [
-     -0.127,
-     -0.2205,
-     -0.466
+     -0.1242,
+     -0.2451,
+     -0.4671
     ],
     "bbox_max": [
-     0.127,
-     0.055,
+     0.124,
+     0.0541,
      0.1
     ],
-    "tris": 13020,
+    "tris": 29441,
     "materials": [
      "coil_glow",
      "emitter",
@@ -1729,19 +1729,19 @@
    },
    "alt": [],
    "nodes": {
-    "Body": 760,
-    "Coil": 4560,
+    "Body": 9533,
+    "Coil": 6682,
     "Corona": 768,
-    "Cradle": 2832,
-    "Grip_L": 280,
-    "Grip_R": 280,
+    "Cradle": 3224,
+    "Grip_L": 902,
+    "Grip_R": 1188,
     "Sphere": 1680,
-    "Yoke": 1860
+    "Yoke": 5464
    },
-   "notes": "A lead-glass lens (Sphere, spins; the Nachtglas seed inside) in a three-ring brass gyro cradle (Cradle, opens on a lift) on a brass yoke with a stencilled yard tag, the relay coil on a ceramic former behind the head (Coil, glows on the fling charge), wooden rear and front grips; Corona = Escape Velocity's violet ring of light round the lens (Crucible only).",
-   "script": "tools_src/blender/wonder/lodestone.py",
+   "notes": "A lead-glass lens (Sphere, spins; the Nachtglas seed inside) in a three-ring brass gyro cradle (Cradle, opens on a lift) on a brass yoke with a stencilled yard tag, the relay coil on a ceramic former behind the head (Coil, glows on the fling charge), wooden rear and front grips; Corona = Escape Velocity's violet ring of light round the lens (Crucible only). T-646: the solid is Hunyuan 3D v3.1 from five views of our own gun.",
+   "script": "tools_src/blender/wonder/hunyuan.py",
    "world_glb": "res://assets/ours/wonder/lodestone/world.glb",
-   "world_tris": 5187
+   "world_tris": 5193
   },
   "frost_fan": {
    "source": null,
@@ -1750,16 +1750,103 @@
    "notes": "T-624: built in code (weapon_models.gd _w_frost_fan)."
   },
   "moon_sickle": {
-   "source": null,
-   "asset": null,
-   "parts": {},
-   "notes": "T-624: built in code (weapon_models.gd _w_moon_sickle)."
+   "source": "ours",
+   "asset": "ours/wonder/moon_sickle",
+   "glb": "res://assets/ours/wonder/moon_sickle/model.glb",
+   "parts": {
+    "body": "Body",
+    "mag": "Mag",
+    "rocket": "Rocket"
+   },
+   "native": {
+    "forward": "-Z",
+    "up": "+Y",
+    "origin": "the right-hand grip (the game frame)",
+    "length_m": 0.7501,
+    "real_length_m": 0.7468,
+    "scale": 1.0,
+    "size": [
+     0.4444,
+     0.1858,
+     0.7501
+    ],
+    "bbox_min": [
+     -0.2227,
+     -0.0982,
+     -0.4
+    ],
+    "bbox_max": [
+     0.2217,
+     0.0876,
+     0.3501
+    ],
+    "tris": 26827,
+    "materials": [
+     "glow",
+     "moon_sickle_atlas"
+    ],
+    "textures": 3
+   },
+   "alt": [],
+   "nodes": {
+    "Body": 22441,
+    "Mag": 3970,
+    "Rocket": 416
+   },
+   "notes": "The crossbow with silver arms and its case of folded blades; Rocket = the crescent on the rail (the holder hides it while it flies), Mag = the case, the string is light. T-646: the solid is Hunyuan 3D v3.1 from five views of our own gun.",
+   "script": "tools_src/blender/wonder/hunyuan.py",
+   "world_glb": "res://assets/ours/wonder/moon_sickle/world.glb",
+   "world_tris": 5193
   },
   "suncatcher": {
-   "source": null,
-   "asset": null,
-   "parts": {},
-   "notes": "T-624: built in code (weapon_models.gd _w_suncatcher)."
+   "source": "ours",
+   "asset": "ours/wonder/suncatcher",
+   "glb": "res://assets/ours/wonder/suncatcher/model.glb",
+   "parts": {
+    "body": "Body",
+    "dial": "Dial",
+    "mag": "Mag"
+   },
+   "native": {
+    "forward": "-Z",
+    "up": "+Y",
+    "origin": "the right-hand grip (the game frame)",
+    "length_m": 1.0284,
+    "real_length_m": 1.0284,
+    "scale": 1.0,
+    "size": [
+     0.1725,
+     0.2095,
+     1.0284
+    ],
+    "bbox_min": [
+     -0.1339,
+     -0.103,
+     -0.6313
+    ],
+    "bbox_max": [
+     0.0386,
+     0.1065,
+     0.3971
+    ],
+    "tris": 27194,
+    "materials": [
+     "glass",
+     "glow",
+     "suncatcher_atlas"
+    ],
+    "textures": 3
+   },
+   "alt": [],
+   "nodes": {
+    "Body": 22237,
+    "Dial": 3848,
+    "Mag": 1109
+   },
+   "notes": "Brass body, the mirror out to the left (Dial), three lenses in four rods with the light down the middle, Mag = the cell under the body. T-646: the solid is Hunyuan 3D v3.1 from five views of our own gun.",
+   "script": "tools_src/blender/wonder/hunyuan.py",
+   "world_glb": "res://assets/ours/wonder/suncatcher/world.glb",
+   "world_tris": 5200
   },
   "undertow": {
    "source": "ours",
@@ -1778,46 +1865,46 @@
    "native": {
     "forward": "-Z",
     "up": "+Y",
-    "origin": "right-hand grip",
-    "scale": 1.0,
-    "length_m": 0.9462,
+    "origin": "the right-hand grip (the game frame)",
+    "length_m": 0.9457,
     "real_length_m": 0.94,
-    "textures": 3,
-    "materials": [
-     "undertow_atlas"
+    "scale": 1.0,
+    "size": [
+     0.1325,
+     0.2013,
+     0.9457
     ],
     "bbox_min": [
-     -0.055,
-     -0.136,
-     -0.6535
+     -0.0665,
+     -0.1347,
+     -0.6518
     ],
     "bbox_max": [
      0.066,
-     0.0658,
-     0.2927
+     0.0666,
+     0.2939
     ],
-    "size": [
-     0.121,
-     0.2018,
-     0.9462
+    "tris": 27279,
+    "materials": [
+     "undertow_atlas"
     ],
-    "tris": 26356
+    "textures": 3
    },
    "alt": [],
    "nodes": {
-    "Body": 14112,
+    "Body": 18516,
     "Chain": 3024,
-    "Gauge": 3116,
+    "Gauge": 758,
     "Glow": 2160,
-    "Harpoon": 808,
+    "Harpoon": 460,
     "Needle": 188,
-    "Pump": 2496,
-    "Trigger": 452
+    "Pump": 1753,
+    "Trigger": 420
    },
-   "script": "tools_src/blender/guns/armory.py",
+   "notes": "In-house model and world mesh with shared 2048px atlas. T-646: the solid is Hunyuan 3D v3.1 from five views of our own gun.",
+   "script": "tools_src/blender/wonder/hunyuan.py",
    "world_glb": "res://assets/ours/weapons/undertow/world.glb",
-   "world_tris": 5870,
-   "notes": "In-house model and world mesh with shared 2048px atlas."
+   "world_tris": 5677
   },
   "fg42": {
    "source": "opengameart",
@@ -1997,7 +2084,9 @@
    "notes": "Left-side 32-round box magazine with its rounds (Mag), cocking handle (Bolt), skeleton stock in the Body. Converted 2026-11-14 (T-248)."
   }
  },
- "greybox": ["frost_fan", "moon_sickle", "suncatcher"],
+ "greybox": [
+  "frost_fan"
+ ],
  "assets": {
   "sketchfab/thompson-artem-goyko": {
    "glb": "res://assets/third_party/sketchfab/thompson-artem-goyko/model.glb",
@@ -4774,7 +4863,7 @@
     "m1_carbine": "7_62x39mm",
     "lamplighter": "7_62x39mm",
     "frost_fan": "12_Gauge",
-     "trench_gun": "12_Gauge",
+    "trench_gun": "12_Gauge",
     "sawed_off": "12_Gauge",
     "ptrs41": "50_BMG",
     "fg42": "7_62x54mmR",

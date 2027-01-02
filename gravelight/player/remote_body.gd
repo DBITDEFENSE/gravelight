@@ -94,6 +94,7 @@ var _joints: Dictionary = {}      # name -> MeshInstance3D (hands, feet)
 var _props: Dictionary = {}       # name -> Node3D (bottle, notebook, pencil, plank, watch)
 var _tag: Label3D
 var _phase: float = 0.0
+var _stride: BodyStride = BodyStride.new()   # T-647: where the soles go
 var _weapon_id: StringName = &""
 var _recoil: float = 0.0
 var _melee_t: float = 0.0
@@ -1243,8 +1244,15 @@ func update_pose(delta: float, speed: float, pitch: float, flags: int) -> void:
 			_flash_light.light_energy = 0.0
 			_flash_light.visible = false
 	var stride: float = 0.75 if not sprint else 1.05
+	# T-647: the soles lead (BodyStride): the stride by the speed, the legs along the way it moves, backwards too
+	var BS: Dictionary = BodyStride.cfg() if BodyStride.enabled() else {}
+	var sg: Array = []
+	if not BS.is_empty():
+		_stride.follow(global_transform, speed if moving and not lying else 0.0, _pivot.rotation.y, delta, BS)
+		sg = BodyStride.gait(speed, BS)
+		stride = float(sg[0])
 	if moving:
-		_phase += delta * PI * speed / stride
+		_phase += delta * PI * speed / stride * (-1.0 if not BS.is_empty() and _stride.back else 1.0)
 	var p: float = _phase
 	var swing: float = (0.55 + 0.25 * _sprint_b) * clampf(speed / 3.0, 0.0, 1.0) if moving else 0.0
 	swing *= lerpf(1.0, float(_lie_cfg().get("remote_lie_leg_swing", 0.15)), maxf(_prone_b, _dive_b))   # T-351: legs out straight behind a body lying or diving
@@ -1377,14 +1385,26 @@ func update_pose(delta: float, speed: float, pitch: float, flags: int) -> void:
 		if _down_b > 0.5:
 			thigh_a = sin(ph) * 0.25 * clampf(speed, 0.0, 1.0)
 			knee_a = -0.4 - maxf(0.0, cos(ph)) * 0.6 * clampf(speed, 0.0, 1.0)
-		var knee: Vector3 = hip + Vector3(0, -cos(thigh_a) * THIGH, -sin(thigh_a) * THIGH)
+		var foot_a: float = 0.0
+		if not sg.is_empty():
+			# T-647: the planted step over the old swing, as far as it walks upright or crouched
+			var bw: float = _stride.weight * (1.0 - _down_b) * (1.0 - kneel) * (1.0 - maxf(_prone_b, _dive_b))
+			if bw > 0.001:
+				var bone: float = (THIGH + SHIN) * 0.5
+				var tall: float = float(BS.get("stand_drop", 0.97)) - float(BS.get("speed_sink", 0.012)) * speed - float(BS.get("crouch_sink", 0.36)) * _crouch_b
+				var lg: Array = BodyStride.leg(fposmod(ph / TAU, 1.0), float(sg[0]), float(sg[1]), float(sg[2]), 2.0 * bone * tall, bone)
+				thigh_a = lerpf(thigh_a, float(lg[0]), bw)
+				knee_a = lerpf(knee_a, float(lg[1]), bw)
+				foot_a = float(lg[2]) * bw
+		var legs_y: Basis = Basis(Vector3.UP, _stride.yaw)
+		var knee: Vector3 = hip + legs_y * Vector3(0, -cos(thigh_a) * THIGH, -sin(thigh_a) * THIGH)
 		var shin_dir: float = thigh_a + knee_a
-		var ankle: Vector3 = knee + Vector3(0, -cos(shin_dir) * SHIN, -sin(shin_dir) * SHIN)
+		var ankle: Vector3 = knee + legs_y * Vector3(0, -cos(shin_dir) * SHIN, -sin(shin_dir) * SHIN)
 		_place(_limbs["thigh_" + s] as MeshInstance3D, hip, knee)
 		_place(_limbs["shin_" + s] as MeshInstance3D, knee, ankle)
 		var foot: MeshInstance3D = _joints["foot_" + s]
 		foot.position = ankle + Vector3(0, -0.02, -0.06)
-		foot.rotation = Vector3(-shin_dir if (kneel > 0.5 and side == 1) else 0.0, 0, 0)
+		foot.rotation = Vector3(-shin_dir if (kneel > 0.5 and side == 1) else foot_a, 0, 0)
 		_legs_d[side] = [thigh_a, knee_a, foot.rotation.x]
 	# --- arms: both hands on the gun (right on the grip, left on the support point) unless an action takes them
 	var grip: Vector3 = _gun_pivot.global_transform * Vector3(0.12, -0.05, -0.24)
@@ -1537,7 +1557,7 @@ func update_pose(delta: float, speed: float, pitch: float, flags: int) -> void:
 	if person != null:
 		var pt: int = BotProf.t()
 		person.drive({"hips": _hips.position, "chest": _chest.basis, "head": _head.basis, "legs": _legs_d,
-			"hands": _hand_t, "poles": _poles, "plant": _down_b < 0.05 and not riding, "hand_basis": _hand_b, "hand_w": _hand_w})
+			"hands": _hand_t, "poles": _poles, "plant": _down_b < 0.05 and not riding, "leg_yaw": _stride.yaw, "hand_basis": _hand_b, "hand_w": _hand_w})
 		if riding:
 			riding_rig.seat_rider(person.skeleton, seated_weight)
 		if get_parent() is Player or get_parent() is Soldier:
